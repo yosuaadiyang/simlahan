@@ -2,13 +2,6 @@ import SwiftUI
 
 let forest = Color(red: 12/255, green: 68/255, blue: 59/255)
 
-@main @MainActor struct SimLahanApp: App {
-    @StateObject private var model = AppModel()
-    var body: some Scene {
-        WindowGroup { RootView().environmentObject(model).tint(forest).task { await model.restore() } }
-    }
-}
-
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     var body: some View {

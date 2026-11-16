@@ -1,0 +1,682 @@
+{
+  "provenance": "Fictitious sample data for native screenshot capture only. Not a production database.",
+  "catalog": {
+    "user": {
+      "id": "1",
+      "name": "Rina Pratama",
+      "roles": [
+        "Petugas Aset Lahan"
+      ]
+    },
+    "has_command": true,
+    "resources": [
+      {
+        "key": "asetlahan.landasset",
+        "label": "Aset lahan",
+        "module": "Aset lahan",
+        "can_add": true
+      },
+      {
+        "key": "asetlahan.task",
+        "label": "Tugas",
+        "module": "Aset lahan",
+        "can_add": true
+      },
+      {
+        "key": "operasi.resident",
+        "label": "Data warga",
+        "module": "Pusat komando",
+        "can_add": true
+      },
+      {
+        "key": "dokumen.signingdocument",
+        "label": "Dokumen & tanda tangan",
+        "module": "Dokumen",
+        "can_add": false
+      }
+    ],
+    "workspaces": [
+      {
+        "label": "Peta tematik",
+        "path": "/admin/asetlahan/peta/"
+      },
+      {
+        "label": "Dokumen & layanan",
+        "path": "/admin/dokumen/"
+      }
+    ]
+  },
+  "records": {
+    "count": 4,
+    "page": 1,
+    "has_next": false,
+    "can_add": true,
+    "results": [
+      {
+        "id": "1",
+        "title": "AST-001 · Bidang Contoh Tanjung",
+        "values": [
+          "Tanah",
+          "Terverifikasi",
+          "12.500 m²"
+        ]
+      },
+      {
+        "id": "2",
+        "title": "AST-002 · Bidang Contoh Bukit",
+        "values": [
+          "Tanah",
+          "Dalam pemeriksaan",
+          "8.200 m²"
+        ]
+      },
+      {
+        "id": "3",
+        "title": "AST-003 · Area Contoh Pesisir",
+        "values": [
+          "Tanah",
+          "Terverifikasi",
+          "15.000 m²"
+        ]
+      },
+      {
+        "id": "4",
+        "title": "AST-004 · Area Contoh Kebun",
+        "values": [
+          "Tanah",
+          "Pendataan",
+          "6.750 m²"
+        ]
+      }
+    ]
+  },
+  "schema": {
+    "title": "AST-001 · Bidang Contoh Tanjung",
+    "can_save": true,
+    "can_delete": false,
+    "fields": [
+      {
+        "name": "code",
+        "label": "Kode aset",
+        "type": "text",
+        "value": "AST-001",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "name",
+        "label": "Nama aset",
+        "type": "text",
+        "value": "Bidang Contoh Tanjung",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "category",
+        "label": "Kategori",
+        "type": "choice",
+        "value": "1",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [
+          {
+            "value": "1",
+            "label": "Tanah"
+          }
+        ],
+        "help": ""
+      },
+      {
+        "name": "area_m2",
+        "label": "Luas (m²)",
+        "type": "number",
+        "value": "12500",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "description",
+        "label": "Keterangan",
+        "type": "multiline",
+        "value": "Data contoh untuk memperlihatkan pengelolaan aset lahan.",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "geometry",
+        "label": "Batas bidang",
+        "type": "geometry",
+        "value": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                104.149,
+                0.869
+              ],
+              [
+                104.151,
+                0.869
+              ],
+              [
+                104.151,
+                0.871
+              ],
+              [
+                104.149,
+                0.871
+              ],
+              [
+                104.149,
+                0.869
+              ]
+            ]
+          ]
+        },
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": "",
+        "geometry_type": "Polygon"
+      }
+    ],
+    "readonly": [],
+    "inlines": [],
+    "errors": [],
+    "workflows": [],
+    "actions": [],
+    "downloads": []
+  },
+  "report": {
+    "title": "Laporan kegiatan",
+    "method": "POST",
+    "path": "/komando/api/kegiatan/",
+    "fields": [
+      {
+        "name": "jenis",
+        "label": "Jenis kegiatan",
+        "type": "choice",
+        "value": "patroli",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [
+          {
+            "value": "patroli",
+            "label": "Patroli"
+          },
+          {
+            "value": "komsos",
+            "label": "Komunikasi sosial"
+          }
+        ],
+        "help": ""
+      },
+      {
+        "name": "judul",
+        "label": "Judul kegiatan",
+        "type": "text",
+        "value": "Patroli batas bidang contoh",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "narasi",
+        "label": "Catatan lapangan",
+        "type": "multiline",
+        "value": "Pemeriksaan batas selesai. Patok terlihat jelas dan jalur dapat dilalui.",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": ""
+      },
+      {
+        "name": "korwil",
+        "label": "Wilayah",
+        "type": "choice",
+        "value": "1",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [
+          {
+            "value": "1",
+            "label": "Wilayah contoh Rempang"
+          }
+        ],
+        "help": ""
+      },
+      {
+        "name": "_location",
+        "label": "Lokasi kegiatan",
+        "type": "geometry",
+        "value": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                104.149,
+                0.869
+              ],
+              [
+                104.151,
+                0.869
+              ],
+              [
+                104.151,
+                0.871
+              ],
+              [
+                104.149,
+                0.871
+              ],
+              [
+                104.149,
+                0.869
+              ]
+            ]
+          ]
+        },
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": "",
+        "geometry_type": "Polygon"
+      },
+      {
+        "name": "photos",
+        "label": "Foto kegiatan",
+        "type": "file",
+        "value": "",
+        "required": false,
+        "disabled": false,
+        "errors": [],
+        "choices": [],
+        "help": "",
+        "multiple_upload": true,
+        "maximum_files": 5
+      }
+    ]
+  },
+  "command": {
+    "perms": {
+      "chat": true
+    },
+    "korwils": [
+      {
+        "id": "1",
+        "name": "Wilayah contoh Rempang"
+      }
+    ],
+    "forms": [
+      {
+        "title": "Laporan kegiatan",
+        "method": "POST",
+        "path": "/komando/api/kegiatan/",
+        "fields": [
+          {
+            "name": "jenis",
+            "label": "Jenis kegiatan",
+            "type": "choice",
+            "value": "patroli",
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [
+              {
+                "value": "patroli",
+                "label": "Patroli"
+              },
+              {
+                "value": "komsos",
+                "label": "Komunikasi sosial"
+              }
+            ],
+            "help": ""
+          },
+          {
+            "name": "judul",
+            "label": "Judul kegiatan",
+            "type": "text",
+            "value": "Patroli batas bidang contoh",
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [],
+            "help": ""
+          },
+          {
+            "name": "narasi",
+            "label": "Catatan lapangan",
+            "type": "multiline",
+            "value": "Pemeriksaan batas selesai. Patok terlihat jelas dan jalur dapat dilalui.",
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [],
+            "help": ""
+          },
+          {
+            "name": "korwil",
+            "label": "Wilayah",
+            "type": "choice",
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [
+              {
+                "value": "1",
+                "label": "Wilayah contoh Rempang"
+              }
+            ],
+            "help": ""
+          },
+          {
+            "name": "_location",
+            "label": "Lokasi kegiatan",
+            "type": "geometry",
+            "value": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    104.149,
+                    0.869
+                  ],
+                  [
+                    104.151,
+                    0.869
+                  ],
+                  [
+                    104.151,
+                    0.871
+                  ],
+                  [
+                    104.149,
+                    0.871
+                  ],
+                  [
+                    104.149,
+                    0.869
+                  ]
+                ]
+              ]
+            },
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [],
+            "help": "",
+            "geometry_type": "Polygon"
+          },
+          {
+            "name": "photos",
+            "label": "Foto kegiatan",
+            "type": "file",
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "errors": [],
+            "choices": [],
+            "help": "",
+            "multiple_upload": true,
+            "maximum_files": 5
+          }
+        ]
+      },
+      {
+        "title": "Absen masuk / pulang",
+        "fields": [],
+        "path": "/komando/api/absen/",
+        "method": "POST"
+      },
+      {
+        "title": "Kirim laporan harian",
+        "fields": [],
+        "path": "/komando/api/laporan-harian/",
+        "method": "POST"
+      }
+    ],
+    "reads": [
+      {
+        "key": "tasks",
+        "label": "Tugas lapangan",
+        "path": "/komando/api/tugas/"
+      },
+      {
+        "key": "performance",
+        "label": "Kinerja",
+        "path": "/komando/api/kinerja/"
+      },
+      {
+        "key": "approvals",
+        "label": "Antrean persetujuan",
+        "path": "/komando/api/persetujuan/"
+      }
+    ],
+    "maps": [
+      {
+        "label": "Bidang & wilayah",
+        "path": "/komando/api/lapisan/bidang/"
+      }
+    ],
+    "urls": {}
+  },
+  "geometry": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                104.149,
+                0.869
+              ],
+              [
+                104.151,
+                0.869
+              ],
+              [
+                104.151,
+                0.871
+              ],
+              [
+                104.149,
+                0.871
+              ],
+              [
+                104.149,
+                0.869
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "title": "Bidang contoh A",
+          "color": "#168349"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                104.1512,
+                0.8692
+              ],
+              [
+                104.1523,
+                0.8692
+              ],
+              [
+                104.1523,
+                0.8707
+              ],
+              [
+                104.1512,
+                0.8707
+              ],
+              [
+                104.1512,
+                0.8692
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "title": "Bidang contoh B",
+          "color": "#1468c2"
+        }
+      }
+    ]
+  },
+  "chart": {
+    "trend": [
+      {
+        "date": "2026-09-21",
+        "pro_pct": 42,
+        "neutral_pct": 34,
+        "contra_pct": 24
+      },
+      {
+        "date": "2026-09-28",
+        "pro_pct": 46,
+        "neutral_pct": 32,
+        "contra_pct": 22
+      },
+      {
+        "date": "2026-10-05",
+        "pro_pct": 49,
+        "neutral_pct": 31,
+        "contra_pct": 20
+      },
+      {
+        "date": "2026-10-12",
+        "pro_pct": 52,
+        "neutral_pct": 30,
+        "contra_pct": 18
+      },
+      {
+        "date": "2026-10-19",
+        "pro_pct": 57,
+        "neutral_pct": 27,
+        "contra_pct": 16
+      },
+      {
+        "date": "2026-10-26",
+        "pro_pct": 60,
+        "neutral_pct": 25,
+        "contra_pct": 15
+      },
+      {
+        "date": "2026-11-02",
+        "pro_pct": 64,
+        "neutral_pct": 23,
+        "contra_pct": 13
+      },
+      {
+        "date": "2026-11-09",
+        "pro_pct": 68,
+        "neutral_pct": 21,
+        "contra_pct": 11
+      }
+    ]
+  },
+  "portal_resource": {
+    "key": "portal.applications",
+    "label": "Permohonan saya",
+    "module": "Portal pemohon",
+    "can_add": true
+  },
+  "portal": {
+    "count": 3,
+    "page": 1,
+    "has_next": false,
+    "can_add": true,
+    "results": [
+      {
+        "id": "101",
+        "title": "Permohonan Contoh · Usaha pertanian",
+        "values": [
+          "Dalam verifikasi",
+          "Diajukan 9 November 2026"
+        ]
+      },
+      {
+        "id": "102",
+        "title": "Permohonan Contoh · Gudang hasil panen",
+        "values": [
+          "Perlu kelengkapan",
+          "Lengkapi dokumen pendukung"
+        ]
+      },
+      {
+        "id": "103",
+        "title": "Permohonan Contoh · Kebun bibit",
+        "values": [
+          "Draf",
+          "Isian dapat dilanjutkan"
+        ]
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "01-beranda",
+      "title": "Ruang kerja sesuai peran"
+    },
+    {
+      "id": "02-aset-lahan",
+      "title": "Daftar aset lahan"
+    },
+    {
+      "id": "03-detail-aset",
+      "title": "Data dan batas bidang"
+    },
+    {
+      "id": "04-pusat-komando",
+      "title": "Pekerjaan lapangan"
+    },
+    {
+      "id": "05-laporan-kegiatan",
+      "title": "Pelaporan kegiatan"
+    },
+    {
+      "id": "06-peta-bidang",
+      "title": "Peta dan batas lahan"
+    },
+    {
+      "id": "07-grafik-wilayah",
+      "title": "Tren dukungan wilayah"
+    },
+    {
+      "id": "08-portal-pemohon",
+      "title": "Permohonan dan status layanan"
+    }
+  ]
+}

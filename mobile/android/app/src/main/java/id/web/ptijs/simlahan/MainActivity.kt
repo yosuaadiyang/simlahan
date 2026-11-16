@@ -51,12 +51,12 @@ private val Paper = Color(0xFFF6F8F4)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
-        setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = Forest, secondary = Color(0xFF547A43), tertiary = Color(0xFFB6C86A), background = Paper, surface = Color.White)) {
-                NativeApp(viewModel())
-            }
-        }
+        setContent { SimLahanTheme { NativeApp(viewModel()) } }
     }
+}
+
+@Composable fun SimLahanTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Forest, secondary = Color(0xFF547A43), tertiary = Color(0xFFB6C86A), background = Paper, surface = Color.White),content=content)
 }
 
 @Composable fun NativeApp(model: AppModel) {

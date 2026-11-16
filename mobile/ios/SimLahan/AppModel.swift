@@ -13,11 +13,11 @@ import SwiftUI
     @Published var notice = ""
     @Published var otpToken = ""
     @Published var outboxCount = 0
-    init() {
+    init(configuration: URLSessionConfiguration = .ephemeral) {
         let storage = SecureStore()
         store = storage
         let server = UserDefaults.standard.string(forKey: "server") ?? "https://rempang.ptijs.web.id"
-        self.server = server; api = NativeAPI(store: storage, server: server)
+        self.server = server; api = NativeAPI(store: storage, server: server, configuration: configuration)
         authenticated = storage.get("refresh") != nil
         if let cached = storage.get("catalog") { catalog = .parse(cached); resources = catalog["resources"].items.map(Resource.init) }
     }

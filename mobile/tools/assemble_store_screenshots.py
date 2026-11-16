@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Assemble verified capture artifacts into a browsable, downloadable submission candidate."""
+import argparse
+import csv
+import hashlib
+import html
+import json
+import shutil
+import zipfile
+from pathlib import Path
+
+parser=argparse.ArgumentParser()
+parser.add_argument("--input",type=Path,required=True)
+parser.add_argument("--output",type=Path,required=True)
+parser.add_argument("--run-url",required=True)
+args=parser.parse_args()
+devices=["android-phone","android-tablet-7","android-tablet-10","ios-iphone-69","ios-ipad-13"]
+args.output.mkdir(parents=True,exist_ok=True)
+manifests=[]
+for device in devices:
+    source=args.input/("store-screenshots-"+device)
+    manifest=json.loads((source/"manifest.json").read_text())
+    if len(manifest["images"])!=8: raise SystemExit(f"Expected 8 captures for {device}")
+    destination=args.output/device
+    if destination.exists(): shutil.rmtree(destination)
+    shutil.copytree(source,destination)
+    for row in manifest["images"]:
+        if hashlib.sha256((destination/row["file"]).read_bytes()).hexdigest()!=row["sha256"]:
+            raise SystemExit(f"Corrupt screenshot: {device}/{row['file']}")
+    manifests.append(manifest)
+if len({m["source_commit"] for m in manifests})!=1: raise SystemExit("Capture source commits differ")
+summary=dict(run_url=args.run_url,source_commit=manifests[0]["source_commit"],devices=manifests,
+    review="Technical capture checks passed. Store approval and final product readiness require separate review.")
+(args.output/"manifest.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+with (args.output/"captions-id.csv").open("w",newline="") as stream:
+    writer=csv.writer(stream); writer.writerow(["device","file","caption","width","height"])
+    for m in manifests:
+        for row in m["images"]: writer.writerow([m["device"],row["file"],row["title"],row["width"],row["height"]])
+markdown=["# Screenshot native SimLahan — kandidat unggahan store","",f"Sumber capture: {args.run_url}","",
+    "40 screenshot asli dari UI native dengan data contoh: 8 per jenis perangkat. Tidak ada mockup UI atau gambar fitur yang dibuat dengan AI.","",
+    "Pemeriksaan otomatis mencakup dimensi, PNG RGB tanpa alpha, berkas tidak kosong, jumlah gambar, kesamaan commit, dan checksum. Pengubahan encoding mempertahankan seluruh piksel RGB asli.","",
+    "Pilih folder perangkat yang sesuai di App Store Connect / Play Console. Kebijakan dan kelulusan store harus diperiksa saat pengajuan; paket screenshot tidak menyelesaikan deployment, signing, UAT, atau metadata listing.",""]
+cards=[]
+for manifest in manifests:
+    device=manifest["device"]; markdown += ["## "+device,""]
+    cards.append("<h2>"+html.escape(device)+"</h2><div class='grid'>")
+    for row in manifest["images"]:
+        link=device+"/"+row["file"]
+        markdown += ["### "+row["title"],"",f"![{row['title']}]({link})",""]
+        cards.append(f"<figure><a href='{html.escape(link)}'><img loading='lazy' src='{html.escape(link)}' alt='{html.escape(row['title'])}'></a><figcaption>{html.escape(row['title'])}<br>{row['width']} × {row['height']}</figcaption></figure>")
+    cards.append("</div>")
+(args.output/"README.md").write_text("\n".join(markdown))
+(args.output/"index.html").write_text("<!doctype html><html lang='id'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Screenshot SimLahan</title><style>body{font:16px system-ui;margin:2rem;background:#f6f8f4;color:#153c31}.grid{display:flex;flex-wrap:wrap;gap:1rem}figure{margin:0;width:280px}img{width:100%;height:auto;border:1px solid #d7dfd9}figcaption{padding:.6rem 0}a{color:inherit}</style><h1>Screenshot native SimLahan</h1><p>Data contoh · ukuran native · kandidat unggahan store</p>"+"".join(cards)+"</html>")
+package=args.output.parent/"simlahan-store-screenshots.zip"
+with zipfile.ZipFile(package,"w",zipfile.ZIP_DEFLATED) as archive:
+    for file in sorted(args.output.rglob("*")):
+        if file.is_file(): archive.write(file,str(file.relative_to(args.output)))
+print(f"Assembled 40 verified screenshots: {args.output}; ZIP: {package}")
