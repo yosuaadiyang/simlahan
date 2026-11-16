@@ -785,3 +785,97 @@ def test_shared_mobile_satellite_bounds_match_the_backend_parser():
     actual = parse_bbox(fixture["api_bbox"])
     assert actual.extent == selected.extent
     assert fixture["api_bbox_order"] == ["south", "west", "north", "east"]
+
+
+def test_native_geometry_forms_preserve_wgs84_and_reject_outside_holes():
+    import json
+    from pathlib import Path
+
+    from django import forms
+    from django.contrib.gis.forms import PolygonField
+    from django.contrib.gis.geos import GEOSGeometry
+
+    from users.mobile_api import schema_fields
+    from users.mobile_geometry import prepare_form
+
+    class TeamBoundaryField(PolygonField):
+        pass
+
+    class BoundaryForm(forms.Form):
+        boundary = TeamBoundaryField(srid=4326)
+
+    fixture = json.loads(
+        (
+            Path(__file__).resolve().parents[4] / "mobile/contracts/satellite-bbox.json"
+        ).read_text()
+    )
+    selected = GEOSGeometry(json.dumps(fixture["geometry"]), srid=4326)
+    native = prepare_form(BoundaryForm({"boundary": selected.geojson}))
+    assert native.is_valid(), native.errors
+    assert schema_fields(native)[0]["type"] == "geometry"
+    assert native.cleaned_data["boundary"].extent == selected.extent
+    assert BoundaryForm().fields["boundary"].widget.map_srid == 3857
+    invalid = fixture["geometry"]
+    invalid["coordinates"].append(
+        [[104.16, 0.88], [104.161, 0.88], [104.161, 0.881], [104.16, 0.88]]
+    )
+    rejected = prepare_form(BoundaryForm({"boundary": json.dumps(invalid)}))
+    assert not rejected.is_valid()
+    assert "boundary" in rejected.errors
+
+
+def test_native_geometry_forms_support_projected_storage_and_display():
+    import json
+    from pathlib import Path
+
+    from django import forms
+    from django.contrib.gis.forms import PolygonField
+    from django.contrib.gis.geos import GEOSGeometry
+
+    from users.mobile_api import clean
+    from users.mobile_geometry import prepare_form
+
+    class ProjectedForm(forms.Form):
+        boundary = PolygonField(srid=3857)
+
+    fixture = json.loads(
+        (
+            Path(__file__).resolve().parents[4] / "mobile/contracts/satellite-bbox.json"
+        ).read_text()
+    )
+    selected = GEOSGeometry(json.dumps(fixture["geometry"]), srid=4326)
+    native = prepare_form(ProjectedForm({"boundary": selected.geojson}))
+    assert native.is_valid(), native.errors
+    stored = native.cleaned_data["boundary"]
+    assert stored.srid == 3857
+    returned = GEOSGeometry(json.dumps(clean(stored)), srid=4326)
+    assert returned.equals_exact(selected, tolerance=1e-8)
+    assert stored.srid == 3857
+
+
+def test_native_editable_html_and_json_fields_preserve_their_contents():
+    import json
+
+    from django import forms
+
+    from users.mobile_api import schema_fields
+
+    class ContentForm(forms.Form):
+        content = forms.CharField(widget=forms.Textarea)
+        settings = forms.JSONField()
+
+    original = {
+        "content": "<p>Contoh <strong>tebal</strong> &amp; teks</p>",
+        "settings": {
+            "enabled": False,
+            "template": "<b>Nama</b>",
+            "code": "9007199254740993",
+        },
+    }
+    schema = schema_fields(ContentForm(initial=original))
+    data = {f["name"]: f["value"] for f in schema}
+    if isinstance(data["settings"], dict):
+        data["settings"] = json.dumps(data["settings"])
+    saved = ContentForm(data)
+    assert saved.is_valid(), saved.errors
+    assert saved.cleaned_data == original

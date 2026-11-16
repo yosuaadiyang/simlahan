@@ -12,6 +12,7 @@ from alokasi import investment_services as inv
 from alokasi import services
 from alokasi.investment_forms import InvestmentRequestForm
 from alokasi.models import Application, InvestmentRequest, Invoice, LandPlot
+from users.mobile_geometry import prepare_form
 
 RESOURCES = [
     ("profile", "Profil pemohon", False),
@@ -117,7 +118,7 @@ def get_form(request, key, pk=None, data=None, files=None):
         )
     else:
         raise Http404
-    return form, obj, writable
+    return prepare_form(form), obj, writable
 
 
 def record(request, key, pk=None, post=False):

@@ -14,6 +14,7 @@ from django.contrib import admin
 from django.contrib.admin.utils import lookup_field
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from django.contrib.auth.signals import user_logged_in
+from django.contrib.gis.forms import GeometryField as GISGeometryField
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.forms.formsets import all_valid
@@ -37,6 +38,7 @@ from rest_framework_simplejwt.utils import get_md5_hash_password
 
 from users import otp
 from users.auth_views import UsernameRateThrottle
+from users.mobile_geometry import geometry_json, prepare_form, prepare_formsets
 from users.models import LoginOTP
 from utils import ratelimit
 
@@ -394,7 +396,7 @@ def model_admin(request, key, pk=None, operation="view"):
     return ma, obj, raw
 
 
-def clean(value):
+def clean(value, *, display=True):
     if value is None:
         return ""
     if isinstance(value, (date, datetime)):
@@ -404,10 +406,12 @@ def clean(value):
     if isinstance(value, (int, float)):
         return value
     if isinstance(value, (list, tuple)):
-        return [clean(item) for item in value]
+        return [clean(item, display=display) for item in value]
+    if isinstance(value, dict):
+        return {str(key): clean(item, display=display) for key, item in value.items()}
     if hasattr(value, "geojson"):
-        return json.loads(value.geojson)
-    return strip_tags(str(value))
+        return geometry_json(value)
+    return strip_tags(str(value)) if display else str(value)
 
 
 def private_field(name):
@@ -523,14 +527,14 @@ def field_schema(bound):
     value = "" if kind in {"password", "file"} else bound.value()
     if widget.is_hidden:
         kind = "signature" if bound.name == "signature" else "hidden"
-    if "gis" in field.__class__.__module__:
+    if isinstance(field, GISGeometryField):
         kind = "geometry"
     output = {
         "name": bound.html_name,
         "label": str(bound.label or bound.name),
         "type": kind,
         "required": field.required,
-        "value": clean(value),
+        "value": clean(value, display=False),
         "geometry_type": getattr(field, "geom_type", ""),
         "accept": widget.attrs.get("accept", ""),
         "help": strip_tags(str(field.help_text)),
@@ -560,12 +564,14 @@ def form_bundle(ma, raw, obj, data=None, files=None):
         instance=obj,
         initial=ma.get_changeform_initial_data(raw) if obj is None else None,
     )
+    prepare_form(form)
     form._native_user = raw.user
     for name in list(form.fields):
         if private_field(name):
             form.fields.pop(name)
     # Use Django's own inline construction and validation rules.
     formsets, inlines = ma._create_formsets(raw, form.instance, change=obj is not None)
+    prepare_formsets(formsets)
     if ma.model._meta.app_label == "pengadaan":
         from users.mobile_pengadaan import protect
 
@@ -587,6 +593,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
             fields.extend(row)
             rows.append([f["name"] for f in row])
         empty = fs.empty_form
+        prepare_form(empty)
         empty._native_user = raw.user
         if ma.model._meta.app_label == "pengadaan":
             protect(empty, raw._native_request)

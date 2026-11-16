@@ -102,7 +102,6 @@ struct CommandResultView: View {
         .sheet(item: $geometry) { item in NativeMapView(initial: item.value, geometryType: item.value["type"].text, readOnly: true, save: { _ in geometry = nil }) }
     }
 }
-private struct SharedGeometry: Identifiable { let id = UUID(); let value: JSONValue }
 
 struct CommandChatView: View {
     @EnvironmentObject private var model: AppModel

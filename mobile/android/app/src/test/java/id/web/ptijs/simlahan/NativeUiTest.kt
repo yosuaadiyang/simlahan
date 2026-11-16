@@ -56,4 +56,15 @@ class NativeUiTest {
         compose.onNodeWithText("Simpan").assertDoesNotExist()
         compose.onNodeWithText("Hapus data").assertDoesNotExist()
     }
+
+    @Test fun viewOnlyGeometryOffersAMapInsteadOfRawCoordinates() {
+        val model = model()
+        val geometry = JSONObject("""{"type":"Point","coordinates":[104.15,0.87]}""")
+        val row = JSONObject().put("label", "Lokasi bidang").put("value", geometry)
+        model.schema = JSONObject().put("title", "Bidang uji").put("can_save", false).put("readonly", JSONArray().put(row))
+        compose.setContent { MaterialTheme { FormScreen(model) } }
+        compose.onNodeWithText("Lihat di peta").assertIsDisplayed()
+        compose.onNodeWithText("Simpan").assertDoesNotExist()
+        compose.onNodeWithText(geometry.toString()).assertDoesNotExist()
+    }
 }

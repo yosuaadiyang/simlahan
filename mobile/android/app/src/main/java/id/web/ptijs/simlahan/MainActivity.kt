@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { OutlinedTextField(query, { query = it }, enabled = !model.busy, label = { Text("Cari data") }, modifier = Modifier.fillMaxWidth(), leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true) }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("${model.records.optInt("count")} data", style = MaterialTheme.typography.labelLarge); TextButton(onClick = { model.search(query, model.page) }, enabled = !model.busy) { Text("Segarkan") } } }
-        items(model.records.items("results"), key = { it.getString("id") }) { record -> ElevatedCard(onClick = { model.edit(record.getString("id")) }, modifier = Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) { Text(record.text("title"), fontWeight = FontWeight.SemiBold); val values = record.optJSONArray("values"); Text(values?.let { array -> (0 until array.length()).map { i -> array.opt(i).toString() }.filter { it.isNotBlank() }.joinToString(" · ") }.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) } } }
+        items(model.records.items("results"), key = { it.getString("id") }) { record -> ElevatedCard(onClick = { model.edit(record.getString("id")) }, modifier = Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) { Text(record.text("title"), fontWeight = FontWeight.SemiBold); val values = record.optJSONArray("values"); Text(values?.let { array -> (0 until array.length()).map { i -> array.opt(i).let { value -> if (value is JSONObject && NativeGeo.isGeometry(value)) "Lokasi/batas bidang" else value.toString() } }.filter { it.isNotBlank() }.joinToString(" · ") }.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) } } }
         if (model.records.items("results").isEmpty() && !model.busy) item { Text("Data belum tersedia. Gunakan pencarian lain atau tambahkan data jika Anda memiliki izin.") }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { model.search(query, model.page - 1) }, enabled = model.page > 1 && !model.busy) { Text("Sebelumnya") }; Text("Hal. ${model.page}"); TextButton(onClick = { model.search(query, model.page + 1) }, enabled = model.records.optBoolean("has_next") && !model.busy) { Text("Berikutnya") } } }
         item { Spacer(Modifier.height(70.dp)) }
@@ -200,10 +200,16 @@ class MainActivity : ComponentActivity() {
 
 @Composable fun FormScreen(model: AppModel) {
     var deleteDialog by remember { mutableStateOf(false) }
+    var readonlyGeometry by remember { mutableStateOf<JSONObject?>(null) }
     val writable = model.schema.optBoolean("can_save")
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(model.schema.text("title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-        items(model.schema.items("readonly")) { row -> Column { Text(row.text("label"), style = MaterialTheme.typography.labelMedium, color = Forest); Text(row.text("value")) } }
+        items(model.schema.items("readonly")) { row -> Column {
+            Text(row.text("label"), style = MaterialTheme.typography.labelMedium, color = Forest)
+            val geometry = row.optJSONObject("value")
+            if (NativeGeo.isGeometry(geometry)) OutlinedButton(onClick = { readonlyGeometry = geometry }) { Text("Lihat di peta") }
+            else Text(row.text("value"))
+        } }
         items(model.fields.filter { it.text("type") != "hidden" }, key = { it.getString("name") }) { field -> NativeField(field, model, writable && !field.optBoolean("disabled")) }
         items(model.inlines) { section -> if (writable && section.optBoolean("can_add")) OutlinedButton(onClick = { model.addInline(section) }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Add, null); Text("Tambah ${section.text("label")}") } }
         items(model.schema.items("actions")) { action -> OutlinedButton(onClick = { model.openAction(action.getString("name")) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text(action.text("label")) } }
@@ -217,6 +223,7 @@ class MainActivity : ComponentActivity() {
         if (model.schema.optBoolean("can_delete")) item { TextButton(onClick = { deleteDialog = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus data") } }
         item { Spacer(Modifier.height(24.dp)) }
     }
+    readonlyGeometry?.let { geometry -> NativeMapDialog(geometry.toString(), geometry.text("type"), { readonlyGeometry = null }, { readonlyGeometry = null }, readOnly = true) }
     if (deleteDialog) AlertDialog(onDismissRequest = { deleteDialog = false }, title = { Text("Hapus data ini?") }, text = { Text("Data terkait akan diperiksa oleh server. Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.") }, confirmButton = { TextButton(onClick = { deleteDialog = false; model.delete() }, enabled = !model.busy) { Text("Hapus") } }, dismissButton = { TextButton(onClick = { deleteDialog = false }) { Text("Batal") } })
 }
 
@@ -277,7 +284,7 @@ class MainActivity : ComponentActivity() {
             "geometry" -> {
                 OutlinedButton(onClick = { mapOpen = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Place, null); Text("$label — ${if(enabled) "pilih di peta" else "lihat peta"}") }
                 if (value.isNotBlank()) Text("Lokasi/batas bidang sudah diisi.", style = MaterialTheme.typography.labelMedium)
-                if (mapOpen) NativeMapDialog(value, field.text("geometry_type", "POINT"), { if(enabled) model.values[name] = it; mapOpen = false }, { mapOpen = false },readOnly=!enabled)
+                if (mapOpen) NativeMapDialog(value, field.text("geometry_type", "POINT"), { if(enabled) model.values[name] = it; mapOpen = false }, { mapOpen = false },readOnly=!enabled, canClear = !field.optBoolean("required"))
             }
             else -> {
                 if (type == "date" || type == "datetime") {

@@ -19,7 +19,7 @@ Dokumen ini membedakan **kode yang tersedia**, **pemeriksaan otomatis yang telah
 | Chat/SOS/Live | Chat native, kanal, polling saat aktif; SOS dengan ID tetap; GPS foreground | API chat diuji; koneksi putus, sensor/perangkat, penanganan SOS dan penghentian Live perlu UAT |
 | Offline | Draf terenkripsi, antrean laporan yang aman untuk retry, lampiran lokal, kirim per item, hapus dengan konfirmasi | Kontrak ID/payload diuji; putus jaringan setelah commit dan reboot perangkat perlu UAT |
 | Panorama 360° | Galeri sesuai izin, pintasan peta/lampiran private; renderer OpenGL ES Android dan Metal iOS, geser/cubit/zoom/reset, berkas asli, decode tekstur terbatas | Penambahan ini sedang diuji di CI; rendering/interaksi GPU pada perangkat fisik tetap perlu UAT |
-| Peta | osmdroid/MapKit; titik, garis, polygon, bentuk majemuk, mempertahankan lubang/bagian, baca GeoJSON | Build Android dan SwiftUI tersedia melalui CI; interaksi peta dan validitas geometri edit perlu perangkat/simulator |
+| Peta | osmdroid/MapKit; titik, garis, polygon, bentuk majemuk, tambah/edit/hapus lubang, ukur jarak/luas, warna tematik, GPS, baca GeoJSON dan peta pada data baca saja | Source pengukuran/lubang/warna tematik sedang diuji; WGS84 dan topologi divalidasi adapter. Interaksi peta pada data nyata perlu UAT perangkat |
 | OCR/analisis dokumen/foto/asisten | Form native dan hasil JSON API server; layanan AI/OCR asli yang melakukan pemrosesan | Ketersediaan API key, provider, quota, dan hasil produksi belum diuji |
 | Impor bidang/uji PLTS | Pratinjau native, pilihan baris eksplisit, berkas dipertahankan untuk tahap terapkan | Alur API impor bidang diuji; UI, data penguasaan dan variasi berkas perlu UAT |
 | Analisis satelit | Pilihan wilayah melalui peta native diubah menjadi bbox; API asli memeriksa luas dan kuota | Kontrak bbox kedua platform diuji; provider/hasil citra produksi belum |
@@ -29,9 +29,9 @@ Adapter workflow mengubah HTML **di server** menjadi metadata form, tabel, parag
 
 ## Pekerjaan yang masih diperlukan untuk kesetaraan penuh
 
-- Uji dan lengkapi alur web yang bergantung pada JavaScript khusus: pembanding citra, grafik interaktif, pengukuran/lapisan peta lanjutan. Beberapa data/model/unduhan dapat diakses melalui resource native, tetapi pengalaman khusus tersebut belum setara penuh.
+- Uji dan lengkapi alur web yang bergantung pada JavaScript khusus: pembanding citra, grafik interaktif, pemilihan/lapisan peta lanjutan. Beberapa data/model/unduhan dapat diakses melalui resource native, tetapi pengalaman khusus tersebut belum setara penuh.
 - Peta offline lengkap, push notification APNs/FCM, serta pelacakan GPS di background belum diimplementasikan. Live yang tersedia sengaja berjalan saat layar aktif; jangan menganggapnya pelacakan background.
-- Penyuntingan lubang polygon baru belum tersedia; lubang yang sudah ada dipertahankan. Periksa geometri hasil edit dengan data representatif.
+- Penyuntingan lubang dan pengukuran native tersedia pada source terbaru. Verifikasi interaksi peta, akurasi yang diperlukan instansi, dan data representatif dalam UAT perangkat.
 - Audit seluruh custom action/API pengadaan, pembayaran, invoice, dokumen, dan proses lain terhadap skenario operasional instansi. Katalog/form generik tidak membuktikan seluruh custom action sudah memiliki pintasan native khusus.
 - Build/test SwiftUI dan UI Android sudah lulus pada kandidat dasar. Penambahan fitur berikutnya harus lulus CI juga; UAT seluruh alur, sensor, peta dan GPU pada perangkat kedua platform masih diperlukan.
 

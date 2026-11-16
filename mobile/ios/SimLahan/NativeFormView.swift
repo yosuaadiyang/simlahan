@@ -13,6 +13,7 @@ struct NativeFormView: View {
     @State private var deleteConfirmation = false
     @State private var action: String?
     @State private var downloaded: SharedDocument?
+    @State private var readonlyGeometry: SharedGeometry?
     private var path: String { "resources/\(route.resource.key)/\(route.id ?? "new")/" + (action.map { "actions/\($0)/" } ?? "") }
     private func load() async {
         await model.perform {
@@ -67,7 +68,10 @@ struct NativeFormView: View {
             if schema != .null {
                 Section {
                     ForEach(Array(schema["readonly"].items.enumerated()), id: \.offset) { _, row in
-                        LabeledContent(row["label"].text) { Text(row["value"].text).textSelection(.enabled) }
+                        LabeledContent(row["label"].text) {
+                            if NativeGeo.isGeometry(row["value"]) { Button("Lihat di peta") { readonlyGeometry = SharedGeometry(value: row["value"]) } }
+                            else { Text(row["value"].text).textSelection(.enabled) }
+                        }
                     }
                     ForEach(fields.filter { $0.kind != "hidden" }) { field in
                         if field.kind == "file" && field.raw["multiple_upload"].flag {
@@ -111,6 +115,7 @@ struct NativeFormView: View {
         .navigationTitle(schema["title"].text).navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .sheet(item: $downloaded, onDismiss: { dismiss() }) { document in FileShare(url: document.url) }
+        .sheet(item: $readonlyGeometry) { geometry in NativeMapView(initial: geometry.value, geometryType: geometry.value["type"].text, readOnly: true) { _ in readonlyGeometry = nil } }
         .confirmationDialog("Hapus data ini? Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.", isPresented: $deleteConfirmation, titleVisibility: .visible) {
             Button("Hapus", role: .destructive) { Task { await model.perform { _ = try await model.api.call(path, method: "DELETE"); model.store.remove("draft:" + path); dismiss() } } }
         }
@@ -187,7 +192,7 @@ struct NativeFormField: View {
         .onAppear { choices = field.raw["choices"].items }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in if case .success(let url) = result { imported(url) } else if case .failure(let error) = result { model.error = error.localizedDescription } }
         .sheet(isPresented: $camera) { CameraCapture { url in file = url; camera = false } }
-        .sheet(isPresented: $map) { NativeMapView(initial: value, geometryType: field.raw["geometry_type"].text, readOnly: readOnly) { value = $0; map = false } }
+        .sheet(isPresented: $map) { NativeMapView(initial: value, geometryType: field.raw["geometry_type"].text, readOnly: readOnly, canClear: !field.raw["required"].flag) { value = $0; map = false } }
         .sheet(isPresented: $choosing) {
             NavigationStack {
                 List {

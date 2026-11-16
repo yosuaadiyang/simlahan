@@ -45,9 +45,10 @@
 1. Tekan **pilih di peta** pada kolom lokasi/batas bidang.
 2. Untuk titik, ketuk lokasi atau **GPS saya**. Jika izin ditolak, pilih titik manual atau ubah izin di pengaturan perangkat.
 3. Untuk garis/polygon, ketuk titik berurutan; gunakan **Urungkan titik** bila salah. Periksa bidang sebelum **Gunakan**.
-4. Untuk MultiPolygon/MultiLineString, pilih bagian yang diedit. Bagian lain dan lubang polygon yang sudah ada dipertahankan. Pengeditan lubang baru belum disediakan.
-5. Peta baca saja tidak mengubah data. Ketersediaan tile peta membutuhkan jaringan; ini bukan peta offline lengkap.
-6. **Bagikan posisi Live** mengirim lokasi selama layar komando aktif. Matikan toggle untuk berhenti. Aplikasi juga menghentikan pembaruan ketika layar ditinggalkan/aplikasi masuk background; posisi terakhir di server mengikuti masa kedaluwarsa sistem jika permintaan berhenti tidak sampai.
+4. Untuk beberapa bidang/jalur, pilih bagian yang diedit. Pada bidang, pilih **Tepi luar** atau **Lubang**; gunakan **Tambah lubang** untuk menggambar area yang dikecualikan di dalam batas, dan **Hapus lubang** untuk melepasnya. Bagian lainnya tetap disimpan. Lengkapi semua batas sebelum menekan **Gunakan**.
+5. Peta baca saja menyediakan **Ukur jarak**: ketuk titik berurutan, lalu baca perkiraan jaraknya; **Urungkan/Ukur ulang** mengoreksi pengukuran. **GPS saya** membawa peta ke lokasi perangkat. **Kosongkan** tersedia untuk kolom lokasi yang tidak wajib. Ketersediaan tile membutuhkan jaringan; ini bukan peta offline lengkap.
+6. Luas/jarak di peta adalah perkiraan. Batas yang bersilangan atau lubang di luar bidang ditolak saat disimpan; perbaiki bagian yang ditandai.
+7. **Bagikan posisi Live** mengirim lokasi selama layar komando aktif. Matikan toggle untuk berhenti. Aplikasi juga menghentikan pembaruan ketika layar ditinggalkan/aplikasi masuk background; posisi terakhir di server mengikuti masa kedaluwarsa sistem jika permintaan berhenti tidak sampai.
 
 ## Saat jaringan putus
 

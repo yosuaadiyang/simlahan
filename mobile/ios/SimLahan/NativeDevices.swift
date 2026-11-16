@@ -4,6 +4,7 @@ import MapKit
 import CoreLocation
 
 struct SharedDocument: Identifiable { let id = UUID(); let url: URL }
+struct SharedGeometry: Identifiable { let id = UUID(); let value: JSONValue }
 struct FileShare: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
@@ -73,11 +74,15 @@ struct NativeMapView: View {
     @StateObject private var location = NativeLocation()
     let initial: JSONValue, geometryType: String
     var readOnly = false
+    var canClear = false
     let save: (JSONValue) -> Void
     @State private var type = "Point"
     @State private var points: [CLLocationCoordinate2D] = []
     @State private var parts: [JSONValue] = []
     @State private var activePart = 0
+    @State private var activeRing = 0
+    @State private var measuring = false
+    @State private var measured: [CLLocationCoordinate2D] = []
     @State private var focus: CLLocationCoordinate2D?
     private var source: JSONValue { initial.dictionary.isEmpty ? JSONValue.parse(initial.text) : initial }
     private var area: Bool { type.contains("Polygon") }
@@ -88,18 +93,13 @@ struct NativeMapView: View {
         data.items.compactMap { pair in guard pair.items.count >= 2, let lng = Double(pair.items[0].text), let lat = Double(pair.items[1].text) else { return nil }; return CLLocationCoordinate2D(latitude: lat, longitude: lng) }
     }
     private var ring: JSONValue {
-        var values = points.map(coordinate)
-        if area && values.count >= 3 && values.first != values.last { values.append(values[0]) }
-        return .array(values)
+        NativeGeo.sequence(points.map { [$0.longitude, $0.latitude] }, close: area)
     }
     private func savedParts() -> [JSONValue] {
         var result = parts
         if result.isEmpty { result = [area ? .array([]) : ring] }
-        if area {
-            var rings = result[activePart].items
-            if rings.isEmpty { rings = [ring] } else { rings[0] = ring }
-            result[activePart] = .array(rings)
-        } else if line { result[activePart] = ring }
+        if area { return NativeGeo.replaceRing(result, part: activePart, ring: activeRing, coordinates: ring) }
+        else if line { result[activePart] = ring }
         return result
     }
     private var geometry: JSONValue {
@@ -112,7 +112,8 @@ struct NativeMapView: View {
     }
     private func loadPart() {
         let selected = parts.indices.contains(activePart) ? parts[activePart] : .array([])
-        points = parsePoints(area ? selected.items.first ?? .array([]) : selected)
+        let selectedRing = selected.items.indices.contains(activeRing) ? selected.items[activeRing] : .array([])
+        points = parsePoints(area ? selectedRing : selected)
         if area && points.count > 1 && coordinate(points[0]) == coordinate(points[points.count - 1]) { points.removeLast() }
     }
     private func load() {
@@ -126,28 +127,74 @@ struct NativeMapView: View {
         else { points = parsePoints(.array([coords])) }
     }
     private func add(_ point: CLLocationCoordinate2D) { guard !readOnly else { return }; if type == "Point" { points = [] }; points.append(point) }
+    private var measuredCoordinates: [[Double]] { measured.map { [$0.longitude, $0.latitude] } }
+    private var mapTap: ((CLLocationCoordinate2D) -> Void)? {
+        if readOnly && !measuring { return nil }
+        return { point in if readOnly { measured.append(point) } else { add(point) } }
+    }
+    private var validDraft: Bool {
+        guard points.count >= (area ? 3 : line ? 2 : 1) else { return false }
+        if area { return savedParts().allSatisfy { !$0.items.isEmpty && $0.items.allSatisfy { $0.items.count >= 4 } } }
+        if multiple { return savedParts().allSatisfy { $0.items.count >= 2 } }
+        return true
+    }
+    private func addHole() {
+        parts = savedParts()
+        var rings = parts[activePart].items; rings.append(.array([]))
+        parts[activePart] = .array(rings); activeRing = rings.count - 1; points = []
+    }
+    private func deleteHole() {
+        var rings = parts[activePart].items; rings.remove(at: activeRing)
+        parts[activePart] = .array(rings); activeRing = 0; loadPart()
+    }
+    private var ringControls: some View {
+        HStack {
+            Menu(activeRing == 0 ? "Tepi luar" : "Lubang \(activeRing)") {
+                ForEach(savedParts()[activePart].items.indices, id: \.self) { index in
+                    Button(index == 0 ? "Tepi luar" : "Lubang \(index)") { parts = savedParts(); activeRing = index; loadPart() }
+                }
+            }
+            Button("Tambah lubang") { addHole() }.disabled(points.count < 3)
+            if activeRing > 0 { Button("Hapus lubang", role: .destructive) { deleteHole() } }
+        }.font(.caption)
+    }
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
                 if !readOnly {
-                    Text(area || line ? "Ketuk peta untuk menambahkan titik berurutan. Lubang bidang yang sudah ada tetap disimpan." : "Ketuk peta atau gunakan GPS.").font(.callout).padding(.horizontal)
+                    Text(area && activeRing > 0 ? "Gambar area yang dikecualikan di dalam batas bidang." : area || line ? "Ketuk peta untuk menambahkan titik berurutan." : "Ketuk peta atau gunakan GPS.").font(.callout).padding(.horizontal)
                     if ["", "GEOMETRY"].contains(geometryType.uppercased()) {
-                        Picker("Bentuk", selection: Binding(get: { type }, set: { type = $0; points = []; parts = [.array([])]; activePart = 0 })) {
+                        Picker("Bentuk", selection: Binding(get: { type }, set: { type = $0; points = []; parts = [.array([])]; activePart = 0; activeRing = 0 })) {
                             ForEach(["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"], id: \.self) { Text($0).tag($0) }
                         }
                     }
                     if multiple {
                         HStack {
                             Menu("Bagian \(activePart + 1) dari \(parts.count)") {
-                                ForEach(parts.indices, id: \.self) { index in Button("Bagian \(index + 1)") { parts = savedParts(); activePart = index; loadPart() } }
+                                ForEach(parts.indices, id: \.self) { index in Button("Bagian \(index + 1)") { parts = savedParts(); activePart = index; activeRing = 0; loadPart() } }
                             }
-                            Button("Tambah bagian") { parts = savedParts(); parts.append(.array([])); activePart = parts.count - 1; points = [] }
-                            if parts.count > 1 { Button("Hapus bagian", role: .destructive) { parts.remove(at: activePart); activePart = 0; loadPart() } }
+                            Button("Tambah bagian") { parts = savedParts(); parts.append(.array([])); activePart = parts.count - 1; activeRing = 0; points = [] }
+                            if parts.count > 1 { Button("Hapus bagian", role: .destructive) { parts.remove(at: activePart); activePart = 0; activeRing = 0; loadPart() } }
                         }.font(.caption)
                     }
+                    if area { ringControls }
+                } else {
+                    HStack {
+                        Button(measuring ? "Selesai mengukur" : "Ukur jarak") { measuring.toggle(); measured = [] }
+                        Button("GPS saya") { location.locate() }
+                        if measuring {
+                            Button("Urungkan") { if !measured.isEmpty { measured.removeLast() } }
+                            Button("Ukur ulang") { measured = [] }
+                        }
+                    }.font(.caption)
                 }
-                NativeGeoCanvas(geometry: geometry, focus: focus, onTap: readOnly ? nil : add)
+                NativeGeoCanvas(geometry: NativeGeo.display(geometry,
+                    measuring: readOnly && measuring ? measuredCoordinates : [],
+                    vertices: readOnly ? [] : points.map { [$0.longitude, $0.latitude] },
+                    position: readOnly ? focus.map { [$0.longitude, $0.latitude] } : nil), focus: focus, onTap: mapTap)
+                if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + String(format: "%.1f m", NativeGeo.distance(measuredCoordinates))).font(.caption) }
                 if !readOnly {
+                    if area && points.count >= 3 { Text("Perkiraan luas bidang: " + String(format: "%.1f m²", NativeGeo.polygonArea(savedParts()))).font(.caption) }
                     HStack { Button("GPS saya", systemImage: "location") { location.locate() }; Spacer(); Button("Urungkan titik", systemImage: "arrow.uturn.backward") { if !points.isEmpty { points.removeLast() } }.disabled(points.isEmpty) }.padding(.horizontal)
                     Text(location.message).font(.caption)
                 }
@@ -155,10 +202,11 @@ struct NativeMapView: View {
             .navigationTitle(readOnly ? "Peta" : area ? "Batas bidang" : line ? "Jalur" : "Pilih lokasi").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Tutup") { dismiss() } }
-                if !readOnly { ToolbarItem(placement: .confirmationAction) { Button("Gunakan") { save(geometry) }.disabled(points.count < (area ? 3 : line ? 2 : 1)) } }
+                if !readOnly && canClear { ToolbarItem(placement: .bottomBar) { Button("Kosongkan") { save(.string("")) } } }
+                if !readOnly { ToolbarItem(placement: .confirmationAction) { Button("Gunakan") { save(geometry) }.disabled(!validDraft) } }
             }
             .task { load() }
-            .onReceive(location.$position) { point in if let point, !readOnly { add(point); focus = point } }
+            .onReceive(location.$position) { point in if let point { if !readOnly { add(point) }; focus = point } }
         }
     }
 }
@@ -167,12 +215,24 @@ struct NativeGeoCanvas: UIViewRepresentable {
     let geometry: JSONValue
     let focus: CLLocationCoordinate2D?
     let onTap: ((CLLocationCoordinate2D) -> Void)?
+    static func decodedGeometry(_ geometry: JSONValue) -> [MKGeoJSONObject] {
+        let decoder = MKGeoJSONDecoder()
+        if let objects = try? decoder.decode(Data(geometry.text.utf8)) { return objects }
+        var result: [MKGeoJSONObject] = []
+        // A polygon being drawn may still have fewer than three vertices.
+        for feature in geometry["features"].items {
+            if let objects = try? decoder.decode(Data(feature.text.utf8)) { result.append(contentsOf: objects) }
+        }
+        return result
+    }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(); map.delegate = context.coordinator
         map.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 0.87, longitude: 104.15), span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)), animated: false)
         map.showsCompass = true; map.showsScale = true
-        map.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:))))
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
+        tap.cancelsTouchesInView = false; tap.delegate = context.coordinator
+        map.addGestureRecognizer(tap)
         return map
     }
     func updateUIView(_ map: MKMapView, context: Context) {
@@ -180,7 +240,9 @@ struct NativeGeoCanvas: UIViewRepresentable {
         if context.coordinator.rendered != geometry {
             context.coordinator.rendered = geometry
             map.removeOverlays(map.overlays); map.removeAnnotations(map.annotations)
-            if let objects = try? MKGeoJSONDecoder().decode(Data(geometry.text.utf8)) {
+            context.coordinator.styles = [:]; context.coordinator.annotationColors = [:]; context.coordinator.unclustered = []
+            let objects = Self.decodedGeometry(geometry)
+            do {
                 for object in objects {
                     if let feature = object as? MKGeoJSONFeature {
                         let properties = feature.properties.flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) } ?? .null
@@ -196,19 +258,43 @@ struct NativeGeoCanvas: UIViewRepresentable {
         }
         if let focus, context.coordinator.lastFocus?.latitude != focus.latitude || context.coordinator.lastFocus?.longitude != focus.longitude { context.coordinator.lastFocus = focus; map.setCenter(focus, animated: true) }
     }
-    final class Coordinator: NSObject, MKMapViewDelegate {
+    final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var parent: NativeGeoCanvas
         var rendered: JSONValue = .null
         var fitted = false
         var lastFocus: CLLocationCoordinate2D?
+        var styles: [ObjectIdentifier: (UIColor, Bool)] = [:]
+        var annotationColors: [ObjectIdentifier: UIColor] = [:]
+        var unclustered: Set<ObjectIdentifier> = []
         init(_ parent: NativeGeoCanvas) { self.parent = parent }
         @objc func tap(_ recognizer: UITapGestureRecognizer) { guard let map = recognizer.view as? MKMapView else { return }; parent.onTap?(map.convert(recognizer.location(in: map), toCoordinateFrom: map)) }
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+        private func color(_ raw: String) -> UIColor {
+            var text = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
+            if text.count == 3 { text = text.map { String(repeating: String($0), count: 2) }.joined() }
+            guard text.count == 6, let value = UInt64(text, radix: 16) else { return UIColor(red: 0.08, green: 0.35, blue: 0.27, alpha: 1) }
+            return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
+        }
         func add(_ object: MKGeoJSONObject, to map: MKMapView, properties: JSONValue) {
-            if let overlay = object as? MKOverlay { map.addOverlay(overlay) }
+            let tint = color(properties["color"].text)
+            if let overlay = object as? MKOverlay { styles[ObjectIdentifier(overlay as AnyObject)] = (tint, properties["outline"].flag); map.addOverlay(overlay) }
             if let point = object as? MKPointAnnotation {
                 point.title = ["name", "title", "number"].map { properties[$0].text }.first { !$0.isEmpty } ?? "Lokasi"
-                point.subtitle = properties["description"].text; map.addAnnotation(point)
+                let rows = properties["rows"].items.compactMap { row in row.items.count >= 2 ? row.items[0].text + ": " + row.items[1].text : nil }
+                point.subtitle = properties["description"].text.isEmpty ? rows.joined(separator: " · ") : properties["description"].text
+                annotationColors[ObjectIdentifier(point)] = tint
+                if properties["device"].flag { unclustered.insert(ObjectIdentifier(point)) }
+                map.addAnnotation(point)
             }
+        }
+        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if annotation is MKUserLocation { return nil }
+            let view = (mapView.dequeueReusableAnnotationView(withIdentifier: "native-point") as? MKMarkerAnnotationView)
+                ?? MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "native-point")
+            view.annotation = annotation; view.canShowCallout = true
+            view.markerTintColor = annotationColors[ObjectIdentifier(annotation as AnyObject)] ?? UIColor.systemGreen
+            view.clusteringIdentifier = parent.onTap == nil && !unclustered.contains(ObjectIdentifier(annotation as AnyObject)) ? "simlahan-points" : nil
+            return view
         }
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             let renderer: MKOverlayPathRenderer
@@ -217,7 +303,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
             else if let line = overlay as? MKPolyline { renderer = MKPolylineRenderer(polyline: line) }
             else if let lines = overlay as? MKMultiPolyline { renderer = MKMultiPolylineRenderer(multiPolyline: lines) }
             else { return MKOverlayRenderer(overlay: overlay) }
-            renderer.strokeColor = UIColor(red: 0.08, green: 0.35, blue: 0.27, alpha: 1); renderer.fillColor = renderer.strokeColor?.withAlphaComponent(0.2); renderer.lineWidth = 2
+            let style = styles[ObjectIdentifier(overlay as AnyObject)] ?? (UIColor(red: 0.08, green: 0.35, blue: 0.27, alpha: 1), false)
+            renderer.strokeColor = style.0; renderer.fillColor = style.1 ? .clear : style.0.withAlphaComponent(0.2); renderer.lineWidth = 2
             return renderer
         }
     }

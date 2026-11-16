@@ -133,7 +133,7 @@ struct ResourceList: View {
                     NavigationLink(value: RecordRoute(resource: resource, id: record["id"].text)) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(record["title"].text).font(.headline)
-                            Text(record["values"].items.map(\.text).filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                            Text(record["values"].items.map { NativeGeo.isGeometry($0) ? "Lokasi/batas bidang" : $0.text }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                         }.padding(.vertical, 5)
                     }
                 }
