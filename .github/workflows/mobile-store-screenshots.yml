@@ -150,23 +150,44 @@ jobs:
           xcrun simctl boot '${{ steps.simulator.outputs.id }}'
           xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
           xcrun simctl status_bar '${{ steps.simulator.outputs.id }}' override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState charged --batteryLevel 100
-      - name: Capture real SwiftUI and MapKit screens
+      - name: Build the native capture app
         run: |
           set +e
-          xcodebuild test -project mobile/ios/SimLahan.xcodeproj -scheme SimLahanStoreCapture \
+          xcodebuild build -project mobile/ios/SimLahan.xcodeproj -scheme SimLahanStoreCapture \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-            -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
-            -resultBundlePath StoreScreenshots.xcresult -derivedDataPath StoreDerivedData \
+            -configuration Debug -derivedDataPath StoreDerivedData \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ios-store-test.log
           result=${PIPESTATUS[0]}
           set -e
-          python3 mobile/tools/report_native_ci.py --log ios-store-test.log --status "$result" --title 'Native iOS screenshot capture'
+          python3 mobile/tools/report_native_ci.py --log ios-store-test.log --status "$result" --title 'Native iOS screenshot build'
           exit "$result"
+      - name: Capture the actual simulator framebuffer after native readiness
+        run: |
+          device_id='${{ steps.simulator.outputs.id }}'
+          bundle_id=id.web.ptijs.simlahan.screenshots
+          xcrun simctl install "$device_id" StoreDerivedData/Build/Products/Debug-iphonesimulator/SimLahanCapture.app
+          container=$(xcrun simctl get_app_container "$device_id" "$bundle_id" data)
+          mkdir -p raw-screenshots
+          for scene in 01-beranda 02-aset-lahan 03-detail-aset 04-pusat-komando 05-laporan-kegiatan 06-peta-bidang 07-grafik-wilayah 08-portal-pemohon; do
+            xcrun simctl terminate "$device_id" "$bundle_id" 2>/dev/null || true
+            rm -f "$container/Documents/StoreCaptureReady/$scene.json"
+            xcrun simctl launch "$device_id" "$bundle_id" --screenshot-scene "$scene" -AppleLanguages '(id)' -AppleLocale id_ID
+            ready="$container/Documents/StoreCaptureReady/$scene.json"
+            for attempt in $(seq 1 45); do
+              if [ -f "$ready" ]; then break; fi
+              sleep 1
+            done
+            if [ ! -f "$ready" ]; then
+              xcrun simctl spawn "$device_id" log show --last 2m --style compact --predicate 'process == "SimLahanCapture"' | tail -n 50
+              echo "::error::Native scene did not become ready: $scene"
+              exit 1
+            fi
+            python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); print(v); sys.exit(0 if v["ready"] else 1)' "$ready"
+            if [ "$scene" = 06-peta-bidang ]; then sleep 6; fi
+            xcrun simctl io "$device_id" screenshot --type=png "raw-screenshots/$scene.png"
+          done
       - name: Export original screenshots and verify native pixels
         run: |
-          container=$(xcrun simctl get_app_container '${{ steps.simulator.outputs.id }}' id.web.ptijs.simlahan.screenshots.uitests.xctrunner data)
-          mkdir -p raw-screenshots
-          cp "$container"/Documents/StoreScreenshots/*.png raw-screenshots/
           python3 -m pip install --break-system-packages Pillow==12.0.0
           python3 - <<'PY'
           from PIL import Image
@@ -213,9 +234,8 @@ jobs:
           (target/'capture-errors.txt').write_text('\n'.join(errors[-40:])+'\n')
           for line in errors[:8]:print('::error::'+line.replace('%','%25')[:1700])
           PY
-          container=$(xcrun simctl get_app_container '${{ steps.simulator.outputs.id }}' id.web.ptijs.simlahan.screenshots.uitests.xctrunner data 2>/dev/null || true)
-          if [ -n "$container" ] && [ -d "$container/Documents/StoreScreenshots" ]; then
-            cp "$container"/Documents/StoreScreenshots/*.png "$review/" || true
+          if [ -d raw-screenshots ]; then
+            cp raw-screenshots/*.png "$review/" 2>/dev/null || true
           fi
           test "$CANDIDATE_BRANCH" = feat/mobile-native
           git fetch origin "$CANDIDATE_BRANCH"
