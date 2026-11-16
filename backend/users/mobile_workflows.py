@@ -1,0 +1,488 @@
+"""Present existing server workflows as JSON consumed by native controls.
+
+The original Django view performs every authorization check and transition.
+HTML is parsed on the server; the clients never load a browser or run scripts.
+"""
+
+import json
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
+
+from django.conf import settings
+from django.http import Http404, QueryDict
+from django.middleware.csrf import get_token
+from django.urls import Resolver404, resolve
+from rest_framework.response import Response
+
+from users.middleware import SESSION_LOGIN_PATHS
+from users.mobile_actions import file_ticket
+
+PREFIXES = (
+    "/portal/",
+    "/admin/alokasi/",
+    "/admin/asetlahan/",
+    "/admin/dokumen/",
+    "/admin/users/",
+    "/admin/operasi/",
+    "/komando/",
+    "/aset/",
+    "/akun/",
+)
+VOID = {
+    "input",
+    "img",
+    "br",
+    "hr",
+    "meta",
+    "link",
+    "source",
+    "area",
+    "base",
+    "embed",
+    "param",
+    "track",
+    "wbr",
+}
+EXCLUDED = {"script", "style", "nav", "header", "footer", "noscript", "template"}
+
+
+@dataclass
+class Node:
+    tag: str
+    attrs: dict = field(default_factory=dict)
+    children: list = field(default_factory=list)
+
+    def text(self):
+        if self.tag in EXCLUDED:
+            return ""
+        return " ".join(
+            " ".join(
+                x.text() if isinstance(x, Node) else x for x in self.children
+            ).split()
+        )
+
+    def find(self, tag=None):
+        if self.tag in EXCLUDED:
+            return
+        if tag is None or self.tag == tag:
+            yield self
+        for child in self.children:
+            if isinstance(child, Node):
+                yield from child.find(tag)
+
+    def safe_text(self):
+        if self.tag in EXCLUDED | {"input", "select", "textarea"}:
+            return ""
+        return " ".join(
+            " ".join(
+                x.safe_text() if isinstance(x, Node) else x for x in self.children
+            ).split()
+        )
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("document")
+        self.stack = [self.root]
+        self.map_config = None
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, dict(attrs))
+        self.stack[-1].children.append(node)
+        if tag not in VOID:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                node = self.stack[i]
+                if (
+                    tag == "script"
+                    and node.attrs.get("id") == "map-config"
+                    and node.attrs.get("type") == "application/json"
+                ):
+                    try:
+                        value = json.loads("".join(node.children))
+                        if isinstance(value, dict):
+                            self.map_config = value
+                    except (ValueError, TypeError):
+                        pass
+                self.stack = self.stack[:i]
+                break
+
+    def handle_data(self, data):
+        self.stack[-1].children.append(data)
+
+
+def safe_resolve(path):
+    # Resolver404 carries the whole URL pattern list, which DRF would publish
+    # as the 404 body even with DEBUG off.
+    try:
+        return resolve(path)
+    except Resolver404:
+        raise Http404
+
+
+def target_path(request, value, base="/"):
+    if (
+        not isinstance(value, str)
+        or len(value) > 3000
+        or "\\" in value
+        or "\x00" in value
+    ):
+        raise Http404
+    target = urlsplit(urljoin(base, value))
+    host = urlsplit(request.build_absolute_uri("/")).netloc
+    if target.netloc and target.netloc != host:
+        raise Http404
+    if target.scheme and target.scheme not in {"http", "https"}:
+        raise Http404
+    if (
+        not target.path.startswith(PREFIXES)
+        or ".." in target.path
+        or "//" in target.path
+        # Browser sign-in pages rely on LoginThrottleMiddleware, which only sees
+        # the outer /v1/mobile/ path. Native sign-in uses /v1/mobile/auth/.
+        or target.path.rstrip("/") + "/" in SESSION_LOGIN_PATHS
+    ):
+        raise Http404
+    return target.path + ("?" + target.query if target.query else "")
+
+
+def field_metadata(node, labels):
+    a = node.attrs
+    name = a.get("name")
+    if not name or name == "csrfmiddlewaretoken":
+        return None
+    kind = a.get("type", "text").lower()
+    if kind in {"submit", "button", "reset", "image"}:
+        return None
+    kind = {
+        "checkbox": "boolean",
+        "radio": "choice",
+        "number": "number",
+        "password": "password",
+        "file": "file",
+        "hidden": "hidden",
+        "date": "date",
+        "datetime-local": "datetime",
+    }.get(kind, "text")
+    value = a.get("value", "")
+    choices = []
+    if node.tag == "textarea":
+        kind = "multiline"
+        value = node.text()
+    if node.tag == "select":
+        kind = "multiple" if "multiple" in a else "choice"
+        choices, value = _select_options(node, kind)
+    if kind == "boolean":
+        value = "checked" in a
+    if kind == "password":
+        value = ""
+    if name == "signature" and kind == "hidden":
+        kind = "signature"
+    label = (
+        labels.get(a.get("id"))
+        or labels.get("name:" + name)
+        or a.get("aria-label")
+        or a.get("placeholder")
+        or name.replace("_", " ")
+    )
+    if name == "signature":
+        label = "Tanda tangan"
+    return {
+        "name": name,
+        "label": label,
+        "type": kind,
+        "required": "required" in a,
+        "value": value,
+        "help": "",
+        "choices": choices,
+        "disabled": "disabled" in a,
+        "errors": [],
+        "accept": a.get("accept", ""),
+        "multiple_upload": node.tag == "input" and kind == "file" and "multiple" in a,
+        "maximum_files": 10,
+    }
+
+
+def labels_for(content):
+    labels = {}
+    for node in content.find("label"):
+        text = " ".join(
+            " ".join(
+                child.text() if isinstance(child, Node) else child
+                for child in node.children
+                if not isinstance(child, Node)
+                or child.tag not in {"input", "select", "textarea"}
+            ).split()
+        )
+        if node.attrs.get("for"):
+            labels[node.attrs["for"]] = text
+        for control in node.find():
+            if control.tag in {"input", "select", "textarea"}:
+                if control.attrs.get("id"):
+                    labels.setdefault(control.attrs["id"], text)
+                if control.attrs.get("name"):
+                    labels.setdefault("name:" + control.attrs["name"], text)
+    for row in content.find("tr"):
+        for control in row.find("input"):
+            if control.attrs.get("type") == "checkbox" and control.attrs.get("name"):
+                labels[
+                    "option:"
+                    + control.attrs["name"]
+                    + ":"
+                    + control.attrs.get("value", "")
+                ] = row.safe_text()
+    return labels
+
+
+def parse_page(request, html, target):
+    parser = PageParser()
+    parser.feed(html)
+    nodes = list(parser.root.find())
+    content = next(
+        (n for n in nodes if n.tag == "main" or n.attrs.get("id") == "content"),
+        parser.root,
+    )
+    labels = labels_for(content)
+    forms = []
+    forms = _page_forms(request, content, labels, target)
+    links = _page_links(request, content, target)
+    paragraphs = [
+        n.safe_text()
+        for n in content.find()
+        if n.tag in {"p", "h2", "h3", "li", "dt", "dd"} and n.safe_text()
+    ]
+    tables = _page_tables(content)
+    title = next((n.text() for n in content.find("h1") if n.text()), "SimLahan")
+    return {
+        "title": title,
+        "path": target,
+        "paragraphs": list(dict.fromkeys(paragraphs)),
+        "links": links,
+        "forms": forms,
+        "tables": tables,
+        "map": parser.map_config,
+    }
+
+
+def _select_options(node, kind):
+    choices, selected = [], []
+    for option in node.find("option"):
+        value = option.attrs.get("value", option.text())
+        choices.append({"value": value, "label": option.text()})
+        if "selected" in option.attrs:
+            selected.append(value)
+    if kind == "multiple":
+        return choices, selected
+    value = selected[0] if selected else choices[0]["value"] if choices else ""
+    return choices, value
+
+
+def _form_controls(content, node):
+    yield from node.find()
+    form_id = node.attrs.get("id")
+    if form_id:
+        yield from (n for n in content.find() if n.attrs.get("form") == form_id)
+
+
+def _form_fields(content, node, labels):
+    fields = [
+        item
+        for n in _form_controls(content, node)
+        if n.tag in {"input", "select", "textarea"}
+        and (item := field_metadata(n, labels)) is not None
+    ]
+    # Radio controls are a single native choice field.
+    radios = {}
+    for n in node.find("input"):
+        if n.attrs.get("type") == "radio" and n.attrs.get("name"):
+            radios.setdefault(n.attrs["name"], []).append(n)
+    for name, options in radios.items():
+        fields = [f for f in fields if f["name"] != name]
+        first = field_metadata(options[0], labels)
+        first["choices"] = [
+            {
+                "value": n.attrs.get("value", ""),
+                "label": labels.get(n.attrs.get("id")) or n.attrs.get("value", ""),
+            }
+            for n in options
+        ]
+        first["value"] = next(
+            (n.attrs.get("value", "") for n in options if "checked" in n.attrs), ""
+        )
+        fields.append(first)
+    checks = {}
+    for n in node.find("input"):
+        if n.attrs.get("type") == "checkbox" and n.attrs.get("name"):
+            checks.setdefault(n.attrs["name"], []).append(n)
+    for name, options in checks.items():
+        if len(options) == 1 and options[0].attrs.get("value", "on") == "on":
+            continue
+        fields = [f for f in fields if f["name"] != name]
+        item = field_metadata(options[0], labels)
+        item["type"] = "multiple"
+        item["choices"] = [
+            {
+                "value": n.attrs.get("value", "on"),
+                "label": labels.get("option:" + name + ":" + n.attrs.get("value", ""))
+                or labels.get(n.attrs.get("id"))
+                or n.attrs.get("value", ""),
+            }
+            for n in options
+        ]
+        if name == "_selected_action":
+            item["label"] = "Pilih data yang akan diproses"
+        item["value"] = [
+            n.attrs.get("value", "on") for n in options if "checked" in n.attrs
+        ]
+        fields.append(item)
+    unique = {f["name"]: f for f in fields}
+    fields = list(unique.values())
+    return fields
+
+
+def _page_forms(request, content, labels, target):
+    forms = []
+    for node in content.find("form"):
+        if not node.attrs.get("action") and not node.attrs.get("method"):
+            continue  # JavaScript-only controls are handled by native API screens.
+        try:
+            action = target_path(request, node.attrs.get("action") or target, target)
+        except Http404:
+            continue
+        if urlsplit(action).path.endswith(("/keluar/", "/logout/")):
+            continue
+        fields = _form_fields(content, node, labels)
+        submits = [
+            n
+            for n in _form_controls(content, node)
+            if "disabled" not in n.attrs
+            and (
+                (n.tag == "button" and n.attrs.get("type", "submit") == "submit")
+                or (n.tag == "input" and n.attrs.get("type") == "submit")
+            )
+        ]
+        if not submits:
+            submits = [Node("button", {"value": "Simpan"}, ["Simpan"])]
+        for submit in submits:
+            button = {
+                "name": submit.attrs.get("name", ""),
+                "value": submit.attrs.get("value", ""),
+            }
+            forms.append(
+                {
+                    "title": submit.text() or submit.attrs.get("value") or "Lanjutkan",
+                    "path": action,
+                    "method": node.attrs.get("method", "get").upper(),
+                    "fields": fields,
+                    "submit": button,
+                }
+            )
+    return forms
+
+
+def _page_links(request, content, target):
+    links = []
+    seen = set()
+    for node in content.find("a"):
+        href = node.attrs.get("href", "")
+        if not href or href.startswith("#") or not node.text():
+            continue
+        try:
+            path = target_path(request, href, target)
+        except Http404:
+            continue
+        if urlsplit(path).path.endswith(("/keluar/", "/logout/", "/masuk/")):
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        links.append({"label": node.text(), "path": path})
+    return links
+
+
+def _page_tables(content):
+    tables = []
+    for table in content.find("table"):
+        rows = []
+        for tr in table.find("tr"):
+            cells = [
+                n.text()
+                for n in tr.children
+                if isinstance(n, Node) and n.tag in {"td", "th"}
+            ]
+            if cells:
+                rows.append(cells)
+        if rows:
+            tables.append(rows)
+    return tables
+
+
+def dispatch(request, post=False):
+    from users.mobile_api import native_request, post_data
+
+    value = request.query_params.get("path", "/portal/")
+    target = target_path(request, value)
+    parsed = urlsplit(target)
+    match = safe_resolve(parsed.path)
+    raw = native_request(request)
+    raw.path = raw.path_info = parsed.path
+    raw.resolver_match = match
+    raw.GET = QueryDict(parsed.query)
+    if post:
+        post_data(request)
+        # This boundary accepts a validated bearer identity, never cookie-based
+        # authentication. Supply a server-owned CSRF pair to the legacy view's
+        # csrf_protect decorator rather than disabling its verification.
+        proof = get_token(raw)
+        raw.COOKIES[settings.CSRF_COOKIE_NAME] = raw.META["CSRF_COOKIE"]
+        raw.META["HTTP_X_CSRFTOKEN"] = proof
+        raw.META["HTTP_ORIGIN"] = request.build_absolute_uri("/").rstrip("/")
+        raw.META["HTTP_REFERER"] = request.build_absolute_uri(target)
+    response = match.func(raw, *match.args, **match.kwargs)
+    if response.status_code in {301, 302, 303, 307, 308}:
+        location = urlsplit(response.get("Location", "")).path
+        if location in {"/admin/login/", "/portal/masuk/", "/komando/masuk/"}:
+            return Response(
+                {
+                    "detail": (
+                        "Akun ini tidak memiliki akses ke layanan tersebut."
+                        if request.user.is_authenticated
+                        else (
+                            "Masuk melalui tombol Masuk aplikasi "
+                            "untuk membuka layanan ini."
+                        )
+                    )
+                },
+                status=403 if request.user.is_authenticated else 401,
+            )
+        try:
+            redirected = target_path(request, response.get("Location", ""), target)
+        except Http404:
+            return Response(
+                {"detail": "Tindakan selesai. Buka kembali halaman terkait."}
+            )
+        return Response({"redirect": redirected})
+    if hasattr(response, "render"):
+        response.render()
+    content_type = response.get("Content-Type", "")
+    if "application/json" in content_type:
+        import json
+
+        return Response(
+            {"data": json.loads(response.content)}, status=response.status_code
+        )
+    if "text/html" not in content_type and response.status_code == 200:
+        return file_ticket(response, request.user)
+    payload = parse_page(request, response.content.decode(errors="replace"), target)
+    payload["http_status"] = response.status_code
+    # Form validation pages often deliberately return 200; retain all feedback.
+    return Response(payload, status=response.status_code)

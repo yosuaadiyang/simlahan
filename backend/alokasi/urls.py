@@ -2,6 +2,7 @@ from django.urls import path
 
 from alokasi import investment_views as iv
 from alokasi import views
+from users import account_deletion
 
 app_name = "portal"
 
@@ -90,6 +91,8 @@ urlpatterns = [
     path("aktivasi/kirim-ulang/", views.resend_activation, name="resend_activation"),
     path("aktivasi/<str:uidb64>/<str:token>/", views.activate, name="activate"),
     path("masuk/", views.PortalLoginView.as_view(), name="login"),
+    path("privasi/", account_deletion.privacy_page, name="privacy"),
+    path("hapus-akun/", account_deletion.portal_page, name="account_delete"),
     path("keluar/", views.logout_view, name="logout"),
     path("lupa-sandi/", views.PortalPasswordResetView.as_view(), name="password_reset"),
     path(

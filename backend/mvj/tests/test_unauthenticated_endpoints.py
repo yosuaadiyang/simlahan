@@ -33,6 +33,14 @@ WHITELIST_PUBLIC_URLS = (
     "/v1/auth/login/",
     "/v1/auth/refresh/",
     "/v1/auth/logout/",
+    # Aplikasi mobile: masuk/OTP/refresh hanya POST tanpa sesi; workflow melayani
+    # halaman portal publik (halaman privat tetap memakai izin view aslinya);
+    # unduhan memakai tiket UUID sekali buat yang terikat ke pemiliknya.
+    "/v1/mobile/auth/login/",
+    "/v1/mobile/auth/otp/",
+    "/v1/mobile/auth/refresh/",
+    "/v1/mobile/workflow/",
+    "/v1/mobile/downloads/",
 )
 WHITELIST_DJANGO_URLS = (
     "/admin/",
@@ -51,7 +59,7 @@ PUBLIC_SESSION_PAGES = (
         r"|lahan/|lahan/[^/]+/|lahan/[^/]+/foto/|layanan/|layanan/[^/]+/"
         r"|informasi/.*|verifikasi/.*|daftar/|aktivasi/.*|masuk/|keluar/"
         r"|lupa-sandi/.*|atur-sandi/.*|pengaduan/.*|lelang/|lelang/[^/]+/"
-        r"|kalkulator-uwt/|lacak/|bantuan/|bantuan/kontak/"
+        r"|kalkulator-uwt/|lacak/|bantuan/|bantuan/kontak/|privasi/|hapus-akun/"
         r"|investasi/|investasi/peta/|investasi/daftar/|investasi/kawasan/[^/]+/"
         r"|investasi/kawasan/[^/]+/foto/|investasi/bandingkan/"
         # Penanda tangan tanpa akun memakai token + kode surel; verifikasi keaslian publik.

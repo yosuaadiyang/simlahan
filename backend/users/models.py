@@ -149,3 +149,59 @@ class LoginOTP(models.Model):
         verbose_name = _("Login OTP")
         verbose_name_plural = _("Login OTPs")
         ordering = ["-created_at"]
+
+
+class AccountDeletionRequest(models.Model):
+    """Permintaan hapus akun dari pemiliknya (aplikasi mobile atau portal).
+
+    Akun langsung dinonaktifkan dan seluruh kredensialnya dicabut saat
+    permintaan dibuat. Superuser lalu menghapus akun beserta data pribadinya,
+    kecuali arsip yang wajib disimpan menurut peraturan, dan menandai
+    permintaan selesai. Nama pengguna dan surel disalin agar jejak tetap ada
+    setelah akunnya dihapus.
+    """
+
+    CHANNEL_APP = "aplikasi"
+    CHANNEL_PORTAL = "portal"
+    CHANNEL_CHOICES = [
+        (CHANNEL_APP, "Aplikasi mobile"),
+        (CHANNEL_PORTAL, "Portal web"),
+    ]
+
+    user = models.ForeignKey(
+        "users.User",
+        verbose_name="Akun",
+        related_name="+",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    username = models.CharField(verbose_name="Nama pengguna", max_length=150)
+    email = models.EmailField(verbose_name="Surel", blank=True)
+    full_name = models.CharField(verbose_name="Nama", max_length=300, blank=True)
+    account_type = models.CharField(verbose_name="Jenis akun", max_length=32)
+    channel = models.CharField(
+        verbose_name="Diajukan lewat", max_length=16, choices=CHANNEL_CHOICES
+    )
+    reason = models.TextField(verbose_name="Alasan", blank=True)
+    requested_at = models.DateTimeField(verbose_name="Diajukan", auto_now_add=True)
+    completed_at = models.DateTimeField(
+        verbose_name="Selesai diproses", null=True, blank=True
+    )
+    completed_by = models.ForeignKey(
+        "users.User",
+        verbose_name="Diproses oleh",
+        related_name="+",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    note = models.TextField(verbose_name="Catatan petugas", blank=True)
+
+    class Meta:
+        verbose_name = _("Account deletion request")
+        verbose_name_plural = _("Account deletion requests")
+        ordering = ["-requested_at"]
+
+    def __str__(self):
+        return f"{self.username} ({self.requested_at:%d-%m-%Y})"

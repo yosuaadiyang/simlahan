@@ -1,0 +1,153 @@
+name: Native mobile
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml']
+  push:
+    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Android SDK
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          set +e
+          yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.log" 2>&1
+          result=${PIPESTATUS[1]}
+          set -e
+          python3 mobile/tools/report_native_ci.py --log "$RUNNER_TEMP/sdk-licenses.log" --status "$result" --title 'Android SDK licenses'
+          if [ "$result" -ne 0 ]; then exit "$result"; fi
+          set +e
+          "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 2>&1 | tee "$RUNNER_TEMP/sdk-install.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          python3 mobile/tools/report_native_ci.py --log "$RUNNER_TEMP/sdk-install.log" --status "$result" --title 'Android SDK installation'
+          exit "$result"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Test and build Android
+        working-directory: mobile/android
+        run: |
+          set +e
+          ./gradlew --no-daemon --stacktrace :contracts:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease 2>&1 | tee native-build.log
+          result=${PIPESTATUS[0]}
+          set -e
+          python3 ../tools/report_native_ci.py --log native-build.log --status "$result" --title 'Android build and tests' --results app/build/test-results --results contracts/build/test-results
+          exit "$result"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: android-native
+          path: |
+            mobile/android/app/build/outputs/apk/
+            mobile/android/app/build/outputs/bundle/
+            mobile/android/app/build/reports/
+            mobile/android/app/build/outputs/mapping/
+            mobile/android/contracts/build/reports/
+            mobile/android/app/build/test-results/
+            mobile/android/contracts/build/test-results/
+            mobile/android/native-build.log
+          retention-days: 14
+      # Runs after the upload so the published packages stay the unsigned ones.
+      - name: Verify release signing and versioning with a throwaway key
+        working-directory: mobile/android
+        run: |
+          store="$RUNNER_TEMP/ci-upload.jks"
+          keytool -genkeypair -noprompt -keystore "$store" -storepass ci-only-pass \
+            -keypass ci-only-pass -alias ci -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=SimLahan CI"
+          SIMLAHAN_UPLOAD_STORE_FILE="$store" SIMLAHAN_UPLOAD_STORE_PASSWORD=ci-only-pass \
+          SIMLAHAN_UPLOAD_KEY_ALIAS=ci SIMLAHAN_UPLOAD_KEY_PASSWORD=ci-only-pass \
+            ./gradlew --no-daemon -Psimlahan.versionCode=2 :app:assembleRelease :app:bundleRelease
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q "CN=SimLahan CI"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
+          "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='2'"
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify generated Xcode project
+        run: |
+          python3 mobile/tools/generate_ios_project.py
+          git diff --exit-code -- mobile/ios/SimLahan.xcodeproj
+      - name: Select an available iPhone simulator
+        id: simulator
+        run: |
+          xcrun simctl list devices available --json > /tmp/simlahan-simulators.json
+          python3 - <<'PY'
+          import json,os
+          data=json.load(open('/tmp/simlahan-simulators.json'))
+          phones=[d for group in data['devices'].values() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
+          if not phones: raise SystemExit('No available iPhone simulator')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phones[0]['udid']+'\n')
+          PY
+      - name: Build and test SwiftUI
+        working-directory: mobile/ios
+        run: |
+          mkdir -p build
+          set +e
+          xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
+            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+            -resultBundlePath build/NativeTests.xcresult \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-test.log
+          result=${PIPESTATUS[0]}
+          set -e
+          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator build and tests'
+          exit "$result"
+      - name: Summarize simulator tests
+        working-directory: mobile/ios
+        run: |
+          xcrun xcresulttool get test-results summary --path build/NativeTests.xcresult > build/test-summary.json
+          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status 0 --title 'iPhone unit and UI tests' --xcresult-summary build/test-summary.json
+      - name: Archive iOS without signing
+        working-directory: mobile/ios
+        run: |
+          set +e
+          xcodebuild archive -project SimLahan.xcodeproj -scheme SimLahan \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/SimLahan-UNSIGNED.xcarchive \
+            -derivedDataPath build/ReleaseDerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-archive.log
+          result=${PIPESTATUS[0]}
+          set -e
+          python3 ../tools/report_native_ci.py --log build/xcode-archive.log --status "$result" --title 'Xcode unsigned device archive'
+          exit "$result"
+      - name: Export simulator screenshots
+        if: always()
+        working-directory: mobile/ios
+        run: |
+          if [ -d build/NativeTests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/NativeTests.xcresult --output-path build/Screenshots
+            python3 - <<'PY'
+          from pathlib import Path
+          images = [p for p in Path('build/Screenshots').rglob('*') if p.suffix.lower() in {'.png', '.jpg', '.jpeg'}]
+          print(f'::notice::Exported {len(images)} simulator screenshot attachments.')
+          PY
+          fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ios-native-tests
+          path: |
+            mobile/ios/build/NativeTests.xcresult
+            mobile/ios/build/xcode-*.log
+            mobile/ios/build/Screenshots/
+            mobile/ios/build/test-summary.json
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ios-native-archive-unsigned
+          path: mobile/ios/build/SimLahan-UNSIGNED.xcarchive
+          retention-days: 14

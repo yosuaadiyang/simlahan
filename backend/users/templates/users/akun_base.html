@@ -28,6 +28,7 @@
   {% for link in app_links %}<a class="sl-switch" href="{{ link.url }}" title="Pindah ke {{ link.label }}">⇄ {{ link.label }}</a>{% endfor %}
   <a href="{% url 'akun-panduan' %}">Panduan peran</a>
   {% if user.has_usable_password %}<a href="{% url 'akun-sandi' %}">Ganti sandi</a>{% endif %}
+  {% if not user.is_superuser %}<a href="{% url 'portal:account_delete' %}">Hapus akun</a>{% endif %}
 {% endblock %}
 {% block breadcrumbs %}{% endblock %}
 {% block nav-sidebar %}{% endblock %}
