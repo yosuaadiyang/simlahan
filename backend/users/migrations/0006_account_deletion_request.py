@@ -87,8 +87,8 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "verbose_name": "Permintaan hapus akun",
-                "verbose_name_plural": "Permintaan hapus akun",
+                "verbose_name": "Account deletion request",
+                "verbose_name_plural": "Account deletion requests",
                 "ordering": ["-requested_at"],
             },
         ),

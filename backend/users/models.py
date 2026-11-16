@@ -199,8 +199,8 @@ class AccountDeletionRequest(models.Model):
     note = models.TextField(verbose_name="Catatan petugas", blank=True)
 
     class Meta:
-        verbose_name = "Permintaan hapus akun"
-        verbose_name_plural = "Permintaan hapus akun"
+        verbose_name = _("Account deletion request")
+        verbose_name_plural = _("Account deletion requests")
         ordering = ["-requested_at"]
 
     def __str__(self):

@@ -33,6 +33,14 @@ WHITELIST_PUBLIC_URLS = (
     "/v1/auth/login/",
     "/v1/auth/refresh/",
     "/v1/auth/logout/",
+    # Aplikasi mobile: masuk/OTP/refresh hanya POST tanpa sesi; workflow melayani
+    # halaman portal publik (halaman privat tetap memakai izin view aslinya);
+    # unduhan memakai tiket UUID sekali buat yang terikat ke pemiliknya.
+    "/v1/mobile/auth/login/",
+    "/v1/mobile/auth/otp/",
+    "/v1/mobile/auth/refresh/",
+    "/v1/mobile/workflow/",
+    "/v1/mobile/downloads/",
 )
 WHITELIST_DJANGO_URLS = (
     "/admin/",
