@@ -23,10 +23,21 @@ class NativeUiTest {
         val model = model()
         compose.setContent { MaterialTheme { LoginScreen(model) } }
         compose.onNodeWithText("Selamat datang").assertIsDisplayed()
-        compose.onNodeWithText("Masuk", useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNode(hasText("Masuk") and hasClickAction()).assertIsNotEnabled()
         compose.onNodeWithText("Nama pengguna / surel").performTextInput("petugas")
         compose.onNodeWithText("Kata sandi").performTextInput("secret")
-        compose.onNodeWithText("Masuk", useUnmergedTree = true).assertIsEnabled()
+        compose.onNode(hasText("Masuk") and hasClickAction()).assertIsEnabled()
+    }
+
+    @Test fun expiredOtpCanReturnToCredentialEntry() {
+        val model = model()
+        model.otpToken = "expired-test-challenge"
+        compose.setContent { MaterialTheme { LoginScreen(model) } }
+        compose.onNodeWithText("Kode OTP dari surel").assertIsDisplayed()
+        compose.onNodeWithText("Ulangi login").performClick()
+        compose.onNodeWithText("Nama pengguna / surel").assertIsDisplayed()
+        compose.onNodeWithText("Kode OTP dari surel").assertDoesNotExist()
+        compose.onNode(hasText("Masuk") and hasClickAction()).assertIsNotEnabled()
     }
 
     @Test fun roleCatalogOnlyRendersServerGrantedResources() {

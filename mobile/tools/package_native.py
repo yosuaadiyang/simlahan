@@ -19,7 +19,7 @@ outputs = {
 }
 latest = max(
     p.stat().st_mtime for p in (mobile / "android").rglob("*")
-    if p.is_file() and not {"build", ".gradle", "contracts"}.intersection(p.parts)
+    if p.is_file() and not {"build", ".gradle", "contracts", "test", "androidTest", "testFixtures"}.intersection(p.parts)
     and p.suffix in {".kt", ".kts", ".xml", ".properties"}
 )
 for name, relative in outputs.items():
