@@ -3,6 +3,14 @@ import MapKit
 @testable import SimLahan
 
 final class NativeMapTests: XCTestCase {
+    @MainActor func testComparisonUsesPublicTileURLsAndExplicitSides() throws {
+        let spec: JSONValue = .object(["url":.string("https://tiles.example/{z}/{x}/{y}.png")])
+        let overlay=NativeTileOverlay(spec:spec,side:2,base:false)
+        XCTAssertEqual(overlay.side,2)
+        XCTAssertFalse(overlay.canReplaceMapContent)
+        let path=MKTileOverlayPath(x:2,y:1,z:3,contentScaleFactor:1)
+        XCTAssertEqual(overlay.url(forTilePath:path).absoluteString,"https://tiles.example/3/2/1.png")
+    }
     @MainActor func testFirstTwoPolygonVerticesRemainVisibleBeforeClosingTheRing() throws {
         let coordinates = [[104.15, 0.87], [104.151, 0.87]]
         let polygon: JSONValue = .object(["type": .string("Polygon"), "coordinates": .array([NativeGeo.sequence(coordinates, close: false)])])

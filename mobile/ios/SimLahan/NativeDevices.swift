@@ -215,6 +215,10 @@ struct NativeGeoCanvas: UIViewRepresentable {
     let geometry: JSONValue
     let focus: CLLocationCoordinate2D?
     let onTap: ((CLLocationCoordinate2D) -> Void)?
+    var rasters: [JSONValue] = []
+    var comparison = false
+    var split = 0.5
+    var center: JSONValue = .null
     static func decodedGeometry(_ geometry: JSONValue) -> [MKGeoJSONObject] {
         let decoder = MKGeoJSONDecoder()
         if let objects = try? decoder.decode(Data(geometry.text.utf8)) { return objects }
@@ -230,6 +234,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
         let map = MKMapView(); map.delegate = context.coordinator
         map.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 0.87, longitude: 104.15), span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)), animated: false)
         map.showsCompass = true; map.showsScale = true
+        map.isRotateEnabled = false; map.isPitchEnabled = false
+        if center.items.count >= 2 { map.setCenter(CLLocationCoordinate2D(latitude:Double(center.items[0].text) ?? 0.87,longitude:Double(center.items[1].text) ?? 104.15),animated:false) }
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
         tap.cancelsTouchesInView = false; tap.delegate = context.coordinator
         map.addGestureRecognizer(tap)
@@ -239,7 +245,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         context.coordinator.parent = self
         if context.coordinator.rendered != geometry {
             context.coordinator.rendered = geometry
-            map.removeOverlays(map.overlays); map.removeAnnotations(map.annotations)
+            map.removeOverlays(map.overlays.filter { !($0 is NativeTileOverlay) }); map.removeAnnotations(map.annotations)
             context.coordinator.styles = [:]; context.coordinator.annotationColors = [:]; context.coordinator.unclustered = []
             let objects = Self.decodedGeometry(geometry)
             do {
@@ -256,6 +262,14 @@ struct NativeGeoCanvas: UIViewRepresentable {
                 }
             }
         }
+        if context.coordinator.rasters != rasters {
+            context.coordinator.rasters=rasters
+            map.removeOverlays(map.overlays.filter { $0 is NativeTileOverlay })
+            for (index,spec) in rasters.enumerated() where NativeTiles.url(spec,z:0,x:0,y:0) != nil {
+                map.insertOverlay(NativeTileOverlay(spec:spec,side:comparison ? index+1 : 0,base:index==0),at:min(index,map.overlays.count),level:.aboveRoads)
+            }
+        }
+        context.coordinator.refreshTiles(map)
         if let focus, context.coordinator.lastFocus?.latitude != focus.latitude || context.coordinator.lastFocus?.longitude != focus.longitude { context.coordinator.lastFocus = focus; map.setCenter(focus, animated: true) }
     }
     final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
@@ -266,6 +280,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         var styles: [ObjectIdentifier: (UIColor, Bool)] = [:]
         var annotationColors: [ObjectIdentifier: UIColor] = [:]
         var unclustered: Set<ObjectIdentifier> = []
+        var rasters: [JSONValue] = []
         init(_ parent: NativeGeoCanvas) { self.parent = parent }
         @objc func tap(_ recognizer: UITapGestureRecognizer) { guard let map = recognizer.view as? MKMapView else { return }; parent.onTap?(map.convert(recognizer.location(in: map), toCoordinateFrom: map)) }
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
@@ -297,6 +312,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
             return view
         }
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let tile=overlay as? NativeTileOverlay { let renderer=NativeSwipeRenderer(tileOverlay:tile); renderer.configure(visible:mapView.visibleMapRect,split:parent.split); return renderer }
             let renderer: MKOverlayPathRenderer
             if let polygon = overlay as? MKPolygon { renderer = MKPolygonRenderer(polygon: polygon) }
             else if let polygons = overlay as? MKMultiPolygon { renderer = MKMultiPolygonRenderer(multiPolygon: polygons) }
@@ -307,5 +323,9 @@ struct NativeGeoCanvas: UIViewRepresentable {
             renderer.strokeColor = style.0; renderer.fillColor = style.1 ? .clear : style.0.withAlphaComponent(0.2); renderer.lineWidth = 2
             return renderer
         }
+        func refreshTiles(_ map: MKMapView) {
+            for overlay in map.overlays where overlay is NativeTileOverlay { (map.renderer(for:overlay) as? NativeSwipeRenderer)?.configure(visible:map.visibleMapRect,split:parent.split) }
+        }
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { refreshTiles(mapView) }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -14,8 +15,11 @@ import org.json.JSONArray
 
 @Composable fun WorkflowScreen(model: AppModel) {
     val page = model.workflowPage
+    var mapOpen by remember(page) { mutableStateOf(false) }
+    if(mapOpen) page.optJSONObject("map")?.let { NativeMapWorkspace(it,model) { mapOpen=false } }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(page.text("title", "SimLahan"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+        if(page.optJSONObject("map")!=null) item { Button(onClick={mapOpen=true},modifier=Modifier.fillMaxWidth()) { Text(if(page.getJSONObject("map").has("left")) "Buka pembanding citra" else "Buka peta & lapisan") } }
         val paragraphs = page.optJSONArray("paragraphs") ?: JSONArray()
         items((0 until paragraphs.length()).map { paragraphs.optString(it) }) { paragraph -> Text(paragraph, style = MaterialTheme.typography.bodyMedium) }
         val tables = page.optJSONArray("tables") ?: JSONArray()

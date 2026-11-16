@@ -879,3 +879,44 @@ def test_native_editable_html_and_json_fields_preserve_their_contents():
     saved = ContentForm(data)
     assert saved.is_valid(), saved.errors
     assert saved.cleaned_data == original
+
+
+def test_native_workflow_exposes_authorized_map_config(admin_user, user_factory):
+    from django.urls import reverse
+
+    endpoint = BASE + "workflow/"
+    path = reverse("asetlahan-map")
+    page = client_for(admin_user).get(endpoint, {"path": path})
+    assert page.status_code == 200
+    config = page.json()["map"]
+    assert config["basemaps"][0]["name"] == "OpenStreetMap"
+    assert any(layer["key"] == "aset" for layer in config["layers"])
+    assert all(
+        layer["url"].startswith("/admin/asetlahan/") for layer in config["layers"]
+    )
+    user = user_factory(is_staff=True, is_superuser=False)
+    assert client_for(user).get(endpoint, {"path": path}).status_code == 403
+
+
+def test_native_parser_only_reads_named_json_configuration():
+    from django.test import RequestFactory
+
+    from users.mobile_workflows import parse_page
+
+    request = RequestFactory().get("/")
+    html = (
+        '<main><h1>Peta</h1></main><script id="map-config" type="application/json">'
+        '{"left":{"name":"Sebelum"},"right":{"name":"Sesudah"}}</script>'
+        '<script>throw Error("Never run JS")</script>'
+    )
+    page = parse_page(request, html, "/admin/asetlahan/peta/")
+    assert page["map"]["left"]["name"] == "Sebelum"
+    assert "Never run JS" not in str(page)
+    assert (
+        parse_page(
+            request,
+            html.replace("application/json", "text/javascript"),
+            "/admin/asetlahan/peta/",
+        )["map"]
+        is None
+    )

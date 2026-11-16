@@ -4,6 +4,7 @@ The original Django view performs every authorization check and transition.
 HTML is parsed on the server; the clients never load a browser or run scripts.
 """
 
+import json
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
@@ -84,6 +85,7 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.root = Node("document")
         self.stack = [self.root]
+        self.map_config = None
 
     def handle_starttag(self, tag, attrs):
         node = Node(tag, dict(attrs))
@@ -98,6 +100,18 @@ class PageParser(HTMLParser):
     def handle_endtag(self, tag):
         for i in range(len(self.stack) - 1, 0, -1):
             if self.stack[i].tag == tag:
+                node = self.stack[i]
+                if (
+                    tag == "script"
+                    and node.attrs.get("id") == "map-config"
+                    and node.attrs.get("type") == "application/json"
+                ):
+                    try:
+                        value = json.loads("".join(node.children))
+                        if isinstance(value, dict):
+                            self.map_config = value
+                    except (ValueError, TypeError):
+                        pass
                 self.stack = self.stack[:i]
                 break
 
@@ -242,6 +256,7 @@ def parse_page(request, html, target):
         "links": links,
         "forms": forms,
         "tables": tables,
+        "map": parser.map_config,
     }
 
 

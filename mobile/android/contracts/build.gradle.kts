@@ -1,7 +1,7 @@
 plugins { kotlin("jvm") }
 val appSources by tasks.registering(Sync::class) {
     from("../app/src/main/java") {
-        include("**/Models.kt", "**/NativePayload.kt", "**/ApiClient.kt", "**/NativeGeo.kt")
+        include("**/Models.kt", "**/NativePayload.kt", "**/ApiClient.kt", "**/NativeGeo.kt", "**/NativeTiles.kt")
     }
     into(layout.buildDirectory.dir("generated/appSources"))
 }
@@ -13,7 +13,7 @@ kotlin {
         }
         test {
             kotlin.srcDir("../app/src/test/java")
-            kotlin.include("**/ServerAddressTest.kt", "**/NativePayloadTest.kt", "**/NativeApiNetworkTest.kt", "**/NativeGeoTest.kt")
+            kotlin.include("**/ServerAddressTest.kt", "**/NativePayloadTest.kt", "**/NativeApiNetworkTest.kt", "**/NativeGeoTest.kt", "**/NativeTilesTest.kt")
         }
     }
 }

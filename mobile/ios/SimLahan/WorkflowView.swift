@@ -6,6 +6,7 @@ struct WorkflowView: View {
     var initial: JSONValue = .null
     @State private var page: JSONValue = .null
     @State private var document: SharedDocument?
+    @State private var mapOpen=false
     private func load() async {
         if initial != .null && page == .null { page = initial; return }
         await model.perform {
@@ -23,6 +24,7 @@ struct WorkflowView: View {
     }
     var body: some View {
         List {
+            if page["map"] != .null { Button(page["map"]["left"] == .null ? "Buka peta & lapisan" : "Buka pembanding citra") { mapOpen=true } }
             Section {
                 ForEach(Array(page["paragraphs"].items.enumerated()), id: \.offset) { _, paragraph in Text(paragraph.text).textSelection(.enabled) }
                 if !page["detail"].text.isEmpty { Text(page["detail"].text) }
@@ -51,6 +53,7 @@ struct WorkflowView: View {
         .navigationTitle(page["title"].text.isEmpty ? "SimLahan" : page["title"].text)
         .navigationBarTitleDisplayMode(.inline).task { await load() }
         .refreshable { await load() }.sheet(item: $document) { FileShare(url: $0.url) }
+        .sheet(isPresented:$mapOpen) { NativeMapWorkspace(config:page["map"]) }
     }
 }
 
