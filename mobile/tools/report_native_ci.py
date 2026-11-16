@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 def diagnostics(log, results):
     lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     pattern = re.compile(
-        r":\d+:\d+: error:|^error:|^e: |^failure:|^\* What went wrong"
+        r":\d+(?::\d+)?: error:|^error:|^e: |^failure:|^\* What went wrong"
         r"|^\s*> (?!Task |Configure project |Run with |Get more help)|Exception:|^Caused by:"
         r"|^Execution failed|^Testing failed:|^\*\* .* FAILED \*\*"
         r"|^> Task .* FAILED$",

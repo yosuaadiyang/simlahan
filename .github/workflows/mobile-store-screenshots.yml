@@ -115,6 +115,8 @@ jobs:
     # The arm64 pool failed to acquire runners; Intel remains a supported image.
     runs-on: macos-15-intel
     timeout-minutes: 35
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -189,6 +191,46 @@ jobs:
             ios-store-test.log
             StoreScreenshots.xcresult
           retention-days: 14
+      - name: Preserve capture diagnostics and original previews for visual review
+        if: always()
+        env:
+          CANDIDATE_BRANCH: ${{ github.ref_name }}
+          DEVICE: ${{ matrix.device }}
+          CAPTURE_RUN: ${{ github.run_id }}
+        run: |
+          review="$RUNNER_TEMP/capture-review"
+          mkdir -p "$review"
+          if [ -d StoreScreenshots.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path StoreScreenshots.xcresult > "$review/test-summary.json" || true
+          fi
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          target=Path(os.environ['RUNNER_TEMP'])/'capture-review'
+          log=Path('ios-store-test.log')
+          lines=log.read_text(errors='replace').splitlines() if log.exists() else []
+          errors=[s for s in lines if re.search(r':\d+(?::\d+)?: error:|Assertion|failed -|Fatal error|Testing failed:',s,re.I)]
+          (target/'capture-errors.txt').write_text('\n'.join(errors[-40:])+'\n')
+          for line in errors[:8]:print('::error::'+line.replace('%','%25')[:1700])
+          PY
+          container=$(xcrun simctl get_app_container '${{ steps.simulator.outputs.id }}' id.web.ptijs.simlahan.screenshots.uitests.xctrunner data 2>/dev/null || true)
+          if [ -n "$container" ] && [ -d "$container/Documents/StoreScreenshots" ]; then
+            cp "$container"/Documents/StoreScreenshots/*.png "$review/" || true
+          fi
+          test "$CANDIDATE_BRANCH" = feat/mobile-native
+          git fetch origin "$CANDIDATE_BRANCH"
+          git checkout -B capture-review "origin/$CANDIDATE_BRANCH"
+          destination="mobile/store/capture-review/$CAPTURE_RUN/$DEVICE"
+          mkdir -p "$destination"
+          cp "$review"/* "$destination/"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$destination"
+          if ! git diff --cached --quiet; then
+            git commit -m 'docs(mobile): preserve native capture review evidence [skip ci]'
+            git pull --rebase origin "$CANDIDATE_BRANCH"
+            git push origin "HEAD:$CANDIDATE_BRANCH"
+          fi
   package:
     needs: [android,ios]
     runs-on: ubuntu-24.04
