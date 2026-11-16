@@ -20,7 +20,7 @@ from django.db import transaction
 from django.forms.formsets import all_valid
 from django.http import Http404, QueryDict
 from django.middleware.csrf import get_token
-from django.urls import path, resolve
+from django.urls import path
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -338,6 +338,37 @@ def readable_field(user, model, name):
     )
 
 
+def apply_field_permissions(form, user):
+    """Mirror FieldPermissionsAdminMixin for every native form.
+
+    Some registered admins (and their inlines) do not use the mixin because the
+    browser admin is limited to staff. Native forms reach every officer with the
+    model permission, so hide unreadable fields and lock read-only ones here.
+    """
+    from django.forms.models import InlineForeignKeyField
+
+    from field_permissions.registry import field_permissions
+
+    model = getattr(getattr(form, "_meta", None), "model", None)
+    if model is None or not field_permissions.in_registry(model):
+        return form
+    guarded = {
+        f.name
+        for f in field_permissions.get_model_fields(model)
+        if not getattr(f, "primary_key", False)
+    }
+    for name in list(form.fields):
+        if name not in guarded or isinstance(form.fields[name], InlineForeignKeyField):
+            continue
+        if not readable_field(user, model, name):
+            form.fields.pop(name)
+        elif not user.has_perm(
+            f"{model._meta.app_label}.change_{model._meta.model_name}_{name}"
+        ):
+            form.fields[name].disabled = True
+    return form
+
+
 def object_label(obj, user):
     from field_permissions.registry import field_permissions
 
@@ -556,6 +587,19 @@ def schema_fields(form):
     ]
 
 
+def _guard_forms(ma, raw, form, formsets):
+    """Field permissions and the acquisition API rules for a form and its
+    inline rows (also used for an inline's empty template form)."""
+    candidates = [form] + [child for fs in formsets for child in fs.forms]
+    for candidate in candidates:
+        apply_field_permissions(candidate, raw.user)
+    if ma.model._meta.app_label == "pengadaan":
+        from users.mobile_pengadaan import protect
+
+        for candidate in candidates:
+            protect(candidate, raw._native_request)
+
+
 def form_bundle(ma, raw, obj, data=None, files=None):
     Form = ma.get_form(raw, obj, change=obj is not None)
     form = Form(
@@ -572,13 +616,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
     # Use Django's own inline construction and validation rules.
     formsets, inlines = ma._create_formsets(raw, form.instance, change=obj is not None)
     prepare_formsets(formsets)
-    if ma.model._meta.app_label == "pengadaan":
-        from users.mobile_pengadaan import protect
-
-        protect(form, raw._native_request)
-        for fs in formsets:
-            for child in fs.forms:
-                protect(child, raw._native_request)
+    _guard_forms(ma, raw, form, formsets)
     if data is not None:
         _normalize_native_dates(form, formsets, data)
         form.is_valid()
@@ -595,8 +633,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
         empty = fs.empty_form
         prepare_form(empty)
         empty._native_user = raw.user
-        if ma.model._meta.app_label == "pengadaan":
-            protect(empty, raw._native_request)
+        _guard_forms(ma, raw, empty, [])
         sections.append(
             {
                 "prefix": fs.prefix,
@@ -863,23 +900,18 @@ class Choices(NativeView):
         else:
             ma, obj, raw = model_admin(request, key, pk, "view" if pk else "add")
             form = ma.get_form(raw, obj, change=obj is not None)(instance=obj)
+            apply_field_permissions(form, request.user)
             if ma.model._meta.app_label == "pengadaan":
                 from users.mobile_pengadaan import protect
 
                 protect(form, request)
         selected = form.fields.get(field)
-        if not isinstance(selected, forms.ModelChoiceField):
+        if not isinstance(selected, forms.ModelChoiceField) or private_field(field):
             raise Http404
         qs = selected.queryset
         query = request.query_params.get("q", "")[:100]
         if query:
-            from django.db.models import Q
-
-            condition = Q()
-            for f in qs.model._meta.fields:
-                if f.get_internal_type() in {"CharField", "TextField"}:
-                    condition |= Q(**{f.name + "__icontains": query})
-            qs = qs.filter(condition) if condition else qs.none()
+            qs = _search_choices(qs, query, request.user)
         return Response(
             {
                 "results": [
@@ -893,6 +925,35 @@ class Choices(NativeView):
         )
 
 
+# Only the columns a choice label can show are searchable. Matching every text
+# column would let a substring search reveal values the user cannot see, such
+# as password hashes on User or identity numbers on registered models.
+CHOICE_SEARCH_FIELDS = (
+    "first_name",
+    "last_name",
+    "name",
+    "title",
+    "identifier",
+    "number",
+    "code",
+    "username",
+)
+
+
+def _search_choices(qs, query, user):
+    from django.db.models import Q
+
+    condition = Q()
+    for f in qs.model._meta.fields:
+        if (
+            f.name in CHOICE_SEARCH_FIELDS
+            and f.get_internal_type() in {"CharField", "TextField"}
+            and readable_field(user, qs.model, f.name)
+        ):
+            condition |= Q(**{f.name + "__icontains": query})
+    return qs.filter(condition) if condition else qs.none()
+
+
 class RPC(NativeView):
     """Expose existing JSON/file business endpoints with their own access rules.
 
@@ -901,6 +962,8 @@ class RPC(NativeView):
     """
 
     def dispatch_endpoint(self, request):
+        from users.mobile_workflows import safe_resolve as resolve
+
         if hasattr(request.user, "pemohon"):
             raise PermissionDenied
         target = request.query_params.get("path", "")
@@ -992,6 +1055,38 @@ class Password(NativeView):
         return Response(tokens(user))
 
 
+class DeleteAccount(NativeView):
+    """Owner-initiated account deletion (App Store / Google Play requirement)."""
+
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "login"
+
+    def post(self, request):
+        from users.account_deletion import check_password_with_budget, request_deletion
+        from users.models import AccountDeletionRequest
+
+        error = check_password_with_budget(
+            request.user, request.data.get("password", "")
+        )
+        if error:
+            return Response({"detail": error[0]}, status=error[1])
+        reason = request.data.get("reason", "")
+        try:
+            request_deletion(
+                request.user,
+                channel=AccountDeletionRequest.CHANNEL_APP,
+                reason=reason if isinstance(reason, str) else "",
+            )
+        except ValidationError as exc:
+            return Response({"detail": " ".join(exc.messages)}, status=400)
+        return Response(
+            {
+                "detail": "Permintaan hapus akun diterima. Akun sudah dikunci "
+                "dan akan dihapus petugas."
+            }
+        )
+
+
 class Action(NativeView):
     def get(self, request, key, pk, name):
         from users.mobile_actions import execute
@@ -1043,6 +1138,7 @@ urlpatterns = [
     path("auth/refresh/", Refresh.as_view()),
     path("auth/logout/", Logout.as_view()),
     path("auth/password/", Password.as_view()),
+    path("auth/hapus-akun/", DeleteAccount.as_view()),
     path("catalog/", Catalog.as_view()),
     path("resources/<str:key>/", Records.as_view()),
     path("resources/<str:key>/new/", Record.as_view()),

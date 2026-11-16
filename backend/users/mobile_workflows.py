@@ -12,9 +12,10 @@ from urllib.parse import urljoin, urlsplit
 from django.conf import settings
 from django.http import Http404, QueryDict
 from django.middleware.csrf import get_token
-from django.urls import resolve
+from django.urls import Resolver404, resolve
 from rest_framework.response import Response
 
+from users.middleware import SESSION_LOGIN_PATHS
 from users.mobile_actions import file_ticket
 
 PREFIXES = (
@@ -119,6 +120,15 @@ class PageParser(HTMLParser):
         self.stack[-1].children.append(data)
 
 
+def safe_resolve(path):
+    # Resolver404 carries the whole URL pattern list, which DRF would publish
+    # as the 404 body even with DEBUG off.
+    try:
+        return resolve(path)
+    except Resolver404:
+        raise Http404
+
+
 def target_path(request, value, base="/"):
     if (
         not isinstance(value, str)
@@ -137,6 +147,9 @@ def target_path(request, value, base="/"):
         not target.path.startswith(PREFIXES)
         or ".." in target.path
         or "//" in target.path
+        # Browser sign-in pages rely on LoginThrottleMiddleware, which only sees
+        # the outer /v1/mobile/ path. Native sign-in uses /v1/mobile/auth/.
+        or target.path.rstrip("/") + "/" in SESSION_LOGIN_PATHS
     ):
         raise Http404
     return target.path + ("?" + target.query if target.query else "")
@@ -419,7 +432,7 @@ def dispatch(request, post=False):
     value = request.query_params.get("path", "/portal/")
     target = target_path(request, value)
     parsed = urlsplit(target)
-    match = resolve(parsed.path)
+    match = safe_resolve(parsed.path)
     raw = native_request(request)
     raw.path = raw.path_info = parsed.path
     raw.resolver_match = match
