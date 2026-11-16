@@ -19,3 +19,4 @@
 **/*service-account*.json
 **/*service_account*.json
 artifacts/
+android/native-build.log

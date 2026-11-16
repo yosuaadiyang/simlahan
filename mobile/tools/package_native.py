@@ -2,7 +2,6 @@
 """Package explicit native sources and local build outputs without credentials."""
 from datetime import datetime, timezone
 from pathlib import Path
-import difflib
 import hashlib
 import json
 import shutil
@@ -34,15 +33,23 @@ for name, relative in outputs.items():
 
 backend = sorted((root / "backend/users").glob("mobile_*.py"))
 backend += [root / "backend/users/tests/api/test_mobile.py"]
+# Compare with the backend base even after the candidate has been committed.
+# A working-tree-only diff would silently omit the mobile URL after commit.
+base_commit = subprocess.check_output(
+    ["git", "merge-base", "HEAD", "origin/main"], cwd=root, text=True,
+).strip()
+backend_paths = ["backend/mvj/urls.py"] + [str(p.relative_to(root)) for p in backend]
+for source in backend:
+    subprocess.run(
+        ["git", "ls-files", "--error-unmatch", str(source.relative_to(root))],
+        cwd=root, stdout=subprocess.DEVNULL, check=True,
+    )
 patch = subprocess.run(
-    ["git", "diff", "--", "backend/mvj/urls.py"], cwd=root,
+    ["git", "diff", "--binary", base_commit, "--", *backend_paths], cwd=root,
     capture_output=True, text=True, check=True,
 ).stdout
-for source in backend:
-    patch += "".join(difflib.unified_diff(
-        [], source.read_text().splitlines(keepends=True),
-        fromfile="/dev/null", tofile="b/" + str(source.relative_to(root)),
-    ))
+if not patch or 'include("users.mobile_api")' not in patch:
+    raise SystemExit("Backend base must precede the native API; verify origin/main.")
 (target / "backend-mobile.patch").write_text(patch)
 
 skip = {"build", ".gradle", ".idea", "DerivedData", "xcuserdata", "artifacts", "__pycache__"}
@@ -50,7 +57,7 @@ suffixes = {".kt", ".kts", ".xml", ".swift", ".plist", ".xcprivacy", ".pbxproj",
             ".xcscheme", ".json", ".png", ".md", ".py", ".sh", ".properties", ".bat", ".pro"}
 sources = [p for p in mobile.rglob("*") if p.is_file() and not p.is_symlink()
            and not skip.intersection(p.relative_to(mobile).parts)
-           and (p.suffix in suffixes or p.name in {"gradlew", ".gitignore", "gradle-wrapper.jar"})
+           and (p.suffix in suffixes or p.name in {"gradlew", ".gitignore", ".gitattributes", "gradle-wrapper.jar"})
            and p.name != "local.properties"
            and (p.suffix != ".properties" or p.name in {"gradle.properties", "gradle-wrapper.properties"})
            and (p.suffix != ".json" or "Assets.xcassets" in p.parts)]
@@ -66,8 +73,9 @@ if mapping.exists():
 
 manifest = {
     "created_utc": datetime.now(timezone.utc).isoformat(),
-    "base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
-    "source_status": "workspace candidate; see COVERAGE.md and VALIDATION.md",
+    "base_commit": base_commit,
+    "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
+    "source_status": "candidate; exact file hashes recorded below; see COVERAGE.md and VALIDATION.md",
     "server": "https://rempang.ptijs.web.id", "application_id": "id.web.ptijs.simlahan",
     "release_signed": False, "ios_xcode_validated": False, "production_deployed": False,
     "source_sha256": hashes,
