@@ -52,18 +52,18 @@ struct LoginView: View {
             }
             Section {
                 if model.otpToken.isEmpty {
-                    TextField("Nama pengguna / surel", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
-                    SecureField("Kata sandi", text: $password).textContentType(.password)
+                    TextField("Nama pengguna / surel", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username).accessibilityIdentifier("login.username")
+                    SecureField("Kata sandi", text: $password).textContentType(.password).accessibilityIdentifier("login.password")
                 } else { TextField("Kode OTP", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode) }
                 Button(model.otpToken.isEmpty ? "Masuk" : "Verifikasi & masuk") {
                     Task { await model.login(username: username, password: password, code: code); if model.authenticated || !model.otpToken.isEmpty { password = "" } }
-                }.disabled(model.busy || (model.otpToken.isEmpty ? username.isEmpty || password.isEmpty : code.isEmpty))
+                }.disabled(model.busy || (model.otpToken.isEmpty ? username.isEmpty || password.isEmpty : code.isEmpty)).accessibilityIdentifier("login.submit")
                 if !model.otpToken.isEmpty {
                     Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.").font(.caption)
                     Button("Ulangi login") { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }
                 }
             }
-            Section { NavigationLink("Pengaturan koneksi") { AccountView() } }
+            Section { NavigationLink("Pengaturan koneksi") { AccountView() }.accessibilityIdentifier("login.connection") }
             Section("Layanan publik") {
                 NavigationLink("Lihat lahan & layanan") { WorkflowView(path: "/portal/") }
                 NavigationLink("Daftar pemohon") { WorkflowView(path: "/portal/daftar/") }
@@ -165,9 +165,9 @@ struct AccountView: View {
     var body: some View {
         Form {
             Section("Koneksi sistem") {
-                TextField("Alamat HTTPS server", text: $server).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                TextField("Alamat HTTPS server", text: $server).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).accessibilityIdentifier("connection.server")
                 Text("Mengganti server akan mengeluarkan akun dari perangkat ini.").font(.caption).foregroundStyle(.secondary)
-                Button("Simpan alamat") { Task { await model.changeServer(server) } }.disabled(model.busy)
+                Button("Simpan alamat") { Task { await model.changeServer(server) } }.disabled(model.busy).accessibilityIdentifier("connection.save")
             }
             if model.authenticated {
                 Section(model.catalog["user"]["name"].text) {

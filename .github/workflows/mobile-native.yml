@@ -102,6 +102,13 @@ jobs:
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-archive.log --status "$result" --title 'Xcode unsigned device archive'
           exit "$result"
+      - name: Export simulator screenshots
+        if: always()
+        working-directory: mobile/ios
+        run: |
+          if [ -d build/NativeTests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/NativeTests.xcresult --output-path build/Screenshots
+          fi
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -109,6 +116,7 @@ jobs:
           path: |
             mobile/ios/build/NativeTests.xcresult
             mobile/ios/build/xcode-*.log
+            mobile/ios/build/Screenshots/
           retention-days: 14
       - uses: actions/upload-artifact@v5
         with:

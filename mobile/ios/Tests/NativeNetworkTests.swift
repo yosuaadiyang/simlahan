@@ -53,6 +53,16 @@ private final class NativeMockProtocol: URLProtocol, @unchecked Sendable {
 }
 
 final class NativeNetworkTests: XCTestCase {
+    private var previousServer: String?
+    override func setUp() {
+        super.setUp()
+        previousServer = UserDefaults.standard.string(forKey: "server")
+    }
+    override func tearDown() {
+        if let previousServer { UserDefaults.standard.set(previousServer, forKey: "server") }
+        else { UserDefaults.standard.removeObject(forKey: "server") }
+        super.tearDown()
+    }
     private func configuration() -> URLSessionConfiguration {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [NativeMockProtocol.self]
