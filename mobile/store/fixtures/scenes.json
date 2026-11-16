@@ -605,7 +605,8 @@
         "neutral_pct": 21,
         "contra_pct": 11
       }
-    ]
+    ],
+    "summary": "Dukungan wilayah contoh meningkat dari 42% menjadi 68% selama 8 pekan."
   },
   "portal_resource": {
     "key": "portal.applications",

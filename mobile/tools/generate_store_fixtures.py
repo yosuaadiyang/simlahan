@@ -83,7 +83,7 @@ portal = dict(count=3, page=1, has_next=False, can_add=True, results=[
 payload = dict(
     provenance="Fictitious sample data for native screenshot capture only. Not a production database.",
     catalog=catalog, records=records, schema=schema, report=report, command=command,
-    geometry=asset, chart=dict(trend=trend), portal_resource=portal_resource, portal=portal,
+    geometry=asset, chart=dict(trend=trend, summary="Dukungan wilayah contoh meningkat dari 42% menjadi 68% selama 8 pekan."), portal_resource=portal_resource, portal=portal,
     scenes=[dict(id=s, title=t) for s,t in [
         ("01-beranda","Ruang kerja sesuai peran"), ("02-aset-lahan","Daftar aset lahan"),
         ("03-detail-aset","Data dan batas bidang"), ("04-pusat-komando","Pekerjaan lapangan"),

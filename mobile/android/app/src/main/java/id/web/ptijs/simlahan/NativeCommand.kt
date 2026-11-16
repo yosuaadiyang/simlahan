@@ -77,7 +77,7 @@ import org.json.JSONArray
                 val resourceKey = when (model.commandKind) { "tasks" -> "asetlahan.task"; "activities" -> "operasi.activity"; "residents" -> "operasi.resident"; "dailyReports" -> "operasi.dailyreport"; "tickets" -> "operasi.ticket"; "geotech" -> "operasi.geotechpoint"; else -> "" }
                 val resource = model.resources.firstOrNull { it.key == resourceKey }
                 if (resource != null && row.has("id")) TextButton(onClick = { if (!model.busy) { model.selected = resource; model.edit(row.get("id").toString()) } }) { Text("Buka detail") }
-                NativeSummary(properties)
+                NativeSummary(properties, hideChartedTrend = properties === data && NativeChartData.charts(data).any { it.title == "Tren dukungan" })
             } }
         }
         if (rows.isEmpty() || (rows.size == 1 && data.length() == 0)) item { Text("Belum ada data.") }
@@ -85,16 +85,15 @@ import org.json.JSONArray
     geometry?.let { geo -> NativeMapDialog(geo.toString(), geo.text("type", "Point"), { geometry = null }, { geometry = null }, readOnly=true) }
 }
 
-@Composable private fun NativeSummary(data: JSONObject) {
+@Composable private fun NativeSummary(data: JSONObject, hideChartedTrend: Boolean = false) {
     val shown = setOf("title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows")
     val skip = shown + setOf("id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng")
     val labels = mapOf("total" to "Total", "count" to "Jumlah", "pro_pct" to "Dukungan (%)", "rtrw_pct" to "Sesuai RTRW (%)", "released" to "Sudah dilepas", "pending" to "Belum dilepas", "score" to "Skor", "points" to "Poin", "progress" to "Progres (%)", "rank" to "Peringkat", "reviewed" to "Sudah ditinjau", "text" to "Hasil", "summary" to "Ringkasan", "answer" to "Jawaban", "ai" to "Analisis", "warnings" to "Catatan", "inbox" to "Kotak masuk", "activities" to "Kegiatan", "events" to "Riwayat", "revisions" to "Revisi", "excerpt" to "Ringkasan laporan", "sub" to "Keterangan")
     val lines = mutableListOf<Pair<String, String>>()
-    val chartedTrend = NativeChartData.charts(data).any { it.title == "Tren dukungan" }
     fun visit(value: Any?, path: String, depth: Int) {
         if (depth > 5 || lines.size >= 300 || value == null || value == JSONObject.NULL) return
         when (value) {
-            is JSONObject -> value.keys().asSequence().filter { (it !in skip || (depth > 0 && it in shown)) && !it.startsWith("can_") && !(depth == 0 && it == "trend" && chartedTrend) }.forEach { key -> visit(value.opt(key), listOf(path, labels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
+            is JSONObject -> value.keys().asSequence().filter { (it !in skip || (depth > 0 && it in shown)) && !it.startsWith("can_") && !(depth == 0 && it == "trend" && hideChartedTrend) }.forEach { key -> visit(value.opt(key), listOf(path, labels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
             is JSONArray -> for (i in 0 until minOf(value.length(), 50)) visit(value.opt(i), "$path ${i+1}", depth + 1)
             else -> if (value.toString().isNotBlank()) lines.add(path to when (value) { true -> "Ya"; false -> "Tidak"; else -> value.toString() })
         }

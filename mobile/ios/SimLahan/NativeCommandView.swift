@@ -96,7 +96,7 @@ struct CommandResultView: View {
                     ForEach(["attachment", "photo", "voice_note", "file"], id: \.self) { key in
                         if properties[key].text.hasPrefix("/") { NavigationLink(key == "photo" ? "Lihat foto" : "Buka lampiran") { WorkflowView(path: properties[key].text) } }
                     }
-                    NativeReportSummary(data: properties)
+                    NativeReportSummary(data: properties, hideChartedTrend: properties == data && NativeChartData.charts(data).contains { $0.title == "Tren dukungan" })
 
                 }
             }
@@ -160,16 +160,16 @@ struct CommandChatView: View {
 
 private struct NativeReportSummary: View {
     let data: JSONValue
+    var hideChartedTrend = false
     private var rows: [(String, String)] {
         let skip = Set(["title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows", "id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng"])
         let labels = ["total":"Total", "count":"Jumlah", "progress":"Progres (%)", "score":"Skor", "points":"Poin", "rank":"Peringkat", "summary":"Ringkasan", "answer":"Jawaban", "text":"Hasil", "warnings":"Catatan", "events":"Riwayat", "activities":"Kegiatan", "excerpt":"Ringkasan laporan", "sub":"Keterangan"]
-        let chartedTrend = NativeChartData.charts(data).contains { $0.title == "Tren dukungan" }
         var result: [(String, String)] = []
         func visit(_ value: JSONValue, path: String, depth: Int) {
             guard depth <= 5 && result.count < 300 else { return }
             switch value {
             case .object(let fields):
-                for key in fields.keys.sorted() where (!skip.contains(key) || (depth > 0 && ["name", "title", "body", "description", "date", "at", "by", "note", "user", "korwil"].contains(key))) && !key.hasPrefix("can_") && !(depth == 0 && key == "trend" && chartedTrend) { visit(fields[key]!, path: [path, labels[key] ?? key.replacingOccurrences(of: "_", with: " ").capitalized].filter { !$0.isEmpty }.joined(separator: " · "), depth: depth + 1) }
+                for key in fields.keys.sorted() where (!skip.contains(key) || (depth > 0 && ["name", "title", "body", "description", "date", "at", "by", "note", "user", "korwil"].contains(key))) && !key.hasPrefix("can_") && !(depth == 0 && key == "trend" && hideChartedTrend) { visit(fields[key]!, path: [path, labels[key] ?? key.replacingOccurrences(of: "_", with: " ").capitalized].filter { !$0.isEmpty }.joined(separator: " · "), depth: depth + 1) }
             case .array(let items): for (index, item) in items.prefix(50).enumerated() { visit(item, path: path + " \(index+1)", depth: depth+1) }
             case .null: break
             default: if !value.text.isEmpty { result.append((path, value == .bool(true) ? "Ya" : value == .bool(false) ? "Tidak" : value.text)) }
