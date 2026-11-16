@@ -6,6 +6,8 @@ Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.siml
 
 **Status: kandidat pengembangan untuk pengujian, belum disetujui untuk rilis publik.** APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
+Untuk mengunduh APK dan hasil iPhone dari GitHub, ikuti [DOWNLOADS.md](DOWNLOADS.md). File workspace pada chat tidak diperlukan untuk menggunakan tautan unduhan GitHub tersebut.
+
 ## Struktur
 
 | Lokasi | Isi |

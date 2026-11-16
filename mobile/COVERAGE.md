@@ -18,8 +18,10 @@ Dokumen ini membedakan **kode yang tersedia**, **pemeriksaan otomatis yang telah
 | Persetujuan | Antrean izin, dampak, tugas, laporan/revisi; tindakan atau rincian native | Otorisasi service lama tetap berlaku; seluruh kombinasi atasan/bawahan perlu UAT |
 | Chat/SOS/Live | Chat native, kanal, polling saat aktif; SOS dengan ID tetap; GPS foreground | API chat diuji; koneksi putus, sensor/perangkat, penanganan SOS dan penghentian Live perlu UAT |
 | Offline | Draf terenkripsi, antrean laporan yang aman untuk retry, lampiran lokal, kirim per item, hapus dengan konfirmasi | Kontrak ID/payload diuji; putus jaringan setelah commit dan reboot perangkat perlu UAT |
-| Panorama 360° | Galeri sesuai izin, pintasan peta/lampiran private; renderer OpenGL ES Android dan Metal iOS, geser/cubit/zoom/reset, berkas asli, decode tekstur terbatas | Penambahan ini sedang diuji di CI; rendering/interaksi GPU pada perangkat fisik tetap perlu UAT |
-| Peta | osmdroid/MapKit; titik, garis, polygon, bentuk majemuk, tambah/edit/hapus lubang, ukur jarak/luas, warna tematik, GPS, baca GeoJSON dan peta pada data baca saja | Source pengukuran/lubang/warna tematik sedang diuji; WGS84 dan topologi divalidasi adapter. Interaksi peta pada data nyata perlu UAT perangkat |
+| Panorama 360° | Galeri sesuai izin, pintasan peta/lampiran private; renderer OpenGL ES Android dan Metal iOS, geser/cubit/zoom/reset, berkas asli, decode tekstur terbatas | Build serta tes decode/GPU iPhone lulus CI; rendering/interaksi GPU pada perangkat fisik tetap perlu UAT |
+| Peta | osmdroid/MapKit; titik, garis, polygon, bentuk majemuk, tambah/edit/hapus lubang, ukur jarak/luas, warna tematik, GPS, baca GeoJSON dan peta pada data baca saja | WGS84, topologi, pemeliharaan lubang, dan penampilan titik awal diuji; interaksi pada data nyata perlu UAT perangkat |
+| Peta tematik & pembanding citra | Pemilih peta dasar XYZ/TMS, overlay XYZ/WMS 1.1.1 EPSG:3857, pilihan beberapa lapisan GeoJSON, pembatas citra sebelum/sesudah dalam satu peta native | Kontrak XYZ/WMS kedua platform, metadata serta izin backend diuji; penyedia ubin, transparansi dan interaksi pada data produksi perlu UAT |
+| Grafik | Tren dukungan, kegiatan/poin harian atau mingguan, profil kinerja; pemilihan tanggal/indikator dan filter periode/wilayah | Transformasi angka, pengabaian nilai kosong, serta agregasi mingguan diuji. Sumber dan batas data tetap mengikuti API asli |
 | OCR/analisis dokumen/foto/asisten | Form native dan hasil JSON API server; layanan AI/OCR asli yang melakukan pemrosesan | Ketersediaan API key, provider, quota, dan hasil produksi belum diuji |
 | Impor bidang/uji PLTS | Pratinjau native, pilihan baris eksplisit, berkas dipertahankan untuk tahap terapkan | Alur API impor bidang diuji; UI, data penguasaan dan variasi berkas perlu UAT |
 | Analisis satelit | Pilihan wilayah melalui peta native diubah menjadi bbox; API asli memeriksa luas dan kuota | Kontrak bbox kedua platform diuji; provider/hasil citra produksi belum |
@@ -27,15 +29,17 @@ Dokumen ini membedakan **kode yang tersedia**, **pemeriksaan otomatis yang telah
 
 Adapter workflow mengubah HTML **di server** menjadi metadata form, tabel, paragraf, dan tautan. Klien menggambar kontrol native; skrip halaman tidak dijalankan. Karena itu kesamaan sumber backend tidak boleh dianggap otomatis menjamin kesamaan seluruh interaksi web.
 
-## Pekerjaan yang masih diperlukan untuk kesetaraan penuh
+## Verifikasi dan batas penggunaan
 
-- Uji dan lengkapi alur web yang bergantung pada JavaScript khusus: pembanding citra, grafik interaktif, pemilihan/lapisan peta lanjutan. Beberapa data/model/unduhan dapat diakses melalui resource native, tetapi pengalaman khusus tersebut belum setara penuh.
-- Peta offline lengkap, push notification APNs/FCM, serta pelacakan GPS di background belum diimplementasikan. Live yang tersedia sengaja berjalan saat layar aktif; jangan menganggapnya pelacakan background.
+- Pembanding citra, grafik, serta pemilihan lapisan sudah memiliki implementasi native. Uji data representatif, filter, pemilihan citra, koneksi penyedia, dan cakupan role sebelum menerima kesetaraannya dengan proses web instansi.
+- Peta offline lengkap, push notification APNs/FCM, serta pelacakan GPS di background tidak tersedia. Live yang tersedia berjalan saat layar aktif; fitur tambahan tersebut memerlukan implementasi tersendiri bila dibutuhkan.
 - Penyuntingan lubang dan pengukuran native tersedia pada source terbaru. Verifikasi interaksi peta, akurasi yang diperlukan instansi, dan data representatif dalam UAT perangkat.
+- Editor mencakup Point, MultiPoint, LineString, MultiLineString, Polygon dan MultiPolygon. GeometryCollection dapat ditampilkan, tetapi belum memiliki editor koleksi campuran. Provider peta memerlukan URL HTTPS tanpa user/password dalam URL; WMS yang didukung adalah 1.1.1 EPSG:3857.
+- Viewer tematik membatasi gabungan lapisan pada 25.000 objek dan menampilkan pesan untuk mempersempit pilihan bila batas terlampaui. Ia tidak memotong data diam-diam; API lapisan asli juga mempunyai batasnya sendiri.
 - Audit seluruh custom action/API pengadaan, pembayaran, invoice, dokumen, dan proses lain terhadap skenario operasional instansi. Katalog/form generik tidak membuktikan seluruh custom action sudah memiliki pintasan native khusus.
 - Build/test SwiftUI dan UI Android sudah lulus pada kandidat dasar. Penambahan fitur berikutnya harus lulus CI juga; UAT seluruh alur, sensor, peta dan GPU pada perangkat kedua platform masih diperlukan.
 
-Daftar ini merupakan item terbuka, bukan daftar fitur yang dinyatakan sudah selesai. Kandidat belum boleh disebut “100% seluruh fitur tercakup”, “tanpa error”, atau “siap publik”.
+UAT dan audit proses masih terbuka. Kandidat belum boleh disebut “100% seluruh fitur tercakup”, “tanpa error”, atau “siap publik” berdasarkan kelulusan build saja.
 
 ## Penerimaan per role
 

@@ -39,6 +39,9 @@ base_commit = subprocess.check_output(
     ["git", "merge-base", "HEAD", "origin/main"], cwd=root, text=True,
 ).strip()
 backend_paths = ["backend/mvj/urls.py"] + [str(p.relative_to(root)) for p in backend]
+# Backend regression tests use the same public coordinate fixture as both apps.
+# Include it so applying this patch alone also installs its test dependencies.
+backend_paths += [str(p.relative_to(root)) for p in sorted((mobile / "contracts").glob("*.json"))]
 for source in backend:
     subprocess.run(
         ["git", "ls-files", "--error-unmatch", str(source.relative_to(root))],
@@ -77,7 +80,8 @@ manifest = {
     "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
     "source_status": "candidate; exact file hashes recorded below; see COVERAGE.md and VALIDATION.md",
     "server": "https://rempang.ptijs.web.id", "application_id": "id.web.ptijs.simlahan",
-    "release_signed": False, "ios_xcode_validated": False, "production_deployed": False,
+    "release_signed": False, "ios_archive_included": False, "production_deployed": False,
+    "validation_report": "mobile/VALIDATION.md (CI results identify the tested source commit)",
     "source_sha256": hashes,
     "files": {p.name: {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
               for p in sorted(target.iterdir()) if p.is_file() and p.name not in {"manifest.json", "SHA256SUMS"}},

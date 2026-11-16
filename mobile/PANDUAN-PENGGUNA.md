@@ -94,7 +94,7 @@
 - Jika aplikasi menampilkan API tidak ditemukan, minta administrator memeriksa versi backend dan alamat server.
 - Jika unggahan/unduhan ditolak, periksa format/ukuran, status proses, izin role, dan kondisi layanan pemindai berkas server.
 
-Panduan ini menjelaskan kontrol yang sudah ditulis pada kandidat native. Screenshot perangkat, hasil UAT per role, dan verifikasi build iOS harus ditambahkan dari aplikasi yang benar-benar dijalankan; dokumen ini tidak menyatakan pengujian perangkat tersebut sudah selesai.
+Panduan ini menjelaskan kontrol kandidat native. CI menyertakan screenshot asli simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests`. Hasil UAT setiap role dan screenshot alur bisnis perangkat masih perlu dilengkapi dari pengujian yang benar-benar dijalankan.
 
 ## Menjelajahi foto 360°
 
@@ -103,3 +103,20 @@ Panduan ini menjelaskan kontrol yang sudah ditulis pada kandidat native. Screens
 3. Pilih **Lihat foto 360°** pada foto yang diinginkan. Pembukaan awal memerlukan koneksi server untuk memeriksa akses dan mengunduh foto.
 4. Geser dengan jari untuk melihat sekeliling; cubit untuk memperbesar atau memperkecil. Tombol **Kiri**, **Kanan**, **+**, **−**, dan **Atur ulang** juga tersedia.
 5. Tekan **Berkas asli** untuk menyimpan atau membagikan gambar asli, atau **Tutup** untuk kembali. Gunakan foto panorama equirectangular dengan rasio 2:1 agar hasil tampil sesuai.
+
+## Peta tematik dan pembanding citra
+
+1. Buka pintasan **Peta tematik** pada modul aset sesuai izin akun, lalu tekan **Buka peta & lapisan**.
+2. Pilih peta dasar, misalnya OpenStreetMap atau citra satelit. Centang overlay citra dan lapisan data yang diperlukan, lalu tekan **Muat lapisan**. Pilihan lapisan tidak menambah hak akses.
+3. Geser/cubit peta untuk menjelajah. Ketuk penanda untuk melihat keterangannya. Untuk mengganti filter status/kategori, tutup peta, isi form filter pada halaman terkait, terapkan, lalu buka petanya lagi.
+4. Pada **Pembanding citra**, pilih citra **Kiri (sebelum)** dan **Kanan (sesudah)** pada form, lalu tekan **Bandingkan**. Tekan **Buka pembanding citra** pada hasilnya.
+5. Geser pembatas untuk melihat bagian kiri/kanan. Kedua citra mengikuti pusat dan zoom yang sama. Nama sumber tercantum pada layar; gunakan **Tutup** untuk kembali.
+6. Ubin memerlukan jaringan serta layanan penyedia yang aktif. Area kosong bukan bukti bahwa bidang atau citra tidak ada. Periksa koneksi/sumber; bila objek terlalu banyak, pilih lebih sedikit lapisan atau persempit filter.
+
+## Membaca grafik dan kinerja
+
+1. Buka **Pusat komando → Ringkasan wilayah** untuk tren dukungan, atau **Kinerja** untuk rincian pekerjaan.
+2. Pada laporan yang menyediakan filter, pilih periode/wilayah lalu tekan tombol judul laporan untuk menampilkan hasil. Pilihan **Kinerja** meminta rincian grafik dari server.
+3. Ketuk grafik atau gunakan pemilih tanggal/indikator di bawahnya. Nilai yang tampil mengikuti tanggal/indikator tersebut. Data yang kosong tidak dianggap bernilai nol.
+4. Kegiatan dan poin ditampilkan harian untuk periode hingga 62 hari, lalu memakai agregasi mingguan dari server untuk periode lebih panjang. Periksa satuan `%`, kegiatan, atau poin pada grafik.
+5. Nilai dan cakupan data mengikuti izin serta aturan perhitungan sistem. Gunakan rincian teks dan daftar di bawah grafik untuk memeriksa sumber hasil.
