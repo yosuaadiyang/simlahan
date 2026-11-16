@@ -1,0 +1,100 @@
+"""Tests for the store-release helpers (run: python3 -m unittest discover -s mobile/tools -p 'test_release_tools.py')."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import play_upload
+import release_check
+
+
+class Response:
+    def __init__(self, status, body):
+        self.status_code = status
+        self.text = json.dumps(body)
+        self.content = self.text.encode()
+        self._body = body
+
+    def json(self):
+        return self._body
+
+
+class FakeSession:
+    def __init__(self, fail_on=None):
+        self.calls = []
+        self.fail_on = fail_on
+
+    def _call(self, method, url, **kwargs):
+        data = kwargs.get("data")
+        body = data.read() if hasattr(data, "read") else kwargs.get("json")
+        self.calls.append((method, url, body))
+        if self.fail_on and self.fail_on in url:
+            return Response(403, {"error": {"message": "denied"}})
+        if url.endswith("/edits"):
+            return Response(200, {"id": "E1"})
+        if url.endswith("/bundles"):
+            return Response(200, {"versionCode": 12})
+        return Response(200, {})
+
+    def post(self, url, **kwargs):
+        return self._call("POST", url, **kwargs)
+
+    def put(self, url, **kwargs):
+        return self._call("PUT", url, **kwargs)
+
+    def delete(self, url, **kwargs):
+        return self._call("DELETE", url, **kwargs)
+
+
+class PlayUploadTests(unittest.TestCase):
+    def setUp(self):
+        folder = Path(tempfile.mkdtemp())
+        self.bundle = folder / "app.aab"
+        self.bundle.write_bytes(b"AAB")
+        self.mapping = folder / "mapping.txt"
+        self.mapping.write_bytes(b"MAP")
+
+    def test_uploads_bundle_mapping_and_track_then_commits(self):
+        session = FakeSession()
+        code = play_upload.upload(
+            session, "id.x", self.bundle, "alpha", "draft", mapping=self.mapping
+        )
+        self.assertEqual(code, 12)
+        methods = [(m, url.rsplit("/v3/applications/", 1)[1]) for m, url, _ in session.calls]
+        self.assertEqual(
+            methods,
+            [
+                ("POST", "id.x/edits"),
+                ("POST", "id.x/edits/E1/bundles"),
+                ("POST", "id.x/edits/E1/apks/12/deobfuscationFiles/proguard"),
+                ("PUT", "id.x/edits/E1/tracks/alpha"),
+                ("POST", "id.x/edits/E1:commit"),
+            ],
+        )
+        self.assertEqual(session.calls[1][2], b"AAB")
+        self.assertEqual(
+            session.calls[3][2]["releases"], [{"versionCodes": ["12"], "status": "draft"}]
+        )
+
+    def test_failed_step_discards_the_edit_and_reports_google_error(self):
+        session = FakeSession(fail_on="/tracks/")
+        with self.assertRaises(SystemExit) as raised:
+            play_upload.upload(session, "id.x", self.bundle, "alpha", "draft")
+        self.assertIn("denied", str(raised.exception))
+        self.assertEqual(session.calls[-1][0], "DELETE")
+        self.assertFalse(any(url.endswith(":commit") for _, url, _ in session.calls))
+
+
+class ReleaseCheckTests(unittest.TestCase):
+    def test_valid_inputs_pass(self):
+        self.assertEqual(release_check.problems("1.0.0", "7", ["A"], {"A": "x"}), [])
+
+    def test_reports_bad_version_build_and_missing_secrets(self):
+        found = release_check.problems("v1", "0", ["A", "B"], {"A": " "})
+        self.assertEqual(len(found), 3)
+        self.assertIn("A, B", found[2])
+
+
+if __name__ == "__main__":
+    unittest.main()

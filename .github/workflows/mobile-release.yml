@@ -1,0 +1,209 @@
+name: Mobile release
+# Builds signed store packages and uploads them: Android → Google Play track,
+# iOS → App Store Connect (TestFlight). Runs only when started by hand from
+# Actions → Mobile release → Run workflow. Secrets are listed in
+# mobile/RILIS-STORE.md; a job without its secrets fails with a clear message.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform
+        type: choice
+        options: [android-dan-ios, android, ios]
+        default: android-dan-ios
+      version_name:
+        description: Versi yang tampil di store (mis. 1.0.0)
+        required: true
+        default: 1.0.0
+      build_number:
+        description: Nomor build/versionCode (kosong = nomor run ini). Harus lebih besar dari upload sebelumnya.
+        required: false
+      play_track:
+        description: Track Google Play (alpha = pengujian tertutup, internal = pengujian internal)
+        type: choice
+        options: [alpha, internal, beta, production]
+        default: alpha
+      play_status:
+        description: Status rilis Play (draft wajib selama app belum pernah dipublikasikan)
+        type: choice
+        options: [draft, completed]
+        default: draft
+      upload:
+        description: Unggah ke store (matikan untuk hanya membuat paket)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+env:
+  PACKAGE: id.web.ptijs.simlahan
+  VERSION_NAME: ${{ inputs.version_name }}
+  BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+jobs:
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      KEYSTORE_BASE64: ${{ secrets.SIMLAHAN_UPLOAD_KEYSTORE_BASE64 }}
+      SIMLAHAN_UPLOAD_STORE_PASSWORD: ${{ secrets.SIMLAHAN_UPLOAD_STORE_PASSWORD }}
+      SIMLAHAN_UPLOAD_KEY_ALIAS: ${{ secrets.SIMLAHAN_UPLOAD_KEY_ALIAS }}
+      SIMLAHAN_UPLOAD_KEY_PASSWORD: ${{ secrets.SIMLAHAN_UPLOAD_KEY_PASSWORD }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check inputs and secrets
+        run: |
+          python3 mobile/tools/release_check.py --version "$VERSION_NAME" --build "$BUILD_NUMBER" \
+            --require KEYSTORE_BASE64 SIMLAHAN_UPLOAD_STORE_PASSWORD SIMLAHAN_UPLOAD_KEY_ALIAS SIMLAHAN_UPLOAD_KEY_PASSWORD \
+            ${{ inputs.upload && '--require PLAY_SERVICE_ACCOUNT_JSON' || '' }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Android SDK
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build signed App Bundle
+        working-directory: mobile/android
+        run: |
+          store="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$store"
+          trap 'rm -f "$store"' EXIT
+          SIMLAHAN_UPLOAD_STORE_FILE="$store" ./gradlew --no-daemon --stacktrace \
+            -Psimlahan.versionCode="$BUILD_NUMBER" -Psimlahan.versionName="$VERSION_NAME" \
+            :app:bundleRelease
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          verified="$(jarsigner -verify "$bundle")"
+          grep -q "jar verified" <<< "$verified"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$bundle" "$RUNNER_TEMP/out/SimLahan-$VERSION_NAME-$BUILD_NUMBER.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/out/mapping-$BUILD_NUMBER.txt"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: android-release-${{ env.BUILD_NUMBER }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+      - name: Upload to Google Play
+        if: inputs.upload
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check 'google-auth[requests]==2.40.3'
+          python3 mobile/tools/play_upload.py --package "$PACKAGE" \
+            --bundle "$RUNNER_TEMP/out/SimLahan-$VERSION_NAME-$BUILD_NUMBER.aab" \
+            --mapping "$RUNNER_TEMP/out/mapping-$BUILD_NUMBER.txt" \
+            --track '${{ inputs.play_track }}' --status '${{ inputs.play_status }}'
+
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+      IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+      IOS_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_PROFILE_BASE64 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check inputs and secrets
+        run: |
+          python3 mobile/tools/release_check.py --version "$VERSION_NAME" --build "$BUILD_NUMBER" \
+            --require APPLE_TEAM_ID IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROFILE_BASE64 \
+            ${{ inputs.upload && '--require ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8' || '' }}
+      - name: Install distribution certificate and App Store profile
+        id: signing
+        run: |
+          keychain="$RUNNER_TEMP/simlahan-release.keychain-db"
+          password="$(uuidgen)"
+          printf '%s' "$IOS_DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          printf '%s' "$IOS_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/appstore.mobileprovision"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/dist.p12" -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security cms -D -i "$RUNNER_TEMP/appstore.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          app_id=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")
+          if [ "$app_id" != "$APPLE_TEAM_ID.$PACKAGE" ]; then
+            echo "::error::Profil provisioning untuk '$app_id', seharusnya '$APPLE_TEAM_ID.$PACKAGE'."
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$RUNNER_TEMP/profile.plist" > /dev/null 2>&1; then
+            echo "::error::Profil ini Ad Hoc/Development. Buat profil jenis App Store Connect."
+            exit 1
+          fi
+          for folder in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+                        "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$folder"
+            cp "$RUNNER_TEMP/appstore.mobileprovision" "$folder/$uuid.mobileprovision"
+          done
+          echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
+          echo "profile=$name" >> "$GITHUB_OUTPUT"
+      - name: Set version and build number
+        run: |
+          plist=mobile/ios/SimLahan/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION_NAME" "$plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
+      - name: Archive and export IPA
+        working-directory: mobile/ios
+        env:
+          PROFILE_NAME: ${{ steps.signing.outputs.profile }}
+          KEYCHAIN: ${{ steps.signing.outputs.keychain }}
+        run: |
+          xcodebuild archive -project SimLahan.xcodeproj -scheme SimLahan \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/SimLahan.xcarchive -derivedDataPath build/DerivedData \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN"
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>$PACKAGE</key><string>$PROFILE_NAME</string></dict>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/SimLahan.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export
+          mkdir -p "$RUNNER_TEMP/out"
+          cp build/export/*.ipa "$RUNNER_TEMP/out/SimLahan-$VERSION_NAME-$BUILD_NUMBER.ipa"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ios-release-${{ env.BUILD_NUMBER }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+      - name: Upload to App Store Connect (TestFlight)
+        if: inputs.upload
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          key="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          trap 'rm -f "$key"' EXIT
+          xcrun altool --upload-app --type ios \
+            --file "$RUNNER_TEMP/out/SimLahan-$VERSION_NAME-$BUILD_NUMBER.ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Remove signing keychain
+        if: always()
+        run: |
+          keychain="$RUNNER_TEMP/simlahan-release.keychain-db"
+          if [ -f "$keychain" ]; then security delete-keychain "$keychain"; fi
+          rm -f "$RUNNER_TEMP/appstore.mobileprovision" "$RUNNER_TEMP/profile.plist"

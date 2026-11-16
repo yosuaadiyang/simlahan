@@ -4,7 +4,7 @@ Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + Swift
 
 Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi awal: `1.0.0` (build `1`). Android minimal 8.0/API 26; iOS minimal 17.
 
-**Status: kandidat pengembangan untuk pengujian, belum disetujui untuk rilis publik.** APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
+**Status: siap diajukan ke Google Play dan App Store.** Langkah upload, secret, dan formulir store ada di [RILIS-STORE.md](RILIS-STORE.md). APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
 Untuk mengunduh APK dan hasil iPhone dari GitHub, ikuti [DOWNLOADS.md](DOWNLOADS.md). File workspace pada chat tidak diperlukan untuk menggunakan tautan unduhan GitHub tersebut.
 
@@ -109,4 +109,4 @@ Jangan menambahkan token, password, data pemohon, foto lapangan, file `.env`, at
 3. Uji kamera/GPS/suara/tanda tangan/offline di perangkat Android dan iPhone, termasuk izin ditolak, aplikasi masuk background, token kedaluwarsa, dan koneksi putus setelah server menerima laporan.
 4. Selesaikan item yang belum terverifikasi pada COVERAGE dan VALIDATION. Pastikan backend produksi mendukung API baru dan HTTPS valid.
 5. Isi **Nama otoritas** dan **Surel kontak** di pengaturan layanan portal (admin alokasi), lalu pakai `https://<server>/portal/privasi/` sebagai URL kebijakan privasi dan `https://<server>/portal/hapus-akun/` sebagai URL hapus akun di Play Console/App Store Connect. Permintaan hapus akun masuk ke admin **Pengguna → Permintaan hapus akun**; akunnya sudah terkunci, superuser menghapus akun dan data pribadi yang tidak wajib disimpan, lalu menandai selesai. Lengkapi juga dukungan pengguna, deklarasi Data Safety/App Privacy berdasarkan konfigurasi produksi, screenshot asli perangkat, identitas penerbit, signing, versioning, dan distribusi beta.
-6. Publikasikan ke store hanya setelah persetujuan pemilik sistem. Implementasi ini tidak melakukan deploy produksi atau publikasi store.
+6. Build bertanda tangan dan upload ke Play/TestFlight lewat workflow **Mobile release**; panduan lengkap di [RILIS-STORE.md](RILIS-STORE.md). Publikasikan ke store hanya setelah persetujuan pemilik sistem.
