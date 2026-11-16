@@ -2,6 +2,13 @@
 (function () {
   "use strict";
 
+  // Tooltip Leaflet dirender sebagai HTML; nama/kode lahan wajib di-escape.
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   function init() {
     var el = document.getElementById("inv-map");
     if (!el || typeof L === "undefined") { return; }
@@ -22,7 +29,7 @@
       try {
         L.geoJSON(JSON.parse(plot.geometry), {
           style: { color: "#1f6feb", weight: 2, fillOpacity: 0.25 }
-        }).bindTooltip(plot.code + " · " + plot.name, { sticky: true }).addTo(group);
+        }).bindTooltip(escapeHtml(plot.code + " · " + plot.name), { sticky: true }).addTo(group);
       } catch (e) { /* abaikan geometri rusak */ }
     });
     if (el.dataset.area) {

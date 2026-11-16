@@ -25,6 +25,9 @@ class Column:
     key: str
     label: str
     getter: Callable
+    # Izin tambahan untuk kolom data modul lain (mis. nama kepala keluarga
+    # terdampak milik pengadaan): tanpa izin ini kolom tidak ditampilkan.
+    permission: str = ""
 
 
 @dataclass
@@ -407,7 +410,12 @@ _register(
             C("type", "Tipe", _attr("house_type")),
             C("area", "Luas (m²)", _attr("area_m2")),
             C("status", "Status", _display("status")),
-            C("household", "Kepala keluarga", _attr("household.head_name")),
+            C(
+                "household",
+                "Kepala keluarga",
+                _attr("household.head_name"),
+                permission="pengadaan.view_affectedhousehold",
+            ),
             C("occupied_since", "Dihuni sejak", _attr("occupied_since")),
         ],
     )
@@ -525,10 +533,20 @@ def apply_filters(ds: Dataset, queryset, params: dict):
     return queryset
 
 
-def select_columns(ds: Dataset, keys) -> list[Column]:
+def visible_columns(ds: Dataset, user=None) -> list[Column]:
+    """Kolom yang boleh dilihat ``user`` (kolom berizin disembunyikan)."""
+    return [
+        c
+        for c in ds.columns
+        if not c.permission or (user is not None and user.has_perm(c.permission))
+    ]
+
+
+def select_columns(ds: Dataset, keys, user=None) -> list[Column]:
+    allowed = visible_columns(ds, user)
     keys = [k for k in (keys or []) if k]
-    chosen = [c for c in ds.columns if c.key in keys] if keys else []
-    return chosen or ds.columns
+    chosen = [c for c in allowed if c.key in keys] if keys else []
+    return chosen or allowed
 
 
 def _cell(value):
@@ -563,7 +581,7 @@ def rows(columns, queryset, limit=None):
 
 
 def export_response(ds: Dataset, queryset, fmt: str, columns=None, title: str = ""):
-    columns = columns or ds.columns
+    columns = columns or visible_columns(ds)
     title = title or ds.label
     headers = [c.label for c in columns]
     data = list(rows(columns, queryset, limit=50000))
@@ -659,6 +677,7 @@ __all__ = [
     "dataset",
     "apply_filters",
     "select_columns",
+    "visible_columns",
     "rows",
     "export_response",
     "table_response",

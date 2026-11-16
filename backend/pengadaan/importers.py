@@ -15,7 +15,7 @@ import zipfile
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
-from django.contrib.gis.gdal import DataSource, GDALException
+from django.contrib.gis.gdal import GDALException
 from django.contrib.gis.geos import GEOSException, GEOSGeometry, MultiPolygon, Polygon
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -24,9 +24,11 @@ from django.utils.translation import gettext as _
 from pengadaan.models import AcquisitionParcel
 from utils.geometry import (
     KML_EXTENSIONS,
+    SHAPEFILE_DRIVERS,
     SpatialFileError,
     force_2d,
     ogr_feature_geometry,
+    open_vector_file,
     read_kml_features,
 )
 
@@ -200,7 +202,9 @@ def _iter_shapefile_zip(path: str):
                 _("The .prj file (coordinate system) is required for shapefiles.")
             )
         try:
-            source = DataSource(os.path.join(tmpdir, shp_files[0]))
+            source = open_vector_file(
+                os.path.join(tmpdir, shp_files[0]), SHAPEFILE_DRIVERS
+            )
             layer = source[0]
         except (GDALException, IndexError):
             raise ImportError_(_("The shapefile could not be read."))

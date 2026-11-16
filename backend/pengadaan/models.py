@@ -1141,7 +1141,36 @@ def consignment_settlement_errors(
                 "Compensation covered by the consignment must be validated "
                 "by the executing chair before it is deposited."
             )
+    if parcel is not None and amount is not None and "amount" not in errors:
+        shortfall = _deposit_shortfall(parcel, party, amount)
+        if shortfall:
+            errors["amount"] = shortfall
     return errors
+
+
+def _deposit_shortfall(parcel, party, amount):
+    """Pesan galat bila nilai titipan kurang dari sisa ganti kerugian.
+
+    Tanpa ini ganti kerugian yang dicakup ikut "dikonsinyasi" dan bidang
+    dianggap selesai padahal yang dititipkan hanya sebagian.
+    """
+    owed = Compensation.objects.filter(parcel=parcel).exclude(
+        status__in=(
+            enums.CompensationStatus.CANCELLED,
+            enums.CompensationStatus.PAID,
+        )
+    )
+    if party is not None:
+        owed = owed.filter(party=party)
+    outstanding = sum(
+        (c.outstanding_amount for c in owed.prefetch_related("payments")),
+        Decimal("0"),
+    )
+    if amount >= outstanding:
+        return None
+    return _(
+        "Nilai titipan kurang dari sisa ganti kerugian yang dicakup (Rp %(owed)s)."
+    ) % {"owed": f"{outstanding:,.0f}".replace(",", ".")}
 
 
 class Compensation(TimeStampedModel):
@@ -1236,6 +1265,14 @@ class Compensation(TimeStampedModel):
     @property
     def outstanding_amount(self) -> Decimal:
         return max((self.amount or Decimal("0")) - self.paid_amount, Decimal("0"))
+
+    @property
+    def is_settled(self) -> bool:
+        """Lunas atau dititipkan di pengadilan: catatan penyelesaian final."""
+        return self.status in (
+            enums.CompensationStatus.PAID,
+            enums.CompensationStatus.CONSIGNED,
+        )
 
 
 class CompensationPayment(TimeStampedModel):

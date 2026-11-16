@@ -251,7 +251,29 @@ def _charge_nik_conflicts(rows, user, residents) -> None:
     """Ambil jatah NIK untuk setiap NIK yang terdata di luar wilayah kerja
     *sebelum* transaksi impor. Penghitung jatah tersimpan di basis data; bila
     diambil di dalam transaksi impor yang lalu dibatalkan karena jatah habis,
-    hitungannya ikut dibatalkan sehingga impor bisa diulang tanpa batas."""
+    hitungannya ikut dibatalkan sehingga impor bisa diulang tanpa batas.
+
+    Bila jatah sudah habis, berkas yang memuat NIK apa pun ditolak (sama
+    dengan API): NIK baru tidak boleh tetap diterima saat NIK terdata ditolak.
+    """
+    from asetlahan import scope as aset_scope
+    from operasi.views import nik_quota_exhausted
+
+    if (
+        user is not None
+        and not (
+            user.has_perm("operasi.view_resident_nik") and aset_scope.sees_all(user)
+        )
+        and nik_quota_exhausted(user)
+        and any(
+            len("".join(ch for ch in _prop(props, NIK) if ch.isdigit())) == 16
+            for props, _point in rows
+        )
+    ):
+        raise AssetImportError(
+            "terlalu banyak NIK yang tidak dapat dipakai. Impor dibatalkan; "
+            "coba lagi satu jam lagi atau hubungi Administrator."
+        )
     for props, _point in rows:
         nik = "".join(ch for ch in _prop(props, NIK) if ch.isdigit())
         if len(nik) != 16:

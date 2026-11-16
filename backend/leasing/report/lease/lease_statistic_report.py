@@ -4,7 +4,6 @@ from functools import lru_cache
 from io import BytesIO
 from typing import Any, Type, TypedDict
 
-import xlsxwriter
 from django import forms
 from django.db.models import Q, QuerySet
 from django.utils import timezone
@@ -24,7 +23,7 @@ from leasing.enums import (
 from leasing.models import Lease, ServiceUnit
 from leasing.models.decision import Decision
 from leasing.models.rent import LeaseBasisOfRent
-from leasing.report.excel import ExcelRow, FormatType
+from leasing.report.excel import ExcelRow, FormatType, write_excel_cell
 from leasing.report.lease.common_getters import (
     get_address,
     get_district,
@@ -48,6 +47,7 @@ from leasing.report.report_base import (
     AsyncReportBase,
     send_email_report,
 )
+from utils.spreadsheet import safe_workbook
 
 # TODO: Can we get rid of static ids
 RESIDENTIAL_INTENDED_USE_IDS = [
@@ -906,7 +906,7 @@ class LeaseStatisticReport(AsyncReportBase):
         report = self
 
         output = BytesIO()
-        workbook = xlsxwriter.Workbook(output, {"strings_to_numbers": True})
+        workbook = safe_workbook(output, {"strings_to_numbers": True})
         worksheet = workbook.add_worksheet(gettext("Lease statistics report"))
 
         formats = {
@@ -974,16 +974,7 @@ class LeaseStatisticReport(AsyncReportBase):
                 for cell in row.cells:
                     cell.set_row(row_number)
                     cell.set_first_data_row_num(first_data_row_num)
-                    worksheet.write(
-                        row_number,
-                        cell.column,
-                        cell.get_value(),
-                        (
-                            formats[cell.get_format_type()]
-                            if cell.get_format_type() in formats
-                            else None
-                        ),
-                    )
+                    write_excel_cell(worksheet, row_number, cell, formats)
 
             row_number += 1
 

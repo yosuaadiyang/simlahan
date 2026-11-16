@@ -451,7 +451,7 @@
           return { color: selected ? "#fff" : color, weight: selected ? 4 : 2, fillColor: color, fillOpacity: modes.korwil === "color" ? 0.12 : 0.45 };
         },
         onEachFeature: function (f, layer) {
-          layer.bindTooltip(f.properties.code, { permanent: true, direction: "center", className: "korwil-label" });
+          layer.bindTooltip(escapeHtml(f.properties.code), { permanent: true, direction: "center", className: "korwil-label" });
           layer.on("click", function (event) {
             if (toolMode) { return; }
             L.DomEvent.stopPropagation(event);

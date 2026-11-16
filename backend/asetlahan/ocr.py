@@ -176,9 +176,51 @@ def _pdf_text(data: bytes) -> str:
     return "\n".join((page.extract_text() or "") for page in reader.pages[:200])
 
 
+# Batas isi DOCX setelah diekstrak: berkas 20 MB bisa memuat bagian yang
+# mengembang ratusan kali lipat (zip bomb) saat dibaca python-docx.
+MAX_DOCX_UNCOMPRESSED = 50 * 1024 * 1024
+MAX_DOCX_PARTS = 5000
+# Batas piksel gambar non-JPEG sebelum didekode. JPEG besar (foto ponsel
+# 50-200 MP) tetap diterima karena didekode langsung dalam skala kecil (draft).
+MAX_IMAGE_PIXELS = 40_000_000
+
+
+class DocumentTooLarge(ValueError):
+    pass
+
+
+def check_docx_archive(data: bytes) -> None:
+    """Tolak DOCX yang isinya setelah diekstrak terlalu besar (sebelum dibaca)."""
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        entries = archive.infolist()
+    if len(entries) > MAX_DOCX_PARTS or (
+        sum(entry.file_size for entry in entries) > MAX_DOCX_UNCOMPRESSED
+    ):
+        raise DocumentTooLarge("Isi berkas Word terlalu besar.")
+
+
+def bounded_image(image, max_side: int):
+    """Siapkan gambar agar dekodenya tidak menghabiskan memori.
+
+    Image.open hanya membaca header. JPEG didekode dalam skala kecil
+    (``draft``) sehingga foto beresolusi tinggi tetap murah; format lain
+    (mis. PNG yang bisa memuat ratusan juta piksel dalam berkas kecil)
+    ditolak bila melebihi MAX_IMAGE_PIXELS. Dipanggil sebelum exif_transpose/
+    thumbnail/convert yang mendekode seluruh raster.
+    """
+    if image.format == "JPEG":
+        image.draft("RGB", (max_side, max_side))
+    if image.width * image.height > MAX_IMAGE_PIXELS:
+        raise DocumentTooLarge("Resolusi gambar terlalu besar.")
+    return image
+
+
 def _docx_text(data: bytes) -> str:
     import docx
 
+    check_docx_archive(data)
     document = docx.Document(io.BytesIO(data))
     return "\n".join(p.text for p in document.paragraphs)
 
@@ -200,9 +242,8 @@ def _image_text(data: bytes) -> str:
     with Image.open(io.BytesIO(data)) as image:
         # Batasi piksel dekode: PNG 25 MB bisa memuat ~179 juta piksel
         # (~1 GB RAM + menit CPU per dokumen). 20 MP cukup untuk dokumen
-        # terpindai; yang lebih besar diperkecil dulu (pola
-        # operasi.tools.prepare_image).
-        image = ImageOps.exif_transpose(image)
+        # terpindai; ukuran dicek dari header sebelum raster didekode.
+        image = ImageOps.exif_transpose(bounded_image(image, 4472))
         if image.width * image.height > 20_000_000:
             image.thumbnail((4472, 4472))
         return pytesseract.image_to_string(image, lang=settings.OCR_LANGUAGES)

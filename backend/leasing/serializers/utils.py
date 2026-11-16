@@ -72,13 +72,13 @@ def sync_new_items_to_manager(new_items, manager, context):
         manager.add(item)
 
 
-def get_instance_from_default_manager(pk, model_class):
-    if not pk:
+def get_related_instance(pk, manager, parent):
+    """Ambil anak ``pk`` hanya bila memang milik ``parent`` (relasi ``manager``)."""
+    if not pk or parent is None or parent.pk is None:
         return None
-
     try:
-        return model_class._default_manager.get(id=pk)
-    except ObjectDoesNotExist:
+        return manager.model._default_manager.get(id=pk, **{manager.field.name: parent})
+    except (ObjectDoesNotExist, ValueError, TypeError):
         return None
 
 
@@ -131,7 +131,10 @@ def instance_create_or_update_related(
 
         serializer_params = {
             "data": item,
-            "instance": get_instance_from_default_manager(pk, model_class),
+            # Hanya baris milik induk ini yang bisa diubah lewat id; id baris
+            # induk lain (mis. baris faktur sewa unit lain) diperlakukan
+            # sebagai baris baru, tidak dipindahkan ke induk ini.
+            "instance": get_related_instance(pk, manager, instance),
             "context": context,
         }
 

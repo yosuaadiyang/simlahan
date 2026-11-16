@@ -1,7 +1,6 @@
 from io import BytesIO
 from typing import Any, Type, Union
 
-import xlsxwriter
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.db.models import Model, QuerySet
@@ -17,9 +16,10 @@ from rest_framework.fields import ChoiceField
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from leasing.report.excel import ExcelRow, FormatType
+from leasing.report.excel import ExcelRow, FormatType, write_excel_cell
 from leasing.report.forms import ReportFormBase
 from leasing.report.serializers import ReportOutputSerializer
+from utils.spreadsheet import safe_workbook
 
 
 class ReportBase:
@@ -186,7 +186,7 @@ class ReportBase:
         report = self
 
         output = BytesIO()
-        workbook = xlsxwriter.Workbook(output)
+        workbook = safe_workbook(output)
         worksheet = workbook.add_worksheet()
 
         formats = {
@@ -254,16 +254,7 @@ class ReportBase:
                 for cell in row.cells:
                     cell.set_row(row_num)
                     cell.set_first_data_row_num(first_data_row_num)
-                    worksheet.write(
-                        row_num,
-                        cell.column,
-                        cell.get_value(),
-                        (
-                            formats[cell.get_format_type()]
-                            if cell.get_format_type() in formats
-                            else None
-                        ),
-                    )
+                    write_excel_cell(worksheet, row_num, cell, formats)
 
             row_num += 1
 
