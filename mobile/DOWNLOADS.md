@@ -2,6 +2,8 @@
 
 Source tersedia di [branch feat/mobile-native](https://github.com/yosuaadiyang/simlahan/tree/feat/mobile-native). Paket build tersedia melalui [GitHub Actions Native mobile](https://github.com/yosuaadiyang/simlahan/actions/workflows/mobile-native.yml).
 
+Seluruh source branch juga bisa diambil melalui [Download source ZIP](https://github.com/yosuaadiyang/simlahan/archive/refs/heads/feat/mobile-native.zip).
+
 1. Masuk ke GitHub dengan akun yang dapat mengakses repository.
 2. Buka run yang ditautkan dalam [VALIDATION.md](VALIDATION.md) dan pastikan kedua job **android** dan **ios** berwarna hijau.
 3. Gulir ke **Artifacts** di bagian bawah halaman run, lalu klik paket yang dibutuhkan. Artifact disimpan 14 hari; bila kedaluwarsa, jalankan workflow kembali melalui **Run workflow** pada branch kandidat.
