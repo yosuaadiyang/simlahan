@@ -17,7 +17,7 @@ Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.siml
 | `tools/` | Generator proyek, tes kontrak Swift, pengemasan lokal |
 | `../backend/users/mobile_*.py` | API `/v1/mobile/` dan adapter aturan bisnis |
 | `../backend/users/tests/api/test_mobile.py` | Tes integrasi API native |
-| `../.github/workflows/mobile-native.yml` | CI Android, simulator iOS dan archive iOS unsigned; belum dijalankan melalui GitHub |
+| `../.github/workflows/mobile-native.yml` | CI Android, simulator iOS dan archive iOS unsigned; [hasil Actions](https://github.com/yosuaadiyang/simlahan/actions/workflows/mobile-native.yml) |
 
 ## Menyiapkan backend
 

@@ -125,7 +125,10 @@ struct NativeFormField: View {
     var lookupAllowed = true
     var readOnly = false
     @State private var choices: [JSONValue] = []
-    @State private var choosing = false, importing = false, camera = false, map = false
+    @State private var choosing = false
+    @State private var importing = false
+    @State private var camera = false
+    @State private var map = false
     @State private var search = ""
     private var text: Binding<String> { Binding(get: { value.text }, set: { value = .string($0) }) }
     private var choiceLabel: String {

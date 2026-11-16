@@ -1,6 +1,6 @@
 # Bukti pemeriksaan kandidat native
 
-Basis checkout: `534707310fa22a3d0cdb7dd55077fa162e98beaa` (`origin/main`, diperiksa 15 November 2026 UTC). Kandidat mempertahankan pembaruan upstream, termasuk migrasi aktivasi pemohon, kuota alokasi, penghitung percobaan atomik, serta pencabutan kredensial. Perubahan mobile berada pada branch lokal `feat/mobile-native`; belum dikirim ke GitHub atau dipasang pada produksi.
+Basis checkout: `534707310fa22a3d0cdb7dd55077fa162e98beaa` (`origin/main`, diperiksa 15 November 2026 UTC). Kandidat mempertahankan pembaruan upstream, termasuk migrasi aktivasi pemohon, kuota alokasi, penghitung percobaan atomik, serta pencabutan kredensial. Perubahan mobile sudah diunggah ke [branch `feat/mobile-native`](https://github.com/yosuaadiyang/simlahan/tree/feat/mobile-native). Belum dipasang pada produksi.
 
 | Pemeriksaan | Hasil |
 | --- | --- |
@@ -16,7 +16,7 @@ Basis checkout: `534707310fa22a3d0cdb7dd55077fa162e98beaa` (`origin/main`, diper
 | Lint source APK utama | **0 error, 15 warning**; dijalankan terpisah dari source tes |
 | APK signing dan alignment | Signature APK debug valid; APK release unsigned; zip alignment 16 KiB dan ELF 64-bit diperiksa |
 | Android UI Robolectric / lint source tes | Belum selesai: dependensi native runtime diarahkan Maven ke `gcp.mirrors.maven.org`, ditolak proxy environment (403) |
-| Xcode build, simulator dan archive iOS | Belum dijalankan: environment Linux, tidak tersedia macOS/Xcode |
+| Xcode build, simulator dan archive iOS | Sedang diperbaiki melalui CI macOS; build/test awal gagal dengan exit 65, archive belum berjalan |
 | Kamera/GPS/suara/Keychain/keystore pada perangkat fisik | Belum dijalankan |
 | Koneksi ke `https://rempang.ptijs.web.id` | Belum diverifikasi: host ditolak proxy environment (403) |
 | Deployment API mobile pada produksi | Belum dilakukan |
@@ -27,7 +27,7 @@ Tes API mencakup pemisahan token native/API lama, akses anonim/role, scope unit/
 
 Tes jaringan Android memakai source `ApiClient.kt` produksi dalam modul JVM dengan penyimpanan uji; stub Android/penyimpanan tersebut tidak menjadi dependency APK. Tes Swift mengompilasi `JSONValue.swift`, `NativePayload.swift`, `NativeAPI.swift`, dan `NativeFileImport.swift` bersama XCTest. Pemeriksaan ini mencakup respons terlambat setelah pergantian server/akun, refresh lama yang gagal, penolakan HTML yang menyamar sebagai respons API sukses, serta batas impor berkas. Pengujian Keychain dan Keystore perangkat tetap terpisah.
 
-Pemeriksaan parser Swift tidak menyelesaikan import Apple SDK dan tidak memastikan tipe SwiftUI/MapKit benar. CI macOS disiapkan untuk tes simulator dan archive iOS unsigned pada branch yang disetujui; belum ada hasil CI GitHub. Archive unsigned bukan IPA yang siap dipasang.
+Pemeriksaan parser Swift tidak menyelesaikan import Apple SDK dan tidak memastikan tipe SwiftUI/MapKit benar. CI macOS sudah terpicu pada branch kandidat. [Run awal](https://github.com/yosuaadiyang/simlahan/actions/runs/43783630997) gagal pada setup SDK Android serta build/test Xcode; hasil tersebut belum membuktikan kelulusan kedua platform. Ringkasan error dan perbaikan berikutnya dicatat melalui Actions. Archive unsigned bukan IPA yang siap dipasang.
 
 Log lokal tersedia di `/workspace/simlahan-tools/`: `mobile-backend-tests.log`, `android-package.log`, `android-main-lint.log`, dan `swift-checks.log`. Paket beserta manifest dibuat melalui `python3 mobile/tools/package_native.py` setelah build dan verifikasi.
 

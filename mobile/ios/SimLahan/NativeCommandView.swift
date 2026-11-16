@@ -107,7 +107,9 @@ struct CommandChatView: View {
     @Environment(\.scenePhase) private var phase
     let config: JSONValue
     @State private var messages: [JSONValue] = []
-    @State private var message = "", channel = "", network = ""
+    @State private var message = ""
+    @State private var channel = ""
+    @State private var network = ""
     private func path() -> String {
         var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: config["urls"]["chat"].text), URLQueryItem(name: "kanal", value: channel)]
         return "rpc/?" + (c.percentEncodedQuery ?? "")

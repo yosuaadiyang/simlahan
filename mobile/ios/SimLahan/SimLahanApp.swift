@@ -39,7 +39,9 @@ struct MessageBanner: View {
 
 struct LoginView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var username = "", password = "", code = ""
+    @State private var username = ""
+    @State private var password = ""
+    @State private var code = ""
     var body: some View {
         Form {
             Section {
@@ -156,7 +158,10 @@ struct ResourceList: View {
 struct AccountView: View {
     @State private var confirmLogout = false
     @EnvironmentObject private var model: AppModel
-    @State private var server = "", old = "", new = "", confirmation = ""
+    @State private var server = ""
+    @State private var old = ""
+    @State private var new = ""
+    @State private var confirmation = ""
     var body: some View {
         Form {
             Section("Koneksi sistem") {

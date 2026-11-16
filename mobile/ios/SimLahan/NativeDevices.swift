@@ -32,7 +32,7 @@ struct CameraCapture: UIViewControllerRepresentable {
     }
 }
 
-@MainActor final class NativeLocation: NSObject, ObservableObject, CLLocationManagerDelegate {
+@MainActor final class NativeLocation: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     @Published var position: CLLocationCoordinate2D?
     @Published var message = ""

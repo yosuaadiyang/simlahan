@@ -7,7 +7,8 @@ struct NativeAttachments: View {
     let field: NativeField
     @Binding var files: [String: URL]
     var readOnly = false
-    @State private var importing = false, camera = false
+    @State private var importing = false
+    @State private var camera = false
     private var selected: [String] { files.keys.filter { $0 == field.id || $0.hasPrefix(field.id + "\u{001f}") }.sorted() }
     private var maximum: Int { max(1, field.raw["maximum_files"].integer) }
     @MainActor private func add(_ url: URL, copy: Bool) async throws {
