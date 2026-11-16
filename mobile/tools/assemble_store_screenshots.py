@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 import shutil
+import struct
 import zipfile
 from pathlib import Path
 
@@ -31,6 +32,19 @@ for device in devices:
 if len({m["source_commit"] for m in manifests})!=1: raise SystemExit("Capture source commits differ")
 summary=dict(run_url=args.run_url,source_commit=manifests[0]["source_commit"],devices=manifests,
     review="Technical capture checks passed. Store approval and final product readiness require separate review.")
+root=Path(__file__).resolve().parents[1]
+branding=[(root/"store/play-icon-512.png",(512,512)),
+          (root/"store/play-feature-graphic-1024x500.png",(1024,500)),
+          (root/"ios/SimLahan/Assets.xcassets/AppIcon.appiconset/AppIcon.png",(1024,1024))]
+assets=args.output/"branding"; assets.mkdir(exist_ok=True)
+summary["branding"]=[]
+for source,expected in branding:
+    data=source.read_bytes()
+    if data[:8]!=b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',data[16:24])!=expected:
+        raise SystemExit(f'Wrong existing branding asset dimensions: {source}')
+    name="ios-app-icon-1024.png" if source.name=="AppIcon.png" else source.name
+    destination=assets/name; shutil.copy2(source,destination)
+    summary["branding"].append(dict(file="branding/"+name,width=expected[0],height=expected[1],sha256=hashlib.sha256(data).hexdigest()))
 (args.output/"manifest.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
 with (args.output/"captions-id.csv").open("w",newline="") as stream:
     writer=csv.writer(stream); writer.writerow(["device","file","caption","width","height"])
@@ -40,6 +54,8 @@ markdown=["# Screenshot native SimLahan — kandidat unggahan store","",f"Sumber
     "40 screenshot asli dari UI native dengan data contoh: 8 per jenis perangkat. Tidak ada mockup UI atau gambar fitur yang dibuat dengan AI.","",
     "Pemeriksaan otomatis mencakup dimensi, PNG RGB tanpa alpha, berkas tidak kosong, jumlah gambar, kesamaan commit, dan checksum. Pengubahan encoding mempertahankan seluruh piksel RGB asli.","",
     "Pilih folder perangkat yang sesuai di App Store Connect / Play Console. Kebijakan dan kelulusan store harus diperiksa saat pengajuan; paket screenshot tidak menyelesaikan deployment, signing, UAT, atau metadata listing.",""]
+markdown += ["Capture memakai kontrol produksi dan data contoh. iOS menggunakan target capture terpisah; Android memakai instrumentation test. Tidak ada bypass login pada aplikasi rilis.","",
+    "Folder `branding/` menyertakan ikon Play 512×512, feature graphic Play 1024×500, dan ikon iOS 1024×1024 yang sudah ada pada source terbaru. Ikon iOS dipasang melalui build aplikasi.",""]
 cards=[]
 for manifest in manifests:
     device=manifest["device"]; markdown += ["## "+device,""]
