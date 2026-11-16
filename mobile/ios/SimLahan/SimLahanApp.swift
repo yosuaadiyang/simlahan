@@ -83,7 +83,7 @@ struct ModuleList: View {
     }
     var body: some View {
         List {
-            if model.catalog["has_command"].flag { Section { NavigationLink("Pusat komando lapangan", systemImage: "location.circle.fill") { NativeCommandView() } } }
+            if model.catalog["has_command"].flag { Section { NavigationLink { NativeCommandView() } label: { Label("Pusat komando lapangan", systemImage: "location.circle.fill") } } }
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(fieldOnly ? "Kerja lapangan" : "Halo, " + model.catalog["user"]["name"].text).font(.title2.bold())

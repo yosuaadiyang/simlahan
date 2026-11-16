@@ -20,7 +20,7 @@ struct NativeCommandView: View {
                     Button("Hapus dari antrean", role: .destructive) { deleting = item }.disabled(model.busy)
                 }
             }
-            if config["perms"]["chat"].flag { Section { NavigationLink("Chat tim", systemImage: "bubble.left.and.bubble.right") { CommandChatView(config: config) } } }
+            if config["perms"]["chat"].flag { Section { NavigationLink { CommandChatView(config: config) } label: { Label("Chat tim", systemImage: "bubble.left.and.bubble.right") } } }
             Section("Laporan & tindakan") {
                 ForEach(Array(config["forms"].items.enumerated()), id: \.offset) { _, form in
                     NavigationLink { WorkflowFormView(form: form, command: true) } label: {

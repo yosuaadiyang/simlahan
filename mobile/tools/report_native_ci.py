@@ -10,10 +10,13 @@ import xml.etree.ElementTree as ET
 def diagnostics(log, results):
     lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     pattern = re.compile(
-        r"error:|^e: |^failure:|^\* What went wrong|^> |exception|caused by|failed",
+        r":\d+:\d+: error:|^error:|^e: |^failure:|^\* What went wrong"
+        r"|^> (?!Task |Configure project )|Exception:|^Caused by:"
+        r"|^Execution failed|^Testing failed:|^\*\* .* FAILED \*\*"
+        r"|^> Task .* FAILED$",
         re.IGNORECASE,
     )
-    messages = [line for line in lines if pattern.search(line)]
+    messages = []
     for folder in results:
         if not folder.exists():
             continue
@@ -28,6 +31,7 @@ def diagnostics(log, results):
                         f"{case.get('classname')}.{case.get('name')}: "
                         + (failure.get("message") or failure.text or "Test failed")[:1800]
                     )
+    messages += [line for line in lines if pattern.search(line)]
     # Preserve useful context if an external tool exits without an error prefix.
     return list(dict.fromkeys(messages or lines[-15:]))[:30]
 
