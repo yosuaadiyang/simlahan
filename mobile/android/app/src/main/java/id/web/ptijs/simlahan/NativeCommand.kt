@@ -90,10 +90,11 @@ import org.json.JSONArray
     val skip = shown + setOf("id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng")
     val labels = mapOf("total" to "Total", "count" to "Jumlah", "pro_pct" to "Dukungan (%)", "rtrw_pct" to "Sesuai RTRW (%)", "released" to "Sudah dilepas", "pending" to "Belum dilepas", "score" to "Skor", "points" to "Poin", "progress" to "Progres (%)", "rank" to "Peringkat", "reviewed" to "Sudah ditinjau", "text" to "Hasil", "summary" to "Ringkasan", "answer" to "Jawaban", "ai" to "Analisis", "warnings" to "Catatan", "inbox" to "Kotak masuk", "activities" to "Kegiatan", "events" to "Riwayat", "revisions" to "Revisi", "excerpt" to "Ringkasan laporan", "sub" to "Keterangan")
     val lines = mutableListOf<Pair<String, String>>()
+    val chartedTrend = NativeChartData.charts(data).any { it.title == "Tren dukungan" }
     fun visit(value: Any?, path: String, depth: Int) {
         if (depth > 5 || lines.size >= 300 || value == null || value == JSONObject.NULL) return
         when (value) {
-            is JSONObject -> value.keys().asSequence().filter { (it !in skip || (depth > 0 && it in shown)) && !it.startsWith("can_") }.forEach { key -> visit(value.opt(key), listOf(path, labels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
+            is JSONObject -> value.keys().asSequence().filter { (it !in skip || (depth > 0 && it in shown)) && !it.startsWith("can_") && !(depth == 0 && it == "trend" && chartedTrend) }.forEach { key -> visit(value.opt(key), listOf(path, labels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
             is JSONArray -> for (i in 0 until minOf(value.length(), 50)) visit(value.opt(i), "$path ${i+1}", depth + 1)
             else -> if (value.toString().isNotBlank()) lines.add(path to when (value) { true -> "Ya"; false -> "Tidak"; else -> value.toString() })
         }

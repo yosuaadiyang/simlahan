@@ -3,7 +3,9 @@ package id.web.ptijs.simlahan
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.view.ViewGroup
+import org.osmdroid.views.MapView
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
@@ -26,7 +28,7 @@ class StoreScreenshotTest {
         val output=File(context.getExternalFilesDir(null),"store-screenshots").apply { mkdirs() }
         var current by mutableStateOf<AppModel?>(null)
         var mapOpen by mutableStateOf(false)
-        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
+        compose.runOnUiThread { compose.activity.enableSimLahanEdgeToEdge() }
         compose.setContent { SimLahanTheme {
             current?.let { model -> NativeApp(model) }
             if(mapOpen) NativeMapDialog(initial=fixtures.getJSONObject("geometry").toString(),geometryType="Geometry",save={},close={},readOnly=true)
@@ -71,6 +73,14 @@ class StoreScreenshotTest {
                 else -> "Permohonan Contoh"
             }
             compose.onAllNodesWithText(expected,substring=true).onFirst().assertIsDisplayed()
+            if(id=="06-peta-bidang") compose.runOnUiThread {
+                // The same zoom available to a user, applied to the actual native map.
+                fun zoom(view: View) {
+                    if(view is MapView) view.controller.setZoom(17.0)
+                    if(view is ViewGroup) for(i in 0 until view.childCount) zoom(view.getChildAt(i))
+                }
+                for(root in android.view.inspector.WindowInspector.getGlobalWindowViews()) zoom(root)
+            }
             // Actual framebuffer capture, with the production Compose/MapView controls.
             Thread.sleep(if(id=="06-peta-bidang") 8000 else 2000)
             val bitmap=instrumentation.uiAutomation.takeScreenshot() ?: error("Device screenshot unavailable: $id")

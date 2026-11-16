@@ -154,6 +154,10 @@ struct NativeFormField: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
+            // A placeholder disappears after entry; keep the field name visible.
+            if !["objects", "signature", "boolean", "choice", "multiple", "date", "datetime", "file", "geometry"].contains(field.kind) {
+                Text(field.label).font(.caption).foregroundStyle(.secondary)
+            }
             switch field.kind {
             case "objects": NativeObjects(field: field, value: $value, readOnly: readOnly)
             case "signature": SignatureControl(value: $value)

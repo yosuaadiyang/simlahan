@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -50,9 +51,14 @@ private val Paper = Color(0xFFF6F8F4)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState); enableEdgeToEdge()
+        super.onCreate(savedInstanceState); enableSimLahanEdgeToEdge()
         setContent { SimLahanTheme { NativeApp(viewModel()) } }
     }
+}
+
+fun ComponentActivity.enableSimLahanEdgeToEdge() {
+    // The toolbar behind the transparent status bar is always forest green.
+    enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
 }
 
 @Composable fun SimLahanTheme(content: @Composable () -> Unit) {
