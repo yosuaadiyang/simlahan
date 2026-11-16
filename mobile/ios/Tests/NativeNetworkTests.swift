@@ -22,7 +22,7 @@ private final class PendingResponse: @unchecked Sendable {
     private let lock = NSLock()
     private var response: (() -> Void)?
     func hold(_ response: @escaping () -> Void) { lock.withLock { self.response = response } }
-    func release() { let action = lock.withLock { response }; action?() }
+    func release() { let action = lock.withLock { let action = response; response = nil; return action }; action?() }
 }
 
 private final class NetworkTrace: @unchecked Sendable {
@@ -37,12 +37,17 @@ private final class NativeMockProtocol: URLProtocol, @unchecked Sendable {
     private static var handlers: [String: (URLRequest, NativeMockProtocol) -> Void] = [:]
     private let stateLock = NSLock()
     private var stopped = false
+    private var cancelled: (() -> Void)?
     static func route(_ host: String, handler: @escaping (URLRequest, NativeMockProtocol) -> Void) { registryLock.withLock { handlers[host] = handler } }
     static func remove(_ host: String) { registryLock.withLock { _ = handlers.removeValue(forKey: host) } }
     override class func canInit(with request: URLRequest) -> Bool { registryLock.withLock { handlers[request.url?.host ?? ""] != nil } }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() { let handler = Self.registryLock.withLock { Self.handlers[request.url?.host ?? ""] }; handler?(request, self) }
-    override func stopLoading() { stateLock.withLock { stopped = true } }
+    func onCancellation(_ action: @escaping () -> Void) { stateLock.withLock { cancelled = action } }
+    override func stopLoading() {
+        let action = stateLock.withLock { stopped = true; let action = cancelled; cancelled = nil; return action }
+        action?()
+    }
     func reply(_ status: Int, _ body: String) {
         guard !stateLock.withLock({ stopped }) else { return }
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
@@ -87,14 +92,16 @@ final class NativeNetworkTests: XCTestCase {
         let api = NativeAPI(store: store, server: "https://" + host, configuration: configuration())
         try await api.remember(tokens("old-access", "old-refresh"))
         let started = expectation(description: "Logout started")
+        let cancelled = expectation(description: "Old logout transport cancelled")
         let pending = PendingResponse()
-        NativeMockProtocol.route(host) { _, transport in pending.hold { transport.reply(204, "") }; started.fulfill() }
+        NativeMockProtocol.route(host) { _, transport in transport.onCancellation { cancelled.fulfill() }; pending.hold { transport.reply(204, "") }; started.fulfill() }
         defer { NativeMockProtocol.remove(host) }
         let logout = Task { await api.logout() }
         await fulfillment(of: [started], timeout: 5)
         var next = tokens("new-access", "new-refresh")
         next = .object(["access": next["access"], "refresh": next["refresh"], "user": .object(["id": .whole(2)])])
         try await api.remember(next)
+        await fulfillment(of: [cancelled], timeout: 5)
         pending.release()
         await logout.value
         XCTAssertEqual(store.get("access"), "new-access")
@@ -110,13 +117,15 @@ final class NativeNetworkTests: XCTestCase {
         let api = NativeAPI(store: store, server: origin, configuration: configuration())
         try await api.remember(tokens("old-access", "old-refresh"))
         let started = expectation(description: "Old request started")
+        let cancelled = expectation(description: "Old request transport cancelled")
         let pending = PendingResponse(), trace = NetworkTrace()
-        NativeMockProtocol.route(host) { request, transport in trace.add(request); pending.hold { transport.reply(200, "{\"private\":\"old-account\"}") }; started.fulfill() }
+        NativeMockProtocol.route(host) { request, transport in trace.add(request); transport.onCancellation { cancelled.fulfill() }; pending.hold { transport.reply(200, "{\"private\":\"old-account\"}") }; started.fulfill() }
         NativeMockProtocol.route(nextHost) { request, transport in trace.add(request); transport.reply(200, "{}") }
         defer { NativeMockProtocol.remove(host); NativeMockProtocol.remove(nextHost) }
         let request = Task { try await api.call("catalog/") }
         await fulfillment(of: [started], timeout: 5)
         try await api.setServer("https://" + nextHost)
+        await fulfillment(of: [cancelled], timeout: 5)
         pending.release()
         do { _ = try await request.value; XCTFail("Stale private response was accepted") }
         catch let error as APIError { XCTAssertEqual(error.status, 409) }
@@ -153,10 +162,11 @@ final class NativeNetworkTests: XCTestCase {
         let api = NativeAPI(store: store, server: "https://" + host, configuration: configuration())
         try await api.remember(tokens("old-access", "old-refresh"))
         let refreshing = expectation(description: "Refresh is in flight")
+        let cancelled = expectation(description: "Old refresh transport cancelled")
         let pending = PendingResponse(), trace = NetworkTrace()
         NativeMockProtocol.route(host) { request, transport in
             trace.add(request)
-            if request.url!.path.contains("auth/refresh") { pending.hold { transport.reply(200, "{\"access\":\"stale-access\",\"refresh\":\"stale-refresh\",\"user\":{\"id\":1}}") }; refreshing.fulfill() }
+            if request.url!.path.contains("auth/refresh") { transport.onCancellation { cancelled.fulfill() }; pending.hold { transport.reply(200, "{\"access\":\"stale-access\",\"refresh\":\"stale-refresh\",\"user\":{\"id\":1}}") }; refreshing.fulfill() }
             else { transport.reply(401, "{}") }
         }
         NativeMockProtocol.route(nextHost) { request, transport in trace.add(request); transport.reply(200, "{}") }
@@ -164,6 +174,7 @@ final class NativeNetworkTests: XCTestCase {
         let request = Task { try await api.call("catalog/") }
         await fulfillment(of: [refreshing], timeout: 5)
         try await api.setServer("https://" + nextHost)
+        await fulfillment(of: [cancelled], timeout: 5)
         pending.release()
         do { _ = try await request.value; XCTFail("Stale refresh was accepted") } catch { }
         XCTAssertNil(store.get("access"))

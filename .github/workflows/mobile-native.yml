@@ -90,6 +90,11 @@ jobs:
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator build and tests'
           exit "$result"
+      - name: Summarize simulator tests
+        working-directory: mobile/ios
+        run: |
+          xcrun xcresulttool get test-results summary --path build/NativeTests.xcresult > build/test-summary.json
+          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status 0 --title 'iPhone unit and UI tests' --xcresult-summary build/test-summary.json
       - name: Archive iOS without signing
         working-directory: mobile/ios
         run: |
@@ -108,6 +113,11 @@ jobs:
         run: |
           if [ -d build/NativeTests.xcresult ]; then
             xcrun xcresulttool export attachments --path build/NativeTests.xcresult --output-path build/Screenshots
+            python3 - <<'PY'
+          from pathlib import Path
+          images = [p for p in Path('build/Screenshots').rglob('*') if p.suffix.lower() in {'.png', '.jpg', '.jpeg'}]
+          print(f'::notice::Exported {len(images)} simulator screenshot attachments.')
+          PY
           fi
       - uses: actions/upload-artifact@v5
         if: always()
@@ -117,6 +127,7 @@ jobs:
             mobile/ios/build/NativeTests.xcresult
             mobile/ios/build/xcode-*.log
             mobile/ios/build/Screenshots/
+            mobile/ios/build/test-summary.json
           retention-days: 14
       - uses: actions/upload-artifact@v5
         with:

@@ -42,7 +42,24 @@ def main():
     parser.add_argument("--status", type=int, required=True)
     parser.add_argument("--title", required=True)
     parser.add_argument("--results", type=Path, action="append", default=[])
+    parser.add_argument("--xcresult-summary", type=Path)
     args = parser.parse_args()
+    counts = {"tests": 0, "failures": 0, "skipped": 0}
+    for folder in args.results:
+        for file in sorted(folder.rglob("TEST-*.xml")):
+            root = ET.parse(file).getroot()
+            for case in root.iter("testcase"):
+                counts["tests"] += 1
+                counts["failures"] += int(case.find("failure") is not None or case.find("error") is not None)
+                counts["skipped"] += int(case.find("skipped") is not None)
+    if args.xcresult_summary:
+        import json
+        result = json.loads(args.xcresult_summary.read_text())
+        counts = {"tests": result["totalTestCount"], "failures": result["failedTests"], "skipped": result["skippedTests"]}
+    test_summary = ""
+    if counts["tests"]:
+        test_summary = f"{counts['tests']} tests, {counts['failures']} failures, {counts['skipped']} skipped."
+        print("::notice::" + test_summary)
     messages = diagnostics(args.log, args.results) if args.status else []
     # The public job page shows at most ten annotations; retain root causes.
     for message in messages[:8]:
@@ -52,6 +69,8 @@ def main():
     if summary:
         with Path(summary).open("a") as stream:
             stream.write(f"### {args.title}\n\nExit status: `{args.status}`.\n\n")
+            if test_summary:
+                stream.write(test_summary + "\n\n")
             if messages:
                 text = "\n".join(messages).replace("```", "'''")
                 stream.write("```text\n" + text + "\n```\n")
