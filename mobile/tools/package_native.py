@@ -60,7 +60,7 @@ sources = [p for p in mobile.rglob("*") if p.is_file() and not p.is_symlink()
            and (p.suffix in suffixes or p.name in {"gradlew", ".gitignore", ".gitattributes", "gradle-wrapper.jar"})
            and p.name != "local.properties"
            and (p.suffix != ".properties" or p.name in {"gradle.properties", "gradle-wrapper.properties"})
-           and (p.suffix != ".json" or "Assets.xcassets" in p.parts)]
+           and (p.suffix != ".json" or "Assets.xcassets" in p.parts or p.parent == mobile / "contracts")]
 sources += backend + [root / "backend/mvj/urls.py", root / ".github/workflows/mobile-native.yml"]
 sources += [root / name for name in ("LICENSE", "LICENSE.md", "LICENSE.txt", "NOTICE", "NOTICE.md") if (root / name).is_file()]
 hashes = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)}

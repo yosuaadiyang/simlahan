@@ -6,11 +6,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NativePayloadTest {
-    @Test fun satelliteBoundsUseWestSouthEastNorthOrder() {
+    @Test fun satelliteBoundsMatchTheBackendValidatedContract() {
         val field = JSONObject("""{"name":"bbox","type":"geometry","encoding":"bbox"}""")
-        val polygon = """{"type":"Polygon","coordinates":[[[-70,-12],[-69,-13],[-71,-11],[-70,-12]]]}"""
-        val body = NativePayload.build(listOf(field), mapOf("bbox" to polygon))
-        assertEquals("[-71,-13,-69,-11]", body.getJSONArray("bbox").toString())
+        val source = requireNotNull(javaClass.classLoader?.getResourceAsStream("satellite-bbox.json"))
+        val fixture = source.bufferedReader().use { JSONObject(it.readText()) }
+        val body = NativePayload.build(listOf(field), mapOf("bbox" to fixture.getJSONObject("geometry").toString()))
+        assertEquals(fixture.getJSONArray("api_bbox").toString(), body.getJSONArray("bbox").toString())
     }
     @Test fun conditionalReportDoesNotSubmitStaleSubtypeFields() {
         val field = JSONObject("""{"name":"ti_pemilik","type":"text","visible_when":{"field":"jenis","values":["temuan_ilegal"]}}""")

@@ -2,11 +2,17 @@ import XCTest
 @testable import SimLahan
 
 final class NativeContractTests: XCTestCase {
-    func testSatelliteBoundsUseWestSouthEastNorthOrder() {
+    func testSatelliteBoundsMatchTheBackendValidatedContract() throws {
         let field = JSONValue.parse("{\"name\":\"bbox\",\"type\":\"geometry\",\"encoding\":\"bbox\"}")
-        let polygon = JSONValue.parse("{\"type\":\"Polygon\",\"coordinates\":[[[-70,-12],[-69,-13],[-71,-11],[-70,-12]]]}")
-        let result = NativePayload.build(fields: [field], values: ["bbox": polygon])
-        XCTAssertEqual(result["bbox"].items.map(\.text), ["-71", "-13", "-69", "-11"])
+        let url: URL
+        if let directory = ProcessInfo.processInfo.environment["SIMLAHAN_CONTRACTS_DIR"] {
+            url = URL(fileURLWithPath: directory).appendingPathComponent("satellite-bbox.json")
+        } else {
+            url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "satellite-bbox", withExtension: "json"))
+        }
+        let fixture = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
+        let result = NativePayload.build(fields: [field], values: ["bbox": fixture["geometry"]])
+        XCTAssertEqual(result["bbox"], fixture["api_bbox"])
     }
     func testHiddenReportSubtypeIsOmitted() {
         let fields = JSONValue.parse("[{\"name\":\"owner\",\"type\":\"text\",\"visible_when\":{\"field\":\"jenis\",\"values\":[\"temuan_ilegal\"]}}]").items

@@ -18,6 +18,7 @@ kotlin {
     }
 }
 tasks.named("compileKotlin") { dependsOn(appSources) }
+sourceSets.named("test") { resources.srcDir("../../contracts") }
 tasks.test {
     jvmArgs("--add-modules", "jdk.httpserver")
     systemProperty("http.nonProxyHosts", "localhost|127.*")

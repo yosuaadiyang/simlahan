@@ -767,3 +767,21 @@ def test_native_investor_accepts_only_the_offer_version_reviewed(user_factory):
     assert client.post(endpoint, payload, format="json").status_code == 200
     investment.refresh_from_db()
     assert investment.status == enums.InvestmentStatus.ACCEPTED
+
+
+def test_shared_mobile_satellite_bounds_match_the_backend_parser():
+    import json
+    from pathlib import Path
+
+    from django.contrib.gis.geos import GEOSGeometry
+
+    from operasi.satellite import parse_bbox
+
+    fixture_path = (
+        Path(__file__).resolve().parents[4] / "mobile/contracts/satellite-bbox.json"
+    )
+    fixture = json.loads(fixture_path.read_text())
+    selected = GEOSGeometry(json.dumps(fixture["geometry"]), srid=4326)
+    actual = parse_bbox(fixture["api_bbox"])
+    assert actual.extent == selected.extent
+    assert fixture["api_bbox_order"] == ["south", "west", "north", "east"]

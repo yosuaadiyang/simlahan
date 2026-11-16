@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run Foundation contract tests on macOS/Linux; does not validate SwiftUI."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import tempfile
@@ -35,4 +36,4 @@ with tempfile.TemporaryDirectory(prefix="simlahan-swift-") as directory:
          str(root / "ios/SimLahan/NativeFileImport.swift"),
          *sources, str(main), "-o", str(binary)], check=True
     )
-    subprocess.run([str(binary)], check=True)
+    subprocess.run([str(binary)], check=True, env={**os.environ, "SIMLAHAN_CONTRACTS_DIR": str(root / "contracts")})

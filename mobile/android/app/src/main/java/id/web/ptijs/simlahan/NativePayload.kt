@@ -28,7 +28,8 @@ object NativePayload {
             else for (index in 0 until value.length()) value.optJSONArray(index)?.let { scan(it, depth + 1) }
         }
         geo.optJSONArray("coordinates")?.let { scan(it, 0) }
-        return if (pairs.isEmpty()) JSONArray() else JSONArray(listOf(pairs.minOf { it.first }, pairs.minOf { it.second }, pairs.maxOf { it.first }, pairs.maxOf { it.second }))
+        // operasi.satellite.parse_bbox accepts south, west, north, east.
+        return if (pairs.isEmpty()) JSONArray() else JSONArray(listOf(pairs.minOf { it.second }, pairs.minOf { it.first }, pairs.maxOf { it.second }, pairs.maxOf { it.first }))
     }
     fun build(fields: List<JSONObject>, values: Map<String, String>, normalizeGeometry: Boolean = true): JSONObject {
         val json = JSONObject()

@@ -26,7 +26,8 @@ enum NativePayload {
         }
         scan(geometry["coordinates"], depth: 0)
         guard !pairs.isEmpty else { return .array([]) }
-        return .array([pairs.map { $0.0 }.min()!, pairs.map { $0.1 }.min()!, pairs.map { $0.0 }.max()!, pairs.map { $0.1 }.max()!].map(JSONValue.number))
+        // operasi.satellite.parse_bbox accepts south, west, north, east.
+        return .array([pairs.map { $0.1 }.min()!, pairs.map { $0.0 }.min()!, pairs.map { $0.1 }.max()!, pairs.map { $0.0 }.max()!].map(JSONValue.number))
     }
     static func build(fields: [JSONValue], values: [String: JSONValue], normalizeGeometry: Bool = true) -> JSONValue {
         var result: [String: JSONValue] = [:]
