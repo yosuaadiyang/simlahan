@@ -33,6 +33,7 @@ if len({m["source_commit"] for m in manifests})!=1: raise SystemExit("Capture so
 summary=dict(run_url=args.run_url,source_commit=manifests[0]["source_commit"],devices=manifests,
     review="Technical capture checks passed. Store approval and final product readiness require separate review.")
 root=Path(__file__).resolve().parents[1]
+shutil.copy2(root/"store/PANDUAN-UNGGAH.md", args.output/"PANDUAN-UNGGAH.md")
 branding=[(root/"store/play-icon-512.png",(512,512)),
           (root/"store/play-feature-graphic-1024x500.png",(1024,500)),
           (root/"ios/SimLahan/Assets.xcassets/AppIcon.appiconset/AppIcon.png",(1024,1024))]
@@ -54,7 +55,8 @@ markdown=["# Screenshot native SimLahan — kandidat unggahan store","",f"Sumber
     "40 screenshot asli dari UI native dengan data contoh: 8 per jenis perangkat. Tidak ada mockup UI atau gambar fitur yang dibuat dengan AI.","",
     "Pemeriksaan otomatis mencakup dimensi, PNG RGB tanpa alpha, berkas tidak kosong, jumlah gambar, kesamaan commit, dan checksum. Pengubahan encoding mempertahankan seluruh piksel RGB asli.","",
     "Pilih folder perangkat yang sesuai di App Store Connect / Play Console. Kebijakan dan kelulusan store harus diperiksa saat pengajuan; paket screenshot tidak menyelesaikan deployment, signing, UAT, atau metadata listing.",""]
-markdown += ["Capture memakai kontrol produksi dan data contoh. iOS menggunakan target capture terpisah; Android memakai instrumentation test. Tidak ada bypass login pada aplikasi rilis.","",
+markdown += ["[Petunjuk unggah langkah demi langkah](PANDUAN-UNGGAH.md)","",
+    "Capture memakai kontrol produksi dan data contoh. iOS menggunakan target capture terpisah; Android memakai instrumentation test. Tidak ada bypass login pada aplikasi rilis.","",
     "Folder `branding/` menyertakan ikon Play 512×512, feature graphic Play 1024×500, dan ikon iOS 1024×1024 yang sudah ada pada source terbaru. Ikon iOS dipasang melalui build aplikasi.",""]
 cards=[]
 for manifest in manifests:
@@ -67,8 +69,12 @@ for manifest in manifests:
     cards.append("</div>")
 (args.output/"README.md").write_text("\n".join(markdown))
 (args.output/"index.html").write_text("<!doctype html><html lang='id'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Screenshot SimLahan</title><style>body{font:16px system-ui;margin:2rem;background:#f6f8f4;color:#153c31}.grid{display:flex;flex-wrap:wrap;gap:1rem}figure{margin:0;width:280px}img{width:100%;height:auto;border:1px solid #d7dfd9}figcaption{padding:.6rem 0}a{color:inherit}</style><h1>Screenshot native SimLahan</h1><p>Data contoh · ukuran native · kandidat unggahan store</p>"+"".join(cards)+"</html>")
+checksums=args.output/"SHA256SUMS"
+checksums.write_text("".join(hashlib.sha256(file.read_bytes()).hexdigest()+"  "+file.relative_to(args.output).as_posix()+"\n"
+    for file in sorted(args.output.rglob("*")) if file.is_file() and file!=checksums))
 package=args.output.parent/"simlahan-store-screenshots.zip"
 with zipfile.ZipFile(package,"w",zipfile.ZIP_DEFLATED) as archive:
     for file in sorted(args.output.rglob("*")):
         if file.is_file(): archive.write(file,str(file.relative_to(args.output)))
+package.with_suffix(".zip.sha256").write_text(hashlib.sha256(package.read_bytes()).hexdigest()+"  "+package.name+"\n")
 print(f"Assembled 40 verified screenshots: {args.output}; ZIP: {package}")

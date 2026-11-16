@@ -18,6 +18,8 @@ Selain screenshot, paket akhir menyalin aset branding yang sudah ada di reposito
 
 ## Mengambil hasil
 
+Unduhan langsung tersedia pada branch `feat/mobile-native`: [ZIP screenshot](https://github.com/yosuaadiyang/simlahan/raw/refs/heads/feat/mobile-native/mobile/store/simlahan-store-screenshots.zip). Ekstrak semua isinya dan ikuti [petunjuk unggah](PANDUAN-UNGGAH.md). Galeri dapat dibuka dari `index.html` hasil ekstrak atau `README.md` di GitHub. Berkas `.zip.sha256` disediakan di sebelah ZIP untuk memeriksa integritas unduhan.
+
 1. Buka workflow [Native store screenshots](https://github.com/yosuaadiyang/simlahan/actions/workflows/mobile-store-screenshots.yml), lalu pilih run yang selesai hijau.
 2. Pada **Artifacts**, unduh `mobile-store-submission-screenshots` dan ekstrak ZIP.
 3. Paket tunggal bernama `simlahan-store-screenshots.zip`. Di dalamnya ada folder tiap perangkat, `manifest.json`, checksum, keterangan gambar `captions-id.csv`, serta galeri `index.html`.
