@@ -1,12 +1,14 @@
 # Screenshot native SimLahan — kandidat unggahan store
 
-Sumber capture: https://github.com/yosuaadiyang/simlahan/actions/runs/43918975948
+Sumber capture: https://github.com/yosuaadiyang/simlahan/actions/runs/43924069225
 
 40 screenshot asli dari UI native dengan data contoh: 8 per jenis perangkat. Tidak ada mockup UI atau gambar fitur yang dibuat dengan AI.
 
 Pemeriksaan otomatis mencakup dimensi, PNG RGB tanpa alpha, berkas tidak kosong, jumlah gambar, kesamaan commit, dan checksum. Pengubahan encoding mempertahankan seluruh piksel RGB asli.
 
 Pilih folder perangkat yang sesuai di App Store Connect / Play Console. Kebijakan dan kelulusan store harus diperiksa saat pengajuan; paket screenshot tidak menyelesaikan deployment, signing, UAT, atau metadata listing.
+
+[Petunjuk unggah langkah demi langkah](PANDUAN-UNGGAH.md)
 
 Capture memakai kontrol produksi dan data contoh. iOS menggunakan target capture terpisah; Android memakai instrumentation test. Tidak ada bypass login pada aplikasi rilis.
 

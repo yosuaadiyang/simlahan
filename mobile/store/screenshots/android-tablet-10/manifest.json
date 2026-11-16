@@ -1,6 +1,6 @@
 {
   "device": "android-tablet-10",
-  "source_commit": "5d7de382b9cd6dc391b3d9be36ad2e68a7c04f49",
+  "source_commit": "30864d40b481610aec7d54e239a5baa628b75a0f",
   "capture": "Native app framebuffer, sample data",
   "images": [
     {
@@ -8,72 +8,72 @@
       "title": "Ruang kerja sesuai peran",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "a9835ced2ce3ad468962f9690ccc28dd75aca3bb65120ac0ee4f36b0645579eb",
-      "original_png_sha256": "8caa8763c526cbf4b7f80e41a425659649872c3cf52b0ece00408d179ecf078d",
-      "sha256": "4012f0a9c70d87d1ecc8aeada79fb02185286ab6d06f3c291a76e629dd005fb0"
+      "rgb_pixels_sha256": "9217a74df64edeecdb67a004135ed3bfce2d13baf7c84a4f37eedc051d3a1cdb",
+      "original_png_sha256": "8f9efb13cde8cf24c80e387f372517799506075aa83eea259dac9e233051f76a",
+      "sha256": "8136eb954ff324d27a2227f79f5f095c73ba70ec9cbf301a1bb504c71932f31a"
     },
     {
       "file": "02-aset-lahan.png",
       "title": "Daftar aset lahan",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "53c54bb0fd3199e669d02e366d2a624511fae065be978aae8c348cff35a282c2",
-      "original_png_sha256": "f871fbbc60ace6d280e270adb224dc0b4d37a9779ea27225d60a36e71974dad9",
-      "sha256": "d5e9b008311e67751ba72ed3501d5dd360ae0c36bd428fb181030dff4b1e6fd4"
+      "rgb_pixels_sha256": "6425e8a063bbfd5ff9a79d959834131ed1ac13310d1f12ada8ad870c17030a4c",
+      "original_png_sha256": "c7b08aa001acd4c2830edfad7698e4d5e0d222100fa15cac22436d2cb1ef3933",
+      "sha256": "c849072686468e4be800c7cd1d703683d4d520c13219b3633e6cf00604819400"
     },
     {
       "file": "03-detail-aset.png",
       "title": "Data dan batas bidang",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "53b3bcb05da2bdc973fc3b3660d98e04a095094f9d08db024f34d3c9b41c0e80",
-      "original_png_sha256": "326e44cbbca2bec1ab89daeba5f4744ac38ff3ed312d28e3274f158612ac22a5",
-      "sha256": "b0e824092ff034e7aee6019e664d0c74a93de0c4acdfcb265b8f39d3fb132fa9"
+      "rgb_pixels_sha256": "ee7a162fc8be22b4d15cccfae722ad6e830d80de9c891038e247234bda59f9d3",
+      "original_png_sha256": "7b3bcfe166be6e18da9aa6e43e434bb41d9faacd743c5a8ddc2ef66529212ebf",
+      "sha256": "7209ee2e21f4345e34959ac3a07760a323782cdee144630bcfe940294ed26065"
     },
     {
       "file": "04-pusat-komando.png",
       "title": "Pekerjaan lapangan",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "91994ad1a4347917b36b3084fa86feb192a86a49483bed05fdbe4e72f23410d4",
-      "original_png_sha256": "d43bf7253e27d3955a55f4c06573c671dd0907cebfbb4408b685d0223fdbd57b",
-      "sha256": "fd2dc20395ca4ef9cb837f08ce00cb644ebfa7c441d8eeb3345403ec5e2e014d"
+      "rgb_pixels_sha256": "51fba395976eece97450736d26d6be9bbec7dd511b46768c9078fcf5f28900d9",
+      "original_png_sha256": "3abae00e15d8e1267f877e8191909fbfffd1dbac2b14baa408896d0911b605fb",
+      "sha256": "0bb4b0723b0c17ffb99e1736a564d85ed6aee013a37cd5c9ada02870ad860ffb"
     },
     {
       "file": "05-laporan-kegiatan.png",
       "title": "Pelaporan kegiatan",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "6ec7380c08b8b3c84adab78ad881c15cd99cfedd528a1c496c2d43ec663332ed",
-      "original_png_sha256": "006c591af6b85b274cfafcfe9e964c3b560e76f11f4262196e94c7ee0184aa25",
-      "sha256": "b28a32c93099733a6f952612930e5be89073940e0e2392f7a8af89095a67724e"
+      "rgb_pixels_sha256": "a77ab27a1df0d8a187bd3c08b0367dfffe094f4729444ced2d90ad9ed6e887dd",
+      "original_png_sha256": "cbead5e2bca3e221d19bf0eee1c3da3cf06e9c0fa3d81a7949697d067f25aa84",
+      "sha256": "8f810a1bbde9493db3bd76ede4483c0181e55101c7b19b2eb4e1a6f9a345878a"
     },
     {
       "file": "06-peta-bidang.png",
       "title": "Peta dan batas lahan",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "47158fc63ca4752fd7600f7bf35463a232b52b059b10d7272f77f456c125cdc8",
-      "original_png_sha256": "0f1524db1289be3062be410383f7a15e6e94ecdcdfea6993f856c42938aa2c69",
-      "sha256": "6a9362797564bc87f4556844568c03533e3cf52a99a070af2bf4039a006bd57e"
+      "rgb_pixels_sha256": "b2cec44676638bfad5a75257d037825882e0abc53662b1af47d345a0d7aa4501",
+      "original_png_sha256": "729f2ef6651492c8a81426908de79a9c6278b22a849d4fdbb1b43a2adbbf2a59",
+      "sha256": "e2ada95dfde50fa0d51b6f96e2179a8066d8e36127de3cbabe796f443f95dd27"
     },
     {
       "file": "07-grafik-wilayah.png",
       "title": "Tren dukungan wilayah",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "b18e94b5063c7276837b5babf4912c0d9299fc7d9b82a7b464afc690281894f2",
-      "original_png_sha256": "7c5c847b34445d67c39944ef472e62da1517a5bae844cbf0e68bcb1428051ae3",
-      "sha256": "0c04189d119d890795a85f069887049a1e78fa90a3a1cf7c2ea4e22f31a8d561"
+      "rgb_pixels_sha256": "4e1bf8778f03954bae519034cbda6c5150e427ae5c7b2bb06ff601e288287b8f",
+      "original_png_sha256": "f7a74a65f2fe5130de6b7a206f08e8deb010400c83da363be9a5e439e1da40fe",
+      "sha256": "cf9b7bdd80cb55b9ce06a699ebc3997b11a694d167babd4a4147c270719f41ad"
     },
     {
       "file": "08-portal-pemohon.png",
       "title": "Permohonan dan status layanan",
       "width": 1600,
       "height": 2560,
-      "rgb_pixels_sha256": "1d67fbd056be625bb37b6ed882a9a9cd9b07600ceb91c8a88740473abb4e8cb4",
-      "original_png_sha256": "d5ef269c080cbf8d673b7293b43da9677298be4df549ec685119b5a59019ca34",
-      "sha256": "263e3328e87fb53147596789f9c1ae06b5753422b8b8a3e82d63887b5d4f43a6"
+      "rgb_pixels_sha256": "2e7b7bc99f0be9101f75f76c5f21dcdd579cbcdce41ae9fcbd2237f877dac032",
+      "original_png_sha256": "392d90a9ee5273342ac12043cba9c8e4ef3a08d28814c445114709375191aee3",
+      "sha256": "a816002353b2c97a5e9202fee6d7bc9dd4117db1868eceea6264187c53e0fe90"
     }
   ]
 }
