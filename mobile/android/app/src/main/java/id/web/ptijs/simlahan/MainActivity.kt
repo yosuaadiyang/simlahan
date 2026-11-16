@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
         }
         item { OutlinedButton(onClick = { model.screen = "account" }, modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") } }
         item { OutlinedButton(onClick = { model.openWorkflow("/portal/") }, modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") } }
-        item { TextButton(onClick = { model.openWorkflow("/portal/daftar/") }) { Text("Daftar akun pemohon") }; TextButton(onClick = { model.openWorkflow("/portal/investasi/daftar/") }) { Text("Daftar akun investor") }; TextButton(onClick = { model.openWorkflow("/portal/lupa-sandi/") }) { Text("Lupa kata sandi portal") } }
+        item { TextButton(onClick = { model.openWorkflow("/portal/daftar/") }) { Text("Daftar akun pemohon") }; TextButton(onClick = { model.openWorkflow("/portal/investasi/daftar/") }) { Text("Daftar akun investor") }; TextButton(onClick = { model.openWorkflow("/portal/lupa-sandi/") }) { Text("Lupa kata sandi portal") }; TextButton(onClick = { model.openWorkflow("/portal/privasi/") }) { Text("Kebijakan privasi") } }
     }
 }
 
@@ -365,6 +365,8 @@ private fun importAttachment(context: Context, uri: Uri): File {
 
 @Composable fun AccountScreen(model: AppModel) {
     var confirmLogout by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var deletePassword by remember { mutableStateOf("") }; var deleteReason by remember { mutableStateOf("") }
     var server by remember { mutableStateOf(model.api.server) }
     var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -378,9 +380,21 @@ private fun importAttachment(context: Context, uri: Uri): File {
             item { OutlinedTextField(confirm, { confirm = it }, label = { Text("Ulangi kata sandi baru") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(), singleLine = true) }
             item { OutlinedButton(onClick = { model.password(old, new); old = ""; new = ""; confirm = "" }, enabled = !model.busy && old.isNotBlank() && new.isNotBlank() && new == confirm) { Text("Perbarui kata sandi") } }
             item { OutlinedButton(onClick = { confirmLogout = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("Keluar & hapus sesi perangkat") } }
+            item { TextButton(onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true }, enabled = !model.busy) { Text("Hapus akun", color = MaterialTheme.colorScheme.error) } }
         }
+        item { TextButton(onClick = { model.openWorkflow("/portal/privasi/") }, enabled = !model.busy) { Text("Kebijakan privasi") } }
         item { Text("SimLahan ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall) }
     }
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Hapus akun?") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Akun langsung dikunci dan tidak bisa dipakai masuk lagi. Petugas lalu menghapus akun beserta data pribadinya; arsip yang wajib disimpan menurut peraturan tetap disimpan. Data lokal di perangkat ini ikut dihapus.")
+            OutlinedTextField(deletePassword, { deletePassword = it }, label = { Text("Kata sandi") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(deleteReason, { deleteReason = it }, label = { Text("Alasan (opsional)") }, modifier = Modifier.fillMaxWidth())
+        } },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAccount(deletePassword, deleteReason); deletePassword = "" }, enabled = deletePassword.isNotBlank()) { Text("Kunci & hapus akun", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false; deletePassword = "" }) { Text("Batal") } })
     if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, title = { Text("Keluar dari akun?") }, text = { Text("Sesi, draf, dan ${model.outboxCount} laporan yang belum terkirim pada akun ini akan dihapus dari perangkat.") }, confirmButton = { TextButton(onClick = { confirmLogout = false; model.logout() }) { Text("Keluar & hapus data lokal") } }, dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text("Batal") } })
 
 }

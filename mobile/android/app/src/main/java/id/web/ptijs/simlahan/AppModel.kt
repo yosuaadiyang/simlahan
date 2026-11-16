@@ -173,6 +173,12 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         outboxItems().forEach { File(getApplication<Application>().filesDir, "outbox/${it.text("id")}").deleteRecursively() }
         try { api.logout() } finally { clearPrivateViews(); screen = "login" }
     }
+    fun deleteAccount(password: String, reason: String) = task {
+        api.call("auth/hapus-akun/", "POST", JSONObject().put("password", password).put("reason", reason))
+        outboxItems().forEach { File(getApplication<Application>().filesDir, "outbox/${it.text("id")}").deleteRecursively() }
+        api.forgetSession(); clearPrivateViews(); otpToken = ""; screen = "login"
+        notice = "Permintaan hapus akun diterima. Akun sudah dikunci dan akan dihapus petugas."
+    }
     fun password(old: String, new: String) = task {
         val json = api.call("auth/password/", "POST", JSONObject().put("old_password", old).put("new_password", new))
         api.rememberTokens(json); notice = "Kata sandi diperbarui. Sesi lama telah dicabut."

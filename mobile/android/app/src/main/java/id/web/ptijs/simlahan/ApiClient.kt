@@ -126,6 +126,9 @@ class ApiClient(context: Context, val store: SecureStore) {
         } finally { connection.disconnect() }
     }
 
+    /** Forget local credentials after the server already ended the account. */
+    @Synchronized fun forgetSession() { store.clear(); cookies = CookieManager(null, CookiePolicy.ACCEPT_ORIGINAL_SERVER) }
+
     suspend fun logout() {
         val context = synchronized(this@ApiClient) { server to store.owner() }
         try { call("auth/logout/", "POST", JSONObject().put("refresh", store.get("refresh"))) }
