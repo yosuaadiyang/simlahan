@@ -2263,7 +2263,6 @@ for _model in (
     AllocationSettings,
     LandPlot,
     InfoPage,
-    Applicant,
     RequirementDocType,
     ServiceCatalog,
     VerificationCriterion,
@@ -2280,3 +2279,6 @@ for _model in (
     InvestmentMessage,
 ):
     auditlog.register(_model)
+
+# NIK tersimpan terenkripsi; log audit tidak boleh menyimpan nilai aslinya.
+auditlog.register(Applicant, mask_fields=["nik"])

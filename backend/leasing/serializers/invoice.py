@@ -242,6 +242,20 @@ class InvoiceSerializerWithExplanations(
         exclude = ("deleted",)
 
 
+def _validate_linked_invoices(attrs, lease):
+    """Faktur yang dikreditkan/dibungakan harus faktur sewa yang sama.
+
+    Tanpa ini, faktur kredit di sewa sendiri bisa ditautkan ke faktur sewa
+    (dan unit layanan) lain sehingga sisa tagihannya ikut berkurang.
+    """
+    for field in ("credited_invoice", "interest_invoice_for"):
+        linked = attrs.get(field)
+        if linked is not None and (lease is None or linked.lease_id != lease.id):
+            raise ValidationError(
+                {field: "Faktur tertaut harus faktur sewa yang sama."}
+            )
+
+
 class InvoiceCreateSerializer(
     InstanceLeaseMixin,
     UpdateNestedMixin,
@@ -300,6 +314,8 @@ class InvoiceCreateSerializer(
             and attrs.get("tenant") not in attrs.get("lease").tenants.all()
         ):
             raise ValidationError(_("Tenant not found in lease"))
+
+        _validate_linked_invoices(attrs, self._lease(attrs))
 
         return attrs
 
@@ -378,6 +394,14 @@ class InvoiceUpdateSerializer(
         many=True, required=False, allow_null=True
     )
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # Sewa, unit layanan, dan set faktur hanya-baca saat mengubah; faktur
+        # tertaut tetap harus milik sewa faktur ini.
+        if self.instance is not None:
+            _validate_linked_invoices(attrs, self.instance.lease)
+        return attrs
+
     def update(self, instance, validated_data):
         instance = super().update(instance, validated_data)
         instance.update_amounts()
@@ -390,6 +414,9 @@ class InvoiceUpdateSerializer(
         model = Invoice
         exclude = ("deleted",)
         read_only_fields = (
+            "lease",
+            "service_unit",
+            "invoiceset",
             "generated",
             "sent_to_sap_at",
             "sap_id",
@@ -405,6 +432,9 @@ class CreditNoteUpdateSerializer(InvoiceUpdateSerializer):
         model = Invoice
         exclude = ("deleted",)
         read_only_fields = (
+            "lease",
+            "service_unit",
+            "invoiceset",
             "generated",
             "sent_to_sap_at",
             "sap_id",
@@ -426,6 +456,7 @@ class GeneratedInvoiceUpdateSerializer(InvoiceUpdateSerializer):
         exclude = ("deleted",)
         read_only_fields = (
             "lease",
+            "service_unit",
             "invoiceset",
             "number",
             "recipient",
@@ -465,6 +496,7 @@ class SentToSapInvoiceUpdateSerializer(InvoiceUpdateSerializer):
         exclude = ("deleted",)
         read_only_fields = (
             "lease",
+            "service_unit",
             "invoiceset",
             "number",
             "recipient",

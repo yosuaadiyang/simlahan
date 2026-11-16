@@ -57,6 +57,32 @@ class SettlementGuardAdminMixin:
         super().delete_queryset(request, queryset)
 
 
+class LockedSettlementAdminMixin:
+    """Sama dengan API: ganti kerugian yang lunas/dikonsinyasi (atau punya
+    pembayaran) dan pembayaran atas ganti kerugian lunas tidak bisa dihapus,
+    juga lewat aksi hapus massal."""
+
+    def _locked(self, obj):
+        raise NotImplementedError
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and self._locked(obj):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        blocked = [obj.pk for obj in queryset if self._locked(obj)]
+        if blocked:
+            self.message_user(
+                request,
+                _("%d data tidak dihapus karena sudah menjadi catatan penyelesaian.")
+                % len(blocked),
+                level=messages.WARNING,
+            )
+            queryset = queryset.exclude(pk__in=blocked)
+        super().delete_queryset(request, queryset)
+
+
 class PartyInlineFormSet(forms.BaseInlineFormSet):
     def clean(self):
         super().clean()
@@ -166,7 +192,7 @@ class AcquisitionParcelAdmin(SettlementGuardAdminMixin, ProjectScopedAdmin):
 
 
 @admin.register(m.Compensation)
-class CompensationAdmin(ProjectScopedAdmin):
+class CompensationAdmin(LockedSettlementAdminMixin, ProjectScopedAdmin):
     list_display = ("parcel", "party", "form", "amount", "status")
     list_filter = ("status", "form")
     # Status hanya berubah lewat validasi, pembayaran dan konsinyasi.
@@ -178,6 +204,9 @@ class CompensationAdmin(ProjectScopedAdmin):
         "deliberation_result",
         "court_decision",
     )
+
+    def _locked(self, obj):
+        return obj.is_settled or obj.payments.exists()
 
     def save_model(self, request, obj, form, change):
         # Sama seperti API: perubahan apa pun selain catatan setelah validasi
@@ -233,8 +262,23 @@ class ConsignmentAdmin(ImmutableParentAdmin):
 
 
 @admin.register(m.CompensationPayment)
-class CompensationPaymentAdmin(ImmutableParentAdmin):
+class CompensationPaymentAdmin(LockedSettlementAdminMixin, ImmutableParentAdmin):
     immutable_fields = ("compensation",)
+
+    # Sama dengan API: pembayaran atas ganti kerugian yang sudah lunas atau
+    # dikonsinyasi tidak bisa dihapus dan hanya catatannya yang bisa diubah.
+    def _locked(self, obj):
+        return obj.compensation.is_settled
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = tuple(super().get_readonly_fields(request, obj))
+        if obj is not None and self._locked(obj):
+            fields += tuple(
+                f.name
+                for f in self.model._meta.concrete_fields
+                if f.editable and f.name != "note" and f.name not in fields
+            )
+        return fields
 
 
 class HandoverAdminForm(forms.ModelForm):
