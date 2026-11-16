@@ -397,6 +397,7 @@ auth_api_urls = [
 v1_urls = api_urls + auth_api_urls + pub_api_urls + pengadaan_urls + asetlahan_api_urls
 
 urlpatterns = [
+    path("v1/mobile/", include("users.mobile_api")),
     path(
         "v1/",
         include(

@@ -1,0 +1,94 @@
+# SimLahan Native — Android & iOS
+
+Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + SwiftUI** di iOS. Kontrol form, kamera, GPS, perekam suara, tanda tangan, berkas, dan peta memakai komponen native. Tidak ada WebView, WKWebView, Flutter, React Native, atau halaman web yang dijalankan di dalam aplikasi.
+
+Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi awal: `1.0.0` (build `1`). Android minimal 8.0/API 26; iOS minimal 17.
+
+**Status: kandidat pengembangan untuk pengujian, belum disetujui untuk rilis publik.** APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
+
+## Struktur
+
+| Lokasi | Isi |
+| --- | --- |
+| `android/` | Aplikasi Compose, wrapper Gradle, pengujian JVM dan UI |
+| `ios/SimLahan/` | Aplikasi SwiftUI, MapKit, Keychain, kamera, suara |
+| `ios/SimLahan.xcodeproj` | Proyek dan scheme Xcode bersama |
+| `ios/Tests/` | Tes XCTest untuk payload, jaringan dan impor berkas |
+| `tools/` | Generator proyek, tes kontrak Swift, pengemasan lokal |
+| `../backend/users/mobile_*.py` | API `/v1/mobile/` dan adapter aturan bisnis |
+| `../backend/users/tests/api/test_mobile.py` | Tes integrasi API native |
+| `../.github/workflows/mobile-native.yml` | CI Android, simulator iOS dan archive iOS unsigned; belum dijalankan melalui GitHub |
+
+## Menyiapkan backend
+
+1. Gunakan checkout SimLahan dengan model, form, permission, dan service yang kompatibel dengan basis implementasi ini; basis sumber tercatat dalam manifest paket.
+2. Pasang semua file `backend/users/mobile_*.py` dan penambahan URL `path("v1/mobile/", include("users.mobile_api"))` pada `backend/mvj/urls.py`, sebelum rute API umum.
+3. Gunakan dependensi backend yang sudah ditetapkan proyek. Tidak ada database produksi, kunci, password, atau akun baru yang disertakan dalam paket mobile.
+4. Ikuti prosedur deployment backend yang berlaku: backup, pemeriksaan konfigurasi, migrasi proyek bila diperlukan, dan restart worker/web. Adapter mobile sendiri tidak menambah model atau migrasi.
+5. Pastikan JWT blacklist, cache, penyimpanan private, email OTP, dan layanan pemrosesan dokumen yang dipakai sistem telah dikonfigurasi. Gunakan cache bersama untuk deployment multiworker agar challenge dan tiket unduhan tersedia antarworker.
+6. Uji `GET /v1/mobile/catalog/` tanpa token: respons yang diharapkan `401`. Uji login menggunakan akun uji sesuai role. Endpoint mobile tidak akan tersedia pada server yang belum menerima pembaruan backend.
+7. Jalankan `pytest users/tests/api/test_mobile.py` dari `backend/` dengan database PostGIS pengujian, bukan database produksi.
+
+API mengikuti queryset scope, object permission, field permission, form, serializer pengadaan, validasi, audit, dan service transisi yang sudah ada. Akun pemohon dibatasi ke portal miliknya. Token mobile dibedakan dari token API petugas lama. Refresh dirotasi dan token lama diblacklist. Perubahan password mencabut sesi terdahulu.
+
+Untuk menjalankan kandidat lokal, gunakan alamat dev backend sendiri. Android debug mengizinkan HTTP hanya untuk `localhost`, `127.0.0.1`, dan `10.0.2.2`; build distribusi memerlukan HTTPS. iOS memerlukan konfigurasi ATS pengembangan tersendiri bila backend lokal menggunakan HTTP; jangan melonggarkan ATS pada build distribusi.
+
+## Android
+
+Prasyarat: JDK 21, Android SDK platform 36 dan build tools 36.0.0. Gunakan SDK resmi/Android Studio. Set `ANDROID_HOME` atau `sdk.dir` dalam `local.properties` yang tidak dimasukkan ke Git.
+
+```bash
+cd mobile/android
+./gradlew :contracts:test
+./gradlew :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease
+```
+
+Hasil utama:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/release/app-release-unsigned.apk
+app/build/outputs/bundle/release/app-release.aab
+```
+
+Pasang APK debug pada perangkat uji dengan `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Buka aplikasi, pastikan alamat server benar, lalu masuk dengan akun uji. Debug APK bukan paket untuk Play Store.
+
+Keystore rilis harus dimiliki organisasi dan disimpan di luar repositori. Konfigurasikan penandatanganan melalui secret CI/keystore lokal, tingkatkan versionCode, build ulang, lalu periksa `apksigner verify --verbose` dan hasil pengujian perangkat. Belum ada keystore rilis atau kredensial Play Console pada implementasi ini.
+
+## iOS
+
+Prasyarat: macOS dengan Xcode yang mendukung iOS 17 atau lebih baru. Untuk distribusi, gunakan versi Xcode/SDK yang memenuhi persyaratan App Store pada saat rilis. Tidak ada dependensi CocoaPods/SPM eksternal.
+
+```bash
+python3 mobile/tools/generate_ios_project.py
+open mobile/ios/SimLahan.xcodeproj
+```
+
+Pilih scheme **SimLahan**, simulator iPhone yang tersedia, kemudian **Product → Test**. Untuk perangkat, pilih Team milik organisasi pada Signing & Capabilities dan aktifkan provisioning yang sah. Gunakan **Product → Archive** untuk TestFlight/App Store setelah pemeriksaan rilis selesai.
+
+Contoh pemeriksaan simulator:
+
+```bash
+cd mobile/ios
+xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
+  -destination 'platform=iOS Simulator,name=<nama simulator tersedia>' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+`python3 mobile/tools/test_swift_contracts.py` menguji payload, klien jaringan, dan impor berkas yang memakai Foundation. Keberhasilannya **tidak membuktikan** bahwa SwiftUI, MapKit, kamera, Keychain, atau archive iOS berhasil dibangun. Pemeriksaan itu tetap memerlukan Xcode. Workflow GitHub juga menyiapkan archive iOS **unsigned**; archive tersebut perlu ditandatangani dan diekspor menggunakan akun Apple Developer organisasi agar bisa dipasang pada perangkat atau dikirim ke TestFlight.
+
+## Cara memakai
+
+Panduan pengguna ada di [PANDUAN-PENGGUNA.md](PANDUAN-PENGGUNA.md). Cakupan, alur yang masih perlu penerimaan pengguna, dan perbedaan dengan sistem web ada di [COVERAGE.md](COVERAGE.md).
+
+Jangan menambahkan token, password, data pemohon, foto lapangan, file `.env`, atau kunci signing ke commit/paket unduhan. Berkas yang dibagikan melalui tombol share mengikuti pilihan pengguna dan aplikasi tujuan.
+
+## Rilis
+
+1. Jalankan seluruh CI, termasuk simulator iOS; selesaikan kegagalan yang ditemukan.
+2. Jalankan pengujian penerimaan setiap role menggunakan data uji representatif; verifikasi tindakan persetujuan, penolakan, unduhan private, dan perpindahan akun.
+3. Uji kamera/GPS/suara/tanda tangan/offline di perangkat Android dan iPhone, termasuk izin ditolak, aplikasi masuk background, token kedaluwarsa, dan koneksi putus setelah server menerima laporan.
+4. Selesaikan item yang belum terverifikasi pada COVERAGE dan VALIDATION. Pastikan backend produksi mendukung API baru dan HTTPS valid.
+5. Lengkapi privacy policy, dukungan pengguna, deklarasi Data Safety/App Privacy berdasarkan konfigurasi produksi, screenshot asli perangkat, identitas penerbit, signing, versioning, dan distribusi beta.
+6. Publikasikan ke store hanya setelah persetujuan pemilik sistem. Implementasi ini tidak melakukan deploy produksi atau publikasi store.
