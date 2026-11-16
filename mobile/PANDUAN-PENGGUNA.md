@@ -94,3 +94,11 @@
 - Jika unggahan/unduhan ditolak, periksa format/ukuran, status proses, izin role, dan kondisi layanan pemindai berkas server.
 
 Panduan ini menjelaskan kontrol yang sudah ditulis pada kandidat native. Screenshot perangkat, hasil UAT per role, dan verifikasi build iOS harus ditambahkan dari aplikasi yang benar-benar dijalankan; dokumen ini tidak menyatakan pengujian perangkat tersebut sudah selesai.
+
+## Menjelajahi foto 360°
+
+1. Masuk menggunakan akun yang memiliki izin melihat foto situs 360°.
+2. Buka **Pusat komando → Galeri foto 360°**, atau lapisan **Foto360** pada daftar peta.
+3. Pilih **Lihat foto 360°** pada foto yang diinginkan. Pembukaan awal memerlukan koneksi server untuk memeriksa akses dan mengunduh foto.
+4. Geser dengan jari untuk melihat sekeliling; cubit untuk memperbesar atau memperkecil. Tombol **Kiri**, **Kanan**, **+**, **−**, dan **Atur ulang** juga tersedia.
+5. Tekan **Berkas asli** untuk menyimpan atau membagikan gambar asli, atau **Tutup** untuk kembali. Gunakan foto panorama equirectangular dengan rasio 2:1 agar hasil tampil sesuai.

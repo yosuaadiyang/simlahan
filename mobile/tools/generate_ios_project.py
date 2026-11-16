@@ -20,13 +20,13 @@ def raw(value):
 def add(object_key, isa, **kwargs):
     key=identifier(object_key); objects[key]={'isa':isa,**kwargs}; return key
 
-sources = sorted((ROOT/'SimLahan').glob('*.swift'))
-tests = sorted((ROOT/'Tests').glob('*.swift'))
+sources = sorted([*(ROOT/'SimLahan').glob('*.swift'), *(ROOT/'SimLahan').glob('*.metal')])
+tests = sorted([*(ROOT/'Tests').glob('*.swift'), *(ROOT/'PlatformTests').glob('*.swift')])
 ui_tests = sorted((ROOT/'UITests').glob('*.swift'))
 app_refs=[]; app_build=[]; test_refs=[]; test_build=[]; ui_refs=[]; ui_build=[]; resource_refs=[]; resources=[]
 for group,files,refs,builds in [('app',sources,app_refs,app_build),('test',tests,test_refs,test_build),('ui',ui_tests,ui_refs,ui_build)]:
     for file in files:
-        ref=add(group+':'+file.name,'PBXFileReference',lastKnownFileType='sourcecode.swift',path=str(file.relative_to(ROOT)),sourceTree='<group>')
+        ref=add(group+':'+file.name,'PBXFileReference',lastKnownFileType='sourcecode.metal' if file.suffix=='.metal' else 'sourcecode.swift',path=str(file.relative_to(ROOT)),sourceTree='<group>')
         refs.append(ref); builds.append(add('build:'+group+file.name,'PBXBuildFile',fileRef=ref))
 for file in ['SimLahan/PrivacyInfo.xcprivacy','SimLahan/Assets.xcassets']:
     kind='folder.assetcatalog' if file.endswith('xcassets') else 'text.xml'

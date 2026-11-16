@@ -68,7 +68,7 @@ struct CommandResultView: View {
     let data: JSONValue, title: String
     var files: [String: URL] = [:]
     @State private var geometry: SharedGeometry?
-    private var rows: [JSONValue] { if case .array(let rows) = data { return rows }; if case .array(let rows) = data["results"] { return rows }; if case .array(let rows) = data["features"] { return rows }; return data == .null ? [] : [data] }
+    private var rows: [JSONValue] { if case .array(let rows) = data { return rows }; if case .array(let rows) = data["results"] { return rows }; if case .array(let rows) = data["features"] { return rows }; if data.dictionary.count == 1, case .array(let rows) = data["photos"] { return rows }; return data == .null ? [] : [data] }
     var body: some View {
         List {
             if data["type"].text == "FeatureCollection" { Button("Lihat seluruh lapisan pada peta") { geometry = SharedGeometry(value: data) } }
@@ -83,6 +83,8 @@ struct CommandResultView: View {
                         else if !pair.dictionary.isEmpty { Text(pair["name"].text.isEmpty ? pair["code"].text : pair["name"].text).font(.headline); NativeReportSummary(data: pair) }
                     }
                     if row["geometry"] != .null { Button("Lihat pada peta", systemImage: "map") { geometry = SharedGeometry(value: row["geometry"]) } }
+                    let panorama = properties["photo360"].text.isEmpty ? properties["url"].text : properties["photo360"].text
+                    if panorama.hasPrefix("/") && panorama.contains("/foto-360/") { NativePanoramaButton(path: panorama, title: properties["title"].text) }
                     ForEach(Array(properties["photos"].items.enumerated()), id: \.offset) { index, path in if path.text.hasPrefix("/") { NavigationLink("Foto \(index+1)") { WorkflowView(path: path.text) } } }
                     ForEach(Array(properties["attachments"].items.enumerated()), id: \.offset) { _, file in if file["url"].text.hasPrefix("/") { NavigationLink(file["name"].text) { WorkflowView(path: file["url"].text) } } }
                     ForEach(Array(properties["native_details"].items.enumerated()), id: \.offset) { _, detail in NavigationLink(detail["label"].text) { CommandReadView(entry: detail) } }

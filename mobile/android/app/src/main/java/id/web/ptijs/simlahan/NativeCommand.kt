@@ -47,7 +47,7 @@ import org.json.JSONArray
 @Composable fun CommandResultScreen(model: AppModel) {
     var geometry by remember { mutableStateOf<JSONObject?>(null) }
     val data = model.commandResult
-    val rows = when { data.has("results") -> data.items("results"); data.has("features") -> data.items("features"); else -> listOf(data) }
+    val rows = when { data.has("results") -> data.items("results"); data.has("features") -> data.items("features"); data.length() == 1 && data.optJSONArray("photos") != null -> data.items("photos"); else -> listOf(data) }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(model.commandTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
         if (data.text("type") == "FeatureCollection") item { OutlinedButton(onClick = { geometry = data }) { Text("Lihat seluruh lapisan di peta") } }
@@ -63,6 +63,8 @@ import org.json.JSONArray
                     pairs.optJSONObject(index)?.let { entry -> Text(entry.text("name", entry.text("code", "Baris ${index+1}")), fontWeight = FontWeight.Bold); NativeSummary(entry) }
                 }
                 if (row.optJSONObject("geometry") != null) OutlinedButton(onClick = { geometry = row.getJSONObject("geometry") }) { Text("Lihat pada peta") }
+                val panorama = properties.text("photo360").ifBlank { properties.text("url") }
+                if (panorama.startsWith("/") && panorama.contains("/foto-360/")) OutlinedButton(onClick = { model.openPanorama(panorama, properties.text("title")) }, enabled = !model.busy) { Text("Lihat foto 360°") }
                 for (key in listOf("attachment", "photo", "voice_note", "file")) {
                     val path = properties.text(key)
                     if (path.startsWith('/')) TextButton(onClick = { model.openWorkflow(path) }) { Text(when(key) { "photo" -> "Lihat foto"; "voice_note" -> "Buka catatan suara"; else -> "Buka lampiran" }) }

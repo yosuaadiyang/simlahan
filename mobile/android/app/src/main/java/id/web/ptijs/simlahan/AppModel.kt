@@ -28,6 +28,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     var actionName by mutableStateOf<String?>(null)
     private var formReturnScreen = "records"
     var downloaded by mutableStateOf<File?>(null)
+    var panoramaFile by mutableStateOf<File?>(null)
+    var panoramaTitle by mutableStateOf("")
     var otpToken by mutableStateOf("")
     var workflowPage by mutableStateOf(JSONObject())
     var workflowTarget by mutableStateOf("/portal/")
@@ -73,6 +75,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         commandConfig = JSONObject(); commandResult = JSONObject(); commandFiles = emptyMap(); chatMessages = emptyList(); commandNetwork = ""
         workflowPage = JSONObject(); workflowForm = JSONObject(); workflowHistory.clear()
         values.clear(); attachments.clear(); fields = emptyList(); inlines.clear(); selected = null; downloaded = null; outboxCount = 0
+        panoramaFile = null; panoramaTitle = ""
     }
     private suspend fun catalogNow() {
         catalog = api.call("catalog/")
@@ -90,6 +93,13 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         if (json.optBoolean("otp_required")) { otpToken = json.getString("otp_token"); notice = "Kode OTP dikirim ke ${json.text("email")}." }
         else { api.rememberTokens(json); clearPrivateViews(); otpToken = ""; catalogNow(); screen = "home" }
     }
+    private suspend fun panoramaNow(path: String, title: String) {
+        val response = api.call("workflow/?path=" + URLEncoder.encode(path, "UTF-8"))
+        check(response.text("download").isNotBlank()) { "Foto belum tersedia. Buka kembali galeri." }
+        val file = api.download(response.text("download"))
+        panoramaTitle = title; panoramaFile = file
+    }
+    fun openPanorama(path: String, title: String) = task { panoramaNow(path, title) }
     fun changeServer(address: String) = task {
         val normalized = ServerAddress.normalize(address, BuildConfig.DEBUG)
         if (api.server != normalized) { api.server = normalized; clearPrivateViews(); otpToken = ""; screen = "login" }
@@ -120,7 +130,9 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         fields.forEach { values[it.getString("name")] = it.text("value") }
     }
     fun openDownload(entry: JSONObject) = task {
-        if (entry.text("transport") == "rpc") {
+        if (entry.text("path").contains("/foto-360/")) {
+            panoramaNow(entry.getString("path"), schema.text("title", "Foto 360°"))
+        } else if (entry.text("transport") == "rpc") {
             val result = api.call("rpc/?path=${URLEncoder.encode(entry.getString("path"), "UTF-8")}")
             downloaded = api.download(result.getString("download"))
         } else workflowNow(entry.getString("path"))

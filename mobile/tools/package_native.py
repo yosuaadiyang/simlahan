@@ -53,7 +53,7 @@ if not patch or 'include("users.mobile_api")' not in patch:
 (target / "backend-mobile.patch").write_text(patch)
 
 skip = {"build", ".gradle", ".idea", "DerivedData", "xcuserdata", "artifacts", "__pycache__"}
-suffixes = {".kt", ".kts", ".xml", ".swift", ".plist", ".xcprivacy", ".pbxproj",
+suffixes = {".kt", ".kts", ".xml", ".swift", ".metal", ".plist", ".xcprivacy", ".pbxproj",
             ".xcscheme", ".json", ".png", ".md", ".py", ".sh", ".properties", ".bat", ".pro"}
 sources = [p for p in mobile.rglob("*") if p.is_file() and not p.is_symlink()
            and not skip.intersection(p.relative_to(mobile).parts)

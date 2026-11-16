@@ -11,7 +11,7 @@ def diagnostics(log, results):
     lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     pattern = re.compile(
         r":\d+:\d+: error:|^error:|^e: |^failure:|^\* What went wrong"
-        r"|^> (?!Task |Configure project )|Exception:|^Caused by:"
+        r"|^\s*> (?!Task |Configure project |Run with |Get more help)|Exception:|^Caused by:"
         r"|^Execution failed|^Testing failed:|^\*\* .* FAILED \*\*"
         r"|^> Task .* FAILED$",
         re.IGNORECASE,
@@ -31,7 +31,10 @@ def diagnostics(log, results):
                         f"{case.get('classname')}.{case.get('name')}: "
                         + (failure.get("message") or failure.text or "Test failed")[:1800]
                     )
-    messages += [line for line in lines if pattern.search(line)]
+    matched = [line for line in lines if pattern.search(line)]
+    root = re.compile(r"Could not (GET|HEAD)|Received status code|PKIX|timed out|Connection refused", re.IGNORECASE)
+    messages += [line for line in matched if root.search(line)]
+    messages += matched
     # Preserve useful context if an external tool exits without an error prefix.
     return list(dict.fromkeys(messages or lines[-15:]))[:30]
 

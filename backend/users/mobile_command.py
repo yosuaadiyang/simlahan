@@ -43,6 +43,7 @@ READ_MAP = [
     ("leaveRequests", "Persetujuan izin", "setujuiIzin"),
     ("tickets", "Tiket & masukan", "tiket"),
     ("geotech", "Uji tanah PLTS", "ujiPlts"),
+    ("sitePhotos", "Galeri foto 360°", "foto360"),
     ("home", "Ringkasan wilayah", "kegiatan"),
     ("history", "Riwayat wilayah", "historis"),
     ("badges", "Lencana", "kegiatan"),

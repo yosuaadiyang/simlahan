@@ -119,6 +119,8 @@ class MainActivity : ComponentActivity() {
         }
     }
     if (leaving) AlertDialog(onDismissRequest = { leaving = false }, title = { Text("Tinggalkan formulir?") }, text = { Text("Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") }, confirmButton = { TextButton(onClick = { model.saveDraft(back = true); leaving = false }) { Text("Simpan draf & kembali") } }, dismissButton = { TextButton(onClick = { leaving = false; model.returnFromForm() }) { Text("Kembali tanpa draf") } })
+    model.panoramaFile?.let { file -> NativePanoramaDialog(file, model.panoramaTitle,
+        close = { model.panoramaFile = null }, original = { model.panoramaFile = null; model.downloaded = file }) }
     model.downloaded?.let { file -> AlertDialog(onDismissRequest = { model.downloaded = null }, title = { Text("Berkas siap") }, text = { Text("Pilih tempat menyimpan atau bagikan berkas.") },
         confirmButton = { TextButton(onClick = { document.launch(file.name) }) { Text("Simpan ke perangkat") } },
         dismissButton = { TextButton(onClick = {

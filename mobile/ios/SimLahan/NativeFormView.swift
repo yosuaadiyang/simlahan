@@ -92,7 +92,8 @@ struct NativeFormView: View {
                 }
                 ForEach(Array(schema["downloads"].items.enumerated()), id: \.offset) { _, item in
                     Section {
-                        if item["transport"].text=="workflow" { NavigationLink(item["label"].text) { WorkflowView(path:item["path"].text) } }
+                        if item["path"].text.contains("/foto-360/") { NativePanoramaButton(path: item["path"].text, title: schema["title"].text) }
+                        else if item["transport"].text=="workflow" { NavigationLink(item["label"].text) { WorkflowView(path:item["path"].text) } }
                         else { Button(item["label"].text) { Task { await model.perform {
                             var c=URLComponents();c.queryItems=[URLQueryItem(name:"path",value:item["path"].text)]
                             let response=try await model.api.call("rpc/?"+(c.percentEncodedQuery ?? ""))
@@ -171,7 +172,10 @@ struct NativeFormField: View {
                     Spacer(); Button("Kamera", systemImage: "camera") { if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true } else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." } }.disabled(readOnly) }
                 if let file { Text(file.pathExtension.uppercased() + " dipilih").font(.caption); Button("Lepaskan berkas") { self.file = nil }.font(.caption) }
                 if field.raw["accept"].text.contains("audio") || field.id.contains("voice") || field.id.contains("suara") { VoiceRecorderControl(file: $file).disabled(readOnly) }
-                if !field.raw["download"]["path"].text.isEmpty { NavigationLink("Buka lampiran tersimpan") { WorkflowView(path:field.raw["download"]["path"].text) } }
+                if !field.raw["download"]["path"].text.isEmpty {
+                    if field.raw["download"]["path"].text.contains("/foto-360/") { NativePanoramaButton(path: field.raw["download"]["path"].text, title: field.label) }
+                    else { NavigationLink("Buka lampiran tersimpan") { WorkflowView(path:field.raw["download"]["path"].text) } }
+                }
             case "geometry":
                 Button(field.label + " — pilih di peta", systemImage: "map") { map = true }
                 if !value.text.isEmpty { Text("Lokasi/batas bidang sudah diisi.").font(.caption) }
