@@ -34,8 +34,10 @@ with tempfile.TemporaryDirectory(prefix="simlahan-swift-") as directory:
          str(root / "ios/SimLahan/NativePayload.swift"),
          str(root / "ios/SimLahan/NativeGeo.swift"),
          str(root / "ios/SimLahan/NativeTiles.swift"),
+         str(root / "ios/SimLahan/NativeChartData.swift"),
          str(root / "ios/SimLahan/NativeAPI.swift"),
          str(root / "ios/SimLahan/NativeFileImport.swift"),
+         str(root / "ios/SimLahan/NativeMultipart.swift"),
          *sources, str(main), "-o", str(binary)], check=True
     )
     subprocess.run([str(binary)], check=True, env={**os.environ, "SIMLAHAN_CONTRACTS_DIR": str(root / "contracts")})

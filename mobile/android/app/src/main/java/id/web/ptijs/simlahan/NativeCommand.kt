@@ -36,7 +36,7 @@ import org.json.JSONArray
             Button(onClick = { model.openCommandForm(form) }, modifier = Modifier.fillMaxWidth(), colors = if (form.optBoolean("emergency")) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors()) { Text(form.text("title")) }
         }
         item { Text("Informasi & pekerjaan", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 10.dp)) }
-        items(cfg.items("reads")) { entry -> OutlinedButton(onClick = { model.openCommandRead(entry) }, modifier = Modifier.fillMaxWidth()) { Text(entry.text("label")) } }
+        items(cfg.items("reads")) { entry -> OutlinedButton(onClick = { entry.optJSONObject("form")?.let { model.openCommandForm(it) } ?: model.openCommandRead(entry) }, modifier = Modifier.fillMaxWidth()) { Text(entry.text("label")) } }
         item { Text("Peta & lapisan", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 10.dp)) }
         items(cfg.items("maps")) { entry -> OutlinedButton(onClick = { model.openCommandRead(entry.copyObject().put("key", "map")) }, modifier = Modifier.fillMaxWidth()) { Text(entry.text("label")) } }
     }
@@ -50,6 +50,7 @@ import org.json.JSONArray
     val rows = when { data.has("results") -> data.items("results"); data.has("features") -> data.items("features"); data.length() == 1 && data.optJSONArray("photos") != null -> data.items("photos"); else -> listOf(data) }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(model.commandTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+        item { NativeCharts(data) }
         if (data.text("type") == "FeatureCollection") item { OutlinedButton(onClick = { geometry = data }) { Text("Lihat seluruh lapisan di peta") } }
         items(rows) { row ->
             val properties = row.optJSONObject("properties") ?: row

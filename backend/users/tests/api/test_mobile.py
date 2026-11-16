@@ -898,6 +898,30 @@ def test_native_workflow_exposes_authorized_map_config(admin_user, user_factory)
     assert client_for(user).get(endpoint, {"path": path}).status_code == 403
 
 
+def test_native_performance_filters_request_the_full_chart_data(admin_user):
+    client = client_for(admin_user)
+    config = client.get(BASE + "command/").json()
+    entry = next(row for row in config["reads"] if row["key"] == "performance")
+    form = entry["form"]
+    assert form["method"] == "GET"
+    assert form["path"].endswith("?rinci=1")
+    periods = form["fields"][0]
+    assert periods["value"] == "bulan"
+    assert {c["value"] for c in periods["choices"]} == {
+        "hari",
+        "minggu",
+        "bulan",
+        "bulan-lalu",
+        "kuartal",
+        "tahun",
+    }
+    response = client.get(
+        BASE + "rpc/", {"path": entry["path"], "periode": "minggu", "rinci": "1"}
+    )
+    assert response.status_code == 200
+    assert {"daily", "weekly", "radar"}.issubset(response.json()["detail"])
+
+
 def test_native_parser_only_reads_named_json_configuration():
     from django.test import RequestFactory
 

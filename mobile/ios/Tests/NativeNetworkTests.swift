@@ -77,6 +77,25 @@ final class NativeNetworkTests: XCTestCase {
         .object(["access": .string(access), "refresh": .string(refresh), "user": .object(["id": .whole(1)])])
     }
 
+    func testMultipartUsesTheAuthenticatedTransport() async throws {
+        let host=UUID().uuidString.lowercased()+".example.test"
+        let api=NativeAPI(store:MemoryTokenStore(),server:"https://"+host,configuration:configuration())
+        try await api.remember(tokens("upload-access","upload-refresh"))
+        let file=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".txt")
+        try Data("attachment".utf8).write(to:file)
+        defer { NativeMockProtocol.remove(host); try? FileManager.default.removeItem(at:file) }
+        let observed=expectation(description:"Multipart reached the authorized server")
+        NativeMockProtocol.route(host) { request,transport in
+            XCTAssertEqual(request.url?.absoluteString,"https://"+host+"/v1/mobile/workflow/")
+            XCTAssertEqual(request.value(forHTTPHeaderField:"Authorization"),"Bearer upload-access")
+            XCTAssertTrue(request.value(forHTTPHeaderField:"Content-Type")?.hasPrefix("multipart/form-data; boundary=SimLahan-") == true)
+            observed.fulfill(); transport.reply(200,"{\"saved\":true}")
+        }
+        let response=try await api.call("workflow/",method:"POST",body:.object(["title":.string("Laporan")]),files:["photo":file])
+        await fulfillment(of:[observed],timeout:5)
+        XCTAssertTrue(response["saved"].flag)
+    }
+
     func testHTMLResponseCannotBeReportedAsSuccessfulAPIWrite() async throws {
         let host = UUID().uuidString.lowercased() + ".example.test"
         let api = NativeAPI(store: MemoryTokenStore(), server: "https://" + host, configuration: configuration())

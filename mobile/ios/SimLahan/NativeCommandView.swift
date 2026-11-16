@@ -30,7 +30,10 @@ struct NativeCommandView: View {
             }
             Section("Informasi & pekerjaan") {
                 ForEach(Array(config["reads"].items.enumerated()), id: \.offset) { _, entry in
-                    NavigationLink(entry["label"].text) { CommandReadView(entry: entry) }
+                    NavigationLink(entry["label"].text) {
+                        if entry["form"] != .null { WorkflowFormView(form:entry["form"],command:true) }
+                        else { CommandReadView(entry: entry) }
+                    }
                 }
             }
             Section("Peta & lapisan") {
@@ -72,6 +75,7 @@ struct CommandResultView: View {
     var body: some View {
         List {
             if data["type"].text == "FeatureCollection" { Button("Lihat seluruh lapisan pada peta") { geometry = SharedGeometry(value: data) } }
+            NativeCharts(data:data)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 let properties = row["properties"] == .null ? row : row["properties"]
                 Section {

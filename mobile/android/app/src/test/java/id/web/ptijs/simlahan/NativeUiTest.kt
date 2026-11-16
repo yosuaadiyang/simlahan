@@ -67,4 +67,13 @@ class NativeUiTest {
         compose.onNodeWithText("Simpan").assertDoesNotExist()
         compose.onNodeWithText(geometry.toString()).assertDoesNotExist()
     }
+
+    @Test fun nativeChartSelectionShowsTheValuesForThatDay() {
+        val chart=NativeChart("Tren dukungan","%",listOf(NativeChartPoint("2030-01-01","Mendukung",20.0),NativeChartPoint("2030-01-08","Mendukung",30.0)),percent=true)
+        compose.setContent { MaterialTheme { NativeChartView(chart) } }
+        compose.onNodeWithText("Mendukung: 20.0 %").assertIsDisplayed()
+        compose.onNode(hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(0f,0f..1f,0))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(1f) }
+        compose.onNodeWithText("Mendukung: 30.0 %").assertIsDisplayed()
+        compose.onNodeWithText("Mendukung: 20.0 %").assertDoesNotExist()
+    }
 }

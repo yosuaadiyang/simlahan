@@ -374,7 +374,7 @@ def config(request):
         )
     forms.extend(_extra_forms(cfg))
     reads = [
-        {"label": label, "path": cfg["urls"][key], "key": key}
+        _read_entry(key, label, cfg)
         for key, label, permission in READ_MAP
         if cfg["perms"].get(permission) and cfg["urls"].get(key)
     ]
@@ -407,6 +407,49 @@ def _task_actions(cfg):
         key: {"label": key.replace("_", " ").capitalize(), "required_note": value[3]}
         for key, value in ACTIONS.items()
     }
+
+
+def _read_entry(key, label, cfg):
+    path = cfg["urls"][key]
+    entry = {"label": label, "path": path, "key": key}
+    if key not in {"performance", "history", "leaderboard", "leaderboardExcel"}:
+        return entry
+    periods = [
+        ("hari", "Hari ini"),
+        ("minggu", "Minggu ini"),
+        ("bulan", "Bulan ini"),
+        ("bulan-lalu", "Bulan lalu"),
+        ("kuartal", "Kuartal ini"),
+        ("tahun", "Tahun ini"),
+    ]
+    fields = [
+        field(
+            "periode",
+            "Periode",
+            "choice",
+            "bulan",
+            choices=[{"value": value, "label": title} for value, title in periods],
+        )
+    ]
+    if key == "performance":
+        path += "?rinci=1"
+    else:
+        fields.append(
+            field(
+                "korwil",
+                "Wilayah",
+                "choice",
+                choices=[
+                    {"value": "", "label": "Semua wilayah yang diizinkan"},
+                    *[
+                        {"value": str(k["id"]), "label": k["name"]}
+                        for k in cfg["korwils"]
+                    ],
+                ],
+            )
+        )
+    entry["form"] = {"title": label, "method": "GET", "path": path, "fields": fields}
+    return entry
 
 
 def _extra_forms(cfg):

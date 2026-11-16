@@ -110,27 +110,22 @@ actor NativeAPI {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("id", forHTTPHeaderField: "Accept-Language")
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        let transport=session, requestOwner=store.owner
+        var multipart: URL?
+        defer { if let multipart { try? FileManager.default.removeItem(at:multipart) } }
         if files.isEmpty {
             if let body { request.httpBody = try JSONEncoder().encode(body); request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         } else {
             let boundary = "SimLahan-" + UUID().uuidString
-            var data = Data()
-            func line(_ text: String) { data.append(Data((text + "\r\n").utf8)) }
-            for (name, value) in body?.dictionary ?? [:] {
-                let values: [JSONValue]
-                if case .array(let items) = value { values = items } else { values = [value] }
-                for v in values { line("--" + boundary); line("Content-Disposition: form-data; name=\"\(name)\""); line(""); line(v == .bool(true) ? "on" : v == .bool(false) ? "" : v.text) }
-            }
-            for (name, file) in files {
-                line("--" + boundary); line("Content-Disposition: form-data; name=\"\(name.components(separatedBy: "\u{001f}")[0])\"; filename=\"\(file.lastPathComponent)\"")
-                line("Content-Type: application/octet-stream"); line("")
-                data.append(try Data(contentsOf: file)); line("")
-                guard data.count < 26*1024*1024 else { throw CocoaError(.fileReadTooLarge) }
-            }
-            line("--" + boundary + "--")
-            request.httpBody = data; request.setValue("multipart/form-data; boundary=" + boundary, forHTTPHeaderField: "Content-Type")
+            multipart=try await NativeMultipart.prepare(body:body,files:files,boundary:boundary)
+            try Task.checkCancellation()
+            guard session === transport else { throw contextError() }
+            try checkContext(origin:origin,owner:requestOwner)
+            request.setValue("multipart/form-data; boundary=" + boundary, forHTTPHeaderField: "Content-Type")
         }
-        let (data, response) = try await session.data(for: request)
+        let data: Data, response: URLResponse
+        if let multipart { (data,response)=try await transport.upload(for:request,fromFile:multipart) }
+        else { (data,response)=try await transport.data(for:request) }
         guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         let decoded: JSONValue?
         if data.isEmpty { decoded = .object([:]) } else { decoded = try? JSONDecoder().decode(JSONValue.self, from: data) }
