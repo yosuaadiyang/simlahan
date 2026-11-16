@@ -52,7 +52,7 @@ if not patch or 'include("users.mobile_api")' not in patch:
     raise SystemExit("Backend base must precede the native API; verify origin/main.")
 (target / "backend-mobile.patch").write_text(patch)
 
-skip = {"build", ".gradle", ".idea", "DerivedData", "xcuserdata", "artifacts", "__pycache__"}
+skip = {"build", ".gradle", ".kotlin", ".idea", "DerivedData", "xcuserdata", "artifacts", "__pycache__"}
 suffixes = {".kt", ".kts", ".xml", ".swift", ".metal", ".plist", ".xcprivacy", ".pbxproj",
             ".xcscheme", ".json", ".png", ".md", ".py", ".sh", ".properties", ".bat", ".pro"}
 sources = [p for p in mobile.rglob("*") if p.is_file() and not p.is_symlink()
