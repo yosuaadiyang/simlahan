@@ -1,0 +1,32 @@
+{% extends "alokasi/portal/base.html" %}
+{% block title %}Hapus Akun{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px">
+  <h1>Hapus akun</h1>
+  {% if done %}
+    <p class="alert alert-ok">Permintaan hapus akun diterima. Akun Anda sudah dikunci dan Anda telah keluar dari semua perangkat. Petugas {{ portal_config.authority_name }} akan menghapus akun beserta data pribadinya.</p>
+    <p><a class="btn btn-outline" href="{% url 'portal:home' %}">Kembali ke beranda</a></p>
+  {% else %}
+    <p>Anda dapat meminta penghapusan akun {{ app_name }} kapan saja, dari halaman ini atau dari menu <strong>Akun &amp; koneksi → Hapus akun</strong> di aplikasi mobile {{ app_name }}.</p>
+    <h2>Yang terjadi setelah Anda mengajukan</h2>
+    <ul>
+      <li>Akun langsung dikunci: tidak bisa dipakai masuk lagi, dan sesi di semua perangkat serta aplikasi berakhir.</li>
+      <li>Petugas menghapus akun dan data pribadi yang tidak wajib disimpan.</li>
+      <li>Arsip yang wajib disimpan menurut peraturan pertanahan, keuangan, dan kearsipan (misalnya permohonan yang sudah diajukan, keputusan, tagihan, dan bukti bayar) tetap disimpan selama masa retensi yang diwajibkan, tidak dipakai untuk keperluan lain, lalu dimusnahkan.</li>
+      <li>Untuk membuka layanan lagi, Anda perlu mendaftar ulang.</li>
+    </ul>
+    {% if form %}
+      <p class="muted small">Masuk sebagai <strong>{{ request.user.get_username }}</strong>. Masukkan kata sandi untuk memastikan permintaan ini dari Anda.</p>
+      <form method="post">{% csrf_token %}
+        {% include "alokasi/portal/_form.html" with grid_class="stack" %}
+        <button class="btn btn-danger" type="submit">Kunci dan hapus akun saya</button>
+        <a class="btn btn-outline" href="{% url 'portal:home' %}">Batal</a>
+      </form>
+    {% else %}
+      <p>Masuk terlebih dahulu untuk mengajukan penghapusan akun.</p>
+      <p><a class="btn" href="{% url 'portal:login' %}?next={{ request.path|urlencode }}">Masuk portal</a></p>
+      <p class="small muted">Akun petugas: masuk ke aplikasi petugas di peramban yang sama, lalu buka kembali halaman ini, atau gunakan menu Hapus akun di aplikasi mobile. Tidak bisa masuk? Kirim permintaan dari alamat surel akun Anda ke {% if portal_config.contact_email %}<a href="mailto:{{ portal_config.contact_email }}">{{ portal_config.contact_email }}</a>{% else %}<a href="{% url 'portal:contact' %}">kontak layanan</a>{% endif %}.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
