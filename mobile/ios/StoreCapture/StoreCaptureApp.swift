@@ -54,7 +54,6 @@ private final class ScreenshotTransport: URLProtocol {
 }
 
 private struct CaptureScene: View {
-    @EnvironmentObject private var model: AppModel
     let scene: String
     private var asset: Resource { Resource(StoreFixtures.data["catalog"]["resources"].items[0]) }
     var body: some View {
@@ -70,18 +69,5 @@ private struct CaptureScene: View {
             default: RootView()
             }
         }.accessibilityIdentifier("store.scene."+scene)
-            .task(id:scene) {
-                // Readiness belongs only to this capture app, never to the release app.
-                try? await Task.sleep(for:.seconds(3))
-                for _ in 0..<30 {
-                    if !model.busy { break }
-                    try? await Task.sleep(for:.seconds(1))
-                }
-                try? await Task.sleep(for:.milliseconds(300))
-                let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("StoreCaptureReady")
-                try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
-                let marker: JSONValue = .object(["scene":.string(scene),"ready":.bool(!model.busy && model.error.isEmpty),"error":.string(model.error)])
-                try? Data(marker.text.utf8).write(to:folder.appendingPathComponent(scene+".json"),options:.atomic)
-            }
     }
 }
