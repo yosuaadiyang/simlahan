@@ -384,6 +384,16 @@ class ParcelChildViewSet(ProjectScopedViewSet):
         return super().get_queryset().filter(parcel__deleted__isnull=True)
 
 
+SETTLED_COMPENSATION_MESSAGE = (
+    "Ganti kerugian yang sudah dibayar, dikonsinyasi, atau memiliki pembayaran "
+    "tidak dapat dihapus."
+)
+SETTLED_PAYMENT_MESSAGE = (
+    "Pembayaran atas ganti kerugian yang sudah lunas atau dikonsinyasi tidak "
+    "dapat diubah (selain catatan) atau dihapus."
+)
+
+
 def _reject_if_settlement_records(parcels):
     blockers = settlement_blockers(parcels)
     if blockers:
@@ -501,6 +511,14 @@ class CompensationViewSet(ParcelChildViewSet):
     serializer_class = CompensationSerializer
     filterset_fields = ("parcel", "party", "status", "form")
 
+    def perform_destroy(self, instance):
+        # Ganti kerugian yang sudah dibayar/dikonsinyasi atau punya pembayaran
+        # adalah catatan penyelesaian; menghapusnya ikut menghapus pembayaran
+        # dan membuka bidang untuk dibayar ulang.
+        if instance.is_settled or instance.payments.exists():
+            raise serializers.ValidationError(SETTLED_COMPENSATION_MESSAGE)
+        super().perform_destroy(instance)
+
     def _locked_object(self):
         """Ganti kerugian dengan baris dikunci (transaksi permintaan), sama
         dengan jalur pembayaran: pemeriksaan status/pembayaran lalu perubahan
@@ -590,6 +608,30 @@ class CompensationPaymentViewSet(BaseViewSet):
     serializer_class = CompensationPaymentSerializer
     filterset_fields = ("compensation",)
     project_scope_lookup = "compensation__parcel__project"
+
+    def _reject_if_settled(self, payment):
+        compensation = Compensation.objects.select_for_update().get(
+            pk=payment.compensation_id
+        )
+        if compensation.is_settled:
+            raise serializers.ValidationError(SETTLED_PAYMENT_MESSAGE)
+
+    def perform_update(self, serializer):
+        # Catatan tetap boleh dilengkapi; data pembayarannya (nilai, tanggal,
+        # penerima, rujukan bank) terkunci setelah ganti kerugian selesai.
+        payment = serializer.instance
+        changed = {
+            field
+            for field, value in serializer.validated_data.items()
+            if getattr(payment, field) != value
+        }
+        if changed - {"note"}:
+            self._reject_if_settled(payment)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        self._reject_if_settled(instance)
+        super().perform_destroy(instance)
 
     def get_queryset(self):
         qs = super().get_queryset().filter(compensation__parcel__deleted__isnull=True)

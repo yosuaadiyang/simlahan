@@ -230,6 +230,13 @@ class CollectionNoteCreateUpdateSerializer(
                     "Can not create a collection note for an invoice belonging to another service unit"
                 )
             )
+        # Faktur yang dirujuk (dan bisa diubah, mis. tanggal tunda) harus
+        # faktur sewa catatan ini, bukan faktur sewa atau unit lain.
+        for invoice in data.get("invoices") or []:
+            if invoice.lease_id != lease.id:
+                raise ValidationError(
+                    {"invoices": "Faktur harus milik sewa catatan penagihan ini."}
+                )
 
     def _validate_invoices(self, collection_stage, invoices):
         # Invoices are required for all types except for a simple NOTICE.

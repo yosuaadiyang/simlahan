@@ -1499,6 +1499,8 @@ for _model in (
 auditlog.register(
     DocumentRecipient,
     exclude_fields=[
+        # Tautan tanda tangan (token) adalah kunci akses; jangan dicatat.
+        "token",
         "signature_image",
         "otp_hash",
         "otp_expires_at",

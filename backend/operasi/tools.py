@@ -324,12 +324,20 @@ def prepare_image(data: bytes) -> tuple[bytes, str]:
 
     try:
         with Image.open(io.BytesIO(data)) as image:
-            image = ImageOps.exif_transpose(image)
+            # Ukuran dicek dari header sebelum raster didekode: PNG kecil bisa
+            # memuat ratusan juta piksel (GB memori per permintaan).
+            image = ImageOps.exif_transpose(
+                aset_ocr.bounded_image(image, MAX_IMAGE_SIDE * 2)
+            )
             image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
             if image.mode not in ("RGB", "L"):
                 image = image.convert("RGB")
             out = io.BytesIO()
             image.save(out, "JPEG", quality=85)
+    except aset_ocr.DocumentTooLarge:
+        raise ValidationError(
+            {"berkas": [_("Resolusi foto terlalu besar (maks. 40 megapiksel).")]}
+        )
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ValidationError({"berkas": [_("Foto tidak dapat dibaca.")]})
     return out.getvalue(), "image/jpeg"

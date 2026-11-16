@@ -235,8 +235,11 @@ def dashboard(request):
             else None
         ),
         "activities": (
-            Activity.objects.select_related(
-                "land_use", "signing", "record__permit_type"
+            access.visible_activities(
+                Activity.objects.select_related(
+                    "land_use", "signing", "record__permit_type"
+                ),
+                user,
             )[:15]
             if user.has_perm("dokumen.view_activity")
             else []

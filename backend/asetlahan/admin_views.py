@@ -827,6 +827,9 @@ def _alokasi_features(request):
 
 def _resettlement_features(request):
     sites = scope.scoped(ResettlementSite.objects.all(), request.user)
+    # Data kepala keluarga milik modul pengadaan: hanya dengan izin lihatnya
+    # (sama dengan admin unit hunian dan tautan peta bersama).
+    show_household = request.user.has_perm("pengadaan.view_affectedhousehold")
     units = (
         ResettlementUnit.objects.filter(site__in=sites)
         .exclude(geometry__isnull=True)
@@ -858,7 +861,11 @@ def _resettlement_features(request):
                     [_("Status"), unit.get_status_display()],
                     [
                         _("Kepala keluarga"),
-                        unit.household.head_name if unit.household_id else "-",
+                        (
+                            unit.household.head_name
+                            if unit.household_id and show_household
+                            else "-"
+                        ),
                     ],
                 ],
                 "url": reverse(
@@ -1087,9 +1094,14 @@ def report_builder(request):
     datasets = reports.available(request.user)
     key = request.GET.get("data") or (datasets[0].key if datasets else "")
     ds = next((d for d in datasets if d.key == key), None)
-    context = {"datasets": datasets, "ds": ds, "params": request.GET}
+    context = {
+        "datasets": datasets,
+        "ds": ds,
+        "params": request.GET,
+        "all_columns": reports.visible_columns(ds, request.user) if ds else [],
+    }
     if ds is not None:
-        columns = reports.select_columns(ds, request.GET.getlist("kolom"))
+        columns = reports.select_columns(ds, request.GET.getlist("kolom"), request.user)
         queryset = reports.apply_filters(ds, ds.queryset(request.user), request.GET)
         fmt = request.GET.get("format")
         if fmt in ("xlsx", "csv", "pdf"):

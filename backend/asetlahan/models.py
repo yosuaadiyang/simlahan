@@ -2417,12 +2417,15 @@ for _model in (
     Facilitator,
     LiaisonActivity,
     Task,
-    Grievance,
     Tender,
     Bid,
     Document,
-    MapShare,
     MapOverlay,
     FieldReport,
 ):
     auditlog.register(_model)
+
+# Kode akses pengaduan dan token tautan peta adalah kunci akses publik;
+# jangan tersimpan apa adanya di log audit.
+auditlog.register(Grievance, exclude_fields=["access_code"])
+auditlog.register(MapShare, exclude_fields=["token"])

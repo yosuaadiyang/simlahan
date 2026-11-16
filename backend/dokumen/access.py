@@ -103,3 +103,22 @@ def display_name(user) -> str:
     if callable(getter):
         return getter()
     return user.get_full_name() or user.email or user.get_username()
+
+
+def visible_activities(queryset, user):
+    """Jejak aktivitas yang boleh dibaca ``user``.
+
+    Aktivitas permintaan unduh memuat alasan & catatan keputusan; aturannya
+    sama dengan daftar permintaan unduh (DownloadRequestAdmin.get_queryset,
+    downloads.pending_for): pejabat penyetuju rahasia melihat semua, penyetuju
+    biasa tidak melihat permintaan RAHASIA orang lain, pengguna lain hanya
+    permintaannya sendiri.
+    """
+    if user.has_perm("dokumen.approve_confidential_download"):
+        return queryset
+    if user.has_perm("dokumen.approve_downloadrequest"):
+        return queryset.exclude(
+            Q(download__confidentiality=enums.Confidentiality.SECRET)
+            & ~Q(download__requester=user)
+        )
+    return queryset.filter(Q(download__isnull=True) | Q(download__requester=user))

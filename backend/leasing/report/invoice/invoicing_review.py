@@ -4,7 +4,6 @@ from fractions import Fraction
 from io import BytesIO
 from operator import itemgetter
 
-import xlsxwriter
 from django import forms
 from django.db import DataError, connection
 from django.db.backends.utils import CursorWrapper
@@ -25,6 +24,7 @@ from leasing.report.utils import (
     InvoicingReviewReportRow,
     dictfetchall,
 )
+from utils.spreadsheet import safe_workbook
 
 # Ids of receivable types that are not included in the gaps in the billing periods report
 # These lack the start and end dates of the billing periods by default,
@@ -719,7 +719,7 @@ ORDER BY
         Overrides report base function so that data sections can be put on separate sheets.
         """
         output = BytesIO()
-        workbook = xlsxwriter.Workbook(output)
+        workbook = safe_workbook(output)
         formats = {
             FormatType.BOLD: workbook.add_format({"bold": True}),
             FormatType.DATE: workbook.add_format({"num_format": "dd.mm.yyyy"}),

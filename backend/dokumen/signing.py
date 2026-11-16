@@ -993,14 +993,16 @@ def clean_signature(data_uri: str) -> str:
     require(len(raw) <= MAX_SIGNATURE_BYTES, _("Gambar tanda tangan terlalu besar."))
     try:
         image = Image.open(io.BytesIO(raw))
+        # Format & ukuran dari header dicek SEBELUM load(): PNG 300 KB bisa
+        # memuat ratusan juta piksel yang menghabiskan memori saat didekode.
+        require(image.format == "PNG", _("Format gambar tanda tangan tidak dikenal."))
+        require(
+            image.width <= 2000 and image.height <= 1000,
+            _("Gambar tanda tangan terlalu besar."),
+        )
         image.load()
     except (UnidentifiedImageError, OSError) as error:
         raise ValidationError(_("Gambar tanda tangan rusak.")) from error
-    require(image.format == "PNG", _("Format gambar tanda tangan tidak dikenal."))
-    require(
-        image.width <= 2000 and image.height <= 1000,
-        _("Gambar tanda tangan terlalu besar."),
-    )
     image = image.convert("RGBA")
     require(
         image.getchannel("A").getbbox() is not None, _("Tanda tangan masih kosong.")

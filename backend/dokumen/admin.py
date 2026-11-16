@@ -166,7 +166,9 @@ class ActivityInline(ReadOnlyInline):
     ordering = ("-created_at", "-pk")
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("actor")
+        return access.visible_activities(
+            super().get_queryset(request).select_related("actor"), request.user
+        )
 
 
 # --------------------------------------------------------------------------
@@ -1535,7 +1537,11 @@ class SigningDocumentAdmin(admin.ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         if obj is not None and (
-            obj.source == enums.SigningSource.PDF or not obj.is_editable
+            obj.source == enums.SigningSource.PDF
+            or not obj.is_editable
+            # Isi dokumen RAHASIA tidak ditampilkan kepada peran yang hanya
+            # melihat (sama dengan pratinjau): mereka mengajukan permintaan unduh.
+            or not self._may_preview_content(request, obj)
         ):
             # Isi dokumen yang terkunci ditampilkan rapi di ringkasan, bukan sebagai kode HTML.
             fieldsets = [
@@ -1710,8 +1716,11 @@ class SigningDocumentAdmin(admin.ModelAdmin):
                 "rendered_body": (
                     signing.render_body(obj)
                     if obj.source == enums.SigningSource.HTML
+                    and self._may_preview_content(request, obj)
                     else ""
                 ),
+                "body_denied": not self._may_preview_content(request, obj),
+                "body_denied_message": SECRET_PREVIEW_DENIED,
                 "can_manage_recipients": can_send and (obj.is_open or obj.is_editable),
                 "verify_url": reverse(
                     "dokumen_portal:verify_token", args=[obj.verify_token]
@@ -2383,6 +2392,9 @@ class ActivityAdmin(admin.ModelAdmin):
     date_hierarchy = "created_at"
     list_select_related = ("land_use", "signing", "download", "record__permit_type")
     readonly_fields = [f.name for f in Activity._meta.fields]
+
+    def get_queryset(self, request):
+        return access.visible_activities(super().get_queryset(request), request.user)
 
     def has_add_permission(self, request):
         return False

@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import include, path, re_path
+from django.views.generic import RedirectView
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions, routers
@@ -413,6 +414,16 @@ urlpatterns = [
     path("admin/otp/", officer_otp, name="officer-otp"),
     path("admin/asetlahan/", include(asetlahan_urls.admin_urlpatterns)),
     path("admin/dokumen/", include(dokumen_urls.admin_urlpatterns)),
+    # Ganti sandi bawaan admin tidak punya batas salah sandi lama; semua
+    # penggantian sandi lewat /akun/sandi/ (batas percobaan + cabut token).
+    path(
+        "admin/password_change/",
+        RedirectView.as_view(pattern_name="akun-sandi", permanent=False),
+    ),
+    path(
+        "admin/password_change/done/",
+        RedirectView.as_view(pattern_name="akun-sandi", permanent=False),
+    ),
     path("admin/", admin.site.urls),
     path("auth/", include(rest_framework.urls)),
     path("oauth/", include("users.oauth_views")),

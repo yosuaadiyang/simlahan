@@ -191,28 +191,37 @@ class AsetAdminMixin(ForeignFieldsMixin):
             queryset = scope.scoped(queryset, request.user, self.scope_lookup)
         return queryset
 
+    def _related_scope_lookup(self, related):
+        """Lookup unit layanan model asetlahan terkait, atau None.
+
+        Model dengan kolom ``service_unit`` langsung, atau yang dibatasi lewat
+        relasi (mis. TaxObligation lewat ``asset__service_unit``) sesuai
+        ``scope_lookup`` admin-nya. Tanpa yang kedua, widget raw-id menampilkan
+        dan menerima baris unit lain.
+        """
+        if not related.__module__.startswith("asetlahan"):
+            return None
+        if "service_unit" in {f.name for f in related._meta.get_fields()}:
+            return "service_unit"
+        model_admin = self.admin_site._registry.get(related)
+        return getattr(model_admin, "scope_lookup", None) or None
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        related = db_field.related_model
-        field_names = {f.name for f in related._meta.get_fields()}
-        if (
-            related.__module__.startswith("asetlahan")
-            and "service_unit" in field_names
-            and "queryset" not in kwargs
-        ):
+        lookup = self._related_scope_lookup(db_field.related_model)
+        if lookup and "queryset" not in kwargs:
             kwargs["queryset"] = scope.scoped(
-                related._default_manager.all(), request.user
+                db_field.related_model._default_manager.all(), request.user, lookup
             )
         if db_field.name == "service_unit" and not scope.sees_all(request.user):
             kwargs["queryset"] = request.user.service_units.all()
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def formfield_for_manytomany(self, db_field, request, **kwargs):
-        related = db_field.related_model
-        field_names = {f.name for f in related._meta.get_fields()}
-        if related.__module__.startswith("asetlahan") and "service_unit" in field_names:
+        lookup = self._related_scope_lookup(db_field.related_model)
+        if lookup:
             # Pilihan & validasi hanya data unit layanan pengguna.
             kwargs["queryset"] = scope.scoped(
-                related._default_manager.all(), request.user
+                db_field.related_model._default_manager.all(), request.user, lookup
             )
         return super().formfield_for_manytomany(db_field, request, **kwargs)
 
@@ -1656,8 +1665,11 @@ class TaskAdmin(AsetModelAdmin):
         from operasi import task_flow
 
         super().save_related(request, form, formsets, change)
-        # Setelah kontributor tersimpan: poin dibagikan sekali saat selesai.
-        if form.instance.status == enums.TaskStatus.DONE:
+        # Setelah kontributor tersimpan: poin dibagikan sekali, hanya saat
+        # verifikasi sah "Menunggu verifikasi" -> "Selesai" (_lifecycle_status).
+        if form.instance.status == enums.TaskStatus.DONE and getattr(
+            request, "_asetlahan_task_verified", False
+        ):
             task_flow.award_points(form.instance)
 
     @admin.display(boolean=True, description=_("Terlambat"))
@@ -1729,32 +1741,63 @@ class TaskAdmin(AsetModelAdmin):
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def _lifecycle_status(self, request, obj, form, change):
-        """Penerima tugas tidak menutup tugasnya sendiri: "Selesai" darinya
-        menjadi "Menunggu verifikasi" sampai pemberi tugas memverifikasi."""
+        """Status tugas lewat admin mengikuti alur komando (operasi.task_flow).
+
+        * "Menunggu verifikasi" hanya dari yang mengerjakan tugas; "Selesai"
+          darinya menjadi "Menunggu verifikasi".
+        * "Selesai" hanya dari "Menunggu verifikasi" oleh pemverifikasi sah
+          (task_flow.can_verify: pemberi, atasan, koordinator Korwil, atau
+          Administrator — tidak pernah yang mengerjakan).
+
+        Tanpa ini petugas bisa membuat tugas berpoin besar langsung "Selesai"
+        (untuk dirinya atau rekan) dan poin langsung masuk tanpa laporan dan
+        verifikasi.
+        """
         from operasi import task_flow
 
-        if not change or "status" not in form.changed_data:
-            return None
-        previous = Task.objects.filter(pk=obj.pk).values_list("status", flat=True)
-        previous = previous.first()
-        if (
-            obj.status == enums.TaskStatus.DONE
-            and task_flow.worker_id(obj) == request.user.pk
-        ):
-            # Penerima tugas tidak pernah memverifikasi pekerjaannya sendiri
-            # (task_flow.can_verify) — termasuk peran "full": tanpa ini,
-            # petugas berperan penuh bisa membuat tugas poin besar untuk
-            # dirinya sendiri, menandai selesai, dan poin langsung masuk.
-            obj.status = enums.TaskStatus.REPORTED
-            self.message_user(
-                request,
-                _(
-                    "%(task)s dilaporkan selesai dan menunggu verifikasi pemberi "
-                    "tugas."
-                )
-                % {"task": obj.number},
-                messages.WARNING,
+        status = enums.TaskStatus
+        request._asetlahan_task_verified = False
+        previous = None
+        if change:
+            previous = (
+                Task.objects.filter(pk=obj.pk).values_list("status", flat=True).first()
             )
+            if "status" not in form.changed_data:
+                return None
+        if obj.status not in (status.DONE, status.REPORTED):
+            return previous
+        fallback = previous or status.NEW
+        worker = task_flow.worker_id(obj)
+        if worker is not None and worker == request.user.pk:
+            if obj.status == status.DONE:
+                obj.status = status.REPORTED
+                self.message_user(
+                    request,
+                    _(
+                        "%(task)s dilaporkan selesai dan menunggu verifikasi "
+                        "pemberi tugas."
+                    )
+                    % {"task": obj.number or obj.title},
+                    messages.WARNING,
+                )
+            return previous
+        if (
+            obj.status == status.DONE
+            and previous == status.REPORTED
+            and task_flow.can_verify(request.user, obj)
+        ):
+            request._asetlahan_task_verified = True
+            return previous
+        obj.status = fallback
+        self.message_user(
+            request,
+            _(
+                "Status %(task)s tidak diubah: tugas dilaporkan oleh yang "
+                "mengerjakannya, lalu diverifikasi pemberi tugas atau atasannya."
+            )
+            % {"task": obj.number or obj.title},
+            messages.WARNING,
+        )
         return previous
 
     def save_model(self, request, obj, form, change):

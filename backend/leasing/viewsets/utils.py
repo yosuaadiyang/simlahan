@@ -84,9 +84,15 @@ class LeaseServiceUnitWriteMixin:
 
     # Jalur atribut dari objek ke Lease, mis. "lease" atau "inspection.lease".
     lease_path = "lease"
+    # Beberapa jalur bila satu catatan menyentuh lebih dari satu sewa
+    # (mis. relasi sewa: from_lease dan to_lease). Semua sewa diperiksa.
+    lease_paths: tuple[str, ...] = ()
 
-    def _lease_from(self, data=None, instance=None):
-        first, *rest = self.lease_path.split(".")
+    def _paths(self):
+        return self.lease_paths or (self.lease_path,)
+
+    def _lease_from(self, data=None, instance=None, path=None):
+        first, *rest = (path or self.lease_path).split(".")
         if data is not None and first in data:
             obj = data[first]
         else:
@@ -106,18 +112,27 @@ class LeaseServiceUnitWriteMixin:
             )
 
     def perform_create(self, serializer):
-        self._require_unit(self._lease_from(data=serializer.validated_data))
+        for path in self._paths():
+            self._require_unit(
+                self._lease_from(data=serializer.validated_data, path=path)
+            )
         super().perform_create(serializer)
 
     def perform_update(self, serializer):
-        self._require_unit(self._lease_from(instance=serializer.instance))
-        self._require_unit(
-            self._lease_from(
-                data=serializer.validated_data, instance=serializer.instance
+        for path in self._paths():
+            self._require_unit(
+                self._lease_from(instance=serializer.instance, path=path)
             )
-        )
+            self._require_unit(
+                self._lease_from(
+                    data=serializer.validated_data,
+                    instance=serializer.instance,
+                    path=path,
+                )
+            )
         super().perform_update(serializer)
 
     def perform_destroy(self, instance):
-        self._require_unit(self._lease_from(instance=instance))
+        for path in self._paths():
+            self._require_unit(self._lease_from(instance=instance, path=path))
         super().perform_destroy(instance)

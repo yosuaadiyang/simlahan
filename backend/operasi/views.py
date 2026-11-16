@@ -1595,17 +1595,36 @@ def _apply_resident(resident, data, user):
 NIK_CONFLICT_LIMIT = 10
 
 
+def nik_quota_exhausted(user) -> bool:
+    """Jatah NIK bentrok pengguna jam ini sudah habis (tanpa mencatat)."""
+    from utils import ratelimit
+
+    return ratelimit.failures(f"operasi:nik:{user.pk}") >= NIK_CONFLICT_LIMIT
+
+
 def _check_new_nik(nik: str, user) -> None:
-    """Tolak NIK ganda tanpa membocorkan apakah NIK itu terdata di wilayah lain."""
+    """Tolak NIK ganda tanpa membocorkan apakah NIK itu terdata di wilayah lain.
+
+    Setiap NIK yang sudah terdata memakai satu jatah (per pengguna per jam).
+    Setelah jatah habis, SEMUA NIK ditolak sampai jendela berakhir — termasuk
+    NIK yang belum terdata. Tanpa itu, NIK baru tetap diterima (201) sementara
+    NIK terdata ditolak (400), sehingga pembatasan tidak menghentikan
+    pengujian NIK satu per satu.
+    """
     from pengadaan.crypto import fingerprint
 
+    exempt = user.has_perm("operasi.view_resident_nik") and aset_scope.sees_all(user)
+    if not exempt and nik_quota_exhausted(user):
+        raise ValidationError(
+            {"nik": [_("Terlalu banyak percobaan NIK. Coba lagi satu jam lagi.")]}
+        )
     if not Resident.objects.filter(nik_fingerprint=fingerprint(nik)).exists():
         return
     if _throttled(f"operasi:nik:{user.pk}", NIK_CONFLICT_LIMIT, 3600):
         raise ValidationError(
             {"nik": [_("Terlalu banyak percobaan NIK. Coba lagi satu jam lagi.")]}
         )
-    if user.has_perm("operasi.view_resident_nik") and aset_scope.sees_all(user):
+    if exempt:
         raise ValidationError({"nik": [_("NIK ini sudah terdata.")]})
     raise ValidationError(
         {

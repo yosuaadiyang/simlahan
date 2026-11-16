@@ -29,6 +29,10 @@ class ExcelCell:
         self.row: int | None = None
         self.first_data_row_num: int | None = None
 
+    # Hanya sel yang dibangun kode (jumlah) yang ditulis sebagai rumus; teks
+    # data selalu ditulis sebagai teks (lihat utils.spreadsheet.safe_workbook).
+    is_formula = False
+
     def get_value(self) -> str | None:
         return self.value
 
@@ -51,6 +55,8 @@ class ExcelRow:
 
 
 class PreviousRowsSumCell(ExcelCell):
+    is_formula = True
+
     def __init__(
         self, column: int, count: int, format_type: FormatType | None = FormatType.BOLD
     ):
@@ -69,6 +75,8 @@ TargetRange: TypeAlias = tuple[int, int, int, int]
 
 
 class SumCell(ExcelCell):
+    is_formula = True
+
     def __init__(
         self,
         column: int,
@@ -99,3 +107,11 @@ class SumCell(ExcelCell):
                 ]
             )
         )
+
+
+def write_excel_cell(worksheet, row_num: int, cell: ExcelCell, formats: dict) -> None:
+    cell_format = formats.get(cell.get_format_type())
+    if cell.is_formula:
+        worksheet.write_formula(row_num, cell.column, cell.get_value(), cell_format)
+    else:
+        worksheet.write(row_num, cell.column, cell.get_value(), cell_format)

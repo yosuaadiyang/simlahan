@@ -2,6 +2,7 @@ from ast import literal_eval
 from collections import OrderedDict
 
 from deepmerge import always_merger
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from enumfields.drf.serializers import EnumSerializerField
 from rest_framework import serializers
@@ -753,9 +754,65 @@ class AnswerSerializer(serializers.ModelSerializer):
             raise ValueError
         return field
 
+    # Pengirim (publik maupun petugas) hanya boleh memakai lampiran yang ia
+    # unggah sendiri dan belum terikat ke jawaban lain, serta hanya boleh
+    # mengaitkan pencarian area miliknya sendiri yang belum berjawaban.
+    def _user(self):
+        return self.context["request"].user
+
     def bindable_attachments(self):
-        """Lampiran yang boleh dikaitkan ke jawaban baru."""
-        return Attachment.objects.all()
+        allowed = Q(user=self._user(), answer__isnull=True)
+        if self.instance is not None and getattr(self.instance, "pk", None):
+            # Saat mengubah, lampiran yang sudah milik jawaban ini tetap sah.
+            allowed |= Q(answer=self.instance)
+        return Attachment.objects.filter(allowed)
+
+    def _check_attachments(self, ids):
+        try:
+            ids = {int(i) for i in ids}
+        except (TypeError, ValueError):
+            raise serializers.ValidationError(_("Invalid attachment."))
+        if ids and self.bindable_attachments().filter(id__in=ids).count() != len(ids):
+            raise serializers.ValidationError(_("Invalid attachment."))
+
+    def validate_attachments(self, value):
+        self._check_attachments(value or [])
+        return value
+
+    def validate_area_search(self, value):
+        own_answer = getattr(self.instance, "pk", None)
+        if (
+            value is not None
+            and not (own_answer and value.answer_id == own_answer)
+            and (value.user_id != self._user().pk or value.answer_id is not None)
+        ):
+            raise serializers.ValidationError(_("Invalid area search."))
+        return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # Nilai kolom unggahan (daftar id lampiran) juga hanya boleh merujuk
+        # lampiran milik pengirim.
+        ids = []
+        for (
+            field_identifier,
+            section_identifier,
+            value,
+            _meta,
+            _path,
+        ) in self.entry_generator(attrs.get("entries") or {}):
+            try:
+                field = self.get_field(field_identifier, section_identifier, attrs)
+            except ValueError:
+                continue
+            raw = value.get("value") if isinstance(value, dict) else None
+            if field.type == "uploadfiles" and isinstance(raw, list):
+                ids.extend(raw)
+        try:
+            self._check_attachments(ids)
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError({"entries": exc.detail})
+        return attrs
 
     def create(self, validated_data):
         entries_data = validated_data.pop("entries")
@@ -813,7 +870,13 @@ class AnswerSerializer(serializers.ModelSerializer):
             field = self.get_field(field_identifier, section_identifier, validated_data)
 
             if field.type == "uploadfiles":
-                Attachment.objects.filter(id__in=value["value"]).update(path=path)
+                # Hanya lampiran jawaban ini atau unggahan pengubah yang belum
+                # terikat; lampiran jawaban lain tidak boleh disentuh.
+                Attachment.objects.filter(
+                    Q(answer=instance)
+                    | Q(answer__isnull=True, user=self.context["request"].user),
+                    id__in=value["value"],
+                ).update(path=path)
 
             entry_section = self.get_entry_section(
                 instance,
@@ -849,59 +912,7 @@ class AnswerSerializer(serializers.ModelSerializer):
 
 
 class AnswerPublicSerializer(AnswerSerializer):
-    """Jawaban dari API publik: pengirim hanya boleh memakai lampiran yang ia
-    unggah sendiri dan belum terikat ke jawaban lain, serta hanya boleh
-    mengaitkan pencarian area miliknya sendiri yang belum berjawaban."""
-
-    def _user(self):
-        return self.context["request"].user
-
-    def bindable_attachments(self):
-        return Attachment.objects.filter(user=self._user(), answer__isnull=True)
-
-    def _check_attachments(self, ids):
-        try:
-            ids = {int(i) for i in ids}
-        except (TypeError, ValueError):
-            raise serializers.ValidationError(_("Invalid attachment."))
-        if ids and self.bindable_attachments().filter(id__in=ids).count() != len(ids):
-            raise serializers.ValidationError(_("Invalid attachment."))
-
-    def validate_attachments(self, value):
-        self._check_attachments(value or [])
-        return value
-
-    def validate_area_search(self, value):
-        if value is not None and (
-            value.user_id != self._user().pk or value.answer_id is not None
-        ):
-            raise serializers.ValidationError(_("Invalid area search."))
-        return value
-
-    def validate(self, attrs):
-        attrs = super().validate(attrs)
-        # Nilai kolom unggahan (daftar id lampiran) juga hanya boleh merujuk
-        # lampiran milik pengirim.
-        ids = []
-        for (
-            field_identifier,
-            section_identifier,
-            value,
-            _meta,
-            _path,
-        ) in self.entry_generator(attrs.get("entries") or {}):
-            try:
-                field = self.get_field(field_identifier, section_identifier, attrs)
-            except ValueError:
-                continue
-            raw = value.get("value") if isinstance(value, dict) else None
-            if field.type == "uploadfiles" and isinstance(raw, list):
-                ids.extend(raw)
-        try:
-            self._check_attachments(ids)
-        except serializers.ValidationError as exc:
-            raise serializers.ValidationError({"entries": exc.detail})
-        return attrs
+    """Jawaban dari API publik (aturan kepemilikan sama dengan AnswerSerializer)."""
 
     def to_representation(self, instance):
         rep = super().to_representation(instance)

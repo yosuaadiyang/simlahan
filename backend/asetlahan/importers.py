@@ -12,7 +12,6 @@ import tempfile
 import zipfile
 from decimal import Decimal, InvalidOperation
 
-from django.contrib.gis.gdal import DataSource
 from django.contrib.gis.gdal.error import GDALException
 from django.contrib.gis.geos import GEOSException, GEOSGeometry
 from django.db import transaction
@@ -20,10 +19,14 @@ from django.db import transaction
 from asetlahan import geo, scope
 from asetlahan.models import LandAsset, MapOverlayFeature, next_number
 from utils.geometry import (
+    GPKG_DRIVERS,
+    KML_DRIVERS,
+    SHAPEFILE_DRIVERS,
     SpatialFileError,
     force_2d,
     kml_from_kmz,
     ogr_feature_geometry,
+    open_vector_file,
 )
 
 MAX_FEATURES = 5000
@@ -100,9 +103,18 @@ def _geojson_features(data: bytes):
         yield item.get("properties") or {}, force_2d(geom)
 
 
+_DRIVERS_BY_EXTENSION = {
+    ".kml": KML_DRIVERS,
+    ".gpkg": GPKG_DRIVERS,
+    ".shp": SHAPEFILE_DRIVERS,
+}
+
+
 def _ogr_features(path: str):
+    # Driver dipilih dari ekstensi, bukan dari isi berkas (lihat open_vector_file).
+    drivers = _DRIVERS_BY_EXTENSION[os.path.splitext(path.lower())[1]]
     try:
-        source = DataSource(path)
+        source = open_vector_file(path, drivers)
     except GDALException:
         # Pesan GDAL berbahasa Inggris dan teknis; jangan diteruskan ke pengguna.
         raise AssetImportError(
@@ -149,10 +161,28 @@ def _extract_shapefile(data: bytes, directory: str) -> str:
     return os.path.join(directory, shapefiles[0])
 
 
-def _read_features(data: bytes, filename: str) -> list:
+def _bounded(features, limit: int) -> list:
+    """Kumpulkan fitur, berhenti begitu melebihi ``limit``.
+
+    Batas diperiksa sambil membaca: berkas kecil (mis. ZIP) bisa memuat jutaan
+    fitur, dan membaca semuanya dulu baru menghitung menghabiskan memori.
+    """
+    rows = []
+    for row in features:
+        rows.append(row)
+        if len(rows) > limit:
+            raise AssetImportError(
+                f"Maksimal {limit} fitur per berkas; pecah berkasnya."
+            )
+    return rows
+
+
+def _read_features(
+    data: bytes, filename: str, limit: int = MAX_OVERLAY_FEATURES
+) -> list:
     extension = os.path.splitext(filename.lower())[1]
     if extension in ("", ".json", ".geojson"):
-        return list(_geojson_features(data))
+        return _bounded(_geojson_features(data), limit)
     if extension not in (".zip", ".kml", ".kmz", ".gpkg"):
         raise AssetImportError(
             "Format tidak didukung. Gunakan GeoJSON, KML/KMZ, GeoPackage, atau "
@@ -171,7 +201,7 @@ def _read_features(data: bytes, filename: str) -> list:
             path = os.path.join(directory, f"impor{extension}")
             with open(path, "wb") as handle:
                 handle.write(data)
-        return list(_ogr_features(path))
+        return _bounded(_ogr_features(path), limit)
 
 
 def _polygon(index: int, geom):
@@ -189,13 +219,9 @@ def _polygon(index: int, geom):
 
 def read_overlay_features(data: bytes, filename: str) -> list:
     """Baca berkas lapisan referensi; semua tipe geometri (titik, garis, poligon) diterima."""
-    features = _read_features(data, filename)
+    features = _read_features(data, filename, MAX_OVERLAY_FEATURES)
     if not features:
         raise AssetImportError("Tidak ada fitur di dalam berkas.")
-    if len(features) > MAX_OVERLAY_FEATURES:
-        raise AssetImportError(
-            f"Maksimal {MAX_OVERLAY_FEATURES} fitur per lapisan; pecah berkasnya."
-        )
     result = []
     for props, geom in features:
         if geom.srid != 4326:
@@ -254,11 +280,9 @@ def import_assets(
     Bila ``user`` diberikan, kode hanya dicocokkan dengan aset di unit layanan
     pengguna; kode milik unit lain ditolak dan pembaruan memerlukan izin ubah.
     """
-    features = _read_features(data, filename)
+    features = _read_features(data, filename, MAX_FEATURES)
     if not features:
         raise AssetImportError("Tidak ada fitur di dalam berkas.")
-    if len(features) > MAX_FEATURES:
-        raise AssetImportError(f"Maksimal {MAX_FEATURES} fitur per impor.")
     created = updated = 0
     with transaction.atomic():
         for index, (props, geom) in enumerate(features, start=1):

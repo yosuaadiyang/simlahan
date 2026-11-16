@@ -46,9 +46,15 @@ FORMS_GROUP_MODEL_PERMISSIONS: GroupModelPermissions = {
 
 class AnswerPermissions(PerMethodPermission):
     def has_permission(self, request, view):
-        if PlotSearch.objects.filter(
-            preparers__in=User.objects.filter(id=request.user.id)
-        ).exists():
+        # Penyiap pencarian kavling boleh membuka/mengubah jawaban dari
+        # pencarian yang ia siapkan (diperiksa per objek di bawah), tetapi
+        # membuat jawaban baru tetap memerlukan izin forms.add_answer.
+        if (
+            getattr(view, "action", None) != "create"
+            and PlotSearch.objects.filter(
+                preparers__in=User.objects.filter(id=request.user.id)
+            ).exists()
+        ):
             return True
         return super().has_permission(request, view)
 
@@ -71,6 +77,8 @@ class AnswerPermissions(PerMethodPermission):
 
 class OpeningRecordPermissions(PerMethodPermission):
     def has_permission(self, request, view):
+        # Membuat berita acara oleh penyiap diperiksa per jawaban di
+        # AnswerOpeningRecordSerializer.create().
         if PlotSearch.objects.filter(
             preparers__in=User.objects.filter(id=request.user.id)
         ).exists():

@@ -68,7 +68,7 @@ from leasing.serializers.lease import (
 )
 
 from ..permissions import IsMemberOfSameServiceUnit, MvjDjangoModelPermissions
-from .utils import AtomicTransactionModelViewSet
+from .utils import AtomicTransactionModelViewSet, LeaseServiceUnitWriteMixin
 
 # Tunnus sewa: <jenis 2 karakter><kode kab/kota (1+ digit)><kode kecamatan 2 digit>-<urutan>
 # contoh: A1 + 2171 + 05 + -12  ->  "A1217105-12"
@@ -210,7 +210,9 @@ class ReservationProcedureViewSet(AtomicTransactionModelViewSet):
     serializer_class = ReservationProcedureSerializer
 
 
-class RelatedLeaseViewSet(AtomicTransactionModelViewSet):
+class RelatedLeaseViewSet(LeaseServiceUnitWriteMixin, AtomicTransactionModelViewSet):
+    # Relasi menyentuh dua sewa; keduanya harus milik unit layanan pengguna.
+    lease_paths = ("from_lease", "to_lease")
     queryset = RelatedLease.objects.all()
     serializer_class = RelatedLeaseSerializer
 
