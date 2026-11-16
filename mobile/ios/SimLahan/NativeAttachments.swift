@@ -13,9 +13,15 @@ struct NativeAttachments: View {
     private var maximum: Int { max(1, field.raw["maximum_files"].integer) }
     @MainActor private func add(_ url: URL, copy: Bool) async throws {
         guard selected.count < maximum else { throw CocoaError(.fileWriteOutOfSpace) }
+        var available: String?
+        for index in 0..<maximum {
+            let suffix = index == 0 ? "" : "\u{001f}" + String(index)
+            let candidate = field.id + suffix
+            if files[candidate] == nil { available = candidate; break }
+        }
+        guard let key = available else { throw CocoaError(.fileWriteOutOfSpace) }
         let target: URL
         if copy { target = try await NativeFileImport.copy(url) } else { target = url }
-        let key = (0..<maximum).map { $0 == 0 ? field.id : field.id + "\u{001f}" + String($0) }.first { files[$0] == nil }!
         files[key] = target
     }
     var body: some View {

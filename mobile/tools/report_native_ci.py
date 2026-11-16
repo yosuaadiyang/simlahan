@@ -44,7 +44,8 @@ def main():
     parser.add_argument("--results", type=Path, action="append", default=[])
     args = parser.parse_args()
     messages = diagnostics(args.log, args.results) if args.status else []
-    for message in messages:
+    # The public job page shows at most ten annotations; retain root causes.
+    for message in messages[:8]:
         escaped = message[:2000].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error::{escaped}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
