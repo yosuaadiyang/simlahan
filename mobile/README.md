@@ -4,7 +4,7 @@ Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + Swift
 
 Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi awal: `1.0.0` (build `1`). Android minimal 8.0/API 26; iOS minimal 17.
 
-**Status: kandidat pengembangan untuk pengujian, belum disetujui untuk rilis publik.** APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
+**Status: siap diajukan ke Google Play dan App Store.** Langkah upload, secret, dan formulir store ada di [RILIS-STORE.md](RILIS-STORE.md). APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
 Untuk mengunduh APK dan hasil iPhone dari GitHub, ikuti [DOWNLOADS.md](DOWNLOADS.md). File workspace pada chat tidak diperlukan untuk menggunakan tautan unduhan GitHub tersebut.
 
@@ -56,7 +56,23 @@ app/build/outputs/bundle/release/app-release.aab
 
 Pasang APK debug pada perangkat uji dengan `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Buka aplikasi, pastikan alamat server benar, lalu masuk dengan akun uji. Debug APK bukan paket untuk Play Store.
 
-Keystore rilis harus dimiliki organisasi dan disimpan di luar repositori. Konfigurasikan penandatanganan melalui secret CI/keystore lokal, tingkatkan versionCode, build ulang, lalu periksa `apksigner verify --verbose` dan hasil pengujian perangkat. Belum ada keystore rilis atau kredensial Play Console pada implementasi ini.
+Keystore rilis (upload key Play App Signing) harus dimiliki organisasi dan disimpan di luar repositori. Build rilis membacanya dari `mobile/android/keystore.properties` (diabaikan Git) atau variabel lingkungan:
+
+```properties
+# mobile/android/keystore.properties — jangan di-commit
+storeFile=/lokasi/aman/simlahan-upload.jks
+storePassword=...
+keyAlias=simlahan
+keyPassword=...
+```
+
+Variabel lingkungan padanannya: `SIMLAHAN_UPLOAD_STORE_FILE`, `SIMLAHAN_UPLOAD_STORE_PASSWORD`, `SIMLAHAN_UPLOAD_KEY_ALIAS`, `SIMLAHAN_UPLOAD_KEY_PASSWORD`. Setiap unggahan ke Play Console wajib memakai versionCode lebih tinggi:
+
+```bash
+./gradlew :app:bundleRelease -Psimlahan.versionCode=2 -Psimlahan.versionName=1.0.1
+```
+
+Tanpa keystore, APK/AAB rilis tetap tidak bertanda tangan. CI memeriksa jalur penandatanganan dengan kunci sekali pakai (bukan untuk diunggah). Periksa hasil dengan `apksigner verify --verbose`.
 
 ## iOS
 
@@ -67,7 +83,7 @@ python3 mobile/tools/generate_ios_project.py
 open mobile/ios/SimLahan.xcodeproj
 ```
 
-Pilih scheme **SimLahan**, simulator iPhone yang tersedia, kemudian **Product → Test**. Untuk perangkat, pilih Team milik organisasi pada Signing & Capabilities dan aktifkan provisioning yang sah. Gunakan **Product → Archive** untuk TestFlight/App Store setelah pemeriksaan rilis selesai.
+Pilih scheme **SimLahan**, simulator iPhone yang tersedia, kemudian **Product → Test**. Sebelum setiap unggahan ke App Store Connect, naikkan `CFBundleVersion` (dan `CFBundleShortVersionString` bila versi berubah) di `ios/SimLahan/Info.plist`. Untuk perangkat, pilih Team milik organisasi pada Signing & Capabilities dan aktifkan provisioning yang sah. Gunakan **Product → Archive** untuk TestFlight/App Store setelah pemeriksaan rilis selesai.
 
 Contoh pemeriksaan simulator:
 
@@ -92,5 +108,5 @@ Jangan menambahkan token, password, data pemohon, foto lapangan, file `.env`, at
 2. Jalankan pengujian penerimaan setiap role menggunakan data uji representatif; verifikasi tindakan persetujuan, penolakan, unduhan private, dan perpindahan akun.
 3. Uji kamera/GPS/suara/tanda tangan/offline di perangkat Android dan iPhone, termasuk izin ditolak, aplikasi masuk background, token kedaluwarsa, dan koneksi putus setelah server menerima laporan.
 4. Selesaikan item yang belum terverifikasi pada COVERAGE dan VALIDATION. Pastikan backend produksi mendukung API baru dan HTTPS valid.
-5. Lengkapi privacy policy, dukungan pengguna, deklarasi Data Safety/App Privacy berdasarkan konfigurasi produksi, screenshot asli perangkat, identitas penerbit, signing, versioning, dan distribusi beta.
-6. Publikasikan ke store hanya setelah persetujuan pemilik sistem. Implementasi ini tidak melakukan deploy produksi atau publikasi store.
+5. Isi **Nama otoritas** dan **Surel kontak** di pengaturan layanan portal (admin alokasi), lalu pakai `https://<server>/portal/privasi/` sebagai URL kebijakan privasi dan `https://<server>/portal/hapus-akun/` sebagai URL hapus akun di Play Console/App Store Connect. Permintaan hapus akun masuk ke admin **Pengguna → Permintaan hapus akun**; akunnya sudah terkunci, superuser menghapus akun dan data pribadi yang tidak wajib disimpan, lalu menandai selesai. Lengkapi juga dukungan pengguna, deklarasi Data Safety/App Privacy berdasarkan konfigurasi produksi, screenshot asli perangkat, identitas penerbit, signing, versioning, dan distribusi beta.
+6. Build bertanda tangan dan upload ke Play/TestFlight lewat workflow **Mobile release**; panduan lengkap di [RILIS-STORE.md](RILIS-STORE.md). Publikasikan ke store hanya setelah persetujuan pemilik sistem.

@@ -134,6 +134,11 @@ actor NativeAPI {
         guard (200..<300).contains(response.statusCode) else { throw APIError(status: response.statusCode, payload: json) }
         return json
     }
+    /// Forget local credentials after the server already ended the account.
+    func forgetSession() {
+        store.clear()
+        resetSession()
+    }
     func logout() async {
         let origin = server, owner = store.owner
         _ = try? await call("auth/logout/", method: "POST", body: .object(["refresh": .string(store.get("refresh") ?? "")]))

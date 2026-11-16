@@ -22,6 +22,20 @@ RESOURCES = [
 ]
 
 
+def _throttled(request, scope, limit, window):
+    # Same per-IP budgets as the browser portal views, shared with them.
+    from alokasi.views import _throttled as portal_throttled
+
+    return portal_throttled(request, scope, limit=limit, window=window)
+
+
+def _too_many():
+    return Response(
+        {"detail": "Terlalu banyak permintaan. Coba lagi beberapa saat lagi."},
+        status=429,
+    )
+
+
 def applicant(request):
     me = getattr(request.user, "pemohon", None)
     if not me:
@@ -131,6 +145,12 @@ def record(request, key, pk=None, post=False):
     if post:
         if not writable:
             raise PermissionDenied
+        if (
+            key == "portal.investments"
+            and obj is None
+            and _throttled(request, "investasi-ajukan", limit=10, window=3600)
+        ):
+            return _too_many()
         if not form.is_valid():
             return Response(
                 {
@@ -207,6 +227,12 @@ def action(request, key, pk, name, post=False):
             {"fields": schema_fields(form), "errors": list(form.non_field_errors())},
             status=400,
         )
+    if (
+        key == "portal.applications"
+        and name == "submit"
+        and _throttled(request, "ajukan-permohonan", limit=20, window=3600)
+    ):
+        return _too_many()
     try:
         _perform_action(request, key, name, obj, form)
     except ValidationError as exc:

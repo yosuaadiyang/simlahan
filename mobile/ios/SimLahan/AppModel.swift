@@ -52,6 +52,14 @@ import SwiftUI
             notice = "Alamat server disimpan."
         }
     }
+    func deleteAccount(password: String, reason: String) async {
+        await perform {
+            _ = try await api.call("auth/hapus-akun/", method: "POST", body: .object(["password": .string(password), "reason": .string(reason)]))
+            for item in outboxItems() { for file in item["files"].dictionary.values { try? FileManager.default.removeItem(atPath: file.text) } }
+            await api.forgetSession(); authenticated = false; catalog = .null; resources = []; otpToken = ""
+            notice = "Permintaan hapus akun diterima. Akun sudah dikunci dan akan dihapus petugas."
+        }
+    }
     func logout() async {
         await perform {
             for item in outboxItems() { for file in item["files"].dictionary.values { try? FileManager.default.removeItem(atPath: file.text) } }

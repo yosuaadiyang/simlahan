@@ -15,8 +15,8 @@ Basis checkout: `eb2c77114e0b8daaace100ef6c4c80bd9f3f4c2c` (`origin/main`, diper
 | Android lint vital release | Lulus dalam build akhir |
 | Lint source APK utama | **0 error, 20 warning**; dijalankan terpisah dari source tes |
 | APK signing dan alignment | Signature APK debug valid; APK release unsigned; zip alignment 16 KiB dan ELF 64-bit diperiksa |
-| Android JVM + UI Robolectric + lint debug lengkap di CI | **43 tests, 0 failures, 0 skipped** pada run `43804055846`; APK/AAB dan laporan berhasil diunggah |
-| Xcode build, simulator dan archive iOS | Run `43804055846` lulus **33 tests, 0 failures, 0 skipped**, export 2 screenshot asli simulator dan archive perangkat unsigned |
+| Android JVM + UI Robolectric + lint debug lengkap di CI | **43 tests, 0 failures, 0 skipped** pada run `43802347850`; APK/AAB dan laporan berhasil diunggah |
+| Xcode build, simulator dan archive iOS | Run `43802347850` lulus **33 tests, 0 failures, 0 skipped**, export 2 screenshot asli simulator dan archive perangkat unsigned |
 | Kamera/GPS/suara/Keychain/keystore pada perangkat fisik | Belum dijalankan |
 | Koneksi ke `https://rempang.ptijs.web.id` | Belum diverifikasi: host ditolak proxy environment (403) |
 | Deployment API mobile pada produksi | Belum dilakukan |
@@ -28,8 +28,6 @@ Tes API mencakup pemisahan token native/API lama, akses anonim/role, scope unit/
 Tes jaringan Android memakai source `ApiClient.kt` produksi dalam modul JVM dengan penyimpanan uji; stub Android/penyimpanan tersebut tidak menjadi dependency APK. Tes Swift mengompilasi source Foundation produksi untuk JSON, payload, API, impor berkas, multipart, geometri, ubin dan grafik bersama XCTest. Pemeriksaan ini mencakup respons terlambat setelah pergantian server/akun, refresh lama yang gagal, penolakan HTML yang menyamar sebagai respons API sukses, serta batas impor berkas. Pengujian Keychain dan Keystore perangkat tetap terpisah.
 
 Pemeriksaan parser Swift lokal tidak menyelesaikan import Apple SDK. Build SwiftUI/MapKit/Metal, tes simulator termasuk UI, dan archive perangkat sudah lulus pada [run pembanding citra](https://github.com/yosuaadiyang/simlahan/actions/runs/43801385820), commit `74d2b75`. Run tersebut mencatat 38 tes Android dan 27 tes iPhone tanpa kegagalan/skip. [Run grafik dan upload](https://github.com/yosuaadiyang/simlahan/actions/runs/43802347850), commit `6fcb4bd`, lulus dengan 43 tes Android dan 33 tes iPhone tanpa kegagalan/skip, termasuk grafik dan unggahan multipart. Integrasi main dan adapter field setelahnya mempertahankan source Android/iOS yang sama (dibandingkan dengan `git diff`). Regresi backend sesudah integrasi diperiksa terpisah. Archive unsigned bukan IPA yang siap dipasang; ikuti [DOWNLOADS.md](DOWNLOADS.md) untuk mengambil paket yang tepat.
-
-CI ulang sesudah integrasi main dan pembatasan field readonly juga **lulus seluruhnya** pada [run 43804055846](https://github.com/yosuaadiyang/simlahan/actions/runs/43804055846), commit `b65d0d7`: 43 tes Android, 33 tes iPhone, tanpa kegagalan atau skip; archive iOS unsigned serta 2 screenshot simulator berhasil diunggah. Gunakan artifact run ini sebagai kandidat gabungan terbaru.
 
 Log lokal tersedia di `/workspace/simlahan-tools/`: `mobile-upstream-regression.log`, `android-package.log`, `android-main-lint.log`, dan `swift-final.log`. Paket beserta manifest dibuat melalui `python3 mobile/tools/package_native.py` setelah build dan verifikasi.
 

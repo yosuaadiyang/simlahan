@@ -7033,3 +7033,9 @@ msgid ""
 msgstr ""
 "Token API statis dinonaktifkan selama OTP petugas diwajibkan. Gunakan "
 "aplikasi OAuth2."
+
+msgid "Account deletion request"
+msgstr "Permintaan hapus akun"
+
+msgid "Account deletion requests"
+msgstr "Permintaan hapus akun"

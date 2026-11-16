@@ -1,0 +1,42 @@
+{% extends "alokasi/portal/base.html" %}
+{% block title %}Kebijakan Privasi{% endblock %}
+{% block content %}
+<article class="card prose" style="max-width:860px">
+  <h1>Kebijakan privasi {{ app_name }}</h1>
+  <p>{{ app_name }} adalah sistem informasi pengelolaan lahan yang dioperasikan oleh <strong>{{ portal_config.authority_name }}</strong> (“kami”). Kebijakan ini berlaku untuk portal web, aplikasi petugas, dan aplikasi mobile {{ app_name }} untuk Android dan iOS. Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan pelaksanaannya.</p>
+
+  <h2>Data yang kami proses</h2>
+  <ul>
+    <li><strong>Data akun:</strong> nama, nama pengguna, alamat surel, kata sandi (disimpan sebagai hash), peran, dan riwayat masuk.</li>
+    <li><strong>Data pemohon dan investor:</strong> identitas perorangan atau badan usaha (misalnya NIK, NIB, NPWP), alamat, nomor telepon, penanggung jawab, permohonan, penawaran investasi, tagihan, dan bukti pembayaran.</li>
+    <li><strong>Dokumen dan berkas:</strong> dokumen persyaratan, tanda tangan elektronik, foto, rekaman suara, dan lampiran lain yang Anda unggah.</li>
+    <li><strong>Lokasi:</strong> titik GPS atau batas bidang yang Anda isi atau ambil saat memakai peta, laporan lapangan, absensi, SOS, atau fitur lokasi langsung. Aplikasi mengambil lokasi hanya saat fitur tersebut dipakai dan aplikasi sedang terbuka, tidak di latar belakang.</li>
+    <li><strong>Kamera, mikrofon, dan galeri:</strong> dipakai hanya saat Anda memotret, merekam catatan suara, atau memilih berkas. Hasilnya dikirim ke server hanya bila Anda menyimpannya ke formulir.</li>
+    <li><strong>Data pekerjaan petugas:</strong> tugas, laporan, absensi, izin, pesan, dan catatan audit atas perubahan data.</li>
+    <li><strong>Data teknis:</strong> alamat IP dan waktu akses yang dicatat server untuk keamanan dan audit.</li>
+  </ul>
+
+  <h2>Tujuan pemrosesan</h2>
+  <p>Data dipakai hanya untuk menjalankan layanan pertanahan dan pengelolaan lahan: memproses permohonan, alokasi, investasi, pengadaan tanah, aset, dokumen, penagihan, dan kegiatan lapangan; memverifikasi identitas; mengirim kode masuk dan pemberitahuan layanan; serta menjaga keamanan dan akuntabilitas sistem. Kami tidak menjual data, tidak menampilkan iklan, dan tidak memakai data untuk pelacakan lintas aplikasi.</p>
+
+  <h2>Pihak lain yang menerima data</h2>
+  <ul>
+    <li>Petugas {{ portal_config.authority_name }} sesuai peran dan wilayah tugasnya.</li>
+    <li>Instansi pemerintah lain bila diwajibkan peraturan perundang-undangan.</li>
+    <li>Penyedia layanan surel yang kami pakai untuk mengirim kode masuk dan pemberitahuan.</li>
+    <li>Penyedia peta dasar (misalnya OpenStreetMap) menerima alamat IP perangkat saat memuat ubin peta.</li>
+    {% if ai_enabled %}<li>Penyedia layanan kecerdasan buatan (Anthropic) memproses teks, dokumen, atau foto yang Anda kirim secara sadar ke fitur analisis/asisten AI. Fitur ini tidak memproses data lain.</li>{% endif %}
+  </ul>
+
+  <h2>Penyimpanan dan keamanan</h2>
+  <p>Data disimpan di server yang dikelola {{ portal_config.authority_name }} dan dikirim melalui koneksi terenkripsi (HTTPS). Akses dibatasi sesuai peran dan setiap perubahan dicatat. Di perangkat, aplikasi mobile menyimpan token masuk dan draf secara terenkripsi, dan menghapusnya saat Anda keluar.</p>
+  <p>Data disimpan selama diperlukan untuk layanan. Arsip yang wajib disimpan menurut peraturan pertanahan, keuangan, dan kearsipan disimpan selama masa retensi yang ditetapkan, lalu dimusnahkan.</p>
+
+  <h2>Hak Anda</h2>
+  <p>Anda berhak meminta akses, perbaikan, atau penghapusan data pribadi Anda, menarik persetujuan, dan mengajukan keberatan sesuai UU Pelindungan Data Pribadi. Data profil dapat diperbaiki di menu akun. Untuk menghapus akun, buka <a href="{% url 'portal:account_delete' %}">halaman hapus akun</a> atau menu <strong>Akun &amp; koneksi → Hapus akun</strong> di aplikasi mobile.</p>
+
+  <h2>Kontak</h2>
+  <p>{{ portal_config.authority_name }}{% if portal_config.contact_email %} · <a href="mailto:{{ portal_config.contact_email }}">{{ portal_config.contact_email }}</a>{% endif %} · <a href="{% url 'portal:contact' %}">formulir kontak</a></p>
+  <p class="small muted">Kebijakan ini dapat diperbarui. Perubahan penting diumumkan di portal ini.</p>
+</article>
+{% endblock %}

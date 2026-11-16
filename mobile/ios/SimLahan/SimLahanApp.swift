@@ -62,6 +62,7 @@ struct LoginView: View {
                 NavigationLink("Daftar pemohon") { WorkflowView(path: "/portal/daftar/") }
                 NavigationLink("Daftar investor") { WorkflowView(path: "/portal/investasi/daftar/") }
                 NavigationLink("Lupa kata sandi portal") { WorkflowView(path: "/portal/lupa-sandi/") }
+                NavigationLink("Kebijakan privasi") { WorkflowView(path: "/portal/privasi/") }
             }
         }.navigationTitle("SimLahan")
     }
@@ -150,6 +151,10 @@ struct ResourceList: View {
 
 struct AccountView: View {
     @State private var confirmLogout = false
+    @State private var confirmDelete = false
+    @State private var deletePassword = ""
+    @State private var deleteReason = ""
+    private var version: String { (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "" }
     @EnvironmentObject private var model: AppModel
     @State private var server = ""
     @State private var old = ""
@@ -179,9 +184,27 @@ struct AccountView: View {
                     }.disabled(model.busy || old.isEmpty || new.isEmpty || new != confirmation)
                 }
                 Section { Button("Keluar & hapus sesi perangkat", role: .destructive) { confirmLogout = true }.disabled(model.busy) }
+                Section {
+                    Button("Hapus akun", role: .destructive) { deletePassword = ""; deleteReason = ""; confirmDelete = true }.disabled(model.busy).accessibilityIdentifier("account.delete")
+                } footer: { Text("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.") }
             }
-            Section { Text("SimLahan 1.0.0").font(.caption).foregroundStyle(.secondary) }
+            Section {
+                NavigationLink("Kebijakan privasi") { WorkflowView(path: "/portal/privasi/") }.accessibilityIdentifier("account.privacy")
+                Text("SimLahan " + version).font(.caption).foregroundStyle(.secondary)
+            }
         }.navigationTitle("Akun & koneksi").task { server = model.server }
+        .alert("Hapus akun?", isPresented: $confirmDelete) {
+            SecureField("Kata sandi", text: $deletePassword)
+            TextField("Alasan (opsional)", text: $deleteReason)
+            Button("Kunci & hapus akun", role: .destructive) {
+                let password = deletePassword, reason = deleteReason
+                deletePassword = ""
+                Task { await model.deleteAccount(password: password, reason: reason) }
+            }.disabled(deletePassword.isEmpty)
+            Button("Batal", role: .cancel) { deletePassword = "" }
+        } message: {
+            Text("Akun langsung dikunci dan tidak bisa dipakai masuk lagi. Petugas lalu menghapus akun beserta data pribadinya; arsip yang wajib disimpan menurut peraturan tetap disimpan. Data lokal di perangkat ini ikut dihapus.")
+        }
         .confirmationDialog("Keluar dan hapus sesi, draf, serta \(model.outboxCount) laporan belum terkirim pada akun ini?", isPresented: $confirmLogout) {
             Button("Keluar & hapus data lokal", role: .destructive) { Task { await model.logout() } }
         }

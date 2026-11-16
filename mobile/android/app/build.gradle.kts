@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Release signing comes from mobile/android/keystore.properties (gitignored) or
+// SIMLAHAN_* environment variables (CI secrets). Without them the release
+// outputs stay unsigned; no key material is ever committed.
+val signingProperties = Properties().apply {
+    val source = rootProject.file("keystore.properties")
+    if (source.isFile) source.inputStream().use { load(it) }
+}
+fun signingValue(property: String, environment: String): String? =
+    (signingProperties.getProperty(property) ?: System.getenv(environment))?.takeIf { it.isNotBlank() }
+val releaseStoreFile = signingValue("storeFile", "SIMLAHAN_UPLOAD_STORE_FILE")
+
 android {
     namespace = "id.web.ptijs.simlahan"
     compileSdk = 36
@@ -11,8 +25,9 @@ android {
         applicationId = "id.web.ptijs.simlahan"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // Every store upload needs a higher code: -Psimlahan.versionCode=N.
+        versionCode = (findProperty("simlahan.versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("simlahan.versionName") as String?) ?: "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "DEFAULT_SERVER", "\"https://rempang.ptijs.web.id\"")
     }
@@ -22,8 +37,19 @@ android {
     sourceSets.getByName("androidTest").assets.srcDir("../../store/fixtures")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
     kotlinOptions { jvmTarget = "21" }
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "SIMLAHAN_UPLOAD_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SIMLAHAN_UPLOAD_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SIMLAHAN_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

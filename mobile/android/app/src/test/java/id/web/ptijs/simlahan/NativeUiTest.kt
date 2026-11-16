@@ -40,6 +40,13 @@ class NativeUiTest {
         compose.onNode(hasText("Masuk") and hasClickAction()).assertIsNotEnabled()
     }
 
+    @Test fun privacyPolicyIsReachableWithoutAnAccount() {
+        val model = model()
+        compose.setContent { MaterialTheme { AccountScreen(model) } }
+        compose.onNodeWithText("Kebijakan privasi").assertIsDisplayed()
+        compose.onNodeWithText("Hapus akun").assertDoesNotExist()
+    }
+
     @Test fun roleCatalogOnlyRendersServerGrantedResources() {
         val model = model()
         model.resources = listOf(NativeResource("pengadaan.holiday", "Kalender kerja", "Pengadaan tanah", false))

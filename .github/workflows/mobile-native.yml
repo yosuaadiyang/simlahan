@@ -2,9 +2,9 @@ name: Native mobile
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml']
+    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
   push:
-    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml']
+    paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      - name: Test store-release helpers
+        working-directory: mobile/tools
+        run: python3 -m unittest test_release_tools -v
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -59,6 +62,21 @@ jobs:
             mobile/android/contracts/build/test-results/
             mobile/android/native-build.log
           retention-days: 14
+      # Runs after the upload so the published packages stay the unsigned ones.
+      - name: Verify release signing and versioning with a throwaway key
+        working-directory: mobile/android
+        run: |
+          store="$RUNNER_TEMP/ci-upload.jks"
+          keytool -genkeypair -noprompt -keystore "$store" -storepass ci-only-pass \
+            -keypass ci-only-pass -alias ci -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=SimLahan CI"
+          SIMLAHAN_UPLOAD_STORE_FILE="$store" SIMLAHAN_UPLOAD_STORE_PASSWORD=ci-only-pass \
+          SIMLAHAN_UPLOAD_KEY_ALIAS=ci SIMLAHAN_UPLOAD_KEY_PASSWORD=ci-only-pass \
+            ./gradlew --no-daemon -Psimlahan.versionCode=2 :app:assembleRelease :app:bundleRelease
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q "CN=SimLahan CI"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
+          "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='2'"
   ios:
     runs-on: macos-15
     timeout-minutes: 30
