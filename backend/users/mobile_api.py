@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from django import forms
 from django.contrib import admin
-from django.contrib.admin.utils import lookup_field
+from django.contrib.admin.utils import flatten_fieldsets, lookup_field
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from django.contrib.auth.signals import user_logged_in
 from django.contrib.gis.forms import GeometryField as GISGeometryField
@@ -1112,10 +1112,12 @@ def _record_rows(ma, raw, request, qs, page, size):
 def _record_readonly(ma, raw, obj, request):
     readonly = []
     excluded = set(ma.get_exclude(raw, obj) or ())
+    visible = set(flatten_fieldsets(ma.get_fieldsets(raw, obj)))
     for name in ma.get_readonly_fields(raw, obj):
         if (
             not obj
             or name in excluded
+            or name not in visible
             or private_field(name)
             or not readable_field(request.user, ma.model, name)
         ):

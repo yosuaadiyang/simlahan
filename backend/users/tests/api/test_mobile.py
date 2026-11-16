@@ -922,6 +922,32 @@ def test_native_performance_filters_request_the_full_chart_data(admin_user):
     assert {"daily", "weekly", "radar"}.issubset(response.json()["detail"])
 
 
+def test_native_readonly_respects_fields_hidden_by_the_document_admin(
+    admin_user, user_factory
+):
+    from dokumen import enums
+    from dokumen.models import SigningDocument
+
+    viewer = user_factory(is_staff=True, is_superuser=False)
+    viewer.user_permissions.add(Permission.objects.get(codename="view_signingdocument"))
+    marker = "ISI-RAHASIA-NATIVE-JANGAN-TERBUKA"
+    document = SigningDocument.objects.create(
+        number="MOBILE-SECRET-1",
+        title="Dokumen rahasia",
+        body=f"<p>{marker}</p>",
+        confidentiality=enums.Confidentiality.SECRET,
+        created_by=admin_user,
+    )
+    endpoint = BASE + f"resources/dokumen.signingdocument/{document.pk}/"
+    response = client_for(viewer).get(endpoint)
+    assert response.status_code == 200
+    assert marker not in str(response.json())
+    assert "body" not in {f["name"] for f in response.json()["fields"]}
+    authorized = client_for(admin_user).get(endpoint)
+    assert authorized.status_code == 200
+    assert marker in str(authorized.json())
+
+
 def test_native_parser_only_reads_named_json_configuration():
     from django.test import RequestFactory
 
