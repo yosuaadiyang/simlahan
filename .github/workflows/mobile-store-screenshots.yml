@@ -112,7 +112,8 @@ jobs:
             android-store-test.log
           retention-days: 14
   ios:
-    runs-on: macos-15
+    # The arm64 pool failed to acquire runners; Intel remains a supported image.
+    runs-on: macos-15-intel
     timeout-minutes: 35
     strategy:
       fail-fast: false
