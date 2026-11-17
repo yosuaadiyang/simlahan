@@ -147,6 +147,7 @@ docker compose exec backend python manage.py <perintah>
 | `cek_produksi` | Memeriksa kesiapan publik (pengaturan, surel, alamat publik, akun & data contoh, sandi admin awal). Harus mencetak "Siap dibuka untuk publik". |
 | `panduan_peran` | Mencetak panduan peran dalam format Markdown (sumber `docs/panduan-peran.md`). |
 | `impor_komando` | Mengimpor data pusat komando lama (berkas cadangan). `--coba` untuk uji coba tanpa menyimpan. Jalankan `hapus_data_contoh` lebih dulu. |
+| `impor_peta_rempang` | Memuat berkas KMZ/KML data spasial Rempang (tata ruang, kawasan hutan, lot, persil, NLP, status lahan, batas) sebagai lapisan peta referensi. `--coba` untuk uji coba, `--hapus` untuk menghapus lapisannya. Aman diulang. |
 
 > Sebelum SimLahan dibuka untuk publik: jalankan `hapus_data_contoh`, lalu `cek_produksi`. Jangan membagikan sandi akun contoh.
 

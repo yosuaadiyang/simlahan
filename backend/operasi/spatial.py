@@ -69,7 +69,15 @@ ZONE_OVERLAY_KINDS = (
     aset_enums.OverlayKind.PROJECT,
 )
 # Urutan prioritas zona bila satu titik masuk beberapa zona sekaligus.
-ZONE_PRIORITY = (RtrwZone.SPECIAL, RtrwZone.PROTECTED, RtrwZone.CULTIVATION)
+ZONE_PRIORITY = (
+    RtrwZone.SPECIAL,
+    RtrwZone.PROTECTED,
+    RtrwZone.CULTIVATION,
+    RtrwZone.OTHER,
+)
+# Atribut objek lapisan yang menetapkan zona secara eksplisit (diisi perintah
+# impor). Nilai kosong = objek tidak berperan sebagai zona (mis. APL, badan air).
+ZONE_KEY = "_zona"
 ZONE_WORDS = (
     ("khusus", RtrwZone.SPECIAL),
     ("lindung", RtrwZone.PROTECTED),
@@ -103,8 +111,19 @@ def command_overlays():
 
 
 def feature_zone(kind: str, name: str, properties: dict) -> str:
-    """Zona RTRW dari nama/atribut objek lapisan; hutan = lindung, proyek = khusus."""
-    values = [name or ""] + [str(v) for v in (properties or {}).values()]
+    """Zona RTRW dari nama/atribut objek lapisan; hutan = lindung, proyek = khusus.
+
+    Atribut ``_zona`` (bila ada) menetapkan zona secara eksplisit.
+    """
+    properties = properties or {}
+    if ZONE_KEY in properties:
+        value = str(properties.get(ZONE_KEY) or "")
+        return (
+            value if value in RtrwZone.values and value != RtrwZone.UNASSESSED else ""
+        )
+    values = [name or ""] + [
+        str(v) for k, v in properties.items() if not str(k).startswith("_")
+    ]
     text = " ".join(values).lower()
     for word, zone in ZONE_WORDS:
         if word in text:
@@ -207,8 +226,12 @@ def plot_zones(plots) -> dict[int, dict]:
         kind = data["overlay__kind"]
         zone = feature_zone(kind, data["name"], data["properties"])
         entry = found[plot_id]
-        entry["kinds"].add(kind)
         entry["layers"].add(data["overlay__name"])
+        if not zone and ZONE_KEY in (data["properties"] or {}):
+            # Objek tanpa peran zona (mis. APL di lapisan kawasan hutan) tidak
+            # menjadikan bidang "penyangga".
+            continue
+        entry["kinds"].add(kind)
         if zone:
             entry["zones"].add(zone)
     for plot_id, entry in found.items():

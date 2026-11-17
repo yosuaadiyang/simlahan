@@ -147,7 +147,7 @@ def _photo_features(request):
 
 
 def _overlay_color(properties: dict, default: str) -> str:
-    for key in ("color", "warna", "fill", "stroke"):
+    for key in ("_warna", "color", "warna", "fill", "stroke"):
         value = str((properties or {}).get(key, "")).strip()
         if HEX.match(value):
             return value
@@ -163,14 +163,14 @@ def overlay_features(pk: int):
     overlay = get_object_or_404(spatial.command_overlays(), pk=pk)
     zoned = _zoned(overlay)
     for item in overlay.features.all()[:20000]:
-        rows = [[str(k), str(v)] for k, v in list(item.properties.items())[:12]]
+        rows = aset_geo.popup_rows(item.properties)
         zone = spatial.feature_zone(overlay.kind, item.name, item.properties)
         color = overlay.display_color
         if zone:
             rows.insert(0, [_("Zona"), str(enums.RtrwZone(zone).label)])
             if zoned:
                 color = enums.RTRW_ZONE_COLORS.get(zone, color)
-        yield aset_geo.feature(
+        yield aset_geo.display_feature(
             item.geometry,
             {
                 "kind": "referensi",

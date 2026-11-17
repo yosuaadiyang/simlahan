@@ -934,13 +934,12 @@ def _overlay_features(request, pk: int):
     overlay = get_object_or_404(MapOverlay, pk=pk, is_active=True)
     color = overlay.display_color
     for item in overlay.features.all()[:MAX_OVERLAY_FEATURES]:
-        rows = [[str(k), str(v)] for k, v in list(item.properties.items())[:12]]
-        yield geo.feature(
+        yield geo.display_feature(
             item.geometry,
             {
                 "title": item.name or overlay.name,
-                "color": color,
-                "rows": rows,
+                "color": geo.feature_color(item.properties, color),
+                "rows": geo.popup_rows(item.properties),
             },
         )
 

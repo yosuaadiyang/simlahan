@@ -268,6 +268,51 @@ berisi .shp/.shx/.dbf/.prj). Koordinat otomatis diubah ke WGS84; atribut nomor
 bidang (default `parcel_number`) dan luas dapat dipilih. Bidang bernomor sama
 diperbarui, bukan digandakan. Daftar nominatif dapat diunduh sebagai .xlsx.
 
+## Impor peta referensi Rempang (KMZ)
+
+Berkas KMZ/KML data spasial Rempang (ekspor ArcGIS/Google Earth) dimuat
+sebagai **Lapisan peta referensi** (`/admin/asetlahan/mapoverlay/`) yang tampil
+di peta aset dan pusat komando, serta dipakai untuk tumpang tindih, audit
+RTRW, dan zona bidang. Berkas nyata tidak disimpan di repositori.
+
+```sh
+docker compose cp ./kmz backend:/tmp/kmz
+docker compose exec backend python manage.py impor_peta_rempang /tmp/kmz --coba  # periksa dulu
+docker compose exec backend python manage.py impor_peta_rempang /tmp/kmz
+docker compose exec -u root backend rm -rf /tmp/kmz
+```
+
+| Berkas (nama asli) | Lapisan | Jenis |
+|---|---|---|
+| Boundary REMPANG PERJANJIAN | Batas Kawasan Rempang (perjanjian) | Batas administrasi |
+| Status Administrasi Lahan … Rempang | Status Administrasi Lahan Rempang | Peta bidang |
+| Data Penguasaan Lahan | Data Penguasaan Lahan | Peta bidang |
+| Usulan Tata Ruang Rempang Provinsi | Usulan Tata Ruang Rempang (Provinsi) | Tata ruang, diwarnai per zona |
+| Hasil Survey 2022 PERSIL | Hasil Survei Persil 2022 (titik) | Peta bidang (titik) |
+| Kawasan Pengembangan Prioritas | Kawasan Pengembangan Prioritas Rempang | Kawasan proyek (zona khusus) |
+| Kawasan Status Hutan aturan 10778 | Status Kawasan Hutan (aturan 10778) | Kawasan hutan |
+| Lahan 1500 ha … | Opsi Lahan 1.500 ha | Kawasan proyek (zona khusus) |
+| Lot Rempang | Lot Rempang | Kawasan proyek (zona khusus) |
+| NLP Rempang | Indeks Lembar Peta (NLP) Rempang | Peta bidang |
+
+- Jenis berkas dikenali dari namanya; bila nama diubah, dari atributnya.
+  Paksa dengan `--jenis <kunci>` (lihat `--help`).
+- Atribut ArcGIS (tabel di deskripsi placemark) diberi label bahasa
+  Indonesia; kolom internal (FID, Shape_Leng, dsb.) dibuang.
+- Zona: pola ruang lindung/konservasi/mangrove/taman buru → lindung;
+  permukiman, industri, pariwisata, hutan produksi, dsb. → budi daya; badan
+  air dan ketentuan khusus → lainnya. Kawasan hutan: HL/TB → lindung,
+  HP/HPT/HPK → budi daya, APL dan tubuh air → bukan zona.
+- Semua lapisan tampil di daftar lapisan pusat komando tetapi tidak menyala
+  otomatis; centang **Tampil saat peta dibuka** di admin bila perlu.
+- Impor ulang mengganti objek lapisan yang sama; nama, warna, dan setelan
+  tampil yang diubah di admin dipertahankan. `--hapus` menghapus semua lapisan
+  hasil perintah ini.
+- Untuk menjadikan *Data Penguasaan Lahan* bidang penguasaan di pusat
+  komando, unggah KMZ-nya di **Peta & Spasial → Impor KML/KMZ → Hasil
+  penguasaan**
+  agar dicocokkan dengan bidang yang sudah ada.
+
 ## Data contoh Rempang
 
 Satu perintah mengisi **seluruh** bagian SimLahan dengan data fiktif agar

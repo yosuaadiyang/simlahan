@@ -1,6 +1,7 @@
 """Fungsi geospasial: luas, deteksi aset di titik, tumpang tindih, GeoJSON."""
 
 import json
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
@@ -171,3 +172,59 @@ def parse_geojson_geometry(text: str):
     if not result.valid:
         result = as_multipolygon(result.buffer(0))
     return result
+
+
+POPUP_ROWS = 12
+_HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def popup_rows(properties: dict, limit: int = POPUP_ROWS) -> list[list[str]]:
+    """Baris popup objek lapisan; atribut berawalan "_" (internal) disembunyikan.
+
+    Urutan mengikuti daftar ``_urutan`` bila ada (kolom jsonb tidak menyimpan
+    urutan kunci).
+    """
+    properties = properties or {}
+    order = properties.get("_urutan")
+    keys = list(properties)
+    if isinstance(order, list):
+        rank = {str(key): index for index, key in enumerate(order)}
+        keys.sort(key=lambda key: rank.get(str(key), len(rank)))
+    rows = [
+        [str(key), str(properties[key])] for key in keys if not str(key).startswith("_")
+    ]
+    return rows[:limit]
+
+
+def feature_color(properties: dict, default: str) -> str:
+    """Warna objek dari atribut internal ``_warna`` (#RRGGBB), bila ada."""
+    value = str((properties or {}).get("_warna", "")).strip()
+    return value if _HEX_COLOR.match(value) else default
+
+
+# Lapisan referensi bisa sangat rinci (ratusan ribu titik sudut). Untuk tampilan
+# peta, sudut yang berjarak < ±20 cm dirampingkan dan koordinat dibulatkan ke
+# 6 desimal (±11 cm). Geometri tersimpan (untuk analisis) tidak diubah.
+DISPLAY_TOLERANCE_DEG = 0.000002
+DISPLAY_DECIMALS = 6
+
+
+def _rounded(coordinates):
+    if coordinates and isinstance(coordinates[0], (list, tuple)):
+        return [_rounded(item) for item in coordinates]
+    return [round(value, DISPLAY_DECIMALS) for value in coordinates[:2]]
+
+
+def display_feature(geom, properties: dict) -> dict | None:
+    """Fitur GeoJSON ringan untuk ditampilkan di peta (bukan untuk disunting)."""
+    if geom is None:
+        return None
+    shown = geom
+    if geom.dims >= 1 and geom.num_coords > 50:
+        simplified = geom.simplify(DISPLAY_TOLERANCE_DEG, preserve_topology=True)
+        if simplified is not None and not simplified.empty:
+            shown = simplified
+    geometry = json.loads(shown.geojson)
+    if "coordinates" in geometry:
+        geometry["coordinates"] = _rounded(geometry["coordinates"])
+    return {"type": "Feature", "geometry": geometry, "properties": properties}
