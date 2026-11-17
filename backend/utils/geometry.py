@@ -8,7 +8,7 @@ def force_2d(geom):
     srid = geom.srid
     ogr = geom.ogr
     ogr.coord_dim = 2
-    flat = ogr.geos
+    flat = ogr_to_geos(ogr)
     flat.srid = srid
     return flat
 
@@ -33,6 +33,24 @@ def ogr_feature_geometry(feature):
         return feature.geom
     except GDALException:
         return None
+
+
+def ogr_to_geos(ogr_geom):
+    """Geometri GEOS dari geometri OGR.
+
+    Pemeriksa "GeometryCollection bersarang" milik Django membaca WKB biner dan
+    bisa salah mengenali koordinat poligon besar sebagai kepala koleksi
+    ("WKB contains too many possible GeometryCollections"). Titik, garis,
+    poligon, dan Multi* tidak dapat berisi koleksi, jadi pemeriksaan itu hanya
+    dipakai untuk GeometryCollection.
+    """
+    from django.contrib.gis.geos import GEOSGeometry
+
+    if "collection" in ogr_geom.geom_name.lower():
+        return ogr_geom.geos
+    return GEOSGeometry(
+        memoryview(bytes(ogr_geom.wkb)), srid=ogr_geom.srid, max_geom_collections=None
+    )
 
 
 class SpatialFileError(ValueError):
@@ -146,8 +164,8 @@ def read_kml_features(
                 continue
             props = {name: feature.get(name) for name in feature.fields}
             try:
-                geom = ogr_geom.geos
-            except (GDALException, GEOSException):
+                geom = ogr_to_geos(ogr_geom)
+            except (GDALException, GEOSException, ValueError):
                 raise SpatialFileError(
                     f"Fitur ke-{len(rows) + 1}: geometri tidak dapat dibaca."
                 )
@@ -159,3 +177,146 @@ def read_kml_features(
                     f"Maksimal {limit} fitur per berkas; pecah berkasnya."
                 )
     return rows
+
+
+# --------------------------------------------------------------------------
+# Atribut KML dari ArcGIS / QGIS
+# --------------------------------------------------------------------------
+
+# Kolom bawaan driver LIBKML dan kolom internal ArcGIS yang tidak bermakna bagi
+# pengguna (huruf kecil). Atribut ini dibuang dari objek lapisan hasil impor.
+KML_SYSTEM_FIELDS = frozenset(
+    {
+        "description",
+        "timestamp",
+        "begin",
+        "end",
+        "altitudemode",
+        "tessellate",
+        "extrude",
+        "visibility",
+        "draworder",
+        "icon",
+        "snippet",
+        "fid",
+        "oid_",
+        "objectid",
+        "shape_leng",
+        "shape_length",
+        "shape_area",
+        "symbolid",
+        "altmode",
+        "base",
+        "clamped",
+        "extruded",
+        "popupinfo",
+        "folderpath",
+    }
+)
+_NULL_TEXT = frozenset({"<null>", "null", "none"})
+
+
+def _clean_cell(text: str) -> str:
+    text = " ".join(text.split())
+    return "" if text.lower() in _NULL_TEXT else text
+
+
+from html.parser import HTMLParser  # noqa: E402
+
+
+class _DescriptionTables(HTMLParser):
+    """Kumpulkan baris dua sel (nama, nilai) dari tabel HTML, termasuk bersarang."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []  # baris yang sedang terbuka (bisa bersarang)
+        self.cells = []  # sel yang sedang terbuka: [teks, berisi_tabel]
+        self.pairs = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.rows.append([])
+        elif tag in ("td", "th") and self.rows:
+            cell = [[], False]
+            self.rows[-1].append(cell)
+            self.cells.append(cell)
+        elif tag == "table" and self.cells:
+            self.cells[-1][1] = True
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cells:
+            self.cells.pop()
+        elif tag == "tr" and self.rows:
+            self._close_row(self.rows.pop())
+
+    def _close_row(self, row):
+        if len(row) != 2 or row[0][1] or row[1][1]:
+            return
+        key = _clean_cell("".join(row[0][0]))[:64]
+        if key and key not in self.pairs:
+            self.pairs[key] = _clean_cell("".join(row[1][0]))
+
+    def handle_data(self, data):
+        if self.cells:
+            self.cells[-1][0].append(data)
+
+
+def description_attributes(description) -> dict:
+    """Pasangan atribut dari tabel HTML di deskripsi placemark.
+
+    ArcGIS ("Layer to KML") dan QGIS tidak menyimpan atribut sebagai
+    ExtendedData, melainkan sebagai tabel ``<td>nama</td><td>nilai</td>`` di
+    deskripsi. Hanya baris dua sel yang dibaca; baris judul diabaikan.
+    """
+    text = str(description or "")
+    lowered = text.lower()
+    if "<td" not in lowered and "<th" not in lowered:
+        return {}
+    parser = _DescriptionTables()
+    try:
+        parser.feed(text)
+        parser.close()
+    except Exception:  # noqa: BLE001 - HTML bebas dari berkas unggahan
+        return {}
+    return parser.pairs
+
+
+def _plain_text(html: str) -> str:
+    import re
+    from html import unescape
+
+    return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
+
+
+def kml_attributes(props: dict) -> dict:
+    """Atribut placemark yang bermakna: ExtendedData + tabel deskripsi.
+
+    Kolom sistem LIBKML/ArcGIS dibuang. Atribut dari tabel deskripsi tidak
+    menimpa atribut ExtendedData bernama sama. Deskripsi tanpa tabel disimpan
+    sebagai teks polos.
+    """
+    result = {}
+    description = ""
+    for key, value in (props or {}).items():
+        lowered = str(key).lower()
+        if lowered == "description":
+            description = str(value or "")
+            continue
+        if lowered in KML_SYSTEM_FIELDS or value in (None, ""):
+            continue
+        result[key] = value
+    if description:
+        pairs = description_attributes(description)
+        if pairs:
+            existing = {str(key).lower() for key in result}
+            for key, value in pairs.items():
+                lowered = key.lower()
+                if lowered in KML_SYSTEM_FIELDS or lowered in existing or not value:
+                    continue
+                result[key] = value
+                existing.add(lowered)
+        else:
+            text = _plain_text(description)
+            if text:
+                result["description"] = text
+    return result

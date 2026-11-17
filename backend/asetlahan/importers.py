@@ -18,14 +18,17 @@ from django.db import transaction
 
 from asetlahan import geo, scope
 from asetlahan.models import LandAsset, MapOverlayFeature, next_number
+from utils.branding import neutralize
 from utils.geometry import (
     GPKG_DRIVERS,
     KML_DRIVERS,
     SHAPEFILE_DRIVERS,
     SpatialFileError,
     force_2d,
+    kml_attributes,
     kml_from_kmz,
     ogr_feature_geometry,
+    ogr_to_geos,
     open_vector_file,
 )
 
@@ -112,7 +115,8 @@ _DRIVERS_BY_EXTENSION = {
 
 def _ogr_features(path: str):
     # Driver dipilih dari ekstensi, bukan dari isi berkas (lihat open_vector_file).
-    drivers = _DRIVERS_BY_EXTENSION[os.path.splitext(path.lower())[1]]
+    extension = os.path.splitext(path.lower())[1]
+    drivers = _DRIVERS_BY_EXTENSION[extension]
     try:
         source = open_vector_file(path, drivers)
     except GDALException:
@@ -126,7 +130,15 @@ def _ogr_features(path: str):
             if ogr_geom is None:
                 continue
             props = {name: feature.get(name) for name in feature.fields}
-            geom = ogr_geom.geos
+            if extension == ".kml":
+                # Atribut ArcGIS/QGIS ada di tabel deskripsi, bukan ExtendedData.
+                props = kml_attributes(props)
+            try:
+                geom = ogr_to_geos(ogr_geom)
+            except (GDALException, GEOSException, ValueError):
+                raise AssetImportError(
+                    "Berkas berisi geometri yang tidak dapat dibaca."
+                )
             if geom.srid is None:
                 geom.srid = 4326
             yield props, force_2d(geom)
@@ -229,11 +241,14 @@ def read_overlay_features(data: bytes, filename: str) -> list:
         if not geom.valid and geom.dims == 2:
             geom = geom.buffer(0)
         clean = {
-            str(k)[:64]: (v if isinstance(v, (int, float, bool)) else str(v)[:255])
+            neutralize(str(k))[:64]: (
+                v if isinstance(v, (int, float, bool)) else neutralize(str(v))[:255]
+            )
             for k, v in props.items()
             if v not in (None, "")
         }
-        result.append((_prop(props, NAME_FIELDS)[:255], geom, clean))
+        name = neutralize(_prop(props, NAME_FIELDS))[:255]
+        result.append((name, geom, clean))
     return result
 
 

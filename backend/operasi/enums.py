@@ -50,6 +50,7 @@ RTRW_ZONE_COLORS = {
     RtrwZone.SPECIAL: "#c026d3",
     RtrwZone.PROTECTED: "#15803d",
     RtrwZone.CULTIVATION: "#ca8a04",
+    RtrwZone.OTHER: "#64748b",
 }
 
 

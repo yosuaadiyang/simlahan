@@ -28,6 +28,7 @@ from utils.geometry import (
     SpatialFileError,
     force_2d,
     ogr_feature_geometry,
+    ogr_to_geos,
     open_vector_file,
     read_kml_features,
 )
@@ -183,8 +184,8 @@ def _ogr_to_geos(ogr_geometry):
     try:
         ogr = ogr_geometry.clone()
         ogr.transform(4326)
-        geom = ogr.geos
-    except (GDALException, GEOSException):
+        geom = ogr_to_geos(ogr)
+    except (GDALException, GEOSException, ValueError):
         return InvalidGeometry()
     geom.srid = 4326
     return geom

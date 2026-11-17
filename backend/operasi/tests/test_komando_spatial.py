@@ -542,6 +542,55 @@ def test_site_photo_rejects_non_image(field, korwil):
 
 # --------------------------------------------------------------------------
 # Lapisan & konfigurasi
+def test_feature_zone_explicit_attribute_wins():
+    props = {"_zona": "budi_daya", "Pola ruang": "Kawasan Lindung"}
+    assert spatial.feature_zone("tata_ruang", "Hutan Lindung", props) == "budi_daya"
+    assert spatial.feature_zone("hutan", "APL", {"_zona": ""}) == ""
+    assert spatial.feature_zone("tata_ruang", "", {"_zona": "lainnya"}) == "lainnya"
+    assert spatial.feature_zone("tata_ruang", "", {"_zona": "salah"}) == ""
+    # Atribut internal lain tidak dibaca sebagai teks zona.
+    assert spatial.feature_zone("tata_ruang", "", {"_urutan": ["lindung"]}) == ""
+
+
+def test_forest_feature_without_zone_does_not_make_plot_buffer(field, korwil):
+    item = plot(korwil)
+    forest = overlay("Kawasan Hutan", "hutan")
+    apl = MapOverlayFeature.objects.create(
+        overlay=forest, geometry=square(), name="APL", properties={"_zona": ""}
+    )
+    zone = spatial.plot_zones([item])[item.pk]
+    assert zone["tier"] == "luar" and zone["zones"] == []
+    assert zone["layers"] == ["Kawasan Hutan"]
+    apl.properties = {"_zona": "lindung"}
+    apl.save()
+    assert spatial.plot_zones([item])[item.pk]["tier"] == "penyangga"
+
+
+def test_reference_popup_hides_internal_attributes(field, korwil):
+    ref = overlay("Tata Ruang")
+    MapOverlayFeature.objects.create(
+        overlay=ref,
+        name="Badan Air",
+        geometry=square(),
+        properties={
+            "Pulau": "Contoh",
+            "Pola ruang": "Badan Air",
+            "_zona": "lainnya",
+            "_warna": "#abcdef",
+            "_urutan": ["Pola ruang", "Pulau"],
+        },
+    )
+    client = login(field)
+    feature = client.get(f"{BASE}lapisan/ref-{ref.pk}/").json()["features"][0]
+    props = feature["properties"]
+    assert props["color"] == "#abcdef"
+    assert props["rows"] == [
+        ["Zona", "Zona lainnya"],
+        ["Pola ruang", "Badan Air"],
+        ["Pulau", "Contoh"],
+    ]
+
+
 # --------------------------------------------------------------------------
 
 
