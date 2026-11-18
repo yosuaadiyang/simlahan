@@ -1,5 +1,6 @@
 """Pernyataan bukan aplikasi pemerintah + tautan sumber resmi (kebijakan toko)."""
 
+import re
 from urllib.parse import urlsplit
 
 import pytest
@@ -9,6 +10,9 @@ from rest_framework.test import APIClient
 from utils.official_sources import OFFICIAL_SOURCES, disclaimer_text
 
 pytestmark = pytest.mark.django_db
+
+# Pola yang sama dengan asetlahan/tests/test_branding.py (nama instansi terlarang).
+FORBIDDEN = re.compile(r"\bbp[\s._-]*batam\b", re.IGNORECASE)
 
 ALL_URLS = [url for _, links in OFFICIAL_SOURCES for _, url in links]
 
@@ -26,7 +30,7 @@ def test_disclaimer_names_unofficial_status(settings):
     text = disclaimer_text()
     assert "bukan aplikasi resmi pemerintah" in text
     assert "tidak mewakili" in text
-    assert "BP Batam" not in text
+    assert not FORBIDDEN.search(text)
 
 
 @pytest.mark.parametrize(
@@ -49,7 +53,7 @@ def test_sources_page_lists_every_official_link(client):
     for url in ALL_URLS:
         assert f'href="{url}"' in body
     assert "Django" not in body
-    assert "BP Batam" not in body
+    assert not FORBIDDEN.search(body)
 
 
 def test_regulation_pages_point_to_official_sources(client):
