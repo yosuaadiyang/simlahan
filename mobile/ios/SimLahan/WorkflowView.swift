@@ -49,6 +49,13 @@ struct WorkflowView: View {
                     NavigationLink(link["label"].text) { WorkflowView(path: link["path"].text) }
                 }
             }
+            Section {
+                ForEach(Array(page["external_links"].items.enumerated()), id: \.offset) { _, link in
+                    if link["url"].text.hasPrefix("https://"), let url = URL(string: link["url"].text) {
+                        Link(destination: url) { Label(link["label"].text, systemImage: "arrow.up.right.square") }
+                    }
+                }
+            }
         }
         .navigationTitle(page["title"].text.isEmpty ? "SimLahan" : page["title"].text)
         .navigationBarTitleDisplayMode(.inline).task { await load() }

@@ -50,6 +50,7 @@ struct LoginView: View {
                 Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.").foregroundStyle(.secondary)
                 Text(model.server).font(.caption)
             }
+            UnofficialNoticeSection()
             Section {
                 if model.otpToken.isEmpty {
                     TextField("Nama pengguna / surel", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username).accessibilityIdentifier("login.username")
@@ -195,6 +196,7 @@ struct AccountView: View {
                     Button("Hapus akun", role: .destructive) { deletePassword = ""; deleteReason = ""; confirmDelete = true }.disabled(model.busy).accessibilityIdentifier("account.delete")
                 } footer: { Text("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.") }
             }
+            UnofficialNoticeSection()
             Section {
                 NavigationLink("Kebijakan privasi") { WorkflowView(path: "/portal/privasi/") }.accessibilityIdentifier("account.privacy")
                 Text("SimLahan " + version).font(.caption).foregroundStyle(.secondary)
@@ -214,6 +216,20 @@ struct AccountView: View {
         }
         .confirmationDialog("Keluar dan hapus sesi, draf, serta \(model.outboxCount) laporan belum terkirim pada akun ini?", isPresented: $confirmLogout) {
             Button("Keluar & hapus data lokal", role: .destructive) { Task { await model.logout() } }
+        }
+    }
+}
+
+
+/// Wajib toko aplikasi: SimLahan bukan aplikasi pemerintah (Google Play "Klaim Menyesatkan", App Store 5.1.1).
+let unofficialNotice = "SimLahan dikelola oleh pihak swasta dan bukan aplikasi resmi pemerintah. SimLahan tidak mewakili, tidak berafiliasi dengan, dan tidak disahkan oleh instansi pemerintah mana pun. Informasi peraturan dan tata ruang di aplikasi ini hanya rujukan; periksa sumber resminya."
+let officialSourcesPath = "/portal/sumber-informasi/"
+
+struct UnofficialNoticeSection: View {
+    var body: some View {
+        Section {
+            Text(unofficialNotice).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("unofficial.notice")
+            NavigationLink("Sumber informasi resmi") { WorkflowView(path: officialSourcesPath) }.accessibilityIdentifier("unofficial.sources")
         }
     }
 }

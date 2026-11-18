@@ -628,6 +628,17 @@ def track_application(request):
     )
 
 
+def official_sources_page(request):
+    """Pernyataan status tidak resmi + tautan ke sumber informasi pemerintah."""
+    from utils.official_sources import official_sources
+
+    return render(
+        request,
+        "alokasi/portal/official_sources.html",
+        {"source_groups": official_sources()},
+    )
+
+
 def help_page(request):
     """Halaman bantuan: tanya jawab, regulasi, tutorial, dan kontak."""
     return render(

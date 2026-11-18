@@ -60,6 +60,7 @@ PUBLIC_SESSION_PAGES = (
         r"|informasi/.*|verifikasi/.*|daftar/|aktivasi/.*|masuk/|keluar/"
         r"|lupa-sandi/.*|atur-sandi/.*|pengaduan/.*|lelang/|lelang/[^/]+/"
         r"|kalkulator-uwt/|lacak/|bantuan/|bantuan/kontak/|privasi/|hapus-akun/"
+        r"|sumber-informasi/"
         r"|investasi/|investasi/peta/|investasi/daftar/|investasi/kawasan/[^/]+/"
         r"|investasi/kawasan/[^/]+/foto/|investasi/bandingkan/"
         # Penanda tangan tanpa akun memakai token + kode surel; verifikasi keaslian publik.

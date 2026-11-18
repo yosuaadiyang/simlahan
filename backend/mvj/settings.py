@@ -300,6 +300,7 @@ TEMPLATES = [
                 "alokasi.context_processors.portal",
                 "users.context_processors.branding",
                 "utils.app_links.app_links_context",
+                "utils.official_sources.context",
                 "operasi.lock.system_lock",
             ]
         },

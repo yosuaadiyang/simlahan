@@ -3,7 +3,7 @@
 {% block content %}
 <article class="card prose" style="max-width:860px">
   <h1>Kebijakan privasi {{ app_name }}</h1>
-  <p>{{ app_name }} adalah sistem informasi pengelolaan lahan yang dioperasikan oleh <strong>{{ portal_config.authority_name }}</strong> (“kami”). Kebijakan ini berlaku untuk portal web, aplikasi petugas, dan aplikasi mobile {{ app_name }} untuk Android dan iOS. Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan pelaksanaannya.</p>
+  <p>{{ app_name }} adalah sistem informasi pengelolaan lahan yang dioperasikan oleh <strong>{{ portal_config.authority_name }}</strong> (“kami”). Kebijakan ini berlaku untuk portal web, aplikasi petugas, dan aplikasi mobile {{ app_name }} untuk Android dan iOS. {{ app_name }} bukan aplikasi resmi pemerintah dan tidak mewakili instansi pemerintah mana pun (lihat <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a>). Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan pelaksanaannya.</p>
 
   <h2>Data yang kami proses</h2>
   <ul>
@@ -22,7 +22,7 @@
   <h2>Pihak lain yang menerima data</h2>
   <ul>
     <li>Petugas {{ portal_config.authority_name }} sesuai peran dan wilayah tugasnya.</li>
-    <li>Instansi pemerintah lain bila diwajibkan peraturan perundang-undangan.</li>
+    <li>Instansi pemerintah hanya bila diwajibkan peraturan perundang-undangan.</li>
     <li>Penyedia layanan surel yang kami pakai untuk mengirim kode masuk dan pemberitahuan.</li>
     <li>Penyedia peta dasar (misalnya OpenStreetMap) menerima alamat IP perangkat saat memuat ubin peta.</li>
     {% if ai_enabled %}<li>Penyedia layanan kecerdasan buatan (Anthropic) memproses teks, dokumen, atau foto yang Anda kirim secara sadar ke fitur analisis/asisten AI. Fitur ini tidak memproses data lain.</li>{% endif %}

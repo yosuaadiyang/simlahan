@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(model.otpToken) { if (model.otpToken.isNotBlank()) password = "" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item { Spacer(Modifier.height(20.dp)); Icon(Icons.Default.Landscape, null, Modifier.size(64.dp), tint = Forest); Text("Selamat datang", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold); Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        item { UnofficialNotice(model) }
         item { Text(model.api.server, style = MaterialTheme.typography.labelMedium) }
         if (model.otpToken.isBlank()) {
             item { OutlinedTextField(username, { username = it }, label = { Text("Nama pengguna / surel") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
@@ -370,7 +371,7 @@ private fun importAttachment(context: Context, uri: Uri): File {
     var server by remember { mutableStateOf(model.api.server) }
     var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text("Koneksi sistem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("Gunakan alamat HTTPS dari administrator instansi.") }
+        item { Text("Koneksi sistem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("Gunakan alamat HTTPS dari administrator sistem.") }
         item { OutlinedTextField(server, { server = it }, label = { Text("Alamat server") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)) }
         item { Button(onClick = { model.changeServer(server) }, enabled = !model.busy) { Text("Simpan alamat") } }
         if (model.api.hasSession) {
@@ -382,6 +383,7 @@ private fun importAttachment(context: Context, uri: Uri): File {
             item { OutlinedButton(onClick = { confirmLogout = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("Keluar & hapus sesi perangkat") } }
             item { TextButton(onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true }, enabled = !model.busy) { Text("Hapus akun", color = MaterialTheme.colorScheme.error) } }
         }
+        item { UnofficialNotice(model) }
         item { TextButton(onClick = { model.openWorkflow("/portal/privasi/") }, enabled = !model.busy) { Text("Kebijakan privasi") } }
         item { Text("SimLahan ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall) }
     }

@@ -1,0 +1,19 @@
+{% extends "alokasi/portal/base.html" %}
+{% block title %}Sumber informasi resmi{% endblock %}
+{% block content %}
+<article class="card" style="max-width:860px">
+  <h1>Sumber informasi resmi</h1>
+  <h2>Status aplikasi</h2>
+  <p><strong>{{ official_disclaimer }}</strong></p>
+  <p>Layanan, tagihan, dan dokumen di {{ app_name }} diterbitkan oleh {{ portal_config.authority_name }} sebagai pengelola aplikasi, bukan oleh pemerintah. Bila ada perbedaan, yang berlaku adalah peraturan dan data dari sumber resmi di bawah ini.</p>
+  {% for group in source_groups %}
+  <h2>{{ group.title }}</h2>
+  <ul class="official-sources">
+    {% for link in group.links %}
+    <li>{{ link.label }}: <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p>Tautan di atas membuka situs pemerintah di luar {{ app_name }}. {{ app_name }} tidak mengendalikan isi situs tersebut.</p>
+</article>
+{% endblock %}

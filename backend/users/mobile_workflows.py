@@ -255,6 +255,7 @@ def parse_page(request, html, target):
     forms = []
     forms = _page_forms(request, content, labels, target)
     links = _page_links(request, content, target)
+    external_links = _external_links(request, content)
     paragraphs = [
         n.safe_text()
         for n in content.find()
@@ -267,6 +268,9 @@ def parse_page(request, html, target):
         "path": target,
         "paragraphs": list(dict.fromkeys(paragraphs)),
         "links": links,
+        # Tautan https ke situs lain (mis. sumber resmi pemerintah); aplikasi
+        # membukanya di peramban, bukan lewat workflow.
+        "external_links": external_links,
         "forms": forms,
         "tables": tables,
         "map": parser.map_config,
@@ -406,6 +410,24 @@ def _page_links(request, content, target):
             continue
         seen.add(path)
         links.append({"label": node.text(), "path": path})
+    return links
+
+
+def _external_links(request, content):
+    host = urlsplit(request.build_absolute_uri("/")).netloc
+    links = []
+    seen = set()
+    for node in content.find("a"):
+        href = node.attrs.get("href", "")
+        if not isinstance(href, str) or len(href) > 2000:
+            continue
+        parts = urlsplit(href)
+        if parts.scheme != "https" or not parts.netloc or parts.netloc == host:
+            continue
+        if parts.username or parts.password or href in seen or not node.text():
+            continue
+        seen.add(href)
+        links.append({"label": node.text(), "url": href})
     return links
 
 
