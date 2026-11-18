@@ -145,7 +145,6 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(model.otpToken) { if (model.otpToken.isNotBlank()) password = "" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item { Spacer(Modifier.height(20.dp)); Icon(Icons.Default.Landscape, null, Modifier.size(64.dp), tint = Forest); Text("Selamat datang", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold); Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        item { UnofficialNotice(model) }
         item { Text(model.api.server, style = MaterialTheme.typography.labelMedium) }
         if (model.otpToken.isBlank()) {
             item { OutlinedTextField(username, { username = it }, label = { Text("Nama pengguna / surel") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
@@ -156,6 +155,7 @@ class MainActivity : ComponentActivity() {
             Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.")
             TextButton(onClick = { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }, enabled = !model.busy) { Text("Ulangi login") }
         }
+        item { UnofficialNotice(model) }
         item { OutlinedButton(onClick = { model.screen = "account" }, modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") } }
         item { OutlinedButton(onClick = { model.openWorkflow("/portal/") }, modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") } }
         item { TextButton(onClick = { model.openWorkflow("/portal/daftar/") }) { Text("Daftar akun pemohon") }; TextButton(onClick = { model.openWorkflow("/portal/investasi/daftar/") }) { Text("Daftar akun investor") }; TextButton(onClick = { model.openWorkflow("/portal/lupa-sandi/") }) { Text("Lupa kata sandi portal") }; TextButton(onClick = { model.openWorkflow("/portal/privasi/") }) { Text("Kebijakan privasi") } }
