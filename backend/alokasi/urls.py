@@ -92,6 +92,7 @@ urlpatterns = [
     path("aktivasi/<str:uidb64>/<str:token>/", views.activate, name="activate"),
     path("masuk/", views.PortalLoginView.as_view(), name="login"),
     path("privasi/", account_deletion.privacy_page, name="privacy"),
+    path("sumber-informasi/", views.official_sources_page, name="official_sources"),
     path("hapus-akun/", account_deletion.portal_page, name="account_delete"),
     path("keluar/", views.logout_view, name="logout"),
     path("lupa-sandi/", views.PortalPasswordResetView.as_view(), name="password_reset"),

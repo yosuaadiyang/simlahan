@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -35,6 +36,10 @@ import org.json.JSONArray
         }
         items(page.items("forms")) { form -> Button(onClick = { model.openWorkflowForm(form) }, modifier = Modifier.fillMaxWidth(), enabled = !model.busy) { Text(form.text("title", "Lanjutkan")) } }
         items(page.items("links")) { link -> OutlinedButton(onClick = { model.openWorkflow(link.getString("path")) }, modifier = Modifier.fillMaxWidth(), enabled = !model.busy) { Text(link.text("label")) } }
+        items(page.items("external_links").filter { it.text("url").startsWith("https://") }) { link ->
+            val uri = LocalUriHandler.current
+            TextButton(onClick = { runCatching { uri.openUri(link.getString("url")) } }, modifier = Modifier.fillMaxWidth()) { Text("${link.text("label")} ↗") }
+        }
         if (page.has("detail")) item { Text(page.text("detail")) }
         item { TextButton(onClick = { model.openWorkflow(model.workflowTarget) }, enabled = !model.busy) { Text("Segarkan halaman") } }
     }

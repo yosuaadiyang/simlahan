@@ -12,6 +12,7 @@
     {% elif item.video_url %}<p><a href="{{ item.video_url }}" target="_blank" rel="noopener">Tonton video</a></p>{% endif %}
     <div class="prose">{{ item.body|urlize }}</div>
     {% if item.attachment %}<p><a class="btn" href="{% url 'portal:info_attachment' item.slug %}">Unduh lampiran</a></p>{% endif %}
+    {% if item.category == "regulasi" %}<p class="small">Teks peraturan yang sah tersedia di sumber pemerintah, misalnya JDIH BPK RI (<a href="https://peraturan.bpk.go.id/" target="_blank" rel="noopener noreferrer">https://peraturan.bpk.go.id/</a>). Daftar lengkap: <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a>.</p>{% endif %}
   </article>
   <aside class="card">
     <h2>Informasi terkait</h2>

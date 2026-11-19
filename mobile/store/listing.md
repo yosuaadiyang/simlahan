@@ -25,6 +25,8 @@ Ajukan permohonan lahan, pantau status, dan kerjakan laporan lapangan.
 **Deskripsi lengkap** (maks. 4000 karakter):
 
 ```
+PENTING: SimLahan dikelola oleh pihak swasta dan BUKAN aplikasi resmi pemerintah. SimLahan tidak mewakili, tidak berafiliasi dengan, dan tidak disahkan oleh instansi pemerintah mana pun.
+
 SimLahan adalah aplikasi sistem informasi pengelolaan lahan Rempang. Masyarakat, investor, dan petugas memakai satu aplikasi yang sama; menu yang tampil mengikuti hak akses akun masing-masing.
 
 UNTUK PEMOHON DAN INVESTOR
@@ -49,13 +51,23 @@ KEAMANAN
 • Tanpa iklan dan tanpa pelacakan.
 
 Untuk membuat akun pemohon atau investor, pilih tautan daftar di layar masuk. Akun petugas dibuat oleh administrator.
+
+SUMBER INFORMASI RESMI
+Informasi peraturan dan tata ruang di SimLahan hanya rujukan. Teks dan data resminya ada di situs pemerintah berikut:
+• Peraturan perundang-undangan (JDIH BPK RI): https://peraturan.bpk.go.id/
+• Kementerian ATR/BPN: https://www.atrbpn.go.id/
+• Peta rencana tata ruang GISTARU: https://gistaru.atrbpn.go.id/
+• Pemerintah Kota Batam: https://batam.go.id/
+Daftar lengkap ada di aplikasi (layar masuk → Sumber informasi resmi) dan di https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.0** (maks. 500 karakter):
+**Catatan rilis versi 1.0.1** (maks. 500 karakter):
 
 ```
-Rilis pertama SimLahan: permohonan dan investasi, peta, laporan lapangan dengan foto/suara/lokasi, Pusat komando, mode offline untuk laporan, dan hapus akun.
+Pernyataan bahwa SimLahan bukan aplikasi resmi pemerintah kini tampil di layar masuk, menu Akun, dan setiap halaman layanan. Baru: halaman Sumber informasi resmi berisi tautan ke peraturan dan peta tata ruang di situs pemerintah.
 ```
+
+Catatan rilis 1.0.0: `Rilis pertama SimLahan: permohonan dan investasi, peta, laporan lapangan dengan foto/suara/lokasi, Pusat komando, mode offline untuk laporan, dan hapus akun.`
 
 Gambar: `play-icon-512.png` (ikon 512×512) dan `play-feature-graphic-1024x500.png` (grafis fitur). Screenshot HP minimal 2 (disarankan 4–8, rasio 9:16) diambil dari app yang masuk dengan akun demo.
 
@@ -76,7 +88,7 @@ Ajukan permohonan lahan, pantau status, dan kirim laporan lapangan lengkap denga
 
 **Deskripsi**: sama dengan deskripsi lengkap Google Play di atas.
 
-**Apa yang baru (1.0.0)**: sama dengan catatan rilis Play.
+**Apa yang baru (1.0.1)**: sama dengan catatan rilis Play.
 
 Screenshot wajib: iPhone 6,9" (1320×2868 atau 1290×2796) dan iPad 13" (2064×2752 atau 2048×2732), karena app mendukung iPad. Minimal 1, maksimal 10 per ukuran.
 

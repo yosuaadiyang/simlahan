@@ -155,6 +155,7 @@ class MainActivity : ComponentActivity() {
             Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.")
             TextButton(onClick = { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }, enabled = !model.busy) { Text("Ulangi login") }
         }
+        item { UnofficialNotice(model) }
         item { OutlinedButton(onClick = { model.screen = "account" }, modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") } }
         item { OutlinedButton(onClick = { model.openWorkflow("/portal/") }, modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") } }
         item { TextButton(onClick = { model.openWorkflow("/portal/daftar/") }) { Text("Daftar akun pemohon") }; TextButton(onClick = { model.openWorkflow("/portal/investasi/daftar/") }) { Text("Daftar akun investor") }; TextButton(onClick = { model.openWorkflow("/portal/lupa-sandi/") }) { Text("Lupa kata sandi portal") }; TextButton(onClick = { model.openWorkflow("/portal/privasi/") }) { Text("Kebijakan privasi") } }
@@ -370,7 +371,7 @@ private fun importAttachment(context: Context, uri: Uri): File {
     var server by remember { mutableStateOf(model.api.server) }
     var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text("Koneksi sistem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("Gunakan alamat HTTPS dari administrator instansi.") }
+        item { Text("Koneksi sistem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("Gunakan alamat HTTPS dari administrator sistem.") }
         item { OutlinedTextField(server, { server = it }, label = { Text("Alamat server") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)) }
         item { Button(onClick = { model.changeServer(server) }, enabled = !model.busy) { Text("Simpan alamat") } }
         if (model.api.hasSession) {
@@ -382,6 +383,7 @@ private fun importAttachment(context: Context, uri: Uri): File {
             item { OutlinedButton(onClick = { confirmLogout = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("Keluar & hapus sesi perangkat") } }
             item { TextButton(onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true }, enabled = !model.busy) { Text("Hapus akun", color = MaterialTheme.colorScheme.error) } }
         }
+        item { UnofficialNotice(model) }
         item { TextButton(onClick = { model.openWorkflow("/portal/privasi/") }, enabled = !model.busy) { Text("Kebijakan privasi") } }
         item { Text("SimLahan ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall) }
     }

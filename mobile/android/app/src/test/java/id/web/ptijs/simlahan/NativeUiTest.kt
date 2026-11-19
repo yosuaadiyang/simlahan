@@ -40,6 +40,25 @@ class NativeUiTest {
         compose.onNode(hasText("Masuk") and hasClickAction()).assertIsNotEnabled()
     }
 
+    private fun assertUnofficialNoticeWithSources() {
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("unofficial.notice"))
+        compose.onNodeWithTag("unofficial.notice").assertIsDisplayed()
+        compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.notice"))).assertIsDisplayed()
+        compose.onNode(hasText("Sumber informasi resmi") and hasClickAction() and hasAnyAncestor(hasTestTag("unofficial.notice"))).assertIsDisplayed()
+    }
+
+    @Test fun loginShowsUnofficialNoticeWithSources() {
+        val model = model()
+        compose.setContent { MaterialTheme { LoginScreen(model) } }
+        assertUnofficialNoticeWithSources()
+    }
+
+    @Test fun accountShowsUnofficialNoticeWithSources() {
+        val model = model()
+        compose.setContent { MaterialTheme { AccountScreen(model) } }
+        assertUnofficialNoticeWithSources()
+    }
+
     @Test fun privacyPolicyIsReachableWithoutAnAccount() {
         val model = model()
         compose.setContent { MaterialTheme { AccountScreen(model) } }

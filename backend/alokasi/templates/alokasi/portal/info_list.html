@@ -2,6 +2,7 @@
 {% block title %}{{ category_label }}{% endblock %}
 {% block content %}
 <h1>{{ category_label }}</h1>
+{% if category == "regulasi" %}<p>Ringkasan peraturan di sini hanya rujukan. Teks resminya ada di sumber pemerintah: <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a>.</p>{% endif %}
 <nav class="tabs" aria-label="Kategori informasi">
   <a href="{% url 'portal:info_index' %}"{% if not category %} class="active"{% endif %}>Semua</a>
   {% for value, label, n in categories %}<a href="{% url 'portal:info_category' value %}"{% if category == value %} class="active"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
