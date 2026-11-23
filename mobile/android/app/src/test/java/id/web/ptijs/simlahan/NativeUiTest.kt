@@ -41,10 +41,26 @@ class NativeUiTest {
     }
 
     private fun assertUnofficialNoticeWithSources() {
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("unofficial.notice"))
-        compose.onNodeWithTag("unofficial.notice").assertIsDisplayed()
-        compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.notice"))).assertIsDisplayed()
-        compose.onNode(hasText("Sumber informasi resmi") and hasClickAction() and hasAnyAncestor(hasTestTag("unofficial.notice"))).assertIsDisplayed()
+        val list = compose.onNode(hasScrollToIndexAction())
+        val inNotice = hasAnyAncestor(hasTestTag("unofficial.notice"))
+        list.performScrollToNode(hasText(UNOFFICIAL_NOTICE))
+        compose.onNode(hasText(UNOFFICIAL_NOTICE) and inNotice).assertIsDisplayed()
+        for ((label, url) in OFFICIAL_LINKS) {
+            val link = hasText(url, substring = true) and hasText(label, substring = true) and hasClickAction() and inNotice
+            list.performScrollToNode(link)
+            compose.onNode(link).assertIsDisplayed()
+        }
+        val sources = hasText("Sumber informasi resmi") and hasClickAction() and inNotice
+        list.performScrollToNode(sources)
+        compose.onNode(sources).assertIsDisplayed()
+    }
+
+    @Test fun officialLinksAreHttpsGovernmentSites() {
+        org.junit.Assert.assertTrue(OFFICIAL_LINKS.size >= 4)
+        for ((_, url) in OFFICIAL_LINKS) {
+            val host = java.net.URI(url).host
+            org.junit.Assert.assertTrue(url, url.startsWith("https://") && host.endsWith(".go.id"))
+        }
     }
 
     @Test fun loginShowsUnofficialNoticeWithSources() {
@@ -62,6 +78,8 @@ class NativeUiTest {
     @Test fun privacyPolicyIsReachableWithoutAnAccount() {
         val model = model()
         compose.setContent { MaterialTheme { AccountScreen(model) } }
+        // Kartu sumber resmi cukup tinggi, jadi tautan privasi bisa berada di bawah layar.
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Kebijakan privasi"))
         compose.onNodeWithText("Kebijakan privasi").assertIsDisplayed()
         compose.onNodeWithText("Hapus akun").assertDoesNotExist()
     }

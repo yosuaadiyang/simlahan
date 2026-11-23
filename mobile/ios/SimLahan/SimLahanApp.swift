@@ -50,7 +50,6 @@ struct LoginView: View {
                 Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.").foregroundStyle(.secondary)
                 Text(model.server).font(.caption)
             }
-            UnofficialNoticeSection()
             Section {
                 if model.otpToken.isEmpty {
                     TextField("Nama pengguna / surel", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username).accessibilityIdentifier("login.username")
@@ -65,6 +64,7 @@ struct LoginView: View {
                 }
             }
             Section { NavigationLink("Pengaturan koneksi") { AccountView() }.accessibilityIdentifier("login.connection") }
+            UnofficialNoticeSection()
             Section("Layanan publik") {
                 NavigationLink("Lihat lahan & layanan") { WorkflowView(path: "/portal/") }
                 NavigationLink("Daftar pemohon") { WorkflowView(path: "/portal/daftar/") }
@@ -224,11 +224,32 @@ struct AccountView: View {
 /// Wajib toko aplikasi: SimLahan bukan aplikasi pemerintah (Google Play "Klaim Menyesatkan", App Store 5.1.1).
 let unofficialNotice = "SimLahan dikelola oleh pihak swasta dan bukan aplikasi resmi pemerintah. SimLahan tidak mewakili, tidak berafiliasi dengan, dan tidak disahkan oleh instansi pemerintah mana pun. Informasi peraturan dan tata ruang di aplikasi ini hanya rujukan; periksa sumber resminya."
 let officialSourcesPath = "/portal/sumber-informasi/"
+/// Sumber asli informasi pemerintah, tampil langsung tanpa bergantung server.
+struct OfficialLink: Identifiable {
+    let label: String
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+let officialLinks: [OfficialLink] = [
+    OfficialLink(label: "Peraturan perundang-undangan (JDIH BPK RI)", url: URL(string: "https://peraturan.bpk.go.id/")!),
+    OfficialLink(label: "Pertanahan (Kementerian ATR/BPN)", url: URL(string: "https://www.atrbpn.go.id/")!),
+    OfficialLink(label: "Tata ruang (GISTARU, Kementerian ATR/BPN)", url: URL(string: "https://gistaru.atrbpn.go.id/")!),
+    OfficialLink(label: "Perizinan berusaha dan NIB (OSS)", url: URL(string: "https://oss.go.id/")!),
+]
 
 struct UnofficialNoticeSection: View {
     var body: some View {
         Section {
             Text(unofficialNotice).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("unofficial.notice")
+            ForEach(officialLinks) { item in
+                Link(destination: item.url) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.label + " ↗").font(.footnote)
+                        Text(item.url.absoluteString).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }.accessibilityIdentifier("unofficial.link")
+            }
             NavigationLink("Sumber informasi resmi") { WorkflowView(path: officialSourcesPath) }.accessibilityIdentifier("unofficial.sources")
         }
     }
