@@ -78,6 +78,8 @@ class NativeUiTest {
     @Test fun privacyPolicyIsReachableWithoutAnAccount() {
         val model = model()
         compose.setContent { MaterialTheme { AccountScreen(model) } }
+        // Kartu sumber resmi cukup tinggi, jadi tautan privasi bisa berada di bawah layar.
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Kebijakan privasi"))
         compose.onNodeWithText("Kebijakan privasi").assertIsDisplayed()
         compose.onNodeWithText("Hapus akun").assertDoesNotExist()
     }
