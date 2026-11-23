@@ -323,6 +323,13 @@ dl.props dd { margin: 0; font-weight: 500; }
 .official-disclaimer { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--sl-gray-200); border-left: 4px solid var(--sl-gray-500); border-radius: 8px; background: var(--sl-gray-50); color: var(--sl-gray-700); font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
 .official-disclaimer a { font-weight: 600; white-space: nowrap; }
 .official-sources a { overflow-wrap: anywhere; }
+.related-sources { margin: 24px 0 0; padding: 14px 16px; border: 1px solid var(--sl-gray-200); border-radius: 8px; background: var(--sl-gray-50); font-size: .875rem; }
+.related-sources h2 { margin: 0 0 6px; font-size: 1rem; }
+.related-sources p { margin: 0 0 8px; color: var(--sl-gray-700); }
+.related-sources ul { margin: 0; padding-left: 18px; }
+.related-sources li { margin: 4px 0; }
+.related-sources a { font-weight: 600; overflow-wrap: anywhere; }
+.related-sources .source-url { display: block; color: var(--sl-gray-500); font-size: .75rem; overflow-wrap: anywhere; }
 .progress { height: 10px; background: var(--sl-gray-100); border-radius: 999px; overflow: hidden; }
 .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--sl-brand-500), var(--sl-brand-600)); border-radius: 999px; }
 .pagination { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 20px; }

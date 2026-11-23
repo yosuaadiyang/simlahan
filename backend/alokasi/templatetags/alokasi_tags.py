@@ -1,11 +1,12 @@
 """Filter templat: format rupiah, luas, dan tanggal Bahasa Indonesia."""
 
 import datetime
+import re
 from decimal import Decimal, InvalidOperation
 
 from django import template
 from django.utils import timezone
-from django.utils.html import conditional_escape
+from django.utils.html import conditional_escape, format_html, format_html_join
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -112,3 +113,44 @@ def bulan_ke_tahun(months) -> str:
     if rest or not parts:
         parts.append(f"{rest} bulan")
     return " ".join(parts)
+
+
+class OfficialSourcesNode(template.Node):
+    """Render isi halaman lalu tambahkan tautan sumber resmi untuk topiknya."""
+
+    child_nodelists = ("nodelist",)
+
+    def __init__(self, nodelist):
+        self.nodelist = nodelist
+
+    def render(self, context):
+        from utils.official_sources import sources_for_text
+
+        content = self.nodelist.render(context)
+        present = set(re.findall(r'href="(https://[^"]+)"', content))
+        sources = sources_for_text(content, exclude=present)
+        if not sources:
+            return content
+        items = format_html_join(
+            "",
+            '<li><a href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
+            ' <span class="source-url">{}</span></li>',
+            ((url, label, url) for label, url in sources),
+        )
+        box = format_html(
+            '<aside class="related-sources" aria-label="Sumber resmi terkait">'
+            "<h2>Sumber resmi terkait</h2>"
+            "<p>Informasi pemerintah di halaman ini berasal dari sumber resmi berikut. "
+            "Bila ada perbedaan, yang berlaku adalah sumber resmi.</p>"
+            "<ul>{}</ul></aside>",
+            items,
+        )
+        return mark_safe(content + box)
+
+
+@register.tag("sumber_resmi")
+def official_sources_box(parser, token):
+    """``{% sumber_resmi %}…{% endsumber_resmi %}``: kotak sumber resmi terkait."""
+    nodelist = parser.parse(("endsumber_resmi",))
+    parser.delete_first_token()
+    return OfficialSourcesNode(nodelist)

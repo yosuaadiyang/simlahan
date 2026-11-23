@@ -1,4 +1,4 @@
-{% load static asetlahan_tags %}<!DOCTYPE html>
+{% load static asetlahan_tags alokasi_tags %}<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -53,7 +53,7 @@
       {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
     </ul>
     {% endif %}
-    {% block content %}{% endblock %}
+    {% sumber_resmi %}{% block content %}{% endblock %}{% endsumber_resmi %}
   </div>
 </main>
 <footer class="site-footer">

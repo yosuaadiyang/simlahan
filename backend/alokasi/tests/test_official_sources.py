@@ -96,3 +96,138 @@ def test_mobile_workflow_home_shows_disclaimer_on_old_apps_too():
     data = APIClient().get("/v1/mobile/workflow/", {"path": "/portal/"}).json()
     assert any("bukan aplikasi resmi pemerintah" in p for p in data["paragraphs"])
     assert any(link["path"] == "/portal/sumber-informasi/" for link in data["links"])
+
+
+def test_topic_sources_point_to_listed_official_links():
+    from utils.official_sources import TOPIC_SOURCES
+
+    for _, urls in TOPIC_SOURCES:
+        for url in urls:
+            assert url in ALL_URLS, url
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Badan usaha wajib memiliki Nomor Induk Berusaha (NIB).", "oss.go.id"),
+        ("Apa itu Uang Wajib Tahunan (UWT)?", "pp-no-18-tahun-2021"),
+        ("Alokasi atas lahan tidur dapat dicabut.", "pp-no-20-tahun-2021"),
+        ("Petugas meninjau kesesuaian tata ruang.", "gistaru.atrbpn.go.id"),
+        ("Sertipikat hak atas tanah", "www.atrbpn.go.id"),
+        ("UU 2/2012 tentang pengadaan tanah", "uu-no-2-tahun-2012"),
+        ("PP 41/2021 kawasan perdagangan bebas", "pp-no-23-tahun-2026"),
+    ],
+)
+def test_sources_for_text_finds_government_topics(text, expected):
+    from utils.official_sources import sources_for_text
+
+    urls = [url for _, url in sources_for_text(text)]
+    assert any(expected in url for url in urls), urls
+
+
+def test_sources_for_text_ignores_plain_text_and_excluded_links():
+    from utils.official_sources import OSS, sources_for_text
+
+    assert sources_for_text("Badan usaha, perorangan, dan instansi pemerintah.") == []
+    assert sources_for_text("<b>NIB</b> wajib", exclude={OSS}) == []
+    assert sources_for_text("<p>NIB&nbsp;wajib</p>") == [
+        (dict((u, label) for _, ls in OFFICIAL_SOURCES for label, u in ls)[OSS], OSS)
+    ]
+
+
+def test_portal_page_shows_related_official_sources(client):
+    from alokasi.models import InfoPage
+
+    page = InfoPage.objects.create(
+        category="faq",
+        title="Apa itu NIB?",
+        body="Badan usaha melampirkan Nomor Induk Berusaha pada profil.",
+        is_published=True,
+    )
+    body = client.get(f"/portal/informasi/{page.slug}/").content.decode()
+    assert "<h2>Sumber resmi terkait</h2>" in body
+    assert body.count('href="https://oss.go.id/"') == 1
+    # Kotak berada di dalam <main>, jadi aplikasi mobile ikut menampilkannya.
+    main = body.split("<main", 1)[1].split("</main>", 1)[0]
+    assert 'href="https://oss.go.id/"' in main
+
+
+def test_portal_page_without_government_topics_has_no_sources_box(client):
+    from alokasi.models import InfoPage
+
+    page = InfoPage.objects.create(
+        category="pengumuman",
+        title="Jam layanan",
+        body="Loket buka Senin sampai Jumat.",
+        is_published=True,
+    )
+    body = client.get(f"/portal/informasi/{page.slug}/").content.decode()
+    assert "Sumber resmi terkait" not in body
+
+
+def test_sources_page_has_no_duplicate_related_box(client):
+    body = client.get("/portal/sumber-informasi/").content.decode()
+    assert "Sumber resmi terkait" not in body
+
+
+def test_mobile_workflow_info_page_carries_related_sources():
+    from alokasi.models import InfoPage
+
+    page = InfoPage.objects.create(
+        category="faq",
+        title="Apa itu UWT?",
+        body="Uang Wajib Tahunan ditagihkan setelah permohonan disetujui.",
+        is_published=True,
+    )
+    cache.clear()
+    data = (
+        APIClient()
+        .get("/v1/mobile/workflow/", {"path": f"/portal/informasi/{page.slug}/"})
+        .json()
+    )
+    urls = [link["url"] for link in data["external_links"]]
+    assert "https://peraturan.bpk.go.id/Details/161848/pp-no-18-tahun-2021" in urls
+
+
+def test_seeded_legal_basis_article_gets_direct_links():
+    import importlib
+
+    from django.apps import apps as global_apps
+    from django.db import connection
+
+    from alokasi.models import InfoPage
+
+    migration = importlib.import_module(
+        "alokasi.migrations.0018_dasar_hukum_tautan_resmi"
+    )
+    page = InfoPage.objects.create(
+        category="regulasi",
+        slug=migration.SLUG,
+        title="Dasar hukum pengelolaan dan alokasi lahan",
+        body=migration.OLD_BODY,
+        is_published=True,
+    )
+    edited = InfoPage.objects.create(
+        category="regulasi",
+        slug="dasar-hukum-diubah",
+        title="Dasar hukum diubah petugas",
+        body="Isi buatan petugas.",
+        is_published=True,
+    )
+
+    class Editor:
+        pass
+
+    editor = Editor()
+    editor.connection = connection
+    migration.forwards(global_apps, editor)
+    page.refresh_from_db()
+    edited.refresh_from_db()
+    assert page.body == migration.NEW_BODY
+    assert "instansi pengelola lahan" not in page.body
+    for url in re.findall(r"https://\S+", page.body):
+        assert url in ALL_URLS, url
+    assert edited.body == "Isi buatan petugas."
+    migration.backwards(global_apps, editor)
+    page.refresh_from_db()
+    assert page.body == migration.OLD_BODY

@@ -53,19 +53,32 @@ KEAMANAN
 Untuk membuat akun pemohon atau investor, pilih tautan daftar di layar masuk. Akun petugas dibuat oleh administrator.
 
 SUMBER INFORMASI RESMI
-Informasi peraturan dan tata ruang di SimLahan hanya rujukan. Teks dan data resminya ada di situs pemerintah berikut:
-• Peraturan perundang-undangan (JDIH BPK RI): https://peraturan.bpk.go.id/
-• Kementerian ATR/BPN: https://www.atrbpn.go.id/
-• Peta rencana tata ruang GISTARU: https://gistaru.atrbpn.go.id/
-• Pemerintah Kota Batam: https://batam.go.id/
-Daftar lengkap ada di aplikasi (layar masuk → Sumber informasi resmi) dan di https://rempang.ptijs.web.id/portal/sumber-informasi/
+SimLahan menampilkan ringkasan informasi pemerintah berikut. Teks dan data resminya ada di situs pemerintah ini:
+
+Dasar hukum pertanahan dan pengelolaan lahan (JDIH BPK RI):
+• UU 5/1960 Pokok-Pokok Agraria: https://peraturan.bpk.go.id/Details/51310/uu-no-5-tahun-1960
+• UU 2/2012 Pengadaan Tanah: https://peraturan.bpk.go.id/Details/39012/uu-no-2-tahun-2012
+• PP 18/2021 Hak Pengelolaan dan Hak Atas Tanah: https://peraturan.bpk.go.id/Details/161848/pp-no-18-tahun-2021
+• PP 20/2021 Penertiban Kawasan dan Tanah Telantar (lahan tidur): https://peraturan.bpk.go.id/Details/161850/pp-no-20-tahun-2021
+• PP 41/2021 Kawasan Perdagangan Bebas dan Pelabuhan Bebas: https://peraturan.bpk.go.id/Details/161958/pp-no-41-tahun-2021
+• Perubahannya, PP 25/2025: https://peraturan.bpk.go.id/Details/319772/pp-no-25-tahun-2025
+• Perubahan kedua, PP 23/2026: https://peraturan.bpk.go.id/Details/351378/pp-no-23-tahun-2026
+
+Sertipikat dan informasi pertanahan: Kementerian ATR/BPN https://www.atrbpn.go.id/ dan BHUMI https://bhumi.atrbpn.go.id/
+Rencana tata ruang: GISTARU https://gistaru.atrbpn.go.id/
+Nomor Induk Berusaha (NIB) dan perizinan berusaha: OSS https://oss.go.id/
+Pemerintah daerah: Pemerintah Kota Batam https://batam.go.id/
+
+Di aplikasi, tautan ini ada di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.1** (maks. 500 karakter):
+**Catatan rilis versi 1.0.2** (maks. 500 karakter):
 
 ```
-Pernyataan bahwa SimLahan bukan aplikasi resmi pemerintah kini tampil di layar masuk, menu Akun, dan setiap halaman layanan. Baru: halaman Sumber informasi resmi berisi tautan ke peraturan dan peta tata ruang di situs pemerintah.
+Tautan langsung ke situs pemerintah (JDIH BPK RI, Kementerian ATR/BPN, GISTARU, OSS) kini tampil di layar masuk dan menu Akun. Setiap halaman yang memuat informasi pemerintah menampilkan kotak Sumber resmi terkait.
 ```
+
+Catatan rilis 1.0.1: `Pernyataan bahwa SimLahan bukan aplikasi resmi pemerintah kini tampil di layar masuk, menu Akun, dan setiap halaman layanan. Baru: halaman Sumber informasi resmi berisi tautan ke peraturan dan peta tata ruang di situs pemerintah.`
 
 Catatan rilis 1.0.0: `Rilis pertama SimLahan: permohonan dan investasi, peta, laporan lapangan dengan foto/suara/lokasi, Pusat komando, mode offline untuk laporan, dan hapus akun.`
 
@@ -88,7 +101,7 @@ Ajukan permohonan lahan, pantau status, dan kirim laporan lapangan lengkap denga
 
 **Deskripsi**: sama dengan deskripsi lengkap Google Play di atas.
 
-**Apa yang baru (1.0.1)**: sama dengan catatan rilis Play.
+**Apa yang baru (1.0.2)**: sama dengan catatan rilis Play.
 
 Screenshot wajib: iPhone 6,9" (1320×2868 atau 1290×2796) dan iPad 13" (2064×2752 atau 2048×2732), karena app mendukung iPad. Minimal 1, maksimal 10 per ukuran.
 
