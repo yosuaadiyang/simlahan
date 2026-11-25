@@ -10,6 +10,8 @@ import org.json.JSONObject
 import java.io.File
 import java.net.URLEncoder
 
+const val UNOFFICIAL_ACK_KEY = "unofficial_ack_v1"
+
 class AppModel(application: Application) : AndroidViewModel(application) {
     val store = SecureStore(application)
     val api = ApiClient(application, store)
@@ -38,6 +40,13 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     var commandConfig by mutableStateOf(JSONObject())
     var commandResult by mutableStateOf(JSONObject())
     var commandKind by mutableStateOf("")
+    private val noticePreferences = application.getSharedPreferences("simlahan-notice", android.content.Context.MODE_PRIVATE)
+    /** Dialog penyangkalan tampil otomatis sampai pengguna menekan "Saya mengerti". */
+    var showUnofficialDialog by mutableStateOf(!noticePreferences.getBoolean(UNOFFICIAL_ACK_KEY, false))
+    fun acknowledgeUnofficial() {
+        noticePreferences.edit().putBoolean(UNOFFICIAL_ACK_KEY, true).apply()
+        showUnofficialDialog = false
+    }
     private var positionJob: kotlinx.coroutines.Job? = null
     private var commandFiles: Map<String, File> = emptyMap()
     var commandTitle by mutableStateOf("")

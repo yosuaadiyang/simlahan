@@ -11,8 +11,11 @@ let forest = Color(red: 12/255, green: 68/255, blue: 59/255)
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage(unofficialAckKey) private var acknowledged = false
+    @State private var showSources = false
     var body: some View {
         VStack(spacing: 0) {
+            UnofficialBar { showSources = true }
             if model.busy { ProgressView().frame(maxWidth: .infinity).padding(6) }
             if !model.error.isEmpty { MessageBanner(text: model.error, failure: true) { model.error = "" } }
             if !model.notice.isEmpty { MessageBanner(text: model.notice, failure: false) { model.notice = "" } }
@@ -25,6 +28,10 @@ struct RootView: View {
                 }
             } else { NavigationStack { LoginView() } }
         }.disabled(model.busy)
+        .onAppear { if !acknowledged { showSources = true } }
+        .sheet(isPresented: $showSources) {
+            UnofficialSourcesSheet { acknowledged = true; showSources = false }.interactiveDismissDisabled(!acknowledged)
+        }
     }
 }
 
@@ -170,6 +177,7 @@ struct AccountView: View {
     @State private var confirmation = ""
     var body: some View {
         Form {
+            UnofficialNoticeSection()
             Section("Koneksi sistem") {
                 TextField("Alamat HTTPS server", text: $server).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).accessibilityIdentifier("connection.server")
                 Text("Mengganti server akan mengeluarkan akun dari perangkat ini.").font(.caption).foregroundStyle(.secondary)
@@ -196,7 +204,6 @@ struct AccountView: View {
                     Button("Hapus akun", role: .destructive) { deletePassword = ""; deleteReason = ""; confirmDelete = true }.disabled(model.busy).accessibilityIdentifier("account.delete")
                 } footer: { Text("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.") }
             }
-            UnofficialNoticeSection()
             Section {
                 NavigationLink("Kebijakan privasi") { WorkflowView(path: "/portal/privasi/") }.accessibilityIdentifier("account.privacy")
                 Text("SimLahan " + version).font(.caption).foregroundStyle(.secondary)
@@ -238,9 +245,59 @@ let officialLinks: [OfficialLink] = [
     OfficialLink(label: "Perizinan berusaha dan NIB (OSS)", url: URL(string: "https://oss.go.id/")!),
 ]
 
+let unofficialBarText = "Bukan aplikasi resmi pemerintah · Sumber resmi ↗"
+let unofficialAckKey = "unofficial_ack_v1"
+private let noticeInk = Color(red: 61/255, green: 46/255, blue: 0)
+private let noticeBackground = Color(red: 1, green: 241/255, blue: 194/255)
+
+/// Strip tetap di bagian atas setiap layar, sebelum maupun sesudah masuk.
+struct UnofficialBar: View {
+    let open: () -> Void
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 8) {
+                Image(systemName: "info.circle.fill")
+                Text(unofficialBarText).font(.footnote.weight(.semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }.foregroundStyle(noticeInk).padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity).background(noticeBackground)
+        }.buttonStyle(.plain).accessibilityIdentifier("unofficial.bar").accessibilityHint("Membuka penyangkalan dan tautan sumber resmi")
+    }
+}
+
+/// Lembar penyangkalan: tampil otomatis saat aplikasi pertama dibuka dan setiap kali strip diketuk.
+struct UnofficialSourcesSheet: View {
+    let acknowledge: () -> Void
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(unofficialNotice).accessibilityIdentifier("unofficial.sheet.notice")
+                }
+                Section("Sumber resmi") {
+                    ForEach(officialLinks) { item in
+                        Link(destination: item.url) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.label + " ↗")
+                                Text(item.url.absoluteString).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }.accessibilityIdentifier("unofficial.link")
+                    }
+                }
+            }
+            .navigationTitle("Bukan aplikasi pemerintah")
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom) {
+                Button(action: acknowledge) { Text("Saya mengerti").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).padding().accessibilityIdentifier("unofficial.ack")
+            }
+        }
+    }
+}
+
 struct UnofficialNoticeSection: View {
     var body: some View {
         Section {
+            Text("Bukan aplikasi pemerintah").font(.headline)
             Text(unofficialNotice).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("unofficial.notice")
             ForEach(officialLinks) { item in
                 Link(destination: item.url) {

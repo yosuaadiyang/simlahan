@@ -72,11 +72,11 @@ jobs:
             -dname "CN=SimLahan CI"
           SIMLAHAN_UPLOAD_STORE_FILE="$store" SIMLAHAN_UPLOAD_STORE_PASSWORD=ci-only-pass \
           SIMLAHAN_UPLOAD_KEY_ALIAS=ci SIMLAHAN_UPLOAD_KEY_PASSWORD=ci-only-pass \
-            ./gradlew --no-daemon -Psimlahan.versionCode=3 :app:assembleRelease :app:bundleRelease
+            ./gradlew --no-daemon -Psimlahan.versionCode=4 :app:assembleRelease :app:bundleRelease
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q "CN=SimLahan CI"
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
-          "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='3'"
+          "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
     runs-on: macos-15
     timeout-minutes: 30
