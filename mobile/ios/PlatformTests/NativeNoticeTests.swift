@@ -11,4 +11,9 @@ final class NativeNoticeTests: XCTestCase {
         }
         XCTAssertTrue(unofficialNotice.contains("bukan aplikasi resmi pemerintah"))
     }
+
+    func testDisclaimerStripNamesUnofficialStatus() {
+        XCTAssertTrue(unofficialBarText.hasPrefix("Bukan aplikasi resmi pemerintah"))
+        XCTAssertFalse(unofficialAckKey.isEmpty)
+    }
 }

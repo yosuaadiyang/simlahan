@@ -63,6 +63,39 @@ class NativeUiTest {
         }
     }
 
+    @Test fun firstLaunchShowsDisclaimerDialogUntilAcknowledged() {
+        val model = model()
+        org.junit.Assert.assertTrue(model.showUnofficialDialog)
+        compose.setContent { MaterialTheme { NativeApp(model) } }
+        val inDialog = hasAnyAncestor(hasTestTag("unofficial.dialog"))
+        compose.onNodeWithTag("unofficial.dialog").assertExists()
+        compose.onNode(hasText(UNOFFICIAL_NOTICE) and inDialog).assertIsDisplayed()
+        for ((_, url) in OFFICIAL_LINKS) compose.onNode(hasText(url, substring = true) and hasClickAction() and inDialog).assertExists()
+        compose.onNodeWithTag("unofficial.ack").performClick()
+        compose.onNodeWithTag("unofficial.dialog").assertDoesNotExist()
+        org.junit.Assert.assertFalse(model().showUnofficialDialog)
+    }
+
+    @Test fun disclaimerStripIsVisibleWithoutScrollingOnEveryScreen() {
+        val model = model()
+        model.acknowledgeUnofficial()
+        compose.setContent { MaterialTheme { NativeApp(model) } }
+        for (screen in listOf("login", "home", "modules", "field", "account")) {
+            compose.runOnIdle { model.screen = screen }
+            compose.onNodeWithTag("unofficial.bar").assertIsDisplayed()
+            compose.onNodeWithText(UNOFFICIAL_BAR).assertIsDisplayed()
+        }
+        compose.onNodeWithTag("unofficial.bar").performClick()
+        compose.onNodeWithTag("unofficial.dialog").assertExists()
+        compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.dialog"))).assertIsDisplayed()
+    }
+
+    @Test fun accountShowsDisclaimerCardFirst() {
+        val model = model()
+        compose.setContent { MaterialTheme { AccountScreen(model) } }
+        compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.notice"))).assertIsDisplayed()
+    }
+
     @Test fun loginShowsUnofficialNoticeWithSources() {
         val model = model()
         compose.setContent { MaterialTheme { LoginScreen(model) } }

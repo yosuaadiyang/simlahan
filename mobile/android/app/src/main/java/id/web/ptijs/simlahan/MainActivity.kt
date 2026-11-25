@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
         floatingActionButton = { if (model.screen == "records" && model.records.optBoolean("can_add")) FloatingActionButton(onClick = { model.edit(null) }, containerColor = Forest, contentColor = Color.White) { Icon(Icons.Default.Add, "Tambah data") } }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            UnofficialBar { model.showUnofficialDialog = true }
             if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (model.error.isNotBlank()) Banner(model.error, true) { model.error = "" }
             if (model.notice.isNotBlank()) Banner(model.notice, false) { model.notice = "" }
@@ -118,6 +119,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    if (model.showUnofficialDialog) OfficialSourcesDialog(model) { model.acknowledgeUnofficial() }
     if (leaving) AlertDialog(onDismissRequest = { leaving = false }, title = { Text("Tinggalkan formulir?") }, text = { Text("Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") }, confirmButton = { TextButton(onClick = { model.saveDraft(back = true); leaving = false }) { Text("Simpan draf & kembali") } }, dismissButton = { TextButton(onClick = { leaving = false; model.returnFromForm() }) { Text("Kembali tanpa draf") } })
     model.panoramaFile?.let { file -> NativePanoramaDialog(file, model.panoramaTitle,
         close = { model.panoramaFile = null }, original = { model.panoramaFile = null; model.downloaded = file }) }
@@ -371,6 +373,7 @@ private fun importAttachment(context: Context, uri: Uri): File {
     var server by remember { mutableStateOf(model.api.server) }
     var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item { UnofficialNotice(model) }
         item { Text("Koneksi sistem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("Gunakan alamat HTTPS dari administrator sistem.") }
         item { OutlinedTextField(server, { server = it }, label = { Text("Alamat server") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)) }
         item { Button(onClick = { model.changeServer(server) }, enabled = !model.busy) { Text("Simpan alamat") } }
@@ -383,7 +386,6 @@ private fun importAttachment(context: Context, uri: Uri): File {
             item { OutlinedButton(onClick = { confirmLogout = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("Keluar & hapus sesi perangkat") } }
             item { TextButton(onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true }, enabled = !model.busy) { Text("Hapus akun", color = MaterialTheme.colorScheme.error) } }
         }
-        item { UnofficialNotice(model) }
         item { TextButton(onClick = { model.openWorkflow("/portal/privasi/") }, enabled = !model.busy) { Text("Kebijakan privasi") } }
         item { Text("SimLahan ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall) }
     }

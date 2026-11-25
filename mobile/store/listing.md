@@ -19,7 +19,7 @@ Bahasa utama: **Indonesia (id-ID)**. Semua teks di bawah sudah dihitung agar mua
 **Deskripsi singkat** (maks. 80 karakter):
 
 ```
-Ajukan permohonan lahan, pantau status, dan kerjakan laporan lapangan.
+Aplikasi swasta, bukan aplikasi pemerintah. Ajukan lahan & pantau status.
 ```
 
 **Deskripsi lengkap** (maks. 4000 karakter):
@@ -69,20 +69,22 @@ Rencana tata ruang: GISTARU https://gistaru.atrbpn.go.id/
 Nomor Induk Berusaha (NIB) dan perizinan berusaha: OSS https://oss.go.id/
 Pemerintah daerah: Pemerintah Kota Batam https://batam.go.id/
 
-Di aplikasi, tautan ini ada di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
+Di aplikasi, penyangkalan dan tautan ini muncul saat aplikasi pertama dibuka, pada strip "Bukan aplikasi resmi pemerintah" di bagian atas setiap layar, di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.2** (maks. 500 karakter):
+**Catatan rilis versi 1.0.3** (maks. 500 karakter):
 
 ```
-Tautan langsung ke situs pemerintah (JDIH BPK RI, Kementerian ATR/BPN, GISTARU, OSS) kini tampil di layar masuk dan menu Akun. Setiap halaman yang memuat informasi pemerintah menampilkan kotak Sumber resmi terkait.
+Penyangkalan bukan aplikasi pemerintah kini tampil saat aplikasi pertama dibuka dan pada strip di bagian atas setiap layar. Ketuk strip untuk membuka tautan langsung ke situs pemerintah (JDIH BPK RI, Kementerian ATR/BPN, GISTARU, OSS).
 ```
+
+Catatan rilis 1.0.2: `Tautan langsung ke situs pemerintah (JDIH BPK RI, Kementerian ATR/BPN, GISTARU, OSS) kini tampil di layar masuk dan menu Akun. Setiap halaman yang memuat informasi pemerintah menampilkan kotak Sumber resmi terkait.`
 
 Catatan rilis 1.0.1: `Pernyataan bahwa SimLahan bukan aplikasi resmi pemerintah kini tampil di layar masuk, menu Akun, dan setiap halaman layanan. Baru: halaman Sumber informasi resmi berisi tautan ke peraturan dan peta tata ruang di situs pemerintah.`
 
 Catatan rilis 1.0.0: `Rilis pertama SimLahan: permohonan dan investasi, peta, laporan lapangan dengan foto/suara/lokasi, Pusat komando, mode offline untuk laporan, dan hapus akun.`
 
-Gambar: `play-icon-512.png` (ikon 512×512) dan `play-feature-graphic-1024x500.png` (grafis fitur). Screenshot HP minimal 2 (disarankan 4–8, rasio 9:16) diambil dari app yang masuk dengan akun demo.
+Gambar: `play-icon-512.png` (ikon 512×512) dan `play-feature-graphic-1024x500.png` (grafis fitur). Screenshot HP minimal 2 (disarankan 4–8, rasio 9:16) diambil dari app yang masuk dengan akun demo; strip "Bukan aplikasi resmi pemerintah" harus ikut terlihat dan screenshot pertama menampilkan dialog penyangkalan.
 
 ## App Store
 
