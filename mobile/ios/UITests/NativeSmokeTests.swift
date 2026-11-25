@@ -43,11 +43,12 @@ final class NativeSmokeTests: XCTestCase {
         XCTAssertTrue(submit.exists)
         XCTAssertFalse(submit.isEnabled)
         capture("login-native-ios", app: app)
-        username.tap()
-        username.typeText("native-ui-example")
+        // Kata sandi diisi lebih dulu: setelah papan ketik muncul, kolom bawah bisa tertutup papan ketik.
         let password = app.secureTextFields["login.password"]
         password.tap()
         password.typeText("Example-only-2026!")
+        username.tap()
+        username.typeText("native-ui-example")
         XCTAssertTrue(submit.isEnabled)
         // Do not submit credentials or make a request to the production server.
     }
