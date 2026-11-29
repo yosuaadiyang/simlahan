@@ -1,5 +1,6 @@
 # Disajikan oleh image nginx resmi: ${BACKEND_URL} diisi dari variabel
-# lingkungan saat kontainer dimulai.
+# lingkungan saat kontainer dimulai (envsubst hanya mengganti variabel
+# lingkungan yang ada, jadi variabel nginx seperti $http_host tetap utuh).
 
 # Pertahankan skema asli bila ada reverse proxy HTTPS di depan kontainer ini.
 map $http_x_forwarded_proto $simlahan_forwarded_proto {
@@ -18,6 +19,14 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # Alamat backend dicari ulang lewat DNS Docker (127.0.0.11) paling lama
+    # tiap 10 detik. Tanpa ini nginx menyimpan IP backend sejak kontainer ini
+    # dimulai, sehingga setelah backend dibuat ulang (deploy tanpa perubahan
+    # frontend) semua request /admin, /portal, /v1, dst. menjadi 502.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    resolver_timeout 5s;
+    set $simlahan_backend "${BACKEND_URL}";
+
     # Catatan: add_header di dalam location menimpa yang di level server,
     # sehingga header keamanan diulang pada location yang menambah header.
     add_header X-Content-Type-Options nosniff always;
@@ -28,7 +37,7 @@ server {
     # ulang ke backend (304 bila tidak berubah) agar tampilan baru langsung
     # dipakai setelah deploy, tanpa perlu muat ulang paksa di peramban.
     location ^~ /static/ {
-        proxy_pass ${BACKEND_URL};
+        proxy_pass $simlahan_backend;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-Proto $simlahan_forwarded_proto;
@@ -41,7 +50,7 @@ server {
 
     # API, panel admin SimLahan, portal pemohon, aplikasi lapangan / peta berbagi (/aset), pusat komando (/komando), panduan & sandi (/akun)
     location ~ ^/(v1|admin|auth|oauth|static|docs|redoc|swagger|portal|aset|komando|akun)(/|\.|$) {
-        proxy_pass ${BACKEND_URL};
+        proxy_pass $simlahan_backend;
         # $http_host mempertahankan port (mis. :8080) agar tautan absolut benar.
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
@@ -52,8 +61,8 @@ server {
 
     # Host asli diteruskan agar lolos ALLOWED_HOSTS (tanpa ini Host menjadi
     # nama kontainer backend dan Django menjawab 400).
-    location = /healthz { proxy_pass ${BACKEND_URL}; proxy_set_header Host $http_host; access_log off; }
-    location = /readiness { proxy_pass ${BACKEND_URL}; proxy_set_header Host $http_host; access_log off; }
+    location = /healthz { proxy_pass $simlahan_backend; proxy_set_header Host $http_host; access_log off; }
+    location = /readiness { proxy_pass $simlahan_backend; proxy_set_header Host $http_host; access_log off; }
 
     # Aset hasil build Vite (nama berhash, mis. index-BsUM6zPN.js) boleh di-cache lama.
     location ~ "^/assets/[^/]+-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$" {

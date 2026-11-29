@@ -240,6 +240,33 @@ jobs:
           done
           exit 1
 
+      # Deploy tanpa perubahan frontend hanya membuat ulang backend: frontend
+      # lama harus tetap meneruskan ke backend baru yang IP-nya berbeda.
+      - name: Frontend follows a recreated backend
+        run: |
+          ip_of() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"; }
+          frontend=$(docker compose ps -q frontend)
+          backend=$(docker compose ps -q backend)
+          network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$backend")
+          old_ip=$(ip_of "$backend")
+          docker compose rm -sf backend
+          # Tempati IP lama agar backend baru pasti mendapat IP lain.
+          docker run -d --rm --network "$network" --entrypoint sleep simlahan-backend:latest 600
+          docker compose up -d --no-deps backend
+          new_ip=$(ip_of "$(docker compose ps -q backend)")
+          echo "backend $old_ip -> $new_ip"
+          test "$old_ip" != "$new_ip"
+          test "$(docker compose ps -q frontend)" = "$frontend"
+          for attempt in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "Host: simlahan.example.id" -H "X-Forwarded-Proto: https" \
+              http://127.0.0.1:18100/admin/login/)
+            echo "attempt $attempt: /admin/login/ -> $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          exit 1
+
       - name: Container logs
         if: always()
         run: docker compose logs --no-color --tail 200
