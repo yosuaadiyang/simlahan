@@ -145,6 +145,7 @@ docker compose exec backend python manage.py <perintah>
 | `pengguna_contoh` | Membuat akun contoh untuk setiap peran (`contoh.<peran>`, `pemohon@contoh.simlahan.invalid`, `investor@contoh.simlahan.invalid`). `--sandi` menetapkan satu sandi untuk semua, `--sandi-baru` membuat sandi acak baru, `--hapus` menghapus akun contoh. |
 | `hapus_data_contoh` | Menghapus **semua** data contoh dan akun contoh sebelum dibuka untuk publik. Data kerja nyata tidak disentuh. |
 | `cek_produksi` | Memeriksa kesiapan publik (pengaturan, surel, alamat publik, akun & data contoh, sandi admin awal). Harus mencetak "Siap dibuka untuk publik". |
+| `cek_halaman` | Membuka semua halaman (panel, portal, komando, aplikasi lapangan, akun, API) sebagai superuser dan pengunjung, lalu melaporkan halaman error dan tautan rusak. Hanya membaca, tidak mengirim formulir. `--pengguna <nama>` (boleh diulang) untuk memeriksa peran tertentu, `--rinci` untuk melihat halaman 400/403. Harus mencetak "Semua halaman terbuka tanpa error". |
 | `panduan_peran` | Mencetak panduan peran dalam format Markdown (sumber `docs/panduan-peran.md`). |
 | `impor_komando` | Mengimpor data pusat komando lama (berkas cadangan). `--coba` untuk uji coba tanpa menyimpan. Jalankan `hapus_data_contoh` lebih dulu. |
 | `impor_peta_rempang` | Memuat berkas KMZ/KML data spasial Rempang (tata ruang, kawasan hutan, lot, persil, NLP, status lahan, batas) sebagai lapisan peta referensi. `--coba` untuk uji coba, `--hapus` untuk menghapus lapisannya. Aman diulang. |
