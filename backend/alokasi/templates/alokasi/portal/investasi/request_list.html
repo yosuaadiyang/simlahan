@@ -1,4 +1,4 @@
-{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags kawasan_tags %}
 {% block title %}Permintaan Investasi Saya{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
@@ -11,7 +11,7 @@
 </div>
 {% if requests %}
 <div class="table-wrap" style="margin-top:20px"><table class="data">
-  <thead><tr><th>Nomor</th><th>Proyek</th><th>Skema</th><th>Lahan</th><th>Diajukan</th><th>Status</th></tr></thead>
+  <thead><tr><th>Nomor</th><th>Proyek</th><th>Skema</th><th>Lahan</th><th>Diajukan</th><th>Status</th><th>Progres kerja sama</th></tr></thead>
   <tbody>{% for r in requests %}
     <tr>
       <td><a href="{% url 'portal:investment_request' r.number %}">{{ r.number }}</a></td>
@@ -20,6 +20,7 @@
       <td>{% for p in r.plots.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}{% if r.requested_area_m2 %}{{ r.requested_area_m2|hektare }}{% else %}-{% endif %}{% endfor %}</td>
       <td>{{ r.submitted_at|tanggal }}</td>
       <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td>{% kawasan_progress r as prog %}{% if prog %}{% include "kawasan/portal/_progress.html" with prog=prog compact=1 %}{% else %}<span class="muted small">–</span>{% endif %}</td>
     </tr>{% endfor %}
   </tbody>
 </table></div>

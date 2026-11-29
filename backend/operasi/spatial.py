@@ -30,6 +30,7 @@ from operasi import enums, geo, services
 from operasi.models import (
     Activity,
     Attendance,
+    Korwil,
     LandPlot,
     LandPlotChange,
     OfficerPosition,
@@ -326,16 +327,20 @@ def plot_rows(plots) -> list[dict]:
 
 def plot_summary(rows) -> dict:
     controlled = [r for r in rows if r["status"] == ControlStatus.CONTROLLED]
-    pending = [r for r in rows if r["status"] == ControlStatus.PENDING]
+    in_progress = [r for r in rows if r["status"] == ControlStatus.IN_PROGRESS]
+    pending = [r for r in rows if r["status"] != ControlStatus.CONTROLLED]
     total_area = sum(r["area_ha"] for r in rows)
     controlled_area = sum(r["area_ha"] for r in controlled)
+    progress_area = sum(r["area_ha"] for r in in_progress)
     return {
         "total": len(rows),
         "controlled": len(controlled),
-        "pending": len(pending),
+        "in_progress": len(in_progress),
+        "pending": len(pending) - len(in_progress),
         "area_ha": round(total_area, 4),
         "controlled_ha": round(controlled_area, 4),
-        "pending_ha": round(total_area - controlled_area, 4),
+        "in_progress_ha": round(progress_area, 4),
+        "pending_ha": round(total_area - controlled_area - progress_area, 4),
         "controlled_pct": services.pct(len(controlled), len(rows)),
         "score_pending": round(sum(r["score"] for r in pending), 1),
     }
@@ -434,6 +439,242 @@ def read_plot_file(data: bytes, filename: str) -> list[dict]:
     if not items:
         raise ValidationError({"berkas": [_("Berkas tidak memuat poligon bidang.")]})
     return items
+
+
+# --------------------------------------------------------------------------
+# Impor bidang dari tabel Excel/CSV (titik + luas)
+# --------------------------------------------------------------------------
+
+TABLE_EXTENSIONS = (".xlsx", ".xlsm", ".csv", ".tsv", ".txt")
+TABLE_COLUMNS = {
+    "id": ("id", "kode", "kode bidang", "id bidang", "nomor bidang", "nama bidang"),
+    "korwil": ("korwil", "kode korwil"),
+    "status": ("status", "status penguasaan", "status bidang"),
+    "luas": ("luas", "luas (ha)", "luas ha", "luas_ha", "area_ha"),
+    "pemilik": ("pemilik", "nama pemilik", "owner", "pemilik lahan"),
+    "lon": ("lon", "lng", "long", "bujur", "longitude", "x"),
+    "lat": ("lat", "lintang", "latitude", "y"),
+}
+TEMPLATE_HEADERS = ["id", "korwil", "status", "luas", "pemilik", "lon", "lat"]
+DEFAULT_TABLE_AREA_HA = Decimal("0.1")
+MAX_TABLE_AREA_HA = Decimal("10000")
+
+
+def table_status(text: str) -> str:
+    """Belum / Proses / Clear (atau sudah/dikuasai/selesai) → status bidang."""
+    word = (text or "").strip().lower()
+    if not word:
+        return ControlStatus.PENDING
+    if any(key in word for key in ("clear", "sudah", "dikuasai", "selesai", "lepas")):
+        return ControlStatus.CONTROLLED
+    if "proses" in word:
+        return ControlStatus.IN_PROGRESS
+    return ControlStatus.PENDING
+
+
+def _square(lon: float, lat: float, area_ha: Decimal):
+    """Bujur sangkar seluas ``area_ha`` berpusat di titik (bidang indikatif)."""
+    from django.contrib.gis.geos import Point
+    from django.contrib.gis.geos import Polygon as GeosPolygon
+
+    point = Point(lon, lat, srid=4326)
+    srid = aset_geo.utm_srid(point)
+    center = point.transform(srid, clone=True)
+    half = float((area_ha * 10000).sqrt()) / 2
+    x, y = center.x, center.y
+    square = GeosPolygon(
+        (
+            (x - half, y - half),
+            (x + half, y - half),
+            (x + half, y + half),
+            (x - half, y + half),
+            (x - half, y - half),
+        ),
+        srid=srid,
+    )
+    square.transform(4326)
+    return aset_geo.as_multipolygon(square)
+
+
+def read_plot_table(data: bytes, filename: str) -> list[dict]:  # noqa: C901
+    """Baris tabel bidang (id, korwil, status, luas, pemilik, lon, lat)."""
+    from operasi import tabular
+
+    try:
+        _sheet, table = tabular.read_table(filename, data)
+    except ValidationError:
+        raise
+    except Exception:  # noqa: BLE001 - berkas unggahan bebas
+        raise ValidationError({"berkas": [_("Berkas tabel tidak dapat dibaca.")]})
+    header_index, mapping = None, {}
+    for index, row in enumerate(table[:15]):
+        found = {}
+        for col, cell in enumerate(row):
+            text = tabular.cell_text(cell).lower()
+            for key, aliases in TABLE_COLUMNS.items():
+                if key not in found.values() and text in aliases:
+                    found[col] = key
+                    break
+        if {"lon", "lat"} <= set(found.values()):
+            header_index, mapping = index, found
+            break
+    if header_index is None:
+        raise ValidationError(
+            {
+                "berkas": [
+                    _('Kolom "lon" dan "lat" tidak ditemukan di 15 baris pertama.')
+                ]
+            }
+        )
+    korwils = {k.code.upper(): k for k in Korwil.objects.filter(is_active=True)}
+    items, errors = [], []
+    for number, row in enumerate(table[header_index + 1 :], start=header_index + 2):
+        values = {
+            key: (row[col] if col < len(row) else "") for col, key in mapping.items()
+        }
+        lon, lat = tabular.number(values.get("lon")), tabular.number(values.get("lat"))
+        if lon is None and lat is None and not tabular.cell_text(values.get("id")):
+            continue
+        if lon is None or lat is None or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+            errors.append(_("baris %d: koordinat tidak valid") % number)
+            continue
+        area = tabular.number(values.get("luas"))
+        area_ha = Decimal(str(area)) if area and area > 0 else DEFAULT_TABLE_AREA_HA
+        if area_ha > MAX_TABLE_AREA_HA:
+            errors.append(_("baris %d: luas terlalu besar") % number)
+            continue
+        code = tabular.cell_text(values.get("korwil")).upper().replace("KORWIL", "")
+        code = code.strip(" -")
+        korwil = korwils.get(code) if code else None
+        if code and korwil is None:
+            errors.append(
+                _("baris %(row)d: Korwil %(code)s tidak dikenal")
+                % {"row": number, "code": code}
+            )
+            continue
+        geometry = _square(lon, lat, area_ha)
+        items.append(
+            {
+                "index": len(items),
+                "row": number,
+                "name": tabular.cell_text(values.get("id"))[:255],
+                "owner": tabular.cell_text(values.get("pemilik"))[:255],
+                "guard": "",
+                "official_ha": area_ha.quantize(Decimal("0.0001")) if area else None,
+                "measured_ha": area_ha.quantize(Decimal("0.0001")),
+                "geometry": geometry,
+                "status": table_status(tabular.cell_text(values.get("status"))),
+                "korwil": korwil,
+            }
+        )
+        if len(items) > MAX_IMPORT_FEATURES:
+            raise ValidationError(
+                {
+                    "berkas": [
+                        _("Maksimal %(n)s baris per impor; pecah berkasnya.")
+                        % {"n": MAX_IMPORT_FEATURES}
+                    ]
+                }
+            )
+    if errors and not items:
+        raise ValidationError({"berkas": ["; ".join(errors[:10])]})
+    if not items:
+        raise ValidationError({"berkas": [_("Tabel tidak memuat baris bidang.")]})
+    for item in items:
+        item["warnings"] = errors[:10]
+    return items
+
+
+def _table_existing(item, user):
+    if not item["name"]:
+        return None
+    queryset = visible_plots(user).filter(name__iexact=item["name"])
+    if item["korwil"] is not None:
+        queryset = queryset.filter(korwil=item["korwil"])
+    return queryset.first()
+
+
+def preview_table_import(user, items) -> dict:
+    rows = []
+    for item in items:
+        existing = _table_existing(item, user)
+        center = item["geometry"].point_on_surface
+        rows.append(
+            {
+                "index": item["index"],
+                "name": item["name"] or _("Baris %d") % item["row"],
+                "owner": item["owner"],
+                "area_ha": float(item["official_ha"] or item["measured_ha"]),
+                "center": [center.y, center.x],
+                "status": item["status"],
+                "status_label": str(ControlStatus(item["status"]).label),
+                "korwil": item["korwil"].code if item["korwil"] else "",
+                "match": "update" if existing else "new",
+                "match_label": (
+                    str(_("Perbarui bidang %s") % existing.number)
+                    if existing
+                    else str(MATCH_LABELS["new"])
+                ),
+                "plot": None,
+            }
+        )
+    counts = Counter(row["match"] for row in rows)
+    warnings = items[0]["warnings"] if items else []
+    return {"mode": "tabel", "rows": rows, "counts": dict(counts), "warnings": warnings}
+
+
+@transaction.atomic
+def apply_table_import(user, items, selected, *, urgency, source="") -> dict:
+    """Bidang dari tabel: baris dengan id (nama bidang) yang sudah ada
+    diperbarui; selebihnya menjadi bidang baru berbentuk bujur sangkar seluas
+    kolom luas di sekitar titik."""
+    selected = set(selected)
+    created = updated = 0
+    for item in items:
+        if item["index"] not in selected:
+            continue
+        existing = _table_existing(item, user)
+        if existing is None:
+            korwil = item["korwil"]
+            if (
+                korwil is not None
+                and not geo.visible_korwils(user).filter(pk=korwil.pk).exists()
+            ):
+                raise ValidationError({"korwil": [geo.OUT_OF_SCOPE_MESSAGE]})
+            _new_plot(
+                item,
+                user,
+                korwil,
+                item["status"],
+                controlled_on=timezone.localdate(),
+                team="",
+                urgency=urgency,
+                source=source,
+            )
+            created += 1
+            continue
+        plot = LandPlot.objects.select_for_update().get(pk=existing.pk)
+        fields = []
+        if item["owner"] and item["owner"] != plot.owner_name:
+            plot.owner_name = item["owner"]
+            fields.append("owner_name")
+        if (
+            item["official_ha"] is not None
+            and item["official_ha"] != plot.official_area_ha
+        ):
+            plot.official_area_ha = item["official_ha"]
+            fields.append("official_area_ha")
+        if fields:
+            plot.save(update_fields=fields + ["modified_at"])
+        if item["status"] != plot.control_status:
+            set_control_status(
+                plot,
+                user,
+                item["status"],
+                note=_("Impor tabel %(source)s") % {"source": source[:180]},
+            )
+        updated += 1
+    return {"created": created, "updated": updated, "skipped": 0}
 
 
 def _same_owner(a: str, b: str) -> bool:

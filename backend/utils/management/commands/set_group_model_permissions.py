@@ -12,6 +12,7 @@ from asetlahan.permissions import ASETLAHAN_GROUP_MODEL_PERMISSIONS
 from batchrun.permissions import BATCHRUN_GROUP_MODEL_PERMISSIONS
 from dokumen.permissions import DOKUMEN_GROUP_MODEL_PERMISSIONS
 from forms.permissions import FORMS_GROUP_MODEL_PERMISSIONS
+from kawasan.permissions import KAWASAN_GROUP_MODEL_PERMISSIONS
 from leasing.permissions import LEASING_GROUP_MODEL_PERMISSIONS
 from operasi.permissions import OPERASI_GROUP_MODEL_PERMISSIONS
 from pengadaan.permissions import PENGADAAN_GROUP_MODEL_PERMISSIONS
@@ -34,6 +35,7 @@ APP_PERMISSION_CONFIGS = {
     "operasi": OPERASI_GROUP_MODEL_PERMISSIONS,
     "dokumen": DOKUMEN_GROUP_MODEL_PERMISSIONS,
     "persuratan": PERSURATAN_GROUP_MODEL_PERMISSIONS,
+    "kawasan": KAWASAN_GROUP_MODEL_PERMISSIONS,
 }
 
 APP_LABELS = tuple(APP_PERMISSION_CONFIGS.keys())

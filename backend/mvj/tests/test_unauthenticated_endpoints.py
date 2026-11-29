@@ -67,6 +67,9 @@ PUBLIC_SESSION_PAGES = (
         r"|dokumen/ttd/[^/]+/|dokumen/ttd/[^/]+/pdf/|dokumen/verifikasi/|dokumen/verifikasi/[^/]+/"
         # Verifikasi keaslian surat persuratan (token acak di URL).
         r"|persuratan/verifikasi/[^/]+/"
+        # Kerja sama kawasan: lampiran peta lot terbit, draf LoI dari isian
+        # formulir sendiri, dan lacak permintaan (nomor + surel pemilik).
+        r"|kawasan/lampiran-peta/|kawasan/draf-loi/|kawasan/lacak/"
         r")$"
     ),
     # Daftar akun & aktivasi (buat sandi pertama lewat token surel) persuratan.

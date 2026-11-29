@@ -7,6 +7,7 @@ from django.contrib import admin
 from alokasi.permissions import ALOKASI_GROUP_MODEL_PERMISSIONS
 from asetlahan.permissions import ASETLAHAN_GROUP_MODEL_PERMISSIONS
 from dokumen.permissions import DOKUMEN_GROUP_MODEL_PERMISSIONS
+from kawasan.permissions import KAWASAN_GROUP_MODEL_PERMISSIONS
 from operasi.permissions import OPERASI_GROUP_MODEL_PERMISSIONS
 from pengadaan.permissions import PENGADAAN_GROUP_MODEL_PERMISSIONS
 from persuratan.permissions import PERSURATAN_GROUP_MODEL_PERMISSIONS
@@ -18,6 +19,7 @@ MATRICES = {
     "dokumen": DOKUMEN_GROUP_MODEL_PERMISSIONS,
     "pengadaan": PENGADAAN_GROUP_MODEL_PERMISSIONS,
     "persuratan": PERSURATAN_GROUP_MODEL_PERMISSIONS,
+    "kawasan": KAWASAN_GROUP_MODEL_PERMISSIONS,
 }
 
 

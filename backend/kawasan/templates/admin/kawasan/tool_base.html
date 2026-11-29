@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'asetlahan/admin.css' %}"><link rel="stylesheet" href="{% static 'dokumen/admin.css' %}"><link rel="stylesheet" href="{% static 'kawasan/kawasan.css' %}">{% block kawasan_head %}{% endblock %}{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Beranda</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label='kawasan' %}">Kerja Sama Kawasan</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+  <ul class="al-tools">
+    {% for tool in tools %}<li><a href="{{ tool.url }}"{% if tool.name == current %} class="active" aria-current="page"{% endif %}>{{ tool.label }}{% if tool.count %} <span class="dk-count">{{ tool.count }}</span>{% endif %}</a></li>{% endfor %}
+  </ul>
+  <div class="kw-toast" id="kw-toast" role="status" aria-live="polite" hidden></div>
+  {% block tool %}{% endblock %}
+</div>
+<script src="{% static 'kawasan/poll.js' %}" data-url="{% url 'kawasan-new-requests' %}" data-seconds="{{ config.refresh_seconds }}" data-board="{% url 'kawasan-board' %}" defer></script>
+{% endblock %}

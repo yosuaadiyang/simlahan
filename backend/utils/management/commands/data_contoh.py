@@ -27,6 +27,7 @@ SAMPLE_COMMANDS = (
     "operasi_contoh_rempang",
     "sewa_contoh_rempang",
     "pengguna_contoh",
+    "kawasan_contoh_rempang",
     "dokumen_contoh_rempang",
     "persuratan_contoh_rempang",
 )
@@ -48,6 +49,7 @@ CHECKED_APPS = (
     "operasi",
     "dokumen",
     "persuratan",
+    "kawasan",
 )
 
 PLOTSEARCH_OFF = (
@@ -71,6 +73,7 @@ NOT_SAMPLED = {
     "operasi.ActivityWeight": "bobot poin resmi; contoh akan mengubah peringkat",
     "operasi.SystemLock": "tombol darurat; tidak boleh dinyalakan contoh",
     "operasi.ImportedRecord": "jejak impor_komando; terisi saat data lama dipindah",
+    "kawasan.LiveLayer": "alamat layanan ArcGIS sungguhan; alamat fiktif gagal dimuat",
     # Hasil impor dari sistem lain (tidak dibuat lewat aplikasi).
     "leasing.Area": "hasil impor batas wilayah dari sistem GIS",
     "leasing.AreaSource": "sumber impor batas wilayah",

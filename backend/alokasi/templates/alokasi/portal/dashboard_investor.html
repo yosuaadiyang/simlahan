@@ -1,4 +1,4 @@
-{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags kawasan_tags %}
 {% block title %}Dasbor Investor{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
@@ -29,6 +29,23 @@
   <a class="card kpi-link" href="{% if upcoming_meetings %}{% url 'portal:investment_request' upcoming_meetings.0.number %}{% else %}{% url 'portal:investment_requests' %}{% endif %}"><div class="stat">{{ upcoming_meetings|length }}</div><div class="muted">Konsultasi terjadwal</div></a>
   <a class="card kpi-link" href="{% url 'portal:investment_saved' %}"><div class="stat">{{ saved_plots|length }}</div><div class="muted">Lahan tersimpan</div></a>
 </div>
+
+{% if investment_requests %}
+<section class="card" style="margin-top:16px">
+  <h2>Progres kerja sama</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Permintaan</th><th>Lot</th><th>Status</th><th>Tahap kerja sama</th></tr></thead>
+    <tbody>{% for r in investment_requests %}{% if not r.is_final %}
+      <tr>
+        <td><a href="{% url 'portal:investment_request' r.number %}">{{ r.number }}</a><br><span class="small muted">{{ r.project_name }}</span></td>
+        <td>{% for p in r.plots.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td>{% kawasan_progress r as prog %}{% if prog %}{% include "kawasan/portal/_progress.html" with prog=prog compact=1 %}{% else %}<span class="muted small">Bukan lot kawasan</span>{% endif %}</td>
+      </tr>{% endif %}{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
 
 {% include "alokasi/portal/dashboard/_investments.html" with investor=True %}
 

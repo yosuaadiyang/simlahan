@@ -1,0 +1,23 @@
+{% load static l10n %}<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>{{ title }}</title>
+<link rel="stylesheet" href="{% static 'kawasan/vendor/maplibre/maplibre-gl.css' %}">
+<link rel="stylesheet" href="{% static 'kawasan/kawasan.css' %}">
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 16px; color: #111; background: #fff; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; } h3 { margin: 14px 0 6px; font-size: 1rem; }
+  .muted { color: #555; font-size: .85rem; }
+  #rekap-peta { height: 460px; border: 1px solid #999; margin: 12px 0; }
+  #rekap-gambar { width: 100%; border: 1px solid #999; margin: 12px 0; display: none; }
+  .toolbar { margin-bottom: 12px; } @media print { .toolbar { display: none; } #rekap-peta { display: none; } #rekap-gambar { display: block; } }
+  @page { size: a4 landscape; margin: 1.2cm; }
+</style></head>
+<body>
+<div class="toolbar"><button type="button" id="rekap-cetak" disabled>Menyiapkan peta…</button></div>
+<h1>{{ title }}</h1>
+<p class="muted">{{ config.display_manager }} · dicetak {{ printed_at|date:"d-m-Y H.i" }}</p>
+<div id="rekap-peta" data-url="{{ data_url }}" data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_center.2|unlocalize }}"{% if region %} data-region="{{ region }}"{% endif %}></div>
+<img id="rekap-gambar" alt="Peta status kerja sama lot">
+{% include "admin/kawasan/_recap_tables.html" %}
+<script src="{% static 'kawasan/vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'kawasan/rekap.js' %}"></script>
+</body></html>

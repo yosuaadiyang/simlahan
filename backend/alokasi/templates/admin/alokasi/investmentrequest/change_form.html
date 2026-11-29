@@ -15,6 +15,8 @@
 </style>
 {% endblock %}
 {% block object-tools-items %}
+  {% if kawasan.can_accept %}<li><a href="{% url 'kawasan-accept-loi' original.number %}">Terima LoI (pesan semua lot)</a></li>{% endif %}
+  {% if kawasan %}<li><a href="{% url 'kawasan-board' %}?q={{ original.number|urlencode }}">Papan alur</a></li>{% endif %}
   {% if can_review %}<li><a href="{% url 'admin:alokasi_investmentrequest_process' original.pk 'tinjau' %}">Mulai tinjau</a></li>{% endif %}
   {% if can_consult %}<li><a href="{% url 'admin:alokasi_investmentrequest_process' original.pk 'konsultasi' %}">Jadwalkan konsultasi</a></li>{% endif %}
   {% if can_offer %}<li><a href="{% url 'admin:alokasi_investmentrequest_process' original.pk 'penawaran' %}">{% if original.status == 'ditawarkan' %}Perbarui penawaran{% else %}Kirim penawaran{% endif %}</a></li>{% endif %}
@@ -38,6 +40,8 @@
   <p class="help">Biru: lahan diminati/ditawarkan · Jingga: area yang digambar investor.</p>
   {% endif %}
 </div>
+
+{% if kawasan %}{% include "admin/kawasan/_investment_panel.html" %}{% endif %}
 
 <div class="module" id="pesan" style="padding:10px 12px;margin-bottom:16px">
   <h2 style="margin:-10px -12px 8px;padding:8px 12px">Pesan dengan investor</h2>
@@ -68,6 +72,9 @@
 {% block content %}{{ block.super }}
 {% if original and can_message %}
 <form id="inv-reply-form" method="post" enctype="multipart/form-data" action="{% url 'admin:alokasi_investmentrequest_message' original.pk %}" hidden>{% csrf_token %}</form>
+{% endif %}
+{% if original and kawasan.can_forward %}
+<form id="kw-forward-form" method="post" action="{% url 'kawasan-forward' original.number %}" hidden>{% csrf_token %}<input type="hidden" name="kembali" value="{{ kawasan.back }}"></form>
 {% endif %}
 <script src="{% static 'alokasi/admin_investasi.js' %}"></script>
 {% endblock %}

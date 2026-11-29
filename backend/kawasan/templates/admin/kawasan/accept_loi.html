@@ -1,0 +1,17 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% load alokasi_tags %}
+{% block tool %}
+<div class="module" style="padding:12px">
+  <p><strong>{{ investment.number }}</strong> · {{ investment.project_name }} · {{ investment.applicant.name }} · status {{ investment.get_status_display }}</p>
+  <p>Menerima LoI akan: memesan semua lot di bawah untuk investor ini, mengisi investor, PIC & kontak ke tiap lot, membagi nilai investasi dan tenaga kerja sebanding luas, menaikkan tahap kerja sama lot ke <strong>LoI</strong>, dan mencatat investor di Register perusahaan (Sudah LoI). Investor diberi tahu lewat surel.</p>
+  <table class="kw-table">
+    <thead><tr><th>Lot</th><th>Luas</th><th>Status lahan</th><th>Bagian nilai investasi</th><th>Bagian tenaga kerja</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.plot.code }} {{ row.plot.name }}</td><td>{{ row.plot.area_m2|hektare }}</td><td>{{ row.plot.get_status_display }}{% if row.holder and row.holder.pk != investment.pk %} <strong class="kw-late">dipesan {{ row.holder.number }}</strong>{% endif %}</td><td>{{ row.value|rupiah }}</td><td>{{ row.workforce|default_if_none:"–" }}</td></tr>{% empty %}<tr><td colspan="5">Permintaan ini belum memilih lot.</td></tr>{% endfor %}</tbody>
+  </table>
+  <form method="post" style="margin-top:12px">{% csrf_token %}
+    <p><label for="id_catatan">Catatan untuk investor (opsional)</label><br><textarea id="id_catatan" name="catatan" rows="3" cols="80" maxlength="2000"></textarea></p>
+    <div class="kw-row"><button class="button default" type="submit">Terima LoI & pesan semua lot</button>
+    <a class="button" href="{{ back }}">Batal</a></div>
+  </form>
+</div>
+{% endblock %}

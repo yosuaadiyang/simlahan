@@ -1,0 +1,31 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% load alokasi_tags %}
+{% block tool %}
+<div class="kw-filters">
+  <a class="button" href="{% url 'kawasan-registers-print' %}" target="_blank" rel="noopener">Cetak / PDF</a>
+  {% if can_add %}<a class="button" href="{% url 'admin:kawasan_companyregister_add' %}">Tambah entitas (gambar wilayah)</a>{% endif %}
+  <span class="help">Total: {% for v, l in statuses %}{% for key, value in totals.items %}{% if key == v %}{{ l }} {{ value|hektare }}{% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</span>
+</div>
+<div class="module">
+  <table class="kw-table">
+    <thead><tr><th>Perusahaan / entitas</th><th>Status</th><th>Luas</th><th>Lot (luas irisan)</th><th>Kegiatan</th><th>Catatan</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with r=row.register %}
+      <tr>
+        <td><strong>{{ r.name }}</strong>{% if r.investment_request %}<div class="help"><a href="{% url 'admin:alokasi_investmentrequest_change' r.investment_request.pk %}">{{ r.investment_request.number }}</a></div>{% endif %}</td>
+        {% if can_change %}
+        <td><select name="status" form="rg-{{ r.pk }}" aria-label="Status {{ r.name }}">{% for v, l in statuses %}<option value="{{ v }}"{% if r.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+        {% else %}<td><span class="kw-badge" style="background:{{ row.color }};color:#fff">{{ r.get_status_display }}</span></td>{% endif %}
+        <td>{{ row.area|hektare }}</td>
+        <td>{% for lot, size in row.lots %}{{ lot.code }} ({{ size|hektare }}){% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
+        <td>{{ r.activity|default:"–" }}</td>
+        {% if can_change %}
+        <td><input name="catatan" form="rg-{{ r.pk }}" value="{{ r.note }}" maxlength="500" aria-label="Catatan {{ r.name }}"></td>
+        <td><form method="post" id="rg-{{ r.pk }}">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="button" type="submit">Simpan</button></form> <a href="{% url 'admin:kawasan_companyregister_change' r.pk %}">Ubah</a></td>
+        {% else %}<td>{{ r.note|default:"–" }}</td><td></td>{% endif %}
+      </tr>
+    {% endwith %}{% empty %}<tr><td colspan="7">Belum ada entitas. Entitas Sudah LoI tercatat otomatis saat LoI diterima.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

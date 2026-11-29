@@ -241,7 +241,7 @@ def accept_offer(
     plot = investment.offer_plot
     if plot is not None:
         _require(
-            plot.is_available,
+            plot.is_available_for_investment(investment),
             _("Lahan yang ditawarkan sudah tidak tersedia. Hubungi petugas."),
         )
     _set_status(investment, S.ACCEPTED, user)
@@ -385,7 +385,7 @@ def make_offer(  # noqa: C901
     if plot is not None:
         plot = LandPlot.objects.select_for_update().get(pk=plot.pk)
         _require(
-            plot.is_available,
+            plot.is_available_for_investment(investment),
             _("Lahan %s tidak tersedia untuk ditawarkan.") % plot.code,
         )
         if area_m2 is None:
@@ -450,7 +450,9 @@ def complete(
     contract_number = (contract_number or "").strip()
     plot = investment.offer_plot
     if investment.offer_scheme == Scheme.ALLOCATION:
-        application = services.create_allocation_application(investment.applicant, plot)
+        application = services.create_allocation_application(
+            investment.applicant, plot, investment=investment
+        )
         application = Application.objects.select_for_update().get(pk=application.pk)
         # Isi rencana usaha dari permintaan; investor tinggal melengkapi dokumen.
         # Permohonan yang sudah diajukan/diverifikasi tidak ditimpa: isinya
@@ -475,7 +477,7 @@ def complete(
         if plot is not None:
             plot = LandPlot.objects.select_for_update().get(pk=plot.pk)
             _require(
-                plot.is_available,
+                plot.is_available_for_investment(investment),
                 _("Lahan %s sudah tidak tersedia.") % plot.code,
             )
             plot.status = enums.PlotStatus.LEASED

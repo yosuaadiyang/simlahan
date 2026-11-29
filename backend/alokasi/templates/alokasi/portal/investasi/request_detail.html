@@ -1,4 +1,4 @@
-{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% extends "alokasi/portal/base.html" %}{% load kawasan_tags static alokasi_tags %}
 {% block title %}Permintaan {{ investment.number }}{% endblock %}
 {% block head %}{% include "alokasi/portal/_leaflet.html" %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
@@ -114,6 +114,10 @@
         {% if investment.target_start %}<dt>Rencana mulai</dt><dd>{{ investment.target_start|tanggal }}</dd>{% endif %}
         {% if investment.power_kva %}<dt>Listrik</dt><dd>{{ investment.power_kva|angka }} kVA</dd>{% endif %}
         {% if investment.water_m3_day %}<dt>Air</dt><dd>{{ investment.water_m3_day|angka }} m³/hari</dd>{% endif %}
+        {% if investment.waste_management %}<dt>Limbah</dt><dd>{{ investment.waste_management }}</dd>{% endif %}
+        {% if investment.signer_name %}<dt>Penandatangan LoI</dt><dd>{{ investment.signer_name }}{% if investment.signer_position %}, {{ investment.signer_position }}{% endif %}</dd>{% endif %}
+        {% if investment.signed_loi %}<dt>LoI bertanda tangan</dt><dd>{{ investment.signed_loi_name|default:"terlampir" }}</dd>{% endif %}
+        {% if investment.area_map %}<dt>Peta area</dt><dd>{{ investment.area_map_name|default:"terlampir" }}</dd>{% endif %}
         {% if investment.attachment %}<dt>Lampiran</dt><dd><a href="{% url 'portal:investment_request_attachment' investment.number %}">{{ investment.attachment_name|default:"Unduh" }}</a></dd>{% endif %}
       </dl>
       {% if plots %}
@@ -121,6 +125,13 @@
       <ul>{% for p in plots %}<li><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a> {{ p.name }} <span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></li>{% endfor %}</ul>
       {% endif %}
     </div>
+    {% kawasan_progress investment as prog %}
+    {% if prog %}
+    <div class="card">
+      <h2>Progres kerja sama</h2>
+      {% include "kawasan/portal/_progress.html" with prog=prog %}
+    </div>
+    {% endif %}
     <div class="card">
       <h2>Riwayat</h2>
       <ul class="timeline">

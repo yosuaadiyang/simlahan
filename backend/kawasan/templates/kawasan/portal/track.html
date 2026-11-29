@@ -1,0 +1,34 @@
+{% extends "alokasi/portal/base.html" %}{% load alokasi_tags %}
+{% block title %}Lacak Permintaan Investasi{% endblock %}
+{% block content %}
+<h1>Lacak permintaan investasi / LoI</h1>
+<p class="muted">Lacak status permintaan investasi tanpa masuk akun. Masukkan nomor permintaan (INV-…) dan surel akun investor yang dipakai saat mengajukan.</p>
+<section class="card">
+  <form method="post" action="{% url 'kawasan-track' %}">{% csrf_token %}
+    {% include "alokasi/portal/_form.html" with form=form %}
+    <button class="btn btn-accent" type="submit">Lacak</button>
+  </form>
+</section>
+{% if investment %}
+<section class="card">
+  <div class="actions-row" style="justify-content:space-between">
+    <h2 style="margin:0">Permintaan {{ investment.number }}</h2>
+    <span class="badge badge-{{ investment.status }}">{{ investment.get_status_display }}</span>
+  </div>
+  <dl class="props" style="margin-top:12px">
+    <dt>Proyek</dt><dd>{{ investment.project_name }}</dd>
+    {% if investment.sector %}<dt>Sektor</dt><dd>{{ investment.sector }}</dd>{% endif %}
+    <dt>Diajukan</dt><dd>{{ investment.submitted_at|tanggal }}</dd>
+  </dl>
+  {% if timeline %}
+  <h3>Progres kerja sama</h3>
+  {% include "kawasan/portal/_progress.html" with prog=timeline %}
+  {% endif %}
+  <h3>Riwayat</h3>
+  <ol class="timeline">
+    {% for e in events %}<li><strong>{{ e.get_status_display }}</strong><br><span class="small muted">{{ e.created_at|date:"d-m-Y H:i" }}</span>{% if e.note %}<div class="small prose">{{ e.note }}</div>{% endif %}</li>{% endfor %}
+  </ol>
+  <p class="small muted">Pesan, berkas, dan penawaran hanya terlihat setelah Anda <a href="{% url 'portal:login' %}">masuk</a>.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -146,9 +146,9 @@ def investment_map(request):
     return render(request, "alokasi/portal/investasi/map.html", context)
 
 
-def _plot_feature(plot: LandPlot) -> dict:
+def _plot_feature(plot: LandPlot, kawasan: dict | None = None) -> dict:
     sector = plot.sector
-    return {
+    feature = {
         "type": "Feature",
         "geometry": json.loads(plot.geometry.geojson) if plot.geometry else None,
         "properties": {
@@ -187,6 +187,43 @@ def _plot_feature(plot: LandPlot) -> dict:
             ),
         },
     }
+    if kawasan and plot.pk in kawasan["lots"]:
+        # Lot kawasan: status publik kerja sama (tersedia / ada pengajuan LoI /
+        # dipesan / sudah ada kegiatan / hubungi pengelola).
+        from kawasan import enums as kawasan_enums
+        from kawasan import services as kawasan_services
+
+        lot = kawasan["lots"][plot.pk]
+        status = kawasan_services.public_status(
+            lot, kawasan["pending"], kawasan["config"]
+        )
+        feature["properties"].update(
+            {
+                "kawasan_status": status,
+                "kawasan_label": str(kawasan_enums.PublicStatus(status).label),
+                "kawasan_color": kawasan_enums.PUBLIC_STATUS_COLORS[status],
+                "available": plot.is_available
+                and kawasan_services.loi_open(lot, status),
+            }
+        )
+    return feature
+
+
+def _kawasan_context(plots) -> dict:
+    from kawasan import services as kawasan_services
+    from kawasan.models import KawasanSettings, Lot
+
+    lots = {
+        lot.plot_id: lot
+        for lot in Lot.objects.filter(plot__in=plots).select_related(
+            "plot", "stage", "land_use"
+        )
+    }
+    return {
+        "lots": lots,
+        "pending": kawasan_services.open_request_plot_ids() if lots else set(),
+        "config": KawasanSettings.load(),
+    }
 
 
 def investment_data(request):
@@ -194,7 +231,9 @@ def investment_data(request):
 
     Penyaringan dilakukan di peramban agar filter terasa instan; angka dikirim
     sebagai teks supaya nominal besar tidak kehilangan presisi."""
-    plots = [_plot_feature(plot) for plot in _public_plots().order_by("code")]
+    public = list(_public_plots().order_by("code"))
+    kawasan = _kawasan_context(public)
+    plots = [_plot_feature(plot, kawasan) for plot in public]
     zones = []
     for zone in InvestmentZone.objects.filter(
         is_published=True, geometry__isnull=False
@@ -318,6 +357,9 @@ def _initial_from_profile(applicant) -> dict:
     initial = {
         "capital_origin": applicant.capital_origin,
         "origin_country": applicant.origin_country,
+        "signer_name": applicant.pic_name,
+        "signer_position": applicant.pic_position,
+        "website": applicant.website,
     }
     sectors = [s.pk for s in applicant.interest_sectors.all() if s.is_active]
     if len(sectors) == 1:
@@ -365,6 +407,9 @@ def request_create(request):
     form = InvestmentRequestForm(
         request.POST or None, request.FILES or None, initial=initial
     )
+    from kawasan.models import KawasanSettings
+
+    loi_address = KawasanSettings.load().loi_original_address.strip()
     if request.method == "POST":
         if _throttled(request, "investasi-ajukan", limit=10, window=3600):
             return _too_many(request)
@@ -378,6 +423,12 @@ def request_create(request):
                 )
                 % investment.number,
             )
+            if loi_address:
+                messages.info(
+                    request,
+                    _("Kirim surat LoI asli bertanda tangan ke: %s")
+                    % " ".join(loi_address.split()),
+                )
             return redirect("portal:investment_request", number=investment.number)
     plots = form.fields["plots"].queryset
     selected = {str(value) for value in (form["plots"].value() or [])}
@@ -395,7 +446,12 @@ def request_create(request):
     ]
     # Lahan yang sudah dipilih tampil paling atas.
     options.sort(key=lambda option: not option["selected"])
-    context = {"form": form, "plot_options": options, **_map_context()}
+    context = {
+        "form": form,
+        "plot_options": options,
+        "loi_address": loi_address,
+        **_map_context(),
+    }
     return render(request, "alokasi/portal/investasi/request_form.html", context)
 
 

@@ -334,6 +334,10 @@ def plot_detail(request, code):
         "sim_schemes": sim_schemes,
         "is_applicant": applicant is not None,
     }
+    from kawasan.public_views import directions_url, lot_public_info
+
+    context["kawasan"] = lot_public_info(plot)
+    context["directions"] = directions_url(plot)
     return render(request, "alokasi/portal/plot_detail.html", context)
 
 

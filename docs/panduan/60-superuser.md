@@ -148,6 +148,8 @@ docker compose exec backend python manage.py <perintah>
 | `panduan_peran` | Mencetak panduan peran dalam format Markdown (sumber `docs/panduan-peran.md`). |
 | `impor_komando` | Mengimpor data pusat komando lama (berkas cadangan). `--coba` untuk uji coba tanpa menyimpan. Jalankan `hapus_data_contoh` lebih dulu. |
 | `impor_peta_rempang` | Memuat berkas KMZ/KML data spasial Rempang (tata ruang, kawasan hutan, lot, persil, NLP, status lahan, batas) sebagai lapisan peta referensi. `--coba` untuk uji coba, `--hapus` untuk menghapus lapisannya. Aman diulang. |
+| `kawasan_impor_lot` | Membuat atau memperbarui lot kerja sama kawasan dari berkas lot (KMZ/KML/GeoJSON) atau dari lapisan lot hasil `impor_peta_rempang`. `--coba` untuk pratinjau. Aman diulang. Lihat [18.9](71-kerja-sama-kawasan.md#189-data-master-dan-pengaturan-administrator). |
+| `kawasan_hitung` | Mengisi wilayah & zona lot dan menghitung ulang irisan kawasan hutan dan Clean & Clear semua lot. |
 
 > Sebelum SimLahan dibuka untuk publik: jalankan `hapus_data_contoh`, lalu `cek_produksi`. Jangan membagikan sandi akun contoh.
 

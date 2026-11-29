@@ -107,6 +107,7 @@ def _sample_data() -> list[Finding]:
     from alokasi.models import ContactMessage, LandPlot, UwtRegion
     from asetlahan.models import LandAsset, MapOverlay
     from dokumen.models import LandUse
+    from kawasan.models import CompanyRegister, Region, Zone
     from leasing.models import Contact, Lease
     from operasi.models import Korwil, Ticket
     from pengadaan.models import AcquisitionProject
@@ -189,6 +190,21 @@ def _sample_data() -> list[Finding]:
             WARN,
             Letter.objects.filter(subject__startswith="[CONTOH]"),
             "surat contoh persuratan",
+        ),
+        (
+            WARN,
+            CompanyRegister.objects.filter(name__startswith="[CONTOH]"),
+            "register perusahaan contoh kawasan",
+        ),
+        (
+            WARN,
+            Region.objects.filter(code__startswith="CONTOH-"),
+            "wilayah kawasan contoh",
+        ),
+        (
+            WARN,
+            Zone.objects.filter(code__startswith="CONTOH-"),
+            "zona kawasan contoh",
         ),
         (
             FAIL,
