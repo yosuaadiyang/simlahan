@@ -1,0 +1,62 @@
+{% load static l10n alokasi_tags %}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lampiran peta LoI{% if company %} – {{ company }}{% endif %}</title>
+{% include "alokasi/portal/_leaflet.html" %}
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; color: #111; background: #fff; }
+  .sheet { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .muted { color: #555; font-size: .875rem; }
+  #peta { height: 520px; border: 1px solid #888; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
+  th { background: #eee; }
+  td.num { text-align: right; }
+  .toolbar { margin: 12px 0; display: flex; gap: 8px; }
+  .toolbar button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1d82f5; background: #1d82f5; color: #fff; cursor: pointer; }
+  @media print { .toolbar { display: none; } body { padding: 0; } #peta { height: 15cm; } }
+  @page { size: a4 portrait; margin: 1.5cm; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="toolbar"><button type="button" onclick="window.print()">Cetak / simpan PDF</button></div>
+  <h1>Lampiran peta surat minat (LoI)</h1>
+  <p class="muted">{% if company %}{{ company }} · {% endif %}{% if project %}{{ project }} · {% endif %}{{ manager }} · dicetak {{ printed_at|date:"d-m-Y H.i" }}</p>
+  <div id="peta" role="img" aria-label="Peta lot yang dimohon"></div>
+  {{ features|json_script:"lampiran-lot" }}
+  <table>
+    <thead><tr><th>No.</th><th>Kode lot</th><th>Nama / lokasi</th><th>Peruntukan</th><th>Luas</th></tr></thead>
+    <tbody>
+      {% for p in plots %}<tr><td>{{ forloop.counter }}</td><td>{{ p.code }}</td><td>{{ p.name }}</td><td>{% if p.kawasan.land_use %}{{ p.kawasan.land_use }}{% else %}{{ p.zoning|default:"–" }}{% endif %}</td><td class="num">{{ p.area_m2|hektare }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">Belum ada lot dipilih.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="4">Total luas lot</th><th class="num">{{ total|hektare }}</th></tr>
+      {% if area_size %}<tr><th colspan="4">Luas area yang digambar / diunggah</th><th class="num">{{ area_size|hektare }}</th></tr>{% endif %}
+    </tfoot>
+  </table>
+  <p class="muted">Biru: batas lot. Jingga: area yang digambar/diunggah investor. Luas dihitung pada proyeksi UTM; angka bersifat indikatif.</p>
+</div>
+<script>
+(function () {
+  var lots = JSON.parse(document.getElementById("lampiran-lot").textContent);
+  var area = {{ area|default:"null"|safe }};
+  var map = L.map("peta", { zoomControl: false, attributionControl: true, preferCanvas: false });
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Esri" }).addTo(map);
+  var group = L.featureGroup().addTo(map);
+  lots.forEach(function (lot) {
+    var layer = L.geoJSON(JSON.parse(lot.geometry), { style: { color: "#1d82f5", weight: 2, fillOpacity: 0.15 } });
+    layer.bindTooltip(lot.code, { permanent: true, direction: "center", className: "lbl" });
+    group.addLayer(layer);
+  });
+  if (area) { group.addLayer(L.geoJSON(area, { style: { color: "#e8742a", weight: 2, dashArray: "6 4", fillOpacity: 0.2 } })); }
+  if (group.getLayers().length) { map.fitBounds(group.getBounds(), { padding: [20, 20] }); } else { map.setView([{{ map_center.0|unlocalize }}, {{ map_center.1|unlocalize }}], {{ map_center.2|unlocalize }}); }
+})();
+</script>
+</body>
+</html>

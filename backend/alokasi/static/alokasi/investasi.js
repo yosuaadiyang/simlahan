@@ -350,7 +350,9 @@
       if (p.lease) { html += '<span class="chip chip-sewa">Sewa</span>'; }
       if (p.allocation) { html += '<span class="chip chip-alokasi">Alokasi</span>'; }
       if (p.ready) { html += '<span class="chip chip-ready">Siap bangun</span>'; }
-      if (!p.available) { html += '<span class="badge badge-' + escapeHtml(p.status) + '">' + escapeHtml(p.status_label) + "</span>"; }
+      if (p.kawasan_status) {
+        html += '<span class="badge" style="background:' + escapeHtml(p.kawasan_color) + ';color:#fff">' + escapeHtml(p.kawasan_label) + "</span>";
+      } else if (!p.available) { html += '<span class="badge badge-' + escapeHtml(p.status) + '">' + escapeHtml(p.status_label) + "</span>"; }
       return '<div class="chips">' + html + "</div>";
     }
 

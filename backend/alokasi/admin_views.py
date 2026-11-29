@@ -29,6 +29,8 @@ FILE_KINDS = {
     "informasi_gambar": (InfoPage, "image"),
     "kawasan": (InvestmentZone, "photo"),
     "investasi": (InvestmentRequest, "attachment"),
+    "investasi_loi": (InvestmentRequest, "signed_loi", "signed_loi_name"),
+    "investasi_peta": (InvestmentRequest, "area_map", "area_map_name"),
     "pesan_investasi": (InvestmentMessage, "attachment"),
 }
 
@@ -38,7 +40,7 @@ def file_url(kind: str, obj) -> str:
 
 
 def file_link(kind: str, obj, label: str = "") -> str:
-    _model, field = FILE_KINDS[kind]
+    field = FILE_KINDS[kind][1]
     fieldfile = getattr(obj, field)
     if not fieldfile:
         return "–"
@@ -55,12 +57,17 @@ def officer_file(request, kind, pk):
 
     if kind not in FILE_KINDS:
         raise Http404
-    model, field = FILE_KINDS[kind]
+    model, field, *name_field = FILE_KINDS[kind]
     if not request.user.has_perm(f"alokasi.view_{model._meta.model_name}"):
         raise PermissionDenied
     obj = get_object_or_404(model, pk=pk)
-    filename = (
-        getattr(obj, "original_name", "") or getattr(obj, "attachment_name", "") or None
-    )
+    if name_field:
+        filename = getattr(obj, name_field[0], "") or None
+    else:
+        filename = (
+            getattr(obj, "original_name", "")
+            or getattr(obj, "attachment_name", "")
+            or None
+        )
     inline = request.GET.get("lihat") == "1"
     return serve_file(getattr(obj, field), inline=inline, filename=filename)

@@ -1,0 +1,20 @@
+{% load l10n %}<div class="kw-progress{% if compact %} kw-compact{% endif %}">
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ prog.percent|unlocalize }}" aria-label="Progres kerja sama"><span style="width:{{ prog.percent|unlocalize }}%"></span></div>
+  <div class="small"><strong>{{ prog.percent }}%</strong> · {{ prog.label }}</div>
+  {% if not compact %}
+  <ol class="kw-stages">
+    {% for s in prog.stages %}<li class="{% if prog.current >= s.order %}done{% endif %}{% if prog.current == s.order %} current{% endif %}" style="--c:{{ s.color }}"><span>{{ s.order }}</span> {{ s.name }}</li>{% endfor %}
+  </ol>
+  {% if prog.lots|length > 1 %}<p class="small muted">Per lot: {% for lot in prog.lots %}{{ lot.code }} ({{ lot.stage.name|default:"belum diproses" }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% endif %}
+</div>
+<style>
+.kw-progress .progress { margin: 6px 0 4px; }
+.kw-compact { min-width: 160px; }
+.kw-stages { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: .8125rem; }
+.kw-stages li { display: flex; gap: 8px; align-items: center; color: var(--muted, #6e7781); }
+.kw-stages li span { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .75rem; border: 2px solid var(--c); }
+.kw-stages li.done { color: inherit; }
+.kw-stages li.done span { background: var(--c); color: #fff; }
+.kw-stages li.current { font-weight: 700; }
+</style>

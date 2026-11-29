@@ -24,6 +24,7 @@ from forms.viewsets.form import (
     MeetingMemoViewset,
     TargetStatusViewset,
 )
+from kawasan import urls as kawasan_urls
 from leasing.api_functions import CalculateIncreaseWith360DayCalendar
 from leasing.report.viewset import ReportViewSet
 from leasing.viewsets.area_note import AreaNoteViewSet
@@ -416,6 +417,7 @@ urlpatterns = [
     path("admin/asetlahan/", include(asetlahan_urls.admin_urlpatterns)),
     path("admin/dokumen/", include(dokumen_urls.admin_urlpatterns)),
     path("admin/persuratan/", include(persuratan_urls.admin_urlpatterns)),
+    path("admin/kawasan/", include(kawasan_urls.admin_urlpatterns)),
     # Ganti sandi bawaan admin tidak punya batas salah sandi lama; semua
     # penggantian sandi lewat /akun/sandi/ (batas percobaan + cabut token).
     path(
@@ -441,6 +443,7 @@ urlpatterns = [
     path("akun/sandi/", account_views.change_password, name="akun-sandi"),
     path("akun/persuratan/", include(persuratan_urls.account_urlpatterns)),
     path("portal/persuratan/", include(persuratan_urls.public_urlpatterns)),
+    path("portal/kawasan/", include(kawasan_urls.portal_urlpatterns)),
 ]
 
 # Generate a schema

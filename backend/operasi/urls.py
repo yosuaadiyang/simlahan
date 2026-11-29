@@ -131,6 +131,11 @@ urlpatterns = [
     path("api/kunci/", views.system_lock, name="operasi-lock"),
     path("api/bidang/", views_spatial.plots, name="operasi-plots"),
     path("api/bidang/impor/", views_spatial.plot_import, name="operasi-plot-import"),
+    path(
+        "api/bidang/templat-impor.xlsx",
+        views_spatial.plot_import_template,
+        name="operasi-plot-import-template",
+    ),
     path("api/bidang/<int:pk>/", views_spatial.plot_detail, name="operasi-plot"),
     path("api/tumpang-tindih/", views_spatial.overlap, name="operasi-overlap"),
     path("api/audit-rtrw/", views_spatial.rtrw_audit, name="operasi-rtrw-audit"),

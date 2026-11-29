@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const LOGIN = { spa: L.loginSpa, admin: L.loginAdmin, portal: L.loginPortal, komando: L.loginKomando };
-const ORDER = ['dasar', 'sewa', 'pengadaan', 'alokasi', 'dokumen', 'aset', 'lapangan', 'komando', 'peran', 'portal'];
+const ORDER = ['dasar', 'sewa', 'pengadaan', 'alokasi', 'dokumen', 'aset', 'lapangan', 'komando', 'peran', 'portal', 'kawasan'];
 
 function specFiles() {
   if (process.argv.length > 2) return process.argv.slice(2);

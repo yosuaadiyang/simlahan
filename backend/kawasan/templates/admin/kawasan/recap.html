@@ -1,0 +1,9 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% block tool %}
+<form method="get" class="kw-filters">
+  <select name="wilayah" aria-label="Wilayah"><option value="">Semua wilayah</option>{% for r in regions %}<option value="{{ r.pk }}"{% if region == r.pk|stringformat:"s" %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+  <button class="button" type="submit">Tampilkan</button>
+  <a class="button" href="{% url 'kawasan-recap-print' %}{% if region %}?wilayah={{ region }}{% endif %}" target="_blank" rel="noopener">Cetak / PDF dengan peta</a>
+</form>
+<div class="module" style="padding:12px">{% include "admin/kawasan/_recap_tables.html" %}</div>
+{% endblock %}

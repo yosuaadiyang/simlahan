@@ -1,0 +1,398 @@
+{
+  "out": "../../gambar/kawasan",
+  "groups": [
+    {
+      "login": "admin",
+      "user": "contoh.alokasi",
+      "items": [
+        {
+          "url": "/admin/kawasan/",
+          "name": "kawasan-menu",
+          "mark": [
+            [
+              "table.simlahan-tools >> text=Peta kawasan",
+              "1"
+            ],
+            [
+              "table.simlahan-tools >> text=Papan permohonan",
+              "2"
+            ],
+            [
+              "table.simlahan-tools >> text=Tugas tim",
+              "3"
+            ],
+            [
+              "table.simlahan-tools >> text=Register perusahaan",
+              "4"
+            ],
+            [
+              "table.simlahan-tools >> text=Rekap status kawasan",
+              "5"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta",
+          "actions": [
+            {
+              "click": "#toggle-nav-sidebar"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "[data-base=polos]"
+            },
+            {
+              "waitFor": "#kw-list [data-open]"
+            },
+            {
+              "wait": 2500
+            }
+          ],
+          "mark": [
+            [
+              "#kw-summary",
+              "1"
+            ],
+            [
+              "#kw-cari",
+              "2"
+            ],
+            [
+              "#kw-warna",
+              "3"
+            ],
+            [
+              "#kw-count",
+              "4"
+            ],
+            [
+              ".kw-seg",
+              "5"
+            ],
+            [
+              "#kw-3d",
+              "6"
+            ],
+            [
+              ".kw-layers summary",
+              "7"
+            ]
+          ],
+          "tinggi": 1200,
+          "full": true
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-rincian",
+          "actions": [
+            {
+              "click": "[data-base=polos]"
+            },
+            {
+              "waitFor": "#kw-list [data-open]"
+            },
+            {
+              "click": "#kw-list [data-open]"
+            },
+            {
+              "waitFor": "#kw-d-body .kw-mini"
+            },
+            {
+              "wait": 1500
+            }
+          ],
+          "mark": [
+            [
+              "#kw-drawer .kw-tabs",
+              "1"
+            ],
+            [
+              "#kw-d-body .kw-mini",
+              "2"
+            ]
+          ],
+          "tinggi": 1200
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-progres",
+          "actions": [
+            {
+              "click": "[data-base=polos]"
+            },
+            {
+              "waitFor": "#kw-list [data-open]"
+            },
+            {
+              "click": "#kw-list [data-open]"
+            },
+            {
+              "waitFor": "#kw-d-body .kw-mini"
+            },
+            {
+              "click": "#kw-drawer [data-tab=progres]"
+            },
+            {
+              "wait": 800
+            }
+          ],
+          "mark": [
+            [
+              "#kw-d-body .kw-timeline",
+              "1"
+            ],
+            [
+              "#kw-d-body [data-form=tahap]",
+              "2"
+            ]
+          ],
+          "tinggi": 1200
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-pilih",
+          "actions": [
+            {
+              "click": "[data-base=polos]"
+            },
+            {
+              "waitFor": "#kw-list [data-pick]"
+            },
+            {
+              "click": "#kw-list li:nth-child(1) [data-pick]"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "#kw-list li:nth-child(2) [data-pick]"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "#kw-list li:nth-child(3) [data-pick]"
+            },
+            {
+              "wait": 1500
+            }
+          ],
+          "mark": [
+            [
+              "#kw-selection",
+              "1"
+            ]
+          ],
+          "tinggi": 1200
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-3d",
+          "actions": [
+            {
+              "click": "[data-base=polos]"
+            },
+            {
+              "waitFor": "#kw-list [data-open]"
+            },
+            {
+              "click": "#kw-list [data-open]"
+            },
+            {
+              "waitFor": "#kw-d-body .kw-mini"
+            },
+            {
+              "click": "#kw-drawer [data-tab=ruang]"
+            },
+            {
+              "click": "#kw-fly3d"
+            },
+            {
+              "wait": 3500
+            }
+          ],
+          "mark": [
+            [
+              "#kw-drawer [data-tab=ruang]",
+              "1"
+            ],
+            [
+              "#kw-fly3d",
+              "2"
+            ]
+          ],
+          "tinggi": 1200
+        },
+        {
+          "url": "/admin/kawasan/papan/",
+          "name": "papan",
+          "full": true,
+          "mark": [
+            [
+              ".kw-filters",
+              "1"
+            ],
+            [
+              ".kw-load",
+              "2"
+            ],
+            [
+              ".kw-forward",
+              "3"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/papan/INV-2026-00004/terima-loi/",
+          "name": "terima-loi",
+          "mark": [
+            [
+              "#content-main .kw-table",
+              "1"
+            ],
+            [
+              "#content-main button.default",
+              "2"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/tugas-tim/",
+          "name": "tugas",
+          "full": true,
+          "mark": [
+            [
+              ".kw-filters",
+              "1"
+            ],
+            [
+              ".kw-inline",
+              "2"
+            ],
+            [
+              "details.kw-add summary",
+              "3"
+            ]
+          ],
+          "actions": [
+            {
+              "open": "details.kw-add"
+            }
+          ]
+        },
+        {
+          "url": "/admin/kawasan/register-pt/",
+          "name": "register",
+          "full": true,
+          "mark": [
+            [
+              "#content-main a[href$='cetak/']",
+              "1"
+            ],
+            [
+              ".kw-table select[name=status]",
+              "2"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/rekap/",
+          "name": "rekap",
+          "full": true,
+          "mark": [
+            [
+              ".kw-filters select",
+              "1"
+            ],
+            [
+              ".kw-filters a.button",
+              "2"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "login": "portal",
+      "user": "investor@contoh.simlahan.invalid",
+      "items": [
+        {
+          "url": "/portal/lahan/CONTOH-RMP-09/",
+          "name": "portal-lot",
+          "actions": [
+            {
+              "scroll": "section[aria-label='Status kerja sama kawasan']"
+            }
+          ],
+          "el": "section[aria-label='Status kerja sama kawasan']",
+          "mark": [
+            [
+              "section[aria-label='Status kerja sama kawasan'] .badge",
+              "1"
+            ],
+            [
+              "section[aria-label='Status kerja sama kawasan'] a.btn-accent",
+              "2"
+            ],
+            [
+              "section[aria-label='Status kerja sama kawasan'] a[download]",
+              "3"
+            ]
+          ]
+        },
+        {
+          "url": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-09",
+          "name": "portal-loi",
+          "actions": [
+            {
+              "scroll": "button[formaction$='draf-loi/']"
+            }
+          ],
+          "el": "section.form-section:has(button[formaction$='draf-loi/'])",
+          "mark": [
+            [
+              "button[formaction$='draf-loi/']",
+              "1"
+            ],
+            [
+              "button[formaction$='lampiran-peta/']",
+              "2"
+            ],
+            [
+              "#id_signed_loi",
+              "3"
+            ],
+            [
+              "#id_area_map",
+              "4"
+            ]
+          ]
+        },
+        {
+          "url": "/portal/kawasan/lacak/",
+          "name": "portal-lacak",
+          "actions": [
+            {
+              "fill": "#id_number",
+              "value": "INV-2026-00004"
+            },
+            {
+              "fill": "#id_email",
+              "value": "investor@contoh.simlahan.invalid"
+            },
+            {
+              "click": "main button[type=submit]"
+            },
+            {
+              "wait": 1500
+            }
+          ],
+          "full": true
+        }
+      ]
+    }
+  ]
+}

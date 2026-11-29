@@ -1,0 +1,24 @@
+<section class="card" style="margin-top:16px" aria-label="Status kerja sama kawasan">
+  <div class="actions-row" style="justify-content:space-between;align-items:center">
+    <h2 style="margin:0">Kerja sama kawasan</h2>
+    <span class="badge" style="background:{{ kawasan.status_color }};color:#fff">{{ kawasan.status_label }}</span>
+  </div>
+  <dl class="props" style="margin-top:12px">
+    {% if kawasan.lot.region %}<dt>Wilayah</dt><dd>{{ kawasan.lot.region }}</dd>{% endif %}
+    {% if kawasan.lot.zone %}<dt>Zona</dt><dd>{{ kawasan.lot.zone }}</dd>{% endif %}
+    {% if kawasan.lot.sublot %}<dt>No. lot</dt><dd>{{ kawasan.lot.sublot }}</dd>{% endif %}
+    {% if kawasan.lot.land_use %}<dt>Peruntukan</dt><dd>{{ kawasan.lot.land_use }}</dd>{% endif %}
+    {% if kawasan.lot.island %}<dt>Pulau</dt><dd>{{ kawasan.lot.island }}</dd>{% endif %}
+    {% if kawasan.envelope %}
+    <dt>Intensitas ruang (indikatif)</dt><dd>KDB {{ kawasan.envelope.kdb }}% · KLB {{ kawasan.envelope.klb }} · KDH {{ kawasan.envelope.kdh }}% · maks. {{ kawasan.envelope.max_floors }} lantai</dd>
+    <dt>Kapasitas indikatif</dt><dd>tapak ±{{ kawasan.envelope.footprint_m2|floatformat:"0g" }} m² · luas lantai ±{{ kawasan.envelope.gfa_effective_m2|floatformat:"0g" }} m² · {{ kawasan.envelope.floors }} lantai · RTH min. {{ kawasan.envelope.rth_min_m2|floatformat:"0g" }} m²</dd>
+    {% endif %}
+  </dl>
+  {% if kawasan.loi_open %}
+  <p class="small muted">Lot ini terbuka untuk pengajuan surat minat (LoI).{% if kawasan.status == 'verifikasi' %} Sudah ada pengajuan lain yang sedang diverifikasi; Anda tetap dapat mengajukan.{% endif %}</p>
+  <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}?lahan={{ plot.code|urlencode }}">Ajukan LoI untuk lot ini</a>
+  {% elif kawasan.status == 'info' %}
+  <p class="small muted">Hubungi pengelola kawasan untuk informasi lot ini.</p>
+  {% endif %}
+  <p class="small" style="margin-top:12px"><a href="{% url 'kawasan-zones-kml' %}" download>⬇ Batas semua zona (KML)</a> · <a href="{% url 'kawasan-track' %}">Lacak permintaan LoI</a></p>
+</section>

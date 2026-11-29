@@ -10,6 +10,7 @@ INDONESIAN_SOURCE_APPS = {
     "alokasi",
     "asetlahan",
     "dokumen",
+    "kawasan",
     "operasi",
     "pengadaan",
     "persuratan",

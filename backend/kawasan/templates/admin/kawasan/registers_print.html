@@ -1,0 +1,18 @@
+{% load alokasi_tags %}<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>{{ title }}</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 16px; color: #111; background: #fff; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; } .muted { color: #555; font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: 12px; }
+  th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; } th { background: #eee; }
+  .toolbar { margin-bottom: 12px; } @media print { .toolbar { display: none; } } @page { size: a4 landscape; margin: 1.2cm; }
+</style></head>
+<body>
+<div class="toolbar"><button type="button" onclick="window.print()">Cetak / simpan PDF</button></div>
+<h1>{{ title }}</h1>
+<p class="muted">{{ config.display_manager }} · dicetak {{ printed_at|date:"d-m-Y H.i" }}</p>
+<table>
+  <thead><tr><th>No.</th><th>Perusahaan / entitas</th><th>Status</th><th>Luas</th><th>Lot (luas irisan)</th><th>Kegiatan</th><th>Catatan</th></tr></thead>
+  <tbody>{% for row in rows %}{% with r=row.register %}<tr><td>{{ forloop.counter }}</td><td>{{ r.name }}</td><td>{{ r.get_status_display }}</td><td>{{ row.area|hektare }}</td><td>{% for lot, size in row.lots %}{{ lot.code }} ({{ size|hektare }}){% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td><td>{{ r.activity }}</td><td>{{ r.note }}</td></tr>{% endwith %}{% empty %}<tr><td colspan="7">Belum ada data.</td></tr>{% endfor %}</tbody>
+</table>
+</body></html>

@@ -929,11 +929,13 @@
     <div class="segmented small-seg" id="ib-mode" role="group" aria-label="Mode impor">
       <button type="button" data-mode="baru" class="active">Bidang baru (belum dikuasai)</button>
       <button type="button" data-mode="penguasaan">Hasil penguasaan</button>
+      <button type="button" data-mode="tabel">Dari Excel (titik)</button>
     </div>
     <p class="muted small" id="ib-bantuan"></p>
-    <label class="field">Berkas KML, KMZ, GeoJSON, GeoPackage, atau Shapefile (ZIP), maks. 20 MB <input type="file" name="berkas" id="ib-berkas" accept=".kml,.kmz,.geojson,.json,.gpkg,.zip" required></label>
+    <p class="small" data-tabel hidden><a href="#" id="ib-templat" download>⬇ Unduh templat Excel</a> · kolom: id, korwil, status (Belum/Proses/Clear), luas (ha), pemilik, lon, lat</p>
+    <label class="field"><span id="ib-berkas-label">Berkas KML, KMZ, GeoJSON, GeoPackage, atau Shapefile (ZIP), maks. 20 MB</span> <input type="file" name="berkas" id="ib-berkas" accept=".kml,.kmz,.geojson,.json,.gpkg,.zip" required></label>
     <div class="grid2">
-      <label class="field">Korwil <select name="korwil" id="ib-korwil"><option value="">Otomatis dari lokasi</option></select></label>
+      <label class="field" data-bukan-tabel>Korwil <select name="korwil" id="ib-korwil"><option value="">Otomatis dari lokasi</option></select></label>
       <label class="field">Urgensi bidang baru <select name="urgensi" id="ib-urgensi"></select></label>
       <label class="field" data-penguasaan>Tanggal dikuasai <input type="date" name="tanggal"></label>
       <label class="field" data-penguasaan>Tim penguasaan <input name="tim" maxlength="255"></label>

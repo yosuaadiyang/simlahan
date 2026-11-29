@@ -1,0 +1,35 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% load alokasi_tags %}
+{% block tool %}
+<form method="get" class="kw-filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari nomor, proyek, investor, lot…" aria-label="Cari">
+  <select name="direktorat" aria-label="Direktorat"><option value="">Semua direktorat</option>{% for d in directorates %}<option value="{{ d.pk }}"{% if directorate == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+  <select name="status" aria-label="Status"><option value="">Semua status</option>{% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="button" type="submit">Saring</button>
+  {% if can_manage %}<a class="button" href="{% url 'admin:kawasan_routestep_changelist' %}">Atur langkah & direktorat</a>{% endif %}
+</form>
+
+<div class="module kw-load">
+  <h2>Beban aktif per direktorat</h2>
+  <table>
+    <thead><tr><th>Direktorat</th><th>Permohonan di langkahnya</th><th>Tugas terbuka</th><th>Terlambat</th></tr></thead>
+    <tbody>{% for row in workload %}<tr><td>{{ row.directorate.name }}</td><td>{{ row.requests }}</td><td>{{ row.tasks }}</td><td>{% if row.overdue %}<strong class="kw-late">{{ row.overdue }}</strong>{% else %}0{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Belum ada direktorat.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<div class="kw-board">
+  {% for step, cards in columns %}
+  <section class="kw-col" aria-label="{{ step.label }}">
+    <header><strong>{{ step.order }}. {{ step.label }}</strong><span class="kw-dir">{{ step.directorate.label }}</span><span class="dk-count">{{ cards|length }}</span></header>
+    {% if step.action %}<p class="help">{{ step.action }}</p>{% endif %}
+    {% for card in cards %}{% include "admin/kawasan/_card.html" %}{% empty %}<p class="help">Kosong.</p>{% endfor %}
+  </section>
+  {% endfor %}
+  {% if finished %}
+  <section class="kw-col kw-done" aria-label="Alur selesai">
+    <header><strong>Alur internal selesai</strong><span class="dk-count">{{ finished|length }}</span></header>
+    {% for card in finished %}{% include "admin/kawasan/_card.html" %}{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

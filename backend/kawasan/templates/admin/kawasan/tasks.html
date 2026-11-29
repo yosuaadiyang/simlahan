@@ -1,0 +1,49 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% block tool %}
+<form method="get" class="kw-filters">
+  <select name="lingkup" aria-label="Lingkup"><option value="saya"{% if scope == 'saya' %} selected{% endif %}>Tugas saya & direktorat saya</option><option value="semua"{% if scope == 'semua' %} selected{% endif %}>Semua tugas tim</option></select>
+  <select name="status" aria-label="Status">
+    <option value="terbuka"{% if status == 'terbuka' %} selected{% endif %}>Belum selesai</option>
+    <option value="terlambat"{% if status == 'terlambat' %} selected{% endif %}>Terlambat</option>
+    {% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+    <option value="semua"{% if status == 'semua' %} selected{% endif %}>Semua status</option>
+  </select>
+  <select name="direktorat" aria-label="Direktorat"><option value="">Semua direktorat</option>{% for d in directorates %}<option value="{{ d.pk }}"{% if directorate == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+  <button class="button" type="submit">Saring</button>
+</form>
+<div class="module">
+  <table class="kw-table">
+    <thead><tr><th>Tugas</th><th>Terkait</th><th>Direktorat</th><th>PIC</th><th>Tenggat</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr{% if t.is_overdue %} class="kw-overdue"{% endif %}>
+        <td><strong>{{ t.title }}</strong>{% if t.note %}<div class="help">{{ t.note }}</div>{% endif %}</td>
+        <td>{% if t.request %}<a href="{% url 'admin:alokasi_investmentrequest_change' t.request.pk %}">{{ t.request.number }}</a>{% endif %}{% if t.lot %} {{ t.lot.code }}{% endif %}</td>
+        <td>{{ t.directorate.label|default:"–" }}</td>
+        <td>{% if t.assignee %}{{ t.assignee.get_full_name|default:t.assignee.username }}<div class="help">{{ t.assignee.email }}</div>{% else %}<span class="help">belum ada</span>{% endif %}</td>
+        <td>{{ t.due_date|date:"d-m-Y"|default:"–" }}{% if t.is_overdue %} <strong class="kw-late">terlambat</strong>{% endif %}</td>
+        <td>{{ t.get_status_display }}</td>
+        <td>
+          {% if t.status != 'selesai' %}
+          <form method="post" action="{% url 'kawasan-task-status' t.pk %}" class="kw-inline">{% csrf_token %}
+            <input type="hidden" name="kembali" value="{{ request.get_full_path }}">
+            {% if t.status == 'baru' %}<button class="button" name="status" value="proses">Mulai</button>{% endif %}
+            <button class="button" name="status" value="selesai">Selesai</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="7">Tidak ada tugas.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if can_add %}
+<details class="module kw-add"{% if form.errors %} open{% endif %}>
+  <summary>Tambah tugas tim</summary>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="button default" type="submit">Simpan tugas</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

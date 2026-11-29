@@ -45,6 +45,7 @@ def validate_upload_size(value):
         raise ValidationError(_("Ukuran berkas maksimal 10 MB."))
 
 
+AREA_MAP_EXTENSIONS = UPLOAD_EXTENSIONS + ["kml", "kmz", "geojson", "json"]
 UPLOAD_VALIDATORS = [
     FileExtensionValidator(allowed_extensions=UPLOAD_EXTENSIONS),
     validate_upload_size,
@@ -707,6 +708,29 @@ class LandPlot(TimeStampedModel):
     @property
     def is_open_for_application(self) -> bool:
         return self.is_available and self.offer_allocation
+
+    def loi_reservation(self):
+        """Permintaan investasi yang LoI-nya diterima atas lahan ini (modul Kerja
+        Sama Kawasan) dan masih berjalan, atau None."""
+        from django.core.exceptions import ObjectDoesNotExist
+
+        try:
+            lot = self.kawasan
+        except ObjectDoesNotExist:
+            return None
+        investment = lot.investment_request
+        if investment is None or investment.is_final:
+            return None
+        return investment
+
+    def is_available_for_investment(self, investment) -> bool:
+        """Tersedia, atau sedang dipesan lewat LoI milik permintaan ini sendiri."""
+        if self.is_available:
+            return True
+        if not self.is_published or self.status != enums.PlotStatus.RESERVED:
+            return False
+        reservation = self.loi_reservation()
+        return reservation is not None and reservation.pk == investment.pk
 
     def lease_total(self, years: int) -> Decimal:
         return (self.area_m2 * self.lease_rate_per_m2_year * years).quantize(
@@ -1876,6 +1900,50 @@ class InvestmentRequest(TimeStampedModel):
         null=True,
         blank=True,
         validators=[MaxValueValidator(100_000_000)],
+    )
+    waste_management = models.CharField(
+        verbose_name=_("Pengelolaan limbah"),
+        max_length=500,
+        blank=True,
+        default="",
+        help_text=_("Jenis limbah dan cara pengelolaannya (IPAL, TPS B3, dll.)."),
+    )
+    website = models.URLField(
+        verbose_name=_("Situs web perusahaan"), max_length=255, blank=True, default=""
+    )
+    signer_name = models.CharField(
+        verbose_name=_("Nama penandatangan LoI"), max_length=255, blank=True, default=""
+    )
+    signer_position = models.CharField(
+        verbose_name=_("Jabatan penandatangan"), max_length=120, blank=True, default=""
+    )
+    investor_note = models.TextField(
+        verbose_name=_("Catatan dari investor"), blank=True, default="", max_length=2000
+    )
+    signed_loi = PrivateFileField(
+        max_length=255,
+        verbose_name=_("Surat LoI bertanda tangan"),
+        upload_to=upload_investment,
+        null=True,
+        blank=True,
+        validators=UPLOAD_VALIDATORS,
+    )
+    signed_loi_name = models.CharField(
+        verbose_name=_("Nama berkas LoI"), max_length=255, blank=True, default=""
+    )
+    area_map = PrivateFileField(
+        max_length=255,
+        verbose_name=_("Peta area yang dimohon"),
+        upload_to=upload_investment,
+        null=True,
+        blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=AREA_MAP_EXTENSIONS),
+            validate_upload_size,
+        ],
+    )
+    area_map_name = models.CharField(
+        verbose_name=_("Nama berkas peta"), max_length=255, blank=True, default=""
     )
     attachment = PrivateFileField(
         max_length=255,

@@ -1,0 +1,30 @@
+{% load alokasi_tags l10n %}
+<div class="kw-kpis">
+  <div><b>{{ recap.total.lots }}</b><span>Lot · {{ recap.total.area|hektare }}</span></div>
+  <div><b>{{ recap.total.loi }}</b><span>Lot sudah LoI</span></div>
+  <div><b>{{ recap.total.investors }}</b><span>Investor</span></div>
+  <div><b>{{ recap.total.forest_hpl|hektare|kpi }}</b><span>Hutan perlu HPL</span></div>
+  <div><b>{{ recap.total.hpl_done }} / {{ recap.total.pl_done }}</b><span>HPL terbit / PL terbit</span></div>
+  <div><b>{{ recap.total.cc_m2|hektare|kpi }}</b><span>Clean & Clear terukur</span></div>
+  <div><b>{{ recap.total.investment|rupiah|kpi }}</b><span>Rencana investasi</span></div>
+  <div><b>{{ recap.total.workforce|angka }}</b><span>Tenaga kerja</span></div>
+  <div><b>{{ recap.registers.loi }} / {{ recap.registers.booking }}</b><span>Entitas LoI / booking</span></div>
+</div>
+<h3>Komposisi tahap kerja sama (luas)</h3>
+<div class="kw-stack" role="img" aria-label="Komposisi luas per kelompok tahap">{% for g in recap.stage_groups %}{% if g.lots %}<span style="width:{{ g.percent|unlocalize }}%;background:{{ g.color }}" title="{{ g.label }} {{ g.percent }}%"></span>{% endif %}{% endfor %}</div>
+<ul class="kw-legend">{% for g in recap.stage_groups %}<li><i style="background:{{ g.color }}"></i>{{ g.label }}: {{ g.lots }} lot · {{ g.area|hektare }} ({{ g.percent }}%)</li>{% endfor %}</ul>
+<h3>Per wilayah</h3>
+<table class="kw-table">
+  <thead><tr><th>Wilayah</th><th>Lot</th><th>Luas</th><th>LoI</th><th>Investor</th><th>Hutan perlu HPL</th><th>HPL terbit</th><th>PL terbit</th><th>C&C terukur</th><th>Investasi</th><th>TK</th></tr></thead>
+  <tbody>{% for r in recap.regions %}<tr><td>{{ r.label }}</td><td>{{ r.lots }}</td><td>{{ r.area|hektare }}</td><td>{{ r.loi }}</td><td>{{ r.investors }}</td><td>{{ r.forest_hpl|hektare }}</td><td>{{ r.hpl_done }}</td><td>{{ r.pl_done }}</td><td>{{ r.cc_m2|hektare }}</td><td>{{ r.investment|rupiah }}</td><td>{{ r.workforce|angka }}</td></tr>{% empty %}<tr><td colspan="11">Belum ada lot kawasan.</td></tr>{% endfor %}</tbody>
+</table>
+<h3>Per zona</h3>
+<table class="kw-table">
+  <thead><tr><th>Wilayah</th><th>Zona</th><th>Lot</th><th>Luas</th><th>LoI</th><th>Investor</th><th>Hutan perlu HPL</th><th>C&C terukur</th><th>Investasi</th></tr></thead>
+  <tbody>{% for r in recap.zones %}<tr><td>{{ r.region }}</td><td>{{ r.label }}</td><td>{{ r.lots }}</td><td>{{ r.area|hektare }}</td><td>{{ r.loi }}</td><td>{{ r.investors }}</td><td>{{ r.forest_hpl|hektare }}</td><td>{{ r.cc_m2|hektare }}</td><td>{{ r.investment|rupiah }}</td></tr>{% empty %}<tr><td colspan="9">–</td></tr>{% endfor %}</tbody>
+</table>
+<h3>Kelas kawasan hutan di dalam lot</h3>
+<table class="kw-table">
+  <thead><tr><th>Kelas</th><th>Luas</th></tr></thead>
+  <tbody>{% for key, value in recap.forest %}<tr><td>{{ key }}</td><td>{{ value|hektare }}</td></tr>{% empty %}<tr><td colspan="2">Belum ada lapisan kawasan hutan yang beririsan dengan lot.</td></tr>{% endfor %}</tbody>
+</table>

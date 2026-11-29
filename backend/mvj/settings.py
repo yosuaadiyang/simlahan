@@ -265,6 +265,7 @@ INSTALLED_APPS = [
     "operasi",
     "dokumen",
     "persuratan",
+    "kawasan",
 ]
 
 MIDDLEWARE = [

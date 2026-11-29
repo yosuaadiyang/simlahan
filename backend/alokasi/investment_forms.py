@@ -71,6 +71,43 @@ def _repair(geom) -> MultiPolygon:
     return geom
 
 
+MAX_AREA_FILE_BYTES = 2 * 1024 * 1024
+
+
+def area_from_file(data: bytes, filename: str) -> MultiPolygon:  # noqa: C901
+    """Poligon (digabung) dari berkas GeoJSON/KML/KMZ unggahan investor."""
+    from asetlahan.geo import as_multipolygon
+    from asetlahan.importers import AssetImportError, read_overlay_features
+
+    name = (filename or "").lower()
+    if not name.endswith((".geojson", ".json", ".kml", ".kmz")):
+        raise forms.ValidationError(_("Gunakan berkas GeoJSON, KML, atau KMZ."))
+    try:
+        features = read_overlay_features(data, filename)
+    except (AssetImportError, ValueError, GDALException, GEOSException):
+        raise forms.ValidationError(_("Berkas batas area tidak dapat dibaca."))
+    polygons = []
+    for _name, geom, _props in features:
+        multi = as_multipolygon(geom)
+        if multi is not None and not multi.empty:
+            if multi.srid and multi.srid != 4326:
+                multi.transform(4326)
+            polygons.extend(multi)
+    if not polygons:
+        raise forms.ValidationError(_("Berkas batas area tidak memuat poligon."))
+    geom = MultiPolygon(*polygons, srid=4326)
+    # Berkas GIS sering sangat rinci; rampingkan sampai batas titik formulir.
+    tolerance = 0.00001
+    while geom.num_coords > MAX_REQUEST_VERTICES and tolerance < 0.01:
+        simpler = geom.simplify(tolerance, preserve_topology=True)
+        if simpler.geom_type == "Polygon":
+            simpler = MultiPolygon(simpler, srid=4326)
+        if simpler.geom_type == "MultiPolygon" and not simpler.empty:
+            geom = simpler
+        tolerance *= 2
+    return parse_area(geom.geojson)
+
+
 def parse_area(value: str) -> MultiPolygon | None:
     """GeoJSON (Polygon/MultiPolygon/Feature) dari peta gambar → MultiPolygon 4326."""
     value = (value or "").strip()
@@ -103,6 +140,15 @@ class InvestmentRequestForm(forms.ModelForm):
         required=False,
         widget=forms.HiddenInput,
     )
+    area_file = forms.FileField(
+        label=_("Unggah batas area (GeoJSON/KML/KMZ)"),
+        required=False,
+        help_text=_(
+            "Opsional, menggantikan gambar di peta. Maks. 2 MB; poligon pertama "
+            "dipakai, luas dihitung otomatis."
+        ),
+        widget=forms.ClearableFileInput(attrs={"accept": ".geojson,.json,.kml,.kmz"}),
+    )
     agree = forms.BooleanField(
         label=_(
             "Saya menyatakan data yang diisi benar dan bersedia dihubungi petugas "
@@ -129,10 +175,18 @@ class InvestmentRequestForm(forms.ModelForm):
             "target_start",
             "power_kva",
             "water_m3_day",
+            "waste_management",
+            "website",
+            "signer_name",
+            "signer_position",
+            "investor_note",
+            "signed_loi",
+            "area_map",
             "attachment",
         )
         widgets = {
             "activity": forms.Textarea(attrs={"rows": 5}),
+            "investor_note": forms.Textarea(attrs={"rows": 3}),
             "plots": forms.CheckboxSelectMultiple,
             "target_start": DATE_INPUT,
             "scheme": forms.RadioSelect,
@@ -149,6 +203,14 @@ class InvestmentRequestForm(forms.ModelForm):
             "investment_value": _("Perkiraan total nilai investasi dalam rupiah."),
             "attachment": _(
                 "Opsional. Proposal proyek atau profil perusahaan (PDF, JPG, PNG; maks. 10 MB)."
+            ),
+            "signed_loi": _(
+                "Surat minat (LoI) yang sudah ditandatangani dan dicap (PDF, JPG, PNG; "
+                "maks. 10 MB). Belum punya? Pakai tombol «Unduh draf LoI» di atas."
+            ),
+            "area_map": _(
+                "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). "
+                "Bisa memakai tombol «Lampiran peta» di atas, lalu simpan sebagai PDF."
             ),
         }
 
@@ -179,6 +241,20 @@ class InvestmentRequestForm(forms.ModelForm):
     def clean_requested_area_geojson(self):
         return parse_area(self.cleaned_data.get("requested_area_geojson"))
 
+    def clean_area_file(self):
+        upload = self.cleaned_data.get("area_file")
+        if not upload:
+            return None
+        if upload.size > MAX_AREA_FILE_BYTES:
+            raise forms.ValidationError(_("Berkas batas area maksimal 2 MB."))
+        return area_from_file(upload.read(), upload.name or "")
+
+    def kawasan_lots_chosen(self) -> bool:
+        plots = self.cleaned_data.get("plots") or []
+        from kawasan.models import Lot
+
+        return Lot.objects.filter(plot__in=plots).exists()
+
     def clean_target_start(self):
         value = self.cleaned_data.get("target_start")
         if value and value < timezone.localdate():
@@ -202,9 +278,28 @@ class InvestmentRequestForm(forms.ModelForm):
             "capital_origin"
         ) == enums.CapitalOrigin.FOREIGN and not cleaned.get("origin_country"):
             self.add_error("origin_country", _("Isi negara asal untuk PMA."))
+        if cleaned.get("area_file") is not None:
+            cleaned["requested_area_geojson"] = cleaned["area_file"]
+        if self.kawasan_lots_chosen():
+            from kawasan.models import KawasanSettings
+
+            if KawasanSettings.load().require_loi_files:
+                message = _("Wajib untuk lot kawasan.")
+                for name in (
+                    "signed_loi",
+                    "area_map",
+                    "signer_name",
+                    "signer_position",
+                ):
+                    if not cleaned.get(name) and not self.has_error(name):
+                        self.add_error(name, message)
         return cleaned
 
     def save(self, commit=True):
+        for field in ("signed_loi", "area_map"):
+            upload = self.cleaned_data.get(field)
+            if upload:
+                setattr(self.instance, f"{field}_name", upload.name[:255])
         area = self.cleaned_data.get("requested_area_geojson")
         self.instance.requested_area = area
         if area is not None and not self.cleaned_data.get("requested_area_m2"):
@@ -322,7 +417,15 @@ class OfferForm(forms.Form):
 
     def __init__(self, *args, investment=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["plot"].queryset = available_plots()
+        queryset = available_plots()
+        if investment is not None:
+            # Lot yang dipesan lewat LoI permintaan ini tetap dapat ditawarkan.
+            reserved = LandPlot.objects.filter(
+                kawasan__investment_request=investment,
+                status=enums.PlotStatus.RESERVED,
+            )
+            queryset = (queryset | reserved).distinct()
+        self.fields["plot"].queryset = queryset
         if investment is not None and not self.is_bound:
             first = investment.plots.filter(
                 pk__in=self.fields["plot"].queryset.values("pk")

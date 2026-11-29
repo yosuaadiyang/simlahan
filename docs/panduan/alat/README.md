@@ -87,4 +87,4 @@ npm install
 node buat-pdf.js            # hasil di alat/keluaran/
 ```
 
-Hasilnya `panduan-simlahan-lengkap.pdf` (README dan Bab 1–16) dan `peran/<peran>.pdf` (buku peran + Bab 1, Bab 2, dan bab yang ditautkan di luar sisipan, misalnya semua bab untuk Administrator). Folder `keluaran/` tidak disimpan di repositori.
+Hasilnya `panduan-simlahan-lengkap.pdf` (README dan Bab 1–18) dan `peran/<peran>.pdf` (buku peran + Bab 1, Bab 2, dan bab yang ditautkan di luar sisipan, misalnya semua bab untuk Administrator). Folder `keluaran/` tidak disimpan di repositori.

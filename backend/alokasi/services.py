@@ -142,10 +142,20 @@ def _require_block_state(
 
 
 @transaction.atomic
-def create_allocation_application(applicant: Applicant, plot: LandPlot) -> Application:
+def create_allocation_application(
+    applicant: Applicant, plot: LandPlot, investment=None
+) -> Application:
+    """``investment``: permintaan investasi asal; lahan yang dipesan lewat LoI
+    permintaan itu tetap dapat dimohonkan oleh investornya."""
     plot = LandPlot.objects.select_for_update().get(pk=plot.pk)
+    reserved_for_request = (
+        investment is not None
+        and plot.offer_allocation
+        and plot.is_available_for_investment(investment)
+    )
     _require(
-        plot.is_open_for_application, _("Lahan ini tidak tersedia untuk dimohonkan.")
+        plot.is_open_for_application or reserved_for_request,
+        _("Lahan ini tidak tersedia untuk dimohonkan."),
     )
     existing = applicant.applications.filter(
         plot=plot, status__in=(S.DRAFT, S.SUBMITTED, S.VERIFYING, S.REVISION)
@@ -333,8 +343,10 @@ def submit(application: Application, user) -> Application:
         reserved_by_other = plot.applications.exclude(pk=application.pk).filter(
             status__in=RESERVING_STATUSES
         )
+        loi = plot.loi_reservation()
         _require(
             not reserved_by_other.exists()
+            and not (loi is not None and loi.applicant_id != application.applicant_id)
             and plot.status in (enums.PlotStatus.AVAILABLE, enums.PlotStatus.RESERVED),
             _("Lahan ini sedang dimohonkan pihak lain atau sudah tidak tersedia."),
         )
@@ -423,7 +435,11 @@ def _release_plot(application: Application) -> None:
     still_reserved = plot.applications.exclude(pk=application.pk).filter(
         status__in=(S.SUBMITTED, S.VERIFYING, S.REVISION, S.APPROVED, S.PAID)
     )
-    if plot.status == enums.PlotStatus.RESERVED and not still_reserved.exists():
+    if (
+        plot.status == enums.PlotStatus.RESERVED
+        and not still_reserved.exists()
+        and plot.loi_reservation() is None
+    ):
         plot.status = enums.PlotStatus.AVAILABLE
         plot.save(update_fields=["status", "modified_at"])
 

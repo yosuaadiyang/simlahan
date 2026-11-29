@@ -1777,7 +1777,21 @@ class InvestmentRequestAdmin(admin.ModelAdmin):
                     "term_years",
                     "power_kva",
                     "water_m3_day",
+                    "waste_management",
+                    "website",
+                    "investor_note",
                     "attachment_link",
+                )
+            },
+        ),
+        (
+            _("Surat minat (LoI)"),
+            {
+                "fields": (
+                    "signer_name",
+                    "signer_position",
+                    "signed_loi_link",
+                    "area_map_link",
                 )
             },
         ),
@@ -1845,6 +1859,14 @@ class InvestmentRequestAdmin(admin.ModelAdmin):
     @admin.display(description=_("Lampiran"))
     def attachment_link(self, obj):
         return file_link("investasi", obj, obj.attachment_name)
+
+    @admin.display(description=_("LoI bertanda tangan"))
+    def signed_loi_link(self, obj):
+        return file_link("investasi_loi", obj, obj.signed_loi_name)
+
+    @admin.display(description=_("Peta area yang dimohon"))
+    def area_map_link(self, obj):
+        return file_link("investasi_peta", obj, obj.area_map_name)
 
     @admin.display(description=_("Lahan diminati"))
     def plot_links(self, obj):
@@ -1925,6 +1947,9 @@ class InvestmentRequestAdmin(admin.ModelAdmin):
                 "map_plots": plots,
                 "map_area": obj.requested_area.geojson if obj.requested_area else "",
             }
+            from kawasan.views import investment_panel
+
+            extra["kawasan"] = investment_panel(request, obj)
         return super().change_view(
             request, object_id, form_url, {**(extra_context or {}), **extra}
         )

@@ -34,6 +34,8 @@
       {% include "alokasi/portal/investasi/_field.html" with field=form.term_years %}
       {% include "alokasi/portal/investasi/_field.html" with field=form.power_kva %}
       {% include "alokasi/portal/investasi/_field.html" with field=form.water_m3_day %}
+      {% include "alokasi/portal/investasi/_field.html" with field=form.waste_management wide=1 %}
+      {% include "alokasi/portal/investasi/_field.html" with field=form.website %}
     </div>
   </section>
 
@@ -69,15 +71,34 @@
       <p class="draw-status" data-draw="status" aria-live="polite">Belum ada usulan lokasi yang digambar. Klik lahan berwarna di peta untuk memilihnya.</p>
       {{ form.requested_area_geojson.errors }}
     </div>
+    {% include "alokasi/portal/investasi/_field.html" with field=form.area_file %}
     <div class="form-grid">
       {% include "alokasi/portal/investasi/_field.html" with field=form.requested_area_m2 %}
     </div>
   </section>
 
   <section class="form-section">
+    <h2>Surat minat (LoI)</h2>
+    <p class="small muted">Untuk lot kawasan, LoI bertanda tangan dan peta area wajib dilampirkan. Isi data di atas lalu unduh draf LoI dan lampiran peta, tanda tangani, kemudian unggah di sini.</p>
+    <div class="form-grid">
+      {% include "alokasi/portal/investasi/_field.html" with field=form.signer_name %}
+      {% include "alokasi/portal/investasi/_field.html" with field=form.signer_position %}
+    </div>
+    <div class="actions-row" style="margin:8px 0 16px">
+      <button class="btn btn-outline btn-small" type="submit" formaction="{% url 'kawasan-loi-draft' %}" formtarget="_blank" formnovalidate>⬇ Unduh draf LoI (PDF)</button>
+      <button class="btn btn-outline btn-small" type="submit" formaction="{% url 'kawasan-map-attachment' %}" formtarget="_blank" formnovalidate>🗺 Lampiran peta (cetak)</button>
+    </div>
+    <input type="hidden" name="perusahaan" value="{{ portal_applicant.name }}">
+    {% include "alokasi/portal/investasi/_field.html" with field=form.signed_loi %}
+    {% include "alokasi/portal/investasi/_field.html" with field=form.area_map %}
+  </section>
+
+  <section class="form-section">
     <h2>Lampiran & pernyataan</h2>
     {% include "alokasi/portal/investasi/_field.html" with field=form.attachment %}
+    {% include "alokasi/portal/investasi/_field.html" with field=form.investor_note %}
     {% include "alokasi/portal/investasi/_field.html" with field=form.agree %}
+    {% if loi_address %}<p class="small muted">Setelah terkirim, kirim surat LoI asli bertanda tangan ke: <strong>{{ loi_address|linebreaksbr }}</strong></p>{% endif %}
   </section>
 
   <div class="form-actions">

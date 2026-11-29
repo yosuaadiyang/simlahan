@@ -1,0 +1,19 @@
+{% load alokasi_tags l10n %}<article class="kw-card">
+  <div class="kw-card-head"><a href="{% url 'admin:alokasi_investmentrequest_change' card.request.pk %}"><strong>{{ card.request.number }}</strong></a> <span class="kw-badge">{{ card.request.get_status_display }}</span></div>
+  <div>{{ card.request.project_name }}</div>
+  <div class="help">{{ card.request.applicant.name }} · {{ card.request.investment_value|rupiah }}{% with plots=card.request.plots.all %}{% if plots %} · {% for p in plots %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}</div>
+  <div class="kw-bar" title="Progres alur {{ card.progress.percent }}%"><span style="width:{{ card.progress.percent|unlocalize }}%"></span></div>
+  <div class="help">{{ card.progress.percent }}% · {{ card.days }} hari di langkah ini{% if card.route.loi_accepted_at %} · <strong>LoI diterima</strong>{% endif %}</div>
+  {% if card.can_forward and card.route.step %}
+  <form method="post" action="{% url 'kawasan-forward' card.request.number %}" class="kw-forward">{% csrf_token %}
+    <input type="hidden" name="kembali" value="{{ request.get_full_path }}">
+    <label class="visually-hidden" for="lk-{{ card.request.pk }}">Teruskan ke</label>
+    <select name="langkah" id="lk-{{ card.request.pk }}" required>
+      {% for s in card.later_steps %}<option value="{{ s.pk }}">{{ s.order }}. {{ s.label }} ({{ s.directorate.label }})</option>{% endfor %}
+      <option value="selesai">Selesaikan alur internal</option>
+    </select>
+    <input name="catatan" maxlength="500" placeholder="Catatan disposisi" aria-label="Catatan disposisi">
+    <button class="button" type="submit">Teruskan</button>
+  </form>
+  {% endif %}
+</article>

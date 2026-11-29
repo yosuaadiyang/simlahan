@@ -467,11 +467,14 @@ Pilih bagian di nomor 1: **Penguasaan lahan**, **Tumpang tindih**, **Audit RTRW*
 
 **Penguasaan lahan** (tampil pertama):
 
-1. Saring per Korwil (nomor 2) dan status (nomor 3: belum atau sudah dikuasai), lalu pilih urutan (nomor 4): Prioritas tertinggi, Terluas, atau Nomor.
+1. Saring per Korwil (nomor 2) dan status (nomor 3: belum dikuasai, proses penguasaan, atau sudah dikuasai), lalu pilih urutan (nomor 4): Prioritas tertinggi, Terluas, atau Nomor.
 2. Cari bidang dengan nomor, nama, atau pemilik (nomor 5).
 3. Kartu ringkasan menampilkan jumlah bidang, luas yang sudah dan belum dikuasai. **Skor prioritas** = 10 poin/ha × luas efektif × bobot zona × bobot urgensi.
 4. Ketuk bidang di daftar untuk **Perbarui penguasaan**.
 5. Untuk menambah bidang atau hasil penguasaan dari berkas, ketuk **⬆ Impor KML/KMZ** (nomor 6). Bidang dicocokkan otomatis dari namanya.
+6. Punya daftar bidang di Excel (satu titik per bidang)? Di jendela impor pilih **Dari Excel (titik)**, unduh **⬇ Unduh templat Excel**, isi kolom `id`, `korwil`, `status` (Belum/Proses/Clear), `luas` (ha), `pemilik`, `lon`, `lat`, lalu unggah. Pratinjau menandai baris yang akan **diperbarui** (id sama dengan nama bidang tercatat di Korwil yang sama) atau **dibuat baru** (bujur sangkar seluas kolom luas di sekitar titik; luas kosong dianggap 0,1 ha). Centang baris yang dipakai, lalu **Terapkan**.
+
+Bidang berstatus **Proses penguasaan** tampil kuning di peta dan dihitung terpisah di kartu ringkasan.
 
 Di komputer, panel ini tampil di kanan peta:
 

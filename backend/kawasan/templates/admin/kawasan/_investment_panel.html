@@ -1,0 +1,26 @@
+{% load l10n %}<div class="module" id="kawasan-alur" style="padding:10px 12px;margin-bottom:16px">
+  <h2 style="margin:-10px -12px 8px;padding:8px 12px">Alur internal & kerja sama kawasan</h2>
+  {% if kawasan.route %}
+    <p>Langkah saat ini: <strong>{% if kawasan.route.step %}{{ kawasan.route.step.order }}. {{ kawasan.route.step.label }} ({{ kawasan.route.step.directorate.name }}){% else %}Alur internal selesai{% endif %}</strong> · progres {{ kawasan.progress.percent }}%{% if kawasan.route.loi_accepted_at %} · LoI diterima {{ kawasan.route.loi_accepted_at|date:"d-m-Y" }}{% endif %}</p>
+    <div style="height:8px;background:var(--darkened-bg);border-radius:99px;overflow:hidden;max-width:480px"><span style="display:block;height:100%;width:{{ kawasan.progress.percent|unlocalize }}%;background:var(--primary)"></span></div>
+    {% if kawasan.can_forward and kawasan.route.step %}
+    <div style="margin-top:8px">
+      <label for="kw-langkah">Teruskan ke</label>
+      <select id="kw-langkah" name="langkah" form="kw-forward-form">{% for s in kawasan.later_steps %}<option value="{{ s.pk }}">{{ s.order }}. {{ s.label }} ({{ s.directorate.label }})</option>{% endfor %}<option value="selesai">Selesaikan alur internal</option></select>
+      <input name="catatan" form="kw-forward-form" maxlength="500" placeholder="Catatan disposisi" aria-label="Catatan disposisi" style="min-width:280px">
+      <button class="button" type="submit" form="kw-forward-form">Teruskan</button>
+    </div>
+    {% endif %}
+    <details style="margin-top:8px"><summary>Riwayat alur</summary>
+      <ul>{% for e in kawasan.events %}<li>{{ e.created_at|date:"d-m-Y H.i" }} · <strong>{{ e.step_label }}</strong>{% if e.directorate_label %} ({{ e.directorate_label }}){% endif %}{% if e.actor %} · {{ e.actor.get_full_name|default:e.actor.username }}{% endif %}{% if e.note %}<br><span class="help">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
+    </details>
+  {% else %}<p class="help">Alur internal dibuat otomatis saat permintaan masuk.</p>{% endif %}
+  {% if kawasan.tasks %}
+  <h3 style="margin-top:8px">Tugas</h3>
+  <ul>{% for t in kawasan.tasks %}<li>{{ t.title }} · {{ t.directorate.label|default:"" }} · {% if t.assignee %}{{ t.assignee.get_full_name|default:t.assignee.username }}{% else %}PIC belum ada{% endif %} · tenggat {{ t.due_date|date:"d-m-Y"|default:"–" }} · <strong>{{ t.get_status_display }}</strong>{% if t.is_overdue %} <span style="color:#ba2121">terlambat</span>{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if kawasan.lots %}
+  <h3 style="margin-top:8px">Lot kawasan diminati</h3>
+  <ul>{% for lot in kawasan.lots %}<li><a href="{% url 'admin:kawasan_lot_change' lot.pk %}">{{ lot.code }}</a> {{ lot.display_name }} · {{ lot.stage.name|default:"tahap belum diisi" }}{% if lot.investor_name %} · investor {{ lot.investor_name }}{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</div>

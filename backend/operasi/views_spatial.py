@@ -309,27 +309,63 @@ def plot_detail(request, pk):
     return JsonResponse(row)
 
 
-def _import_items(request):
+def _import_items(request, table: bool = False):
     upload = request.FILES.get("berkas")
     if upload is None:
         raise ValidationError({"berkas": [_("Pilih berkas KML/KMZ/GeoJSON.")]})
     if upload.size > MAX_IMPORT_BYTES:
         raise ValidationError({"berkas": [_("Berkas maksimal 20 MB.")]})
     name = os.path.basename(upload.name or "impor")
+    if table:
+        if not name.lower().endswith(spatial.TABLE_EXTENSIONS):
+            raise ValidationError(
+                {"berkas": [_("Gunakan berkas Excel (.xlsx) atau CSV.")]}
+            )
+        return name, spatial.read_plot_table(upload.read(), name)
     return name, spatial.read_plot_file(upload.read(), name)
+
+
+@api(permission="operasi.add_landplot")
+def plot_import_template(request):
+    """Templat Excel impor bidang: id, korwil, status, luas, pemilik, lon, lat."""
+    from operasi.recap import _Book
+
+    book = _Book()
+    sheet = book.table(
+        "Bidang",
+        spatial.TEMPLATE_HEADERS,
+        [["BDG-CONTOH-1", "A", "Belum", 0.25, "Nama pemilik", 104.12, 0.95]],
+    )
+    sheet.write_comment(
+        0,
+        2,
+        "Isi Belum, Proses, atau Clear. Luas dalam hektare; bidang dibuat "
+        "berbentuk bujur sangkar di sekitar titik lon/lat.",
+    )
+    response = HttpResponse(
+        book.close(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = 'attachment; filename="templat-impor-bidang.xlsx"'
+    return response
 
 
 @api(permission="operasi.add_landplot", methods=("POST",))
 def plot_import(request):
     """Impor dua langkah: ``pratinjau`` mengklasifikasi, ``terapkan`` menyimpan."""
     mode = request.POST.get("mode", "baru")
-    if mode not in ("baru", "penguasaan"):
+    if mode not in ("baru", "penguasaan", "tabel"):
         raise ValidationError({"mode": [_("Mode impor tidak dikenal.")]})
-    if mode == "penguasaan" and not request.user.has_perm("operasi.change_landplot"):
+    if mode in ("penguasaan", "tabel") and not request.user.has_perm(
+        "operasi.change_landplot"
+    ):
         raise PermissionDenied
-    name, items = _import_items(request)
+    name, items = _import_items(request, table=mode == "tabel")
     if request.POST.get("tahap") != "terapkan":
-        data = spatial.preview_import(request.user, items, mode)
+        if mode == "tabel":
+            data = spatial.preview_table_import(request.user, items)
+        else:
+            data = spatial.preview_import(request.user, items, mode)
         data["file"] = name
         return JsonResponse(data)
     selected = []
@@ -341,6 +377,12 @@ def plot_import(request):
     urgency = request.POST.get("urgensi") or enums.PlotUrgency.LOW
     if urgency not in enums.PlotUrgency.values:
         raise ValidationError({"urgensi": [_("Urgensi tidak dikenal.")]})
+    if mode == "tabel":
+        return JsonResponse(
+            spatial.apply_table_import(
+                request.user, items, selected, urgency=urgency, source=name
+            )
+        )
     result = spatial.apply_import(
         request.user,
         items,
@@ -594,6 +636,7 @@ def config(user) -> dict:
             "plots": reverse("operasi-plots"),
             "plot": reverse("operasi-plot", args=[0]),
             "plotImport": reverse("operasi-plot-import"),
+            "plotImportTemplate": reverse("operasi-plot-import-template"),
             "overlap": reverse("operasi-overlap"),
             "rtrwAudit": reverse("operasi-rtrw-audit"),
             "anomalies": reverse("operasi-anomalies"),

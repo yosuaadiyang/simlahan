@@ -60,6 +60,20 @@ PERSURATAN_MENU = (
     "(menunggu saya & riwayat), Antrean Terbit (Document Control), Semua "
     "Surat (Administrator & Document Control), Profil & tanda tangan"
 )
+KAWASAN_MENU = (
+    "Kerja Sama Kawasan: Peta kawasan (lot per tahap/status/peruntukan, 3D, "
+    "pilih banyak lot), Papan permohonan (alur antar direktorat, terima LoI), "
+    "Tugas tim, Register perusahaan, Rekap status kawasan (cetak/PDF), Lot "
+    "kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, "
+    "Direktorat & alur internal"
+)
+KAWASAN_WORK = (
+    "Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat "
+    "di riwayat), membuka/menutup penerimaan LoI, mengunggah surat lot, "
+    "meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis "
+    "dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas "
+    "tim, serta mencetak rekap status kawasan."
+)
 DOCUMENTS_MENU = (
     "Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, "
     "Dokumen tanda tangan, Templat dokumen, Permintaan unduh"
@@ -272,6 +286,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "tugas, laporan harian berjenjang, bidang penguasaan lahan, zona "
             "ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), "
             "uji tanah PLTS (titik, foto, riwayat, unduh Excel)",
+            KAWASAN_MENU,
             DOCUMENTS_MENU,
             PERSURATAN_MENU,
             "Kontak",
@@ -299,6 +314,10 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "pengaturan modul; menyetujui dokumen tanda tangan sebelum dikirim; "
             "menyetujui permintaan unduh, termasuk dokumen rahasia.",
             SIGNING_TOOLS,
+            KAWASAN_WORK,
+            "Kerja sama kawasan: mengatur wilayah, zona, peruntukan & intensitas "
+            "ruang, tahap, direktorat & alur internal, lapisan langsung ArcGIS, "
+            "dan pengaturan modul (interval notifikasi permohonan baru).",
             "Persuratan: mengatur kategori, jenis & template surat (termasuk "
             "isian khusus dan impor .docx), kop PT, pengguna & pejabat (wewenang "
             "menyetujui, Document Control, unggah TTD), jalur persetujuan baku, "
@@ -404,6 +423,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "pembangunan, konten portal, Wilayah & tarif UWT, Pesan Kontak Kami",
             "Panel admin, Alokasi lahan: Permintaan investasi, Sektor investasi, "
             "Kawasan investasi",
+            "Panel admin, " + KAWASAN_MENU,
             "Panel admin, " + DOCUMENTS_MENU + ", Jenis dokumen, Riwayat unduhan",
         ),
         can=(
@@ -419,6 +439,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "meminta revisi dokumen, dan mengirim dokumen untuk ditandatangani "
             "(berurutan, OTP surel, sertifikat & kode QR verifikasi).",
             SIGNING_TOOLS,
+            KAWASAN_WORK,
             "Memblokir dan membuka blokir penetapan lokasi alokasi; mengelola "
             "tarif UWT per wilayah (simulasi di portal) dan menjawab pesan Kontak "
             "Kami.",
@@ -442,16 +463,22 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Panel admin, Alokasi lahan: Permohonan, Tagihan, Alokasi, Data lahan, "
             "Pemohon, Laporan pembangunan, Permintaan investasi (baca)",
             "Panel admin, " + DOCUMENTS_MENU + " (baca dan verifikasi)",
+            "Panel admin, Kerja Sama Kawasan: Peta kawasan, Papan permohonan, "
+            "Tugas tim, Register perusahaan, Rekap status kawasan (baca)",
         ),
         can=(
             "Membaca permohonan, tagihan, alokasi, dan permintaan investasi.",
             "Mengisi penilaian teknis per kriteria.",
             "Memverifikasi atau meminta revisi dokumen perizinan.",
+            "Kerja sama kawasan: membaca peta, papan, register, dan rekap; "
+            "mengunggah surat lot; membuat tugas tim dan memperbarui status tugas "
+            "yang ditujukan kepadanya atau direktoratnya.",
             "Mengajukan permintaan unduh dokumen. " + DOWNLOAD_RULE,
         ),
         limits=(
             "Tidak memutuskan permohonan, tidak memproses permintaan investasi, "
-            "dan tidak mengubah data lahan.",
+            "tidak mengubah data lahan, dan tidak mengubah tahap lot atau "
+            "meneruskan permohonan kawasan.",
             "Tidak membuat templat atau dokumen tanda tangan dan tidak menyetujui "
             "permintaan unduh.",
             "Tidak membuka modul lain.",
@@ -718,6 +745,8 @@ INVESTOR_GUIDE = RoleGuide(
     menus=(
         "Portal: Investasi (beranda peluang, peta, kawasan, bandingkan, ajukan "
         "minat), Peta Lahan, Layanan, Informasi, Bantuan → Panduan investor",
+        "Lacak permintaan (`/portal/kawasan/lacak/`): posisi permohonan di alur "
+        "internal dan progres lot (tahap, HPL/PL/C&C)",
         "Dasbor investor: penawaran menunggu jawaban, jadwal konsultasi, "
         "permintaan aktif dengan langkah berikutnya, lahan tersimpan, lahan "
         "sesuai sektor minat, dokumen & perizinan",
@@ -730,6 +759,10 @@ INVESTOR_GUIDE = RoleGuide(
         "(PDF), dan menghitung simulasi biaya.",
         "Mengajukan minat dengan memilih lahan atau menggambar usulan lokasi; "
         "formulir terisi otomatis dari profil investor.",
+        "Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), "
+        "mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh "
+        "draf LoI (PDF), lalu melampirkan LoI bertanda tangan dan peta area saat "
+        "mengajukan minat.",
         "Berkirim pesan dan lampiran dengan petugas, menerima atau menolak "
         "penawaran, serta membatalkan permintaan sebelum penawaran diterima.",
         "Setelah selesai: melengkapi draf permohonan alokasi atau mengelola "

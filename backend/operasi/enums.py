@@ -424,10 +424,15 @@ class ControlStatus(models.TextChoices):
     """Status penguasaan bidang lahan di lapangan."""
 
     PENDING = "belum", _("Belum dikuasai")
-    CONTROLLED = "sudah", _("Sudah dikuasai")
+    IN_PROGRESS = "proses", _("Proses penguasaan")
+    CONTROLLED = "sudah", _("Sudah dikuasai (clear)")
 
 
-CONTROL_COLORS = {ControlStatus.PENDING: "#2563eb", ControlStatus.CONTROLLED: "#c026d3"}
+CONTROL_COLORS = {
+    ControlStatus.PENDING: "#2563eb",
+    ControlStatus.IN_PROGRESS: "#e8a31c",
+    ControlStatus.CONTROLLED: "#c026d3",
+}
 
 
 class PlotUrgency(models.TextChoices):

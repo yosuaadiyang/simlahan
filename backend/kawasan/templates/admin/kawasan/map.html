@@ -1,0 +1,60 @@
+{% extends "admin/kawasan/tool_base.html" %}
+{% load static l10n %}
+{% block kawasan_head %}<link rel="stylesheet" href="{% static 'kawasan/vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
+{% block tool %}
+<div class="kw-map-wrap" id="kw-app"
+     data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_center.2|unlocalize }}"
+     data-can-edit="{{ can_edit|yesno:'1,0' }}" data-can-stage="{{ can_stage|yesno:'1,0' }}">
+  {% csrf_token %}{{ urls|json_script:"kw-urls" }}
+  <aside class="kw-side" aria-label="Ringkasan dan daftar lot">
+    <section class="kw-summary" id="kw-summary" aria-live="polite"><p class="help">Memuat data…</p></section>
+    <section class="kw-panel">
+      <div class="kw-row">
+        <input type="search" id="kw-cari" placeholder="Cari kode, nama, investor…" aria-label="Cari lot">
+      </div>
+      <div class="kw-row">
+        <select id="kw-wilayah" aria-label="Wilayah"><option value="">Semua wilayah</option></select>
+        <select id="kw-zona" aria-label="Zona"><option value="">Semua zona</option></select>
+      </div>
+      <div class="kw-row">
+        <select id="kw-tahap" aria-label="Tahap"><option value="">Semua tahap</option></select>
+        <select id="kw-guna" aria-label="Peruntukan"><option value="">Semua peruntukan</option></select>
+      </div>
+      <div class="kw-row">
+        <label for="kw-warna">Warna</label>
+        <select id="kw-warna"><option value="tahap">Tahap kerja sama</option><option value="status">Status publik</option><option value="guna">Peruntukan</option><option value="polos">Polos</option></select>
+      </div>
+      <p class="help">Klik lot untuk rincian. Shift/Ctrl + klik (atau centang di daftar) untuk memilih banyak lot.</p>
+    </section>
+    <section class="kw-selection" id="kw-selection" hidden aria-live="polite"></section>
+    <section class="kw-panel">
+      <h3>Lot <span class="help" id="kw-count"></span></h3>
+      <ul class="kw-list" id="kw-list"></ul>
+    </section>
+  </aside>
+  <div class="kw-map-col">
+    <div class="kw-map" id="kw-map" role="region" aria-label="Peta kawasan"></div>
+    <div class="kw-map-tools">
+      <div class="kw-seg" role="group" aria-label="Peta dasar">
+        <button type="button" data-base="satelit" class="active">Satelit</button><button type="button" data-base="jalan">Jalan</button><button type="button" data-base="polos">Polos</button>
+      </div>
+      <button type="button" class="button" id="kw-3d" aria-pressed="false">3D massa bangunan</button>
+      <details class="kw-layers"><summary>Lapisan</summary><div id="kw-layer-list"></div></details>
+      <span class="help" id="kw-coord" aria-live="off"></span>
+    </div>
+    <div class="kw-legend-box" id="kw-legend"></div>
+  </div>
+  <aside class="kw-drawer" id="kw-drawer" hidden aria-label="Rincian lot">
+    <div class="kw-drawer-head"><strong id="kw-d-title"></strong><button type="button" class="kw-close" id="kw-d-close" aria-label="Tutup">✕</button></div>
+    <div class="kw-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="ringkas" class="active">Ringkasan</button>
+      <button type="button" role="tab" data-tab="ruang">Tata ruang & 3D</button>
+      <button type="button" role="tab" data-tab="progres">Progres</button>
+      <button type="button" role="tab" data-tab="surat">Surat</button>
+    </div>
+    <div class="kw-drawer-body" id="kw-d-body"></div>
+  </aside>
+</div>
+<script src="{% static 'kawasan/vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'kawasan/peta.js' %}"></script>
+{% endblock %}

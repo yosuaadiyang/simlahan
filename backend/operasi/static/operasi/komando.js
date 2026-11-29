@@ -3399,6 +3399,7 @@
     $("jj-tanggal").value = localInputValue().slice(0, 10);
     $("bd-impor").hidden = !perms.tambahBidang;
     document.querySelector('#ib-mode [data-mode="penguasaan"]').hidden = !perms.ubahBidang;
+    document.querySelector('#ib-mode [data-mode="tabel"]').hidden = !perms.ubahBidang;
     $("form-ancaman").hidden = !perms.tambahAncaman;
     $("form-foto360").hidden = !perms.tambahFoto360;
   }
@@ -3442,6 +3443,7 @@
       $("bd-ringkas").innerHTML =
         "<div class='metric'><b>" + fmtNum(s.total) + "</b><span>Bidang · " + haText(s.area_ha) + "</span></div>" +
         "<div class='metric'><b style='color:" + config.colors.control.sudah + "'>" + fmtNum(s.controlled) + "</b><span>Sudah dikuasai · " + haText(s.controlled_ha) + "</span></div>" +
+        "<div class='metric'><b style='color:" + config.colors.control.proses + "'>" + fmtNum(s.in_progress || 0) + "</b><span>Proses · " + haText(s.in_progress_ha || 0) + "</span></div>" +
         "<div class='metric'><b style='color:" + config.colors.control.belum + "'>" + fmtNum(s.pending) + "</b><span>Belum dikuasai · " + haText(s.pending_ha) + "</span></div>" +
         "<div class='metric'><b>" + pctText(s.controlled_pct) + "</b><span>Dikuasai · skor sisa " + fmtNum(s.score_pending, 1) + "</span></div>";
       $("bd-daftar").innerHTML = data.rows.map(function (r) {
@@ -3539,14 +3541,20 @@
   var importMode = "baru";
   var IMPORT_HELP = {
     baru: "Setiap poligon menjadi bidang baru berstatus Belum dikuasai. Objek yang mirip bidang tercatat (titik tengah ≤200 m dan luas mirip) tidak dicentang.",
-    penguasaan: "Poligon dicocokkan ke bidang terdekat (titik tengah ≤200 m; selisih luas ≤35% atau nama pemilik sama). Bidang yang cocok ditandai Sudah dikuasai; poligon tanpa pasangan dibuat sebagai bidang baru yang sudah dikuasai."
+    penguasaan: "Poligon dicocokkan ke bidang terdekat (titik tengah ≤200 m; selisih luas ≤35% atau nama pemilik sama). Bidang yang cocok ditandai Sudah dikuasai; poligon tanpa pasangan dibuat sebagai bidang baru yang sudah dikuasai.",
+    tabel: "Satu baris = satu bidang. Baris yang id-nya sama dengan nama bidang tercatat (di Korwil yang sama) diperbarui status, pemilik, dan luasnya; baris lain menjadi bidang baru berbentuk bujur sangkar seluas kolom luas di sekitar titik lon/lat."
   };
-  var MATCH_COLORS = { match: "#1a7f37", weak: "#bf8700", already: "#57606a", nomatch: "#0b5fcc", "new": "#0b5fcc", duplicate: "#9a6700" };
+  var MATCH_COLORS = { match: "#1a7f37", weak: "#bf8700", already: "#57606a", nomatch: "#0b5fcc", "new": "#0b5fcc", duplicate: "#9a6700", update: "#1a7f37" };
 
   function setImportMode(mode) {
     importMode = mode;
     document.querySelectorAll("#ib-mode button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-mode") === mode); });
     document.querySelectorAll("#form-impor-bidang [data-penguasaan]").forEach(function (el) { el.hidden = mode !== "penguasaan"; });
+    document.querySelectorAll("#form-impor-bidang [data-tabel]").forEach(function (el) { el.hidden = mode !== "tabel"; });
+    document.querySelectorAll("#form-impor-bidang [data-bukan-tabel]").forEach(function (el) { el.hidden = mode === "tabel"; });
+    $("ib-berkas").setAttribute("accept", mode === "tabel" ? ".xlsx,.xlsm,.csv,.tsv,.txt" : ".kml,.kmz,.geojson,.json,.gpkg,.zip");
+    $("ib-berkas-label").textContent = mode === "tabel" ? "Berkas Excel (.xlsx) atau CSV, maks. 20 MB" : "Berkas KML, KMZ, GeoJSON, GeoPackage, atau Shapefile (ZIP), maks. 20 MB";
+    $("ib-templat").href = urls.plotImportTemplate;
     $("ib-bantuan").textContent = IMPORT_HELP[mode];
     resetImport();
   }
@@ -3590,13 +3598,15 @@
         var label = (data.rows.filter(function (r) { return r.match === k; })[0] || {}).match_label || k;
         return "<span class='badge' style='background:" + (MATCH_COLORS[k] || "#57606a") + "'>" + escapeHtml(label) + ": " + data.counts[k] + "</span>";
       }).join(" ");
-      $("ib-hasil").innerHTML = "<p class='small'>" + data.rows.length + " poligon di " + escapeHtml(data.file) + ". " + counts + "</p>" +
+      $("ib-hasil").innerHTML = "<p class='small'>" + data.rows.length + (data.mode === "tabel" ? " baris" : " poligon") + " di " + escapeHtml(data.file) + ". " + counts + "</p>" +
+        ((data.warnings || []).length ? "<p class='small danger-text'>Dilewati: " + escapeHtml(data.warnings.join("; ")) + "</p>" : "") +
         "<label class='check'><input type='checkbox' id='ib-semua'> Pilih / lepas semua</label>" +
         "<div class='table-wrap'><table class='table'><thead><tr><th></th><th>Objek</th><th>Luas</th><th>Hasil</th></tr></thead><tbody>" +
         data.rows.map(function (r) {
           var checked = ["already", "duplicate"].indexOf(r.match) === -1;
           return "<tr><td><input type='checkbox' data-index='" + r.index + "'" + (checked ? " checked" : "") + (r.match === "already" ? " disabled" : "") + " aria-label='Pilih'></td>" +
-            "<td><b>" + escapeHtml(r.name || "Objek " + (r.index + 1)) + "</b>" + (r.owner ? "<div class='small muted'>" + escapeHtml(r.owner) + "</div>" : "") + "</td>" +
+            "<td><b>" + escapeHtml(r.name || "Objek " + (r.index + 1)) + "</b>" + (r.owner ? "<div class='small muted'>" + escapeHtml(r.owner) + "</div>" : "") +
+            (r.status_label ? "<div class='small muted'>" + escapeHtml(r.status_label + (r.korwil ? " · Korwil " + r.korwil : "")) + "</div>" : "") + "</td>" +
             "<td>" + haText(r.area_ha) + "</td><td><span class='badge' style='background:" + (MATCH_COLORS[r.match] || "#57606a") + "'>" + escapeHtml(r.match_label) + "</span>" +
             (r.plot ? "<div class='small muted'>" + escapeHtml(r.plot.number + (r.plot.name ? " – " + r.plot.name : "")) + " · " + r.plot.distance_m + " m · selisih luas " + r.plot.area_diff_pct + "%</div>" : "") + "</td></tr>";
         }).join("") + "</tbody></table></div>";
