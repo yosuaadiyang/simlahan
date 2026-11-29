@@ -55,6 +55,11 @@ ACQUISITION_ONLY = (
     "Hanya modul pengadaan tanah; modul sewa, alokasi, aset, pusat komando, dan "
     "panel admin tidak terbuka."
 )
+PERSURATAN_MENU = (
+    "Persuratan: Tambah Data (tulis surat), Surat Saya, Persetujuan "
+    "(menunggu saya & riwayat), Antrean Terbit (Document Control), Semua "
+    "Surat (Administrator & Document Control), Profil & tanda tangan"
+)
 DOCUMENTS_MENU = (
     "Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, "
     "Dokumen tanda tangan, Templat dokumen, Permintaan unduh"
@@ -268,6 +273,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), "
             "uji tanah PLTS (titik, foto, riwayat, unduh Excel)",
             DOCUMENTS_MENU,
+            PERSURATAN_MENU,
             "Kontak",
             "Catatan area",
             "Prinsip sewa",
@@ -293,6 +299,11 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "pengaturan modul; menyetujui dokumen tanda tangan sebelum dikirim; "
             "menyetujui permintaan unduh, termasuk dokumen rahasia.",
             SIGNING_TOOLS,
+            "Persuratan: mengatur kategori, jenis & template surat (termasuk "
+            "isian khusus dan impor .docx), kop PT, pengguna & pejabat (wewenang "
+            "menyetujui, Document Control, unggah TTD), jalur persetujuan baku, "
+            "format nomor surat, dan domain surel pendaftaran; menyetujui "
+            "pendaftaran akun pegawai; melihat semua surat.",
             "Memblokir dan membuka blokir penetapan lokasi alokasi.",
             "Melihat daftar pengguna.",
             "Menangani tiket & masukan di pusat komando (Menu → Alat & tiket): "
@@ -602,6 +613,44 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Tidak membuka aplikasi lapangan aset atau modul lain; tidak melihat "
             "NIK warga.",
             "Tidak menangani tiket orang lain (hanya melihat tiket miliknya).",
+        ),
+    ),
+    UserGroup.STAF_PERSURATAN: RoleGuide(
+        name="Staf Persuratan",
+        sample="contoh.persuratan",
+        summary=(
+            "Membuat surat keluar internal dan, bila ditunjuk sebagai pejabat, "
+            "memeriksa, menandatangani, atau menerbitkannya."
+        ),
+        login=(
+            "Panel admin (`/admin/`) dengan surel dan sandi. Akun dibuat admin "
+            "(aktifkan lewat **Aktivasi akun** di halaman masuk) atau lewat "
+            "**Daftar akun** dengan surel perusahaan lalu disetujui admin."
+        ),
+        home="Panel admin → Persuratan.",
+        menus=(PERSURATAN_MENU,),
+        can=(
+            "Membuat surat dari template jenis surat: data surat, isi dengan "
+            "isian otomatis, isian khusus jenis, penanda tangan (termasuk PLH "
+            "dan penanda tangan kedua), tembusan, undangan, jalur pemeriksa "
+            "berurutan atau jalur baku, dan lampiran PDF.",
+            "Menyimpan draf, melihat Preview PDF (wajib sebelum kirim), dan "
+            "mengirim; setelah revisi, kirim ulang lanjut dari peminta revisi "
+            "atau ulang dari awal.",
+            "Bila ditunjuk pejabat: menyetujui, meminta revisi, atau menolak "
+            "dengan catatan di menu Persetujuan; sebagai penanda tangan, gambar "
+            "TTD dari Profil & tanda tangan dibubuhkan otomatis.",
+            "Bila ditandai Document Control: memberi nomor surat (otomatis atau "
+            "manual), tanggal, dan kop final, menyunting akhir isi, lalu "
+            "menerbitkan PDF final ber-QR, atau mengembalikan ke pembuat.",
+            "Mengunggah gambar tanda tangan sendiri.",
+        ),
+        limits=(
+            "Hanya melihat surat yang dibuatnya atau yang jalurnya melibatkan "
+            "dirinya; Document Control melihat semua surat.",
+            "Surat hanya bisa diubah pembuatnya saat draf atau revisi.",
+            "Tidak membuka modul lain dan tidak mengatur template, kop, atau "
+            "pengguna.",
         ),
     ),
 }

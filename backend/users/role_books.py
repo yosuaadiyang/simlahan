@@ -56,6 +56,7 @@ BOOK_FILES: dict[UserGroup, str] = {
     UserGroup.PETUGAS_HUKUM: "petugas-hukum.md",
     UserGroup.PETUGAS_LAPANGAN: "petugas-lapangan.md",
     UserGroup.KOORDINATOR_WILAYAH: "koordinator-wilayah.md",
+    UserGroup.STAF_PERSURATAN: "staf-persuratan.md",
 }
 PORTAL_BOOK_FILES: tuple[tuple[RoleGuide, str], ...] = (
     (APPLICANT_GUIDE, "pemohon.md"),

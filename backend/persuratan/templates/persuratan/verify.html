@@ -1,0 +1,21 @@
+{% extends "alokasi/portal/base.html" %}{% load alokasi_tags %}
+{% block title %}Verifikasi Surat{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<h1>Verifikasi surat</h1>
+<div class="card alert-ok" style="max-width:640px">
+  <h2>Surat terdaftar dan sah</h2>
+  <p>Surat ini diterbitkan melalui SimLahan dan tercatat dengan data berikut. Cocokkan dengan dokumen yang Anda terima.</p>
+  <dl class="props">
+    <dt>Nomor surat</dt><dd>{{ letter.letter_number }}</dd>
+    <dt>Tanggal surat</dt><dd>{{ letter.letter_date|tanggal }}</dd>
+    <dt>Jenis</dt><dd>{{ letter.letter_type.name }}</dd>
+    {% if letter.classification == "biasa" %}<dt>Hal</dt><dd>{{ letter.subject }}</dd>{% else %}<dt>Klasifikasi</dt><dd>{{ letter.get_classification_display }} (perihal tidak ditampilkan)</dd>{% endif %}
+    {% if kop %}<dt>Diterbitkan oleh</dt><dd>{{ kop.name }}</dd>{% endif %}
+    <dt>Penanda tangan</dt><dd>{% for step in signers %}{{ step.signer_name }}{% if step.signer_position %} — {{ step.signer_position }}{% endif %} ({{ step.decided_at|tanggal }}){% if not forloop.last %}<br>{% endif %}{% empty %}–{% endfor %}</dd>
+    <dt>Terbit</dt><dd>{{ letter.published_at|tanggal }}</dd>
+    {% if letter.final_sha256 %}<dt>Sidik PDF (SHA-256)</dt><dd style="overflow-wrap:anywhere"><code>{{ letter.final_sha256 }}</code></dd>{% endif %}
+  </dl>
+  <p class="small">Sidik PDF berubah bila isi berkas diubah sedikit pun. Bila ragu, minta salinan resmi kepada penerbit surat.</p>
+</div>
+{% endblock %}

@@ -98,6 +98,7 @@ OFFICERS = [
     ("contoh.verifikasi", UserGroup.TIM_VERIFIKASI, "Tim Verifikasi", ADMIN),
     ("contoh.aset", UserGroup.PETUGAS_ASET, "Petugas Aset", ADMIN),
     ("contoh.hukum", UserGroup.PETUGAS_HUKUM, "Petugas Hukum", ADMIN),
+    ("contoh.persuratan", UserGroup.STAF_PERSURATAN, "Staf Persuratan", ADMIN),
     (
         "contoh.lapangan",
         UserGroup.PETUGAS_LAPANGAN,
@@ -126,6 +127,7 @@ DISPOSABLE_MODELS = {
     "token_blacklist.blacklistedtoken",
     "alokasi.applicant",
     "operasi.officerprofile",
+    "persuratan.official",
 }
 
 

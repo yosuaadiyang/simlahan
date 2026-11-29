@@ -1,0 +1,38 @@
+{# Isian khusus jenis surat (lihat persuratan/fields.py). #}
+<div class="ps-field{% if row.wide %} ps-wide{% endif %}">
+  <label for="isian-{{ row.key }}"{% if row.required %} class="required"{% endif %}>{{ row.label }}{% if row.required %}*{% endif %}</label>
+  {% if row.type == "paragraf" %}
+    <textarea id="isian-{{ row.key }}" name="isian__{{ row.key }}" rows="3">{{ row.value|default:"" }}</textarea>
+  {% elif row.type == "teks_kaya" %}
+    <textarea id="isian-{{ row.key }}" name="isian__{{ row.key }}" rows="8" class="dk-editor-source" data-fields="[]">{{ row.value|default:"" }}</textarea>
+  {% elif row.type == "daftar_bernomor" or row.type == "daftar_butir" %}
+    <textarea id="isian-{{ row.key }}" name="isian__{{ row.key }}" rows="4" placeholder="Satu butir per baris">{{ row.value|default:"" }}</textarea>
+  {% elif row.type == "tanggal" %}
+    <input id="isian-{{ row.key }}" type="date" name="isian__{{ row.key }}" value="{{ row.value|default:'' }}">
+  {% elif row.type == "angka" or row.type == "uang" %}
+    <input id="isian-{{ row.key }}" type="text" inputmode="decimal" name="isian__{{ row.key }}" value="{{ row.value|default:'' }}"{% if row.type == "uang" %} placeholder="Rp"{% endif %}>
+  {% elif row.type == "pilihan" %}
+    <select id="isian-{{ row.key }}" name="isian__{{ row.key }}">
+      <option value="">— Pilih —</option>
+      {% for option in row.options %}<option value="{{ option }}"{% if option == row.value %} selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select>
+  {% elif row.type == "tabel_item" %}
+    <div class="dk-table-wrap"><table class="dk-table ps-items" data-items="{{ row.key }}">
+      <thead><tr><th>Uraian</th><th>Jumlah</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody>
+      {% for item in row.value|default_if_none:"" %}
+        <tr><td><input name="isian__{{ row.key }}__uraian" value="{{ item.uraian }}" aria-label="Uraian"></td><td><input name="isian__{{ row.key }}__jumlah" value="{{ item.jumlah }}" inputmode="decimal" aria-label="Jumlah"></td><td><input name="isian__{{ row.key }}__satuan" value="{{ item.satuan }}" aria-label="Satuan"></td><td><input name="isian__{{ row.key }}__harga" value="{{ item.harga }}" inputmode="decimal" aria-label="Harga satuan"></td><td class="ps-subtotal"></td><td><button type="button" class="button ps-del-row" aria-label="Hapus baris">✕</button></td></tr>
+      {% endfor %}
+        <tr><td><input id="isian-{{ row.key }}" name="isian__{{ row.key }}__uraian" aria-label="Uraian"></td><td><input name="isian__{{ row.key }}__jumlah" inputmode="decimal" aria-label="Jumlah"></td><td><input name="isian__{{ row.key }}__satuan" aria-label="Satuan"></td><td><input name="isian__{{ row.key }}__harga" inputmode="decimal" aria-label="Harga satuan"></td><td class="ps-subtotal"></td><td><button type="button" class="button ps-del-row" aria-label="Hapus baris">✕</button></td></tr>
+      </tbody>
+      <tfoot><tr><th colspan="4">Total</th><th class="ps-total"></th><th></th></tr></tfoot>
+    </table></div>
+    <button type="button" class="button ps-add-row" data-target="{{ row.key }}">+ Tambah baris</button>
+  {% elif row.type == "gambar" %}
+    {% for image in row.images %}<label class="dk-check"><input type="checkbox" name="hapus_lampiran" value="{{ image.pk }}"> Hapus <a href="{% url 'persuratan-attachment' letter.number image.pk %}" target="_blank" rel="noopener">{{ image.name }}</a></label>{% endfor %}
+    <input id="isian-{{ row.key }}" type="file" name="isian__{{ row.key }}" accept="image/png,image/jpeg" multiple>
+  {% else %}
+    <input id="isian-{{ row.key }}" type="text" name="isian__{{ row.key }}" value="{{ row.value|default:'' }}">
+  {% endif %}
+  {% if row.hint %}<div class="help">{{ row.hint }}</div>{% endif %}
+</div>

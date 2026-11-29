@@ -14,6 +14,7 @@ from forms.permissions import FORMS_GROUP_MODEL_PERMISSIONS
 from leasing.permissions import LEASING_GROUP_MODEL_PERMISSIONS
 from operasi.permissions import OPERASI_GROUP_MODEL_PERMISSIONS
 from pengadaan.permissions import PENGADAAN_GROUP_MODEL_PERMISSIONS
+from persuratan.permissions import PERSURATAN_GROUP_MODEL_PERMISSIONS
 from plotsearch.permissions import PLOTSEARCH_GROUP_MODEL_PERMISSIONS
 from users.permissions import USERS_GROUP_MODEL_PERMISSIONS
 from utils.group_permissions import (
@@ -33,6 +34,7 @@ FIELD_PERMISSION_CONFIGS: tuple[GroupModelPermissions, ...] = (
     LEASING_GROUP_MODEL_PERMISSIONS,
     OPERASI_GROUP_MODEL_PERMISSIONS,
     PENGADAAN_GROUP_MODEL_PERMISSIONS,
+    PERSURATAN_GROUP_MODEL_PERMISSIONS,
     PLOTSEARCH_GROUP_MODEL_PERMISSIONS,
     USERS_GROUP_MODEL_PERMISSIONS,
 )

@@ -110,6 +110,7 @@ def _sample_data() -> list[Finding]:
     from leasing.models import Contact, Lease
     from operasi.models import Korwil, Ticket
     from pengadaan.models import AcquisitionProject
+    from persuratan.models import Letter, Letterhead
     from plotsearch.models import AreaSearch
 
     found = []
@@ -183,6 +184,16 @@ def _sample_data() -> list[Finding]:
             WARN,
             ContactMessage.objects.filter(email__iendswith="@contoh.simlahan.invalid"),
             "pesan kontak contoh",
+        ),
+        (
+            WARN,
+            Letter.objects.filter(subject__startswith="[CONTOH]"),
+            "surat contoh persuratan",
+        ),
+        (
+            FAIL,
+            Letterhead.objects.filter(code="CONTOH", is_active=True),
+            "kop surat contoh aktif (bisa dipilih saat menulis surat)",
         ),
     )
     for level, queryset, label in checks:

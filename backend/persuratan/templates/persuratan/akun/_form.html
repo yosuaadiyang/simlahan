@@ -1,0 +1,9 @@
+{% if form.non_field_errors %}<p class="errornote">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+{% for field in form %}
+<p>
+  <label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label><br>
+  {{ field }}
+  {% if field.errors %}<span class="errorlist">{{ field.errors|join:" " }}</span>{% endif %}
+  {% if field.help_text %}<span class="helptext"><br>{{ field.help_text|safe }}</span>{% endif %}
+</p>
+{% endfor %}

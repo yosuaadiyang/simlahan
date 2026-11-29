@@ -15,6 +15,7 @@ from forms.permissions import FORMS_GROUP_MODEL_PERMISSIONS
 from leasing.permissions import LEASING_GROUP_MODEL_PERMISSIONS
 from operasi.permissions import OPERASI_GROUP_MODEL_PERMISSIONS
 from pengadaan.permissions import PENGADAAN_GROUP_MODEL_PERMISSIONS
+from persuratan.permissions import PERSURATAN_GROUP_MODEL_PERMISSIONS
 from plotsearch.permissions import PLOTSEARCH_GROUP_MODEL_PERMISSIONS
 from users.permissions import USERS_GROUP_MODEL_PERMISSIONS
 from utils.group_permissions import MANAGED_USER_GROUP_ID_RANGE
@@ -32,6 +33,7 @@ APP_PERMISSION_CONFIGS = {
     "asetlahan": ASETLAHAN_GROUP_MODEL_PERMISSIONS,
     "operasi": OPERASI_GROUP_MODEL_PERMISSIONS,
     "dokumen": DOKUMEN_GROUP_MODEL_PERMISSIONS,
+    "persuratan": PERSURATAN_GROUP_MODEL_PERMISSIONS,
 }
 
 APP_LABELS = tuple(APP_PERMISSION_CONFIGS.keys())

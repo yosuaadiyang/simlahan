@@ -25,6 +25,7 @@ Panduan yang sama tersedia di aplikasi (`/akun/panduan/`) dan hanya menampilkan 
 | Petugas Hukum | Menangani perkara dan sidang terkait aset lahan. | Panel admin → Perkara. | `contoh.hukum` |
 | Petugas Lapangan | Bekerja di lapangan untuk Korwil tempatnya menjadi anggota. | Pusat komando (`/komando/`). | `contoh.lapangan` |
 | Koordinator Wilayah | Memimpin tim lapangan di Korwil yang dipimpinnya. | Pusat komando (`/komando/`). | `contoh.korwil` |
+| Staf Persuratan | Membuat surat keluar internal dan, bila ditunjuk sebagai pejabat, memeriksa, menandatangani, atau menerbitkannya. | Panel admin → Persuratan. | `contoh.persuratan` |
 | Pemohon portal | Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layanan pertanahan lain. | Portal → Akun saya. | `pemohon@contoh.simlahan.invalid` |
 | Investor | Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa/alokasi/kerja sama, dan menanggapi penawaran petugas. | Portal → Akun saya (dasbor investor). | `investor@contoh.simlahan.invalid` |
 
@@ -256,6 +257,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi lahan, Laporan & asisten AI, Aplikasi lapangan
 - Pusat Komando: Buka Pusat Komando (aplikasi tersendiri, juga lewat tombol **Pusat Komando** di bilah atas), Korwil, warga & laporan, temuan ilegal, patroli Taman Buru, jejak patroli SMART (impor .json), pengaturan poin usaha, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang, bidang penguasaan lahan, zona ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), uji tanah PLTS (titik, foto, riwayat, unduh Excel)
 - Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, Dokumen tanda tangan, Templat dokumen, Permintaan unduh
+- Persuratan: Tambah Data (tulis surat), Surat Saya, Persetujuan (menunggu saya & riwayat), Antrean Terbit (Document Control), Semua Surat (Administrator & Document Control), Profil & tanda tangan
 - Kontak
 - Catatan area
 - Prinsip sewa
@@ -273,6 +275,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Mengatur data master (jenis, kategori, tarif, aturan tenggat, konten portal) dan pengaturan modul di panel admin.
 - Dokumen & perizinan: mengatur jenis dokumen wajib, templat, dan pengaturan modul; menyetujui dokumen tanda tangan sebelum dikirim; menyetujui permintaan unduh, termasuk dokumen rahasia.
 - Dokumen tanda tangan: kolom isian penerima (`{{ kolom.<kunci> }}`: teks, tanggal, angka, centang, pilihan, paraf, lampiran), kode akses tambahan, tanda tangan langsung di hadapan petugas (bukti identitas tercatat), ganti penerima yang belum bertindak, cap tanda tangan pada posisi PDF, dan kirim massal dari daftar Pemanfaatan lahan (aksi **Kirim dokumen tanda tangan massal**).
+- Persuratan: mengatur kategori, jenis & template surat (termasuk isian khusus dan impor .docx), kop PT, pengguna & pejabat (wewenang menyetujui, Document Control, unggah TTD), jalur persetujuan baku, format nomor surat, dan domain surel pendaftaran; menyetujui pendaftaran akun pegawai; melihat semua surat.
 - Memblokir dan membuka blokir penetapan lokasi alokasi.
 - Melihat daftar pengguna.
 - Menangani tiket & masukan di pusat komando (Menu → Alat & tiket): memproses, menyelesaikan (poin untuk pengirim), atau menolak dengan alasan; menjalankan audit data seluruh wilayah.
@@ -553,6 +556,32 @@ Memimpin tim lapangan di Korwil yang dipimpinnya.
 - Hanya Korwil yang dipimpinnya dan tugas Korwil yang dipimpin/diikuti.
 - Tidak membuka aplikasi lapangan aset atau modul lain; tidak melihat NIK warga.
 - Tidak menangani tiket orang lain (hanya melihat tiket miliknya).
+
+## Staf Persuratan
+
+Membuat surat keluar internal dan, bila ditunjuk sebagai pejabat, memeriksa, menandatangani, atau menerbitkannya.
+
+- **Masuk:** Panel admin (`/admin/`) dengan surel dan sandi. Akun dibuat admin (aktifkan lewat **Aktivasi akun** di halaman masuk) atau lewat **Daftar akun** dengan surel perusahaan lalu disetujui admin.
+- **Halaman awal:** Panel admin → Persuratan.
+- **Akun contoh:** `contoh.persuratan`
+
+**Menu**
+
+- Persuratan: Tambah Data (tulis surat), Surat Saya, Persetujuan (menunggu saya & riwayat), Antrean Terbit (Document Control), Semua Surat (Administrator & Document Control), Profil & tanda tangan
+
+**Yang bisa dilakukan**
+
+- Membuat surat dari template jenis surat: data surat, isi dengan isian otomatis, isian khusus jenis, penanda tangan (termasuk PLH dan penanda tangan kedua), tembusan, undangan, jalur pemeriksa berurutan atau jalur baku, dan lampiran PDF.
+- Menyimpan draf, melihat Preview PDF (wajib sebelum kirim), dan mengirim; setelah revisi, kirim ulang lanjut dari peminta revisi atau ulang dari awal.
+- Bila ditunjuk pejabat: menyetujui, meminta revisi, atau menolak dengan catatan di menu Persetujuan; sebagai penanda tangan, gambar TTD dari Profil & tanda tangan dibubuhkan otomatis.
+- Bila ditandai Document Control: memberi nomor surat (otomatis atau manual), tanggal, dan kop final, menyunting akhir isi, lalu menerbitkan PDF final ber-QR, atau mengembalikan ke pembuat.
+- Mengunggah gambar tanda tangan sendiri.
+
+**Batas akses**
+
+- Hanya melihat surat yang dibuatnya atau yang jalurnya melibatkan dirinya; Document Control melihat semua surat.
+- Surat hanya bisa diubah pembuatnya saat draf atau revisi.
+- Tidak membuka modul lain dan tidak mengatur template, kop, atau pengguna.
 
 ## Pemohon portal
 

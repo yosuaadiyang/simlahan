@@ -1,0 +1,6 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}{% if has_add_permission %}
+  <li><form method="post">{% csrf_token %}<input type="hidden" name="pasang_bawaan" value="1"><button type="submit" class="dk-tool-btn" title="Pasang jenis bawaan yang belum ada ({{ builtin_total }} template)">Pasang dari bawaan</button></form></li>
+  {% endif %}{{ block.super }}
+{% endblock %}
+{% block extrastyle %}{{ block.super }}{% load static %}<link rel="stylesheet" href="{% static 'dokumen/admin.css' %}">{% endblock %}

@@ -107,6 +107,7 @@ from leasing.viewsets.ui_data import UiDataViewSet
 from leasing.viewsets.vat import VatViewSet
 from mvj.views import healthz, readiness
 from pengadaan.urls import urlpatterns as pengadaan_urls
+from persuratan import urls as persuratan_urls
 from plotsearch.views.map_service_proxy import owned_areas_wms_proxy
 from plotsearch.views.plot_search import (
     AreaSearchAttachmentPublicViewset,
@@ -414,6 +415,7 @@ urlpatterns = [
     path("admin/otp/", officer_otp, name="officer-otp"),
     path("admin/asetlahan/", include(asetlahan_urls.admin_urlpatterns)),
     path("admin/dokumen/", include(dokumen_urls.admin_urlpatterns)),
+    path("admin/persuratan/", include(persuratan_urls.admin_urlpatterns)),
     # Ganti sandi bawaan admin tidak punya batas salah sandi lama; semua
     # penggantian sandi lewat /akun/sandi/ (batas percobaan + cabut token).
     path(
@@ -437,6 +439,8 @@ urlpatterns = [
     path("komando/", include("operasi.urls")),
     path("akun/panduan/", account_views.guide, name="akun-panduan"),
     path("akun/sandi/", account_views.change_password, name="akun-sandi"),
+    path("akun/persuratan/", include(persuratan_urls.account_urlpatterns)),
+    path("portal/persuratan/", include(persuratan_urls.public_urlpatterns)),
 ]
 
 # Generate a schema

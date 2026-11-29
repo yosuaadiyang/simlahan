@@ -65,8 +65,12 @@ PUBLIC_SESSION_PAGES = (
         r"|investasi/kawasan/[^/]+/foto/|investasi/bandingkan/"
         # Penanda tangan tanpa akun memakai token + kode surel; verifikasi keaslian publik.
         r"|dokumen/ttd/[^/]+/|dokumen/ttd/[^/]+/pdf/|dokumen/verifikasi/|dokumen/verifikasi/[^/]+/"
+        # Verifikasi keaslian surat persuratan (token acak di URL).
+        r"|persuratan/verifikasi/[^/]+/"
         r")$"
     ),
+    # Daftar akun & aktivasi (buat sandi pertama lewat token surel) persuratan.
+    re.compile(r"^/akun/persuratan/(daftar/|aktivasi/|aktivasi/[^/]+/[^/]+/)$"),
     # Halaman masuk/keluar pusat komando (keluar hanya lewat POST + CSRF).
     re.compile(r"^/komando/(masuk|keluar)/$"),
     # Peta berbagi baca-saja; akses dikendalikan token di URL.

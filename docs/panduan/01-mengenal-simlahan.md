@@ -11,7 +11,7 @@ SimLahan terdiri dari beberapa aplikasi yang dibuka lewat peramban (Chrome, Edge
 | Aplikasi | Alamat | Dipakai oleh | Isinya |
 |---|---|---|---|
 | **Aplikasi utama** | `/` | Petugas sewa, pengadaan tanah, Administrator | Sewa lahan, pengadaan tanah (UU 2/2012), kontak, laporan |
-| **Panel admin** | `/admin/` | Petugas alokasi, verifikasi, aset, hukum, pusat komando, Administrator | Alokasi lahan, investasi, dokumen & perizinan, aset lahan, data master |
+| **Panel admin** | `/admin/` | Petugas alokasi, verifikasi, aset, hukum, pusat komando, persuratan, Administrator | Alokasi lahan, investasi, dokumen & perizinan, aset lahan, persuratan, data master |
 | **Pusat Komando** | `/komando/` | Petugas Lapangan, Koordinator Wilayah, Petugas Aset, Administrator | Peta operasi, absen, laporan kegiatan, warga, tugas, kinerja, chat (bisa dipasang di HP) |
 | **Aplikasi lapangan** | `/aset/lapangan/` | Petugas Lapangan, Petugas Aset | Laporan & foto lapangan aset, bisa tanpa sinyal |
 | **Portal** | `/portal/` | Masyarakat, pemohon, investor | Informasi layanan, peta lahan, permohonan alokasi, minat investasi, pengaduan, cek keaslian dokumen |
@@ -30,6 +30,7 @@ Setiap akun petugas punya **peran**. Peran menentukan menu yang tampil dan tombo
 | Alokasi & dokumen | Petugas Alokasi Lahan, Tim Verifikasi Teknis |
 | Aset lahan | Petugas Aset Lahan, Petugas Hukum |
 | Lapangan | Petugas Lapangan, Koordinator Wilayah |
+| Persuratan | Staf Persuratan |
 | Pengelola | Administrator (semua modul), Superuser (akun & pengaturan sistem) |
 | Masyarakat | Pemohon portal, Investor |
 

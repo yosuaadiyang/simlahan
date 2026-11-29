@@ -1,0 +1,16 @@
+{% extends "persuratan/akun/base.html" %}
+{% block akun %}
+{% if done %}
+  <p class="success">Sandi tersimpan. Silakan masuk dengan surel dan sandi baru Anda.</p>
+  <p><a class="button default" href="{% url 'admin:login' %}">Masuk</a></p>
+{% elif not valid %}
+  <p class="errornote">Tautan aktivasi tidak sah, sudah dipakai, atau kedaluwarsa. Minta tautan baru di halaman <a href="{% url 'persuratan-activate' %}">Aktivasi akun</a>.</p>
+{% else %}
+  <p>Buat sandi untuk akun <strong>{{ form.user.email|default:form.user.username }}</strong>.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "persuratan/akun/_form.html" %}
+    <div class="submit-row"><input type="submit" class="default" value="Simpan sandi"></div>
+  </form>
+{% endif %}
+{% endblock %}

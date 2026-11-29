@@ -1,0 +1,49 @@
+{% extends "admin/persuratan/tool_base.html" %}
+{% load alokasi_tags %}
+{% block tool %}
+<form method="get" class="ps-filter" role="search">
+  <label class="sr-only" for="ps-q">Cari</label>
+  <input id="ps-q" type="search" name="q" value="{{ q }}" placeholder="Cari nomor, hal, tujuan, kata kunci…">
+  <label class="sr-only" for="ps-status">Status</label>
+  <select id="ps-status" name="status">
+    <option value="">Semua status</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <label class="sr-only" for="ps-urut">Urutan</label>
+  <select id="ps-urut" name="urut">
+    <option value="">Terbaru dulu</option>
+    <option value="lama"{% if urut == "lama" %} selected{% endif %}>Terlama dulu</option>
+  </select>
+  <button type="submit" class="button">Terapkan</button>
+  {% if q or status or urut %}<a class="button" href="?">⊗ Clear</a>{% endif %}
+</form>
+{% if page.object_list %}
+<div class="dk-table-wrap">
+<table class="dk-table">
+  <thead><tr><th>Nomor agenda</th><th>Nomor surat</th><th>Jenis</th><th>Judul/Hal</th><th>Pembuat</th><th>Status</th><th>Diperbarui</th></tr></thead>
+  <tbody>
+  {% for letter in page.object_list %}
+    <tr>
+      <td><a href="{% url 'persuratan-detail' letter.number %}">{{ letter.number }}</a></td>
+      <td>{{ letter.letter_number|default:"–" }}</td>
+      <td>{{ letter.letter_type.code }} · {{ letter.letter_type.name }}</td>
+      <td class="dk-break">{{ letter.subject|default:"(tanpa hal)" }}</td>
+      <td>{{ letter.creator.get_full_name|default:letter.creator.username }}</td>
+      <td>{% include "admin/persuratan/_status.html" with status=letter.status label=letter.get_status_display %}</td>
+      <td>{{ letter.modified_at|date:"d-m-Y H.i" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.has_other_pages %}
+<p class="paginator">
+  {% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;status={{ status }}&amp;urut={{ urut }}&amp;hal={{ page.previous_page_number }}">‹ Sebelumnya</a>{% endif %}
+  Halaman {{ page.number }} dari {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;status={{ status }}&amp;urut={{ urut }}&amp;hal={{ page.next_page_number }}">Berikutnya ›</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+<p class="dk-muted">{{ empty }}</p>
+{% endif %}
+{% endblock %}

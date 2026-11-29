@@ -24,6 +24,7 @@ GROUP_NAMES = {
     UserGroup.PETUGAS_HUKUM: "Petugas Hukum",
     UserGroup.PETUGAS_LAPANGAN: "Petugas Lapangan",
     UserGroup.KOORDINATOR_WILAYAH: "Koordinator Wilayah",
+    UserGroup.STAF_PERSURATAN: "Staf Persuratan",
 }
 
 MONITORING_COMMAND = "alokasi_pemantauan"

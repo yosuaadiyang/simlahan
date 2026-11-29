@@ -1,0 +1,107 @@
+{% load alokasi_tags %}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ number }}</title>
+<style>
+  @page { size: a4 portrait; margin: 1.6cm 2.2cm 2.6cm 2.5cm;
+    @frame footer { -pdf-frame-content: footer; bottom: 0.8cm; margin-left: 2.5cm; margin-right: 2.2cm; height: 1.5cm; } }
+  body { font-family: Helvetica; font-size: 10.5pt; line-height: 1.35; color: #111; }
+  p { margin: 4pt 0; }
+  ol, ul { margin-top: 2pt; margin-bottom: 2pt; }
+  li { margin-bottom: 1pt; }
+  .center { text-align: center; }
+  .right { text-align: right; }
+  .muted { color: #555; font-size: 8.5pt; }
+  .org { font-size: 13pt; font-weight: bold; }
+  .meta td { padding: 0 3pt 0 0; vertical-align: top; }
+  .title { font-size: 12pt; font-weight: bold; text-align: center; margin: 6pt 0 0 0; }
+  .sign td { vertical-align: top; text-align: center; padding: 0 4pt; }
+  .sign .name { font-weight: bold; text-decoration: underline; }
+  .steps th, .steps td { border: 0.5pt solid #444; padding: 3pt; vertical-align: top; font-size: 9pt; }
+  .steps th { background-color: #e8e8e8; }
+</style>
+</head>
+<body>
+{% if header_image %}
+  <div style="margin-bottom: 10pt;"><img src="{{ header_image }}" width="470"></div>
+{% else %}
+  <div class="center"><span class="org">{{ kop.name|upper }}</span></div>
+  {% if kop.address %}<div class="center muted">{{ kop.address|linebreaksbr }}</div>{% endif %}
+  {% if kop.phone or kop.email or kop.website %}<div class="center muted">{% if kop.phone %}Telp. {{ kop.phone }}{% endif %}{% if kop.email %}{% if kop.phone %} · {% endif %}{{ kop.email }}{% endif %}{% if kop.website %}{% if kop.phone or kop.email %} · {% endif %}{{ kop.website }}{% endif %}</div>{% endif %}
+  <table style="width: 100%; margin: 4pt 0 12pt 0;"><tr><td style="border-bottom: 2px solid #111; height: 2pt;"></td></tr></table>
+{% endif %}
+
+{% if letter.letter_type.layout == "naskah" %}
+  <div class="title">{{ letter.letter_type.name|upper }}</div>
+  <div class="center">Nomor: {{ number }}</div>
+  <div style="height: 8pt;"></div>
+{% else %}
+  <table style="width: 100%;"><tr>
+    <td style="width: 60%; vertical-align: top;">
+      <table class="meta">
+        <tr><td style="width: 62pt;">Nomor</td><td style="width: 8pt;">:</td><td>{{ number }}</td></tr>
+        <tr><td>Sifat</td><td>:</td><td>{{ letter.get_nature_display }}</td></tr>
+        <tr><td>Lampiran</td><td>:</td><td>{{ letter.enclosure|default:"-" }}</td></tr>
+        <tr><td>Hal</td><td>:</td><td><b>{{ letter.subject }}</b></td></tr>
+      </table>
+    </td>
+    <td style="width: 40%; vertical-align: top;" class="right">{{ date }}</td>
+  </tr></table>
+  <p style="margin-top: 10pt;">Kepada Yth.<br>
+  {% if letter.addressee_position %}{{ letter.addressee_position }}<br>{% endif %}{{ letter.addressee }}<br>
+  di-<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</p>
+  <div style="height: 6pt;"></div>
+{% endif %}
+
+<div>{{ body|safe }}</div>
+
+{% if signatures %}
+<table class="sign" style="width: 100%; margin-top: 14pt;">
+  {% if letter.letter_type.layout == "naskah" %}<tr><td style="width: 50%;"></td><td style="width: 50%;">{{ date }}</td></tr>{% endif %}
+  <tr>
+    {% if signatures|length == 1 %}<td style="width: 50%;"></td>{% endif %}
+    {% for cell in signatures %}
+    <td style="width: 50%;">
+      {% if cell.plh %}{{ cell.plh }}<br>{% endif %}
+      {{ cell.position|default:"" }},<br>
+      {% if cell.image %}<img src="{{ cell.image }}" height="60"><br>{% else %}<br><br><span class="muted">{% if final %}&nbsp;{% else %}(belum ditandatangani){% endif %}</span><br><br>{% endif %}
+      <span class="name">{{ cell.name }}</span>
+    </td>
+    {% endfor %}
+  </tr>
+</table>
+{% endif %}
+
+{% if show_invitees and letter.invitees %}
+<p style="margin-top: 10pt;"><b>Daftar undangan:</b></p>
+<ol>{% for name in letter.invitees %}<li>{{ name }}</li>{% endfor %}</ol>
+{% endif %}
+{% if show_cc and letter.carbon_copies %}
+<p style="margin-top: 10pt;"><b>Tembusan:</b></p>
+<ol>{% for cc in letter.carbon_copies %}<li>{{ cc }}</li>{% endfor %}</ol>
+{% endif %}
+
+{% if final %}
+<pdf:nextpage />
+<div class="title">LEMBAR PENGESAHAN ELEKTRONIK</div>
+<p class="center">Nomor surat {{ number }} · Nomor agenda {{ letter.number }}</p>
+<table style="width: 100%; margin-top: 8pt;"><tr>
+  <td style="width: 100pt; vertical-align: top;"><img src="{{ qr }}" width="90" height="90"></td>
+  <td style="vertical-align: top;">Surat ini diterbitkan secara elektronik melalui SimLahan. Pindai kode QR atau buka alamat di bawah untuk memeriksa keasliannya.<br><span class="muted">{{ verification_url }}</span></td>
+</tr></table>
+<table class="steps" style="width: 100%; margin-top: 10pt;">
+  <tr><th style="width: 18pt;">#</th><th>Tahap</th><th>Nama</th><th>Keputusan</th><th>Waktu</th></tr>
+  {% for step in steps %}
+  <tr><td>{{ step.order }}</td><td>{{ step.stage_label }}</td><td>{{ step.signer_name|default:step.user.get_full_name|default:step.user.username }}</td><td>{{ step.get_status_display }}</td><td>{{ step.decided_at|date:"d-m-Y H.i"|default:"-" }}</td></tr>
+  {% endfor %}
+  <tr><td></td><td>Document Control</td><td>{{ letter.published_by.get_full_name|default:letter.published_by.username }}</td><td>Terbit</td><td>{{ letter.published_at|date:"d-m-Y H.i"|default:"-" }}</td></tr>
+</table>
+{% endif %}
+
+<div id="footer">
+  {% if footer_image %}<img src="{{ footer_image }}" width="470"><br>{% endif %}
+  <span class="muted">{% if final %}Surat elektronik {{ number }}. Keaslian: {{ verification_url }}{% else %}Pratinjau {{ letter.number }} · dibuat {{ generated_at|date:"d-m-Y H.i" }} · belum terbit{% endif %}</span>
+</div>
+</body>
+</html>

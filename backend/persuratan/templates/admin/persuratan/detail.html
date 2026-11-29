@@ -1,0 +1,145 @@
+{% extends "admin/persuratan/tool_base.html" %}
+{% load alokasi_tags %}
+{% block tool %}
+<div class="module dk-summary">
+  <div class="dk-summary-head">
+    {% include "admin/persuratan/_status.html" with status=letter.status label=letter.get_status_display %}
+    <strong>{{ letter.letter_number|default:"Nomor surat belum diberikan" }}</strong>
+    <span class="dk-muted">Nomor agenda {{ letter.number }}</span>
+  </div>
+  <dl class="ps-props">
+    <dt>Jenis</dt><dd>{{ letter.letter_type.code }} · {{ letter.letter_type.name }} ({{ letter.letter_type.category.name }})</dd>
+    <dt>Judul/Hal</dt><dd class="dk-break">{{ letter.subject|default:"–" }}</dd>
+    <dt>Sifat · Klasifikasi</dt><dd>{{ letter.get_nature_display }} · {{ letter.get_classification_display }}</dd>
+    <dt>Kop PT</dt><dd>{{ letter.final_letterhead|default:letter.letterhead }}</dd>
+    {% if letter.unit %}<dt>Bagian</dt><dd>{{ letter.unit }}</dd>{% endif %}
+    <dt>Pembuat</dt><dd>{{ letter.creator.get_full_name|default:letter.creator.username }}</dd>
+    {% if letter.letter_date %}<dt>Tanggal surat</dt><dd>{{ letter.letter_date|tanggal }}</dd>{% endif %}
+    {% if letter.incoming_number %}<dt>Surat masuk</dt><dd>{{ letter.incoming_number }}{% if letter.incoming_date %} ({{ letter.incoming_date|tanggal }}){% endif %}</dd>{% endif %}
+    {% if letter.addressee %}<dt>Ditujukan kepada</dt><dd>{{ letter.addressee }}{% if letter.addressee_position %} — {{ letter.addressee_position }}{% endif %}</dd>{% endif %}
+    {% if letter.enclosure %}<dt>Lampiran</dt><dd>{{ letter.enclosure }}</dd>{% endif %}
+    {% if letter.signer1 %}<dt>Penanda tangan</dt><dd>{{ letter.signer1.get_full_name|default:letter.signer1.username }}{% if letter.is_plh %} — PLH untuk {{ letter.plh_for.get_full_name|default:letter.plh_for.username }}{% endif %}{% if letter.signer2 %}; {{ letter.signer2.get_full_name|default:letter.signer2.username }}{% endif %}</dd>{% endif %}
+    {% if letter.carbon_copies %}<dt>Tembusan</dt><dd><ol class="dk-list">{% for cc in letter.carbon_copies %}<li>{{ cc }}</li>{% endfor %}</ol></dd>{% endif %}
+    {% if letter.invitees %}<dt>Undangan</dt><dd><ol class="dk-list">{% for name in letter.invitees %}<li>{{ name }}</li>{% endfor %}</ol></dd>{% endif %}
+    {% if letter.keywords %}<dt>Kata kunci</dt><dd>{{ letter.keywords }}</dd>{% endif %}
+    {% if letter.final_sha256 %}<dt>Sidik PDF final</dt><dd class="dk-break dk-hash"><code>{{ letter.final_sha256 }}</code></dd>{% endif %}
+  </dl>
+  <div class="ps-actions ps-gap">
+    {% if can_edit %}<a class="button" href="{% url 'persuratan-edit' letter.number %}">✎ Edit Dokumen</a>{% endif %}
+    {% if letter.status != "terbit" %}<a class="button" href="{% url 'persuratan-preview' letter.number %}" target="_blank" rel="noopener">👁 Preview</a>{% endif %}
+    {% if letter.status == "terbit" %}<a class="button default" href="{% url 'persuratan-pdf' letter.number %}">Lihat PDF Final</a>{% endif %}
+  </div>
+</div>
+
+{% if position == "giliran" %}
+<section class="module dk-panel ps-decide">
+  <h2>Keputusan Persetujuan — Giliran Anda ({{ current_step.stage_label }})</h2>
+  {% if needs_signature %}
+    <div class="dk-problems">Belum ada gambar tanda tangan. Unggah dulu (PNG/JPG, maks. 2 MB) sebelum menyetujui.</div>
+    <form method="post" action="{% url 'persuratan-profile' %}" enctype="multipart/form-data" class="dk-inline-form">
+      {% csrf_token %}<input type="hidden" name="kembali" value="{{ request.path }}">
+      {{ signature_form.name.label_tag }} {{ signature_form.name }}
+      {{ signature_form.image.label_tag }} {{ signature_form.image }}
+      <button type="submit" class="button">Unggah TTD</button>
+    </form>
+  {% endif %}
+  <form method="post" action="{% url 'persuratan-decide' letter.number %}">
+    {% csrf_token %}
+    <div class="dk-decide">{% for radio in decision_form.decision %}<label class="dk-check">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>
+    <label for="{{ decision_form.note.id_for_label }}">Catatan</label>
+    {{ decision_form.note }}
+    <div class="help">{{ decision_form.note.help_text }}</div>
+    <button type="submit" class="button default">Simpan keputusan</button>
+  </form>
+</section>
+{% elif position == "dilewati" %}
+<p class="ps-note">Keputusan Anda pada surat ini sudah tercatat.</p>
+{% elif position == "bukan_jalur" and letter.creator_id != request.user.pk %}
+<p class="ps-note">Anda tidak termasuk dalam jalur persetujuan dokumen ini.</p>
+{% endif %}
+
+{% if publish_form %}
+<section class="module dk-panel">
+  <h2>Document Control — terbitkan</h2>
+  <p class="help">Dokumen yang sudah disetujui &amp; ditandatangani, menunggu nomor surat, kop, dan penerbitan.</p>
+  <form method="post" action="{% url 'persuratan-publish' letter.number %}">
+    {% csrf_token %}
+    <div class="ps-grid">
+      {% include "admin/persuratan/_field.html" with field=publish_form.letter_number %}
+      {% include "admin/persuratan/_field.html" with field=publish_form.letter_date required=True %}
+      {% include "admin/persuratan/_field.html" with field=publish_form.letterhead required=True %}
+    </div>
+    <details class="dk-body-details"><summary>Edit akhir isi surat (opsional)</summary>{{ publish_form.media }}{{ publish_form.body }}</details>
+    <div class="ps-actions ps-gap"><a class="button" href="{% url 'persuratan-preview' letter.number %}" target="_blank" rel="noopener">Preview</a>
+    <button type="submit" class="button default" data-confirm="Terbitkan dokumen ini? Nomor surat akan dipakai.">Terbitkan dokumen</button></div>
+  </form>
+  <form method="post" action="{% url 'persuratan-return' letter.number %}">
+    {% csrf_token %}
+    <label for="{{ return_form.note.id_for_label }}">Kembalikan ke pembuat — catatan revisi</label>
+    {{ return_form.note }}
+    <button type="submit" class="button">Kembalikan untuk revisi</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="module dk-panel">
+  <h2>Alur persetujuan</h2>
+  <div class="dk-table-wrap"><table class="dk-table">
+    <thead><tr><th>#</th><th>Tahap</th><th>Pejabat</th><th>Status</th><th>Waktu</th><th>Catatan</th></tr></thead>
+    <tbody>
+    {% for step in steps %}
+      <tr{% if current_step and step.pk == current_step.pk %} class="dk-current"{% endif %}>
+        <td>{{ step.order }}</td>
+        <td>{{ step.stage_label }}</td>
+        <td>{{ step.user.get_full_name|default:step.user.username }}{% if step.signer_position or step.user.pejabat.position %}<div class="dk-muted">{{ step.signer_position|default:step.user.pejabat.position }}</div>{% endif %}</td>
+        <td>{% if current_step and step.pk == current_step.pk %}<span class="ps-status ps-s-menunggu_persetujuan">Giliran</span>{% else %}{{ step.get_status_display }}{% endif %}</td>
+        <td>{{ step.decided_at|date:"d-m-Y H.i"|default:"–" }}</td>
+        <td class="dk-pre">{{ step.note|default:"–" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6">Belum ada jalur.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{% if revisions %}
+<section class="module dk-panel">
+  <h2>Riwayat revisi</h2>
+  <div class="dk-table-wrap"><table class="dk-table">
+    <thead><tr><th>Ke</th><th>Diminta oleh</th><th>Waktu</th><th>Catatan</th><th>Dikirim ulang</th><th>Hasil</th></tr></thead>
+    <tbody>
+    {% for rev in revisions %}
+      <tr>
+        <td>{{ rev.sequence }}</td>
+        <td><b>{{ rev.requester_name }}</b><br><small class="dk-muted">{{ rev.stage }}</small></td>
+        <td>{{ rev.requested_at|date:"d-m-Y H.i" }}</td>
+        <td class="dk-pre"><i>{{ rev.note }}</i></td>
+        <td>{% if rev.resubmitted_at %}{{ rev.resubmitted_at|date:"d-m-Y H.i" }}<br><small class="dk-muted">{{ rev.get_mode_display }}</small>{% else %}<span class="ps-status ps-s-revisi">Menunggu perbaikan</span>{% endif %}</td>
+        <td>{% if rev.result %}<span class="ps-status {% if rev.result == 'diterima' %}ps-s-terbit{% else %}ps-s-ditolak{% endif %}">{{ rev.get_result_display }}</span><br><small class="dk-muted">{{ rev.result_by }} · {{ rev.result_at|date:"d-m-Y H.i" }}</small>{% if rev.result_note %}<br><i>{{ rev.result_note }}</i>{% endif %}{% elif rev.resubmitted_at %}<span class="ps-status ps-s-menunggu_persetujuan">Sedang diperiksa</span>{% else %}–{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if attachments %}
+<section class="module dk-panel">
+  <h2>Lampiran</h2>
+  <ul class="dk-list">{% for item in attachments %}<li><a href="{% url 'persuratan-attachment' letter.number item.pk %}" target="_blank" rel="noopener">{{ item.name }}</a> <span class="dk-muted">{{ item.get_kind_display }} · {{ item.size|filesizeformat }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<details class="dk-body-details" open><summary>Isi surat</summary><div class="dk-paper">{{ body_html|safe }}</div></details>
+
+<section class="module dk-panel">
+  <h2>Jejak surat</h2>
+  <div class="dk-table-wrap"><table class="dk-table">
+    <thead><tr><th>Waktu</th><th>Aksi</th><th>Oleh</th><th>Keterangan</th></tr></thead>
+    <tbody>{% for item in activities %}<tr><td>{{ item.created_at|date:"d-m-Y H.i" }}</td><td>{{ item.get_action_display }}</td><td>{{ item.actor_name }}</td><td class="dk-pre">{{ item.detail|default:"–" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<script>
+document.querySelectorAll("[data-confirm]").forEach(function (b) { b.addEventListener("click", function (e) { if (!window.confirm(b.getAttribute("data-confirm"))) e.preventDefault(); }); });
+</script>
+{% endblock %}

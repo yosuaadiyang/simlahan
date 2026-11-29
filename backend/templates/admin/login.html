@@ -1,7 +1,11 @@
-{% extends "admin/login.html" %}
+{% extends "admin/login.html" %}{% load persuratan_tags %}
 {# Halaman masuk panel: tautan ke pintu masuk aplikasi lain. #}
 {% block content %}{{ block.super }}
 <nav class="sl-login-switch" aria-label="Aplikasi lain">
   {% for link in app_links %}{% if link.key != "admin" %}<a href="{{ link.url }}">⇄ {{ link.label }}</a>{% endif %}{% endfor %}
+</nav>
+{% persuratan_login_links as account_links %}
+<nav class="sl-login-switch" aria-label="Akun persuratan">
+  <span>Persuratan:</span>{% for link in account_links %} <a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
 </nav>
 {% endblock %}

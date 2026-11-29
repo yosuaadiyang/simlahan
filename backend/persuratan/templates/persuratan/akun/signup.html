@@ -1,0 +1,17 @@
+{% extends "persuratan/akun/base.html" %}
+{% block akun %}
+{% if blocked %}
+  <p class="errornote">Terlalu banyak percobaan pendaftaran. Coba lagi dalam 1 jam.</p>
+{% elif not open %}
+  <p>Pendaftaran mandiri belum dibuka. Minta admin persuratan mendaftarkan akun Anda, lalu gunakan <a href="{% url 'persuratan-activate' %}">Aktivasi akun</a>.</p>
+{% elif done %}
+  <p class="success">Pendaftaran terkirim. Admin akan memeriksa dan menyetujui akun Anda; setelah disetujui Anda bisa masuk dengan surel dan sandi yang baru dibuat.</p>
+{% else %}
+  <p>Daftar akun persuratan dengan surel perusahaan{% if domains %} ({% for domain in domains %}@{{ domain }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}. Akun aktif setelah disetujui admin.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "persuratan/akun/_form.html" %}
+    <div class="submit-row"><input type="submit" class="default" value="Daftar"></div>
+  </form>
+{% endif %}
+{% endblock %}
