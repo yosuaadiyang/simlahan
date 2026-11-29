@@ -1,0 +1,27 @@
+{% extends "admin/persuratan/tool_base.html" %}
+{% block tool %}
+<section class="module dk-panel">
+  <h2>Profil</h2>
+  <dl class="ps-props">
+    <dt>Nama</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd>
+    <dt>Surel</dt><dd>{{ request.user.email|default:"–" }}</dd>
+    <dt>Jabatan</dt><dd>{{ official.position|default:"–" }}</dd>
+    <dt>Bagian</dt><dd>{{ official.unit|default:"–" }}</dd>
+    <dt>Wewenang</dt><dd>Pembuat surat{% if official.can_approve %} · Pemeriksa/penanda tangan{% endif %}{% if is_control %} · Document Control{% endif %}</dd>
+  </dl>
+  <p><a class="button" href="{% url 'akun-sandi' %}">Ganti sandi</a></p>
+</section>
+<section class="module dk-panel">
+  <h2>Tanda tangan</h2>
+  {% if saved %}<p>Tanda tangan tersimpan atas nama <strong>{{ saved.name }}</strong>:</p><p><img class="ps-signature" src="{{ saved.image }}" alt="Tanda tangan tersimpan"></p>{% else %}<p class="dk-muted">Belum ada gambar tanda tangan.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="ps-grid">
+      {% include "admin/persuratan/_field.html" with field=form.name required=True %}
+      {% include "admin/persuratan/_field.html" with field=form.image required=True %}
+    </div>
+    <button type="submit" class="button default">Simpan tanda tangan</button>
+  </form>
+  <p class="help">Gambar dipakai saat Anda menyetujui sebagai penanda tangan. PNG transparan disarankan.</p>
+</section>
+{% endblock %}

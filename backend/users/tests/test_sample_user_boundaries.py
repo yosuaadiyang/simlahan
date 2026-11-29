@@ -26,6 +26,7 @@ PANEL = {
     "hukum",
     "lapangan",
     "korwil",
+    "persuratan",
 }
 COMMAND = {"administrator", "aset", "lapangan", "korwil"}
 
@@ -42,6 +43,8 @@ ALLOWED = {
     },
     "/admin/asetlahan/legalcase/": {"administrator", "aset", "hukum"},
     "/admin/operasi/resident/": COMMAND,
+    "/admin/persuratan/surat-saya/": {"administrator", "persuratan"},
+    "/admin/persuratan/semua/": {"administrator"},
     "/admin/users/user/": {"administrator"},
     "/admin/leasing/lease/": {"administrator"},
     "/admin/pengadaan/acquisitionproject/": {"administrator"},

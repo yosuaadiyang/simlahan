@@ -26,12 +26,14 @@ class UserGroup(IntEnum):
     PETUGAS_LAPANGAN = 16
     # Peran pusat komando operasi lapangan
     KOORDINATOR_WILAYAH = 17
+    # Peran modul persuratan (surat keluar internal)
+    STAF_PERSURATAN = 18
 
 
 UG = UserGroup
 
 # Grup yang bekerja di panel /admin/ (Administrator, alokasi, aset lahan, pusat
-# komando): anggotanya otomatis berstatus staf, dan kehilangan status staf saat
+# komando, persuratan): anggotanya otomatis berstatus staf, dan kehilangan status staf saat
 # dikeluarkan dari grup panel terakhirnya.
 ADMIN_PANEL_GROUPS = {
     UserGroup.PAAKAYTTAJA,
@@ -41,6 +43,7 @@ ADMIN_PANEL_GROUPS = {
     UserGroup.PETUGAS_HUKUM,
     UserGroup.PETUGAS_LAPANGAN,
     UserGroup.KOORDINATOR_WILAYAH,
+    UserGroup.STAF_PERSURATAN,
 }
 
 MANAGED_USER_GROUP_ID_RANGE = [

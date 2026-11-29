@@ -1,0 +1,15 @@
+{% extends "persuratan/akun/base.html" %}
+{% block akun %}
+{% if blocked %}
+  <p class="errornote">Terlalu banyak permintaan aktivasi. Coba lagi dalam 1 jam.</p>
+{% elif sent %}
+  <p class="success">Bila surel itu terdaftar oleh admin dan belum diaktifkan, tautan untuk membuat sandi sudah dikirim. Periksa kotak masuk (dan folder spam). Tautan berlaku terbatas.</p>
+{% else %}
+  <p>Akun Anda didaftarkan oleh admin? Masukkan surel terdaftar untuk menerima tautan pembuatan sandi.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "persuratan/akun/_form.html" %}
+    <div class="submit-row"><input type="submit" class="default" value="Kirim tautan aktivasi"></div>
+  </form>
+{% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@ Buku ini menjelaskan cara memakai SimLahan langkah demi langkah, untuk setiap pe
 
 1. Baru pertama kali? Baca [Bab 1 – Mengenal SimLahan](01-mengenal-simlahan.md) dan [Bab 2 – Dasar penggunaan](02-dasar-penggunaan.md).
 2. Cari peran Anda di tabel [Buku per peran](#buku-per-peran), lalu buka bukunya. Buku peran berisi halaman awal dan menu yang Anda lihat, urutan kerja, dan **semua langkah kerja peran itu lengkap dengan gambar**, jadi cukup dibaca sendiri.
-3. Bab modul (Bab 3–16) adalah buku lengkap per modul untuk semua peran. Langkah di buku peran disalin dari bab ini, jadi isinya selalu sama.
+3. Bab modul (Bab 3–17) adalah buku lengkap per modul untuk semua peran. Langkah di buku peran disalin dari bab ini, jadi isinya selalu sama.
 
 Tulisan **tebal** adalah nama menu, tombol, atau kolom persis seperti di layar. Tanda → berarti "lalu klik". Nomor merah di gambar menunjuk langkah yang dijelaskan di bawahnya.
 
@@ -30,6 +30,7 @@ Tulisan **tebal** adalah nama menu, tombol, atau kolom persis seperti di layar. 
 | [14](52-portal-investor.md) | Portal untuk investor | Investor |
 | [15](53-portal-dokumen.md) | Dokumen & perizinan di portal | Pemohon, Investor |
 | [16](60-superuser.md) | Superuser dan pemeliharaan sistem | Superuser, petugas TI |
+| [17](70-persuratan.md) | Persuratan: surat keluar, persetujuan, tanda tangan, penerbitan | Staf Persuratan, Administrator |
 
 ## Buku per peran
 
@@ -52,6 +53,7 @@ Tulisan **tebal** adalah nama menu, tombol, atau kolom persis seperti di layar. 
 | Petugas Hukum | Panel admin | [petugas-hukum.md](peran/petugas-hukum.md) |
 | Petugas Lapangan | Pusat komando di HP | [petugas-lapangan.md](peran/petugas-lapangan.md) |
 | Koordinator Wilayah | Pusat komando di HP | [koordinator-wilayah.md](peran/koordinator-wilayah.md) |
+| Staf Persuratan | Panel admin (persuratan) | [staf-persuratan.md](peran/staf-persuratan.md) |
 | Pemohon portal | Portal | [pemohon.md](peran/pemohon.md) |
 | Investor | Portal | [investor.md](peran/investor.md) |
 | Superuser | Panel admin | [Bab 16](60-superuser.md) |

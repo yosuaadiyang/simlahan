@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 # Akun contoh (beserta permintaan investasi investor contoh) dihapus sebelum
 # lahan contoh, karena permintaan itu merujuk lahan contoh.
 SAMPLE_COMMANDS = (
+    "persuratan_contoh_rempang",
     "dokumen_contoh_rempang",
     "operasi_contoh_rempang",
     "asetlahan_contoh_rempang",
@@ -17,7 +18,7 @@ SAMPLE_COMMANDS = (
 
 class Command(BaseCommand):
     help = (
-        "Hapus semua data contoh (dokumen, pusat komando, aset, sewa & tagihan, "
+        "Hapus semua data contoh (persuratan, dokumen, pusat komando, aset, sewa & tagihan, "
         "pencarian area, pengadaan, alokasi) dan akun contoh sebelum SimLahan "
         "dibuka untuk publik. Data kerja nyata tidak disentuh."
     )

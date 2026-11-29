@@ -1,0 +1,45 @@
+{% extends "admin/persuratan/tool_base.html" %}
+{% block tool %}
+<nav class="ps-tabs" aria-label="Persetujuan">
+  <a href="?tab=menunggu"{% if tab == "menunggu" %} class="active" aria-current="page"{% endif %}>Menunggu Saya {% if waiting %}<span class="dk-count">{{ waiting|length }}</span>{% endif %}</a>
+  <a href="?tab=riwayat"{% if tab == "riwayat" %} class="active" aria-current="page"{% endif %}>Riwayat</a>
+</nav>
+{% if tab == "menunggu" %}
+  {% if waiting %}
+  <div class="dk-table-wrap"><table class="dk-table">
+    <thead><tr><th>Nomor agenda</th><th>Jenis</th><th>Judul/Hal</th><th>Dari</th><th>Tahap Anda</th><th>Dikirim</th></tr></thead>
+    <tbody>
+    {% for letter in waiting %}
+      <tr>
+        <td><a href="{% url 'persuratan-detail' letter.number %}">{{ letter.number }}</a></td>
+        <td>{{ letter.letter_type.code }}</td>
+        <td class="dk-break">{{ letter.subject }}</td>
+        <td>{{ letter.creator.get_full_name|default:letter.creator.username }}</td>
+        <td>{% include "admin/persuratan/_status.html" with status=letter.status label=letter.get_status_display %}</td>
+        <td>{{ letter.submitted_at|date:"d-m-Y H.i" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="dk-muted">Tidak ada surat yang menunggu keputusan Anda.</p>{% endif %}
+{% else %}
+  {% if history %}
+  <div class="dk-table-wrap"><table class="dk-table">
+    <thead><tr><th>Nomor agenda</th><th>Judul/Hal</th><th>Posisi</th><th>Keputusan Saya</th><th>Waktu</th><th>Catatan</th><th>Status surat</th></tr></thead>
+    <tbody>
+    {% for step in history %}
+      <tr>
+        <td><a href="{% url 'persuratan-detail' step.letter.number %}">{{ step.letter.letter_number|default:step.letter.number }}</a></td>
+        <td class="dk-break">{{ step.letter.subject }}</td>
+        <td>{{ step.stage_label }}</td>
+        <td>{{ step.get_status_display }}</td>
+        <td>{{ step.decided_at|date:"d-m-Y H.i" }}</td>
+        <td class="dk-pre">{{ step.note|default:"–" }}</td>
+        <td>{% include "admin/persuratan/_status.html" with status=step.letter.status label=step.letter.get_status_display %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="dk-muted">Belum ada riwayat keputusan.</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -28,6 +28,7 @@ SAMPLE_COMMANDS = (
     "sewa_contoh_rempang",
     "pengguna_contoh",
     "dokumen_contoh_rempang",
+    "persuratan_contoh_rempang",
 )
 
 # Aplikasi SimLahan yang diperiksa --cek.
@@ -46,6 +47,7 @@ CHECKED_APPS = (
     "asetlahan",
     "operasi",
     "dokumen",
+    "persuratan",
 )
 
 PLOTSEARCH_OFF = (

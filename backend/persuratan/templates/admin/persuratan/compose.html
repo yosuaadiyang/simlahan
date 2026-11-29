@@ -1,0 +1,138 @@
+{% extends "admin/persuratan/tool_base.html" %}
+{% load static %}
+{% block extrahead %}{{ block.super }}{{ form.media }}<script src="{% static 'persuratan/compose.js' %}" defer></script>{% endblock %}
+{% block tool %}
+<div class="ps-note">ⓘ Nomor Surat, Tanggal Surat dan Kop final diisi oleh Document Control setelah dokumen disetujui dan ditandatangani.</div>
+{% if letter %}<p class="dk-muted">Nomor agenda <strong>{{ letter.number }}</strong> · {% include "admin/persuratan/_status.html" with status=letter.status label=letter.get_status_display %} · <a href="{% url 'persuratan-detail' letter.number %}">Lihat detail</a></p>{% endif %}
+{% if open_revision %}
+<div class="dk-reason"><strong>Diminta revisi oleh {{ open_revision.requester_name }}</strong> ({{ open_revision.stage }}, {{ open_revision.requested_at|date:"d-m-Y H.i" }}):<div class="dk-pre">{{ open_revision.note }}</div></div>
+{% endif %}
+{% if form.non_field_errors %}<p class="errornote">{{ form.non_field_errors|join:" " }}</p>{% elif form.errors %}<p class="errornote">Periksa isian yang ditandai.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" id="ps-form" novalidate
+      data-types="{{ type_data_json }}" data-routes="{{ route_data_json }}" data-approvers="{{ approver_data_json }}">
+  {% csrf_token %}
+  <input type="hidden" name="aksi" value="simpan" id="ps-aksi">
+  <fieldset class="module ps-grid">
+    <h2>Data surat</h2>
+    {% include "admin/persuratan/_field.html" with field=form.category required=True %}
+    {% include "admin/persuratan/_field.html" with field=form.letter_type required=True %}
+    <noscript><button type="submit" class="button">Muat isian jenis</button></noscript>
+    {% include "admin/persuratan/_field.html" with field=form.unit %}
+    {% include "admin/persuratan/_field.html" with field=form.nature required=True %}
+    {% include "admin/persuratan/_field.html" with field=form.classification required=True %}
+    {% include "admin/persuratan/_field.html" with field=form.letterhead required=True %}
+    {% include "admin/persuratan/_field.html" with field=form.incoming_number %}
+    {% include "admin/persuratan/_field.html" with field=form.incoming_date %}
+    <div class="ps-field ps-wide">
+      <label for="ps-subject-pick" class="required">Judul/Hal/Tentang*</label>
+      <select id="ps-subject-pick" aria-label="Pilih Judul/Hal/Tentang"><option value="">Pilih Judul/Hal/Tentang</option></select>
+      {{ form.subject }}
+      <div class="help">Jika tidak tersedia, pilih "Lainnya" dan masukkan secara manual.</div>
+      {% if form.subject.errors %}<div class="errorlist">{{ form.subject.errors|join:" " }}</div>{% endif %}
+    </div>
+    {% include "admin/persuratan/_field.html" with field=form.addressee required=True %}
+    {% include "admin/persuratan/_field.html" with field=form.addressee_position %}
+    {% include "admin/persuratan/_field.html" with field=form.enclosure %}
+    {% include "admin/persuratan/_field.html" with field=form.address wide=True %}
+  </fieldset>
+
+  <fieldset class="module">
+    <h2>Isi Surat*</h2>
+    {{ form.body }}
+    {% if form.body.errors %}<div class="errorlist">{{ form.body.errors|join:" " }}</div>{% endif %}
+  </fieldset>
+
+  {% if field_rows %}
+  <fieldset class="module ps-grid">
+    <h2>Isian {{ form.instance.letter_type.name|default:"jenis surat" }}</h2>
+    {% for row in field_rows %}{% include "admin/persuratan/_custom_field.html" %}{% endfor %}
+  </fieldset>
+  {% endif %}
+
+  <fieldset class="module ps-grid">
+    <h2>Penanda tangan</h2>
+    <div class="ps-field">
+      <label for="{{ form.signer1.id_for_label }}" class="required" id="lblSigner">Penanda Tangan*</label>
+      {{ form.signer1 }}
+      <div class="help">*penanda tangan dokumen</div>
+    </div>
+    <div class="ps-field">
+      <span class="ps-label">Pelaksana Harian</span>
+      {{ form.is_plh }}
+    </div>
+    <div class="ps-field" id="ps-plh-for">
+      {{ form.plh_for.label_tag }}
+      {{ form.plh_for }}
+    </div>
+    <div class="ps-field">
+      <label for="{{ form.signer2.id_for_label }}" id="lblSigner2">Penanda Tangan 2</label>
+      {{ form.signer2 }}
+      <div class="help">*tanda tangan berdampingan (format SOP: dua direktur)</div>
+    </div>
+  </fieldset>
+
+  <fieldset class="module ps-grid">
+    <h2>Tembusan &amp; undangan</h2>
+    {% include "admin/persuratan/_field.html" with field=form.carbon_copy_text %}
+    {% include "admin/persuratan/_field.html" with field=form.invitee_text %}
+  </fieldset>
+
+  <fieldset class="module">
+    <h2>Jalur Persetujuan*</h2>
+    <div class="ps-grid">
+      <div class="ps-field">
+        <label for="{{ form.route.id_for_label }}">Gunakan Jalur Baku (opsional)</label>
+        {{ form.route }}
+        <div class="help">Mengisi otomatis pemeriksa berjenjang + penanda tangan; masih bisa diubah.</div>
+      </div>
+      <div class="ps-field">
+        <label for="ps-approver-pick">Pilih penyetuju</label>
+        <div class="ps-inline"><select id="ps-approver-pick"><option value="">Pilih penyetuju</option></select>
+        <button type="button" class="button" id="ps-approver-add" aria-label="Tambah penyetuju">+</button></div>
+        <div class="help">*pilih penyetuju secara berurutan — pastikan urutan persetujuan diisi dengan benar. Penanda tangan otomatis menjadi tahap akhir.</div>
+      </div>
+    </div>
+    {{ form.reviewers }}
+    <ol id="approverList" class="ps-chain" aria-live="polite"></ol>
+    {% if form.reviewers.errors %}<div class="errorlist">{{ form.reviewers.errors|join:" " }}</div>{% endif %}
+  </fieldset>
+
+  <fieldset class="module ps-grid">
+    <h2>Kata kunci &amp; lampiran</h2>
+    {% include "admin/persuratan/_field.html" with field=form.keywords %}
+    <div class="ps-field ps-wide">
+      <label for="f_files">Upload Lampiran (.pdf)</label>
+      {% for item in attachments %}<label class="dk-check"><input type="checkbox" name="hapus_lampiran" value="{{ item.pk }}"> Hapus <a href="{% url 'persuratan-attachment' letter.number item.pk %}" target="_blank" rel="noopener">{{ item.name }}</a> ({{ item.size|filesizeformat }})</label>{% endfor %}
+      <input id="f_files" type="file" name="lampiran" accept="application/pdf,.pdf" multiple>
+      <div class="help">Maksimum total {{ max_attachment_mb }} MB per pengiriman.</div>
+    </div>
+  </fieldset>
+
+  {% if resubmit_form %}
+  <fieldset class="module">
+    <h2>Kirim ulang setelah revisi</h2>
+    {{ resubmit_form.mode }}
+    <p class="help">Bila urutan atau orang di jalur sebelum peminta revisi diubah, sistem otomatis mengulang dari awal.</p>
+  </fieldset>
+  {% endif %}
+
+  {% if show_preview and letter %}
+  <fieldset class="module">
+    <h2>Preview — {{ letter.number }}</h2>
+    <p><a class="button" href="{% url 'persuratan-preview' letter.number %}" target="_blank" rel="noopener">Buka PDF di tab baru</a></p>
+    <iframe class="ps-preview" src="{% url 'persuratan-preview' letter.number %}" title="Preview surat"></iframe>
+  </fieldset>
+  {% endif %}
+
+  <div class="submit-row ps-actions">
+    <button type="submit" class="button" data-aksi="simpan">💾 Draft</button>
+    <a class="button" href="{% url 'persuratan-new' %}">Kosongkan form</a>
+    <button type="submit" class="button" data-aksi="pratinjau">👁 Preview</button>
+    {% if require_preview and not preview_ok and not show_preview %}<span class="help">Klik tombol Preview terlebih dahulu</span>{% endif %}
+    <button type="submit" class="button default" id="btnSend" data-aksi="kirim"{% if require_preview and not preview_ok and not show_preview %} disabled{% endif %}>➤ Kirim</button>
+  </div>
+</form>
+{% if letter and letter.status == "draf" %}
+<form method="post" action="{% url 'persuratan-delete' letter.number %}" class="ps-delete">{% csrf_token %}<button type="submit" class="button dk-danger dk-small" data-confirm="Hapus draft ini?">Hapus draft</button></form>
+{% endif %}
+{% endblock %}
