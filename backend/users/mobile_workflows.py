@@ -25,6 +25,8 @@ PREFIXES = (
     "/admin/dokumen/",
     "/admin/users/",
     "/admin/operasi/",
+    "/admin/persuratan/",
+    "/admin/kawasan/",
     "/komando/",
     "/aset/",
     "/akun/",

@@ -7,7 +7,7 @@ Dokumen ini membedakan **kode yang tersedia**, **pemeriksaan otomatis yang telah
 | Area | Implementasi kandidat | Batas verifikasi |
 | --- | --- | --- |
 | Login, OTP, refresh, password, logout | Input native, token mobile tersendiri, rotasi refresh, pemisahan akun/server | API, batas percobaan bersama, pencabutan kredensial dan isolasi sesi diuji; UI perangkat/OTP email produksi belum |
-| Leasing, pengadaan, alokasi, aset, dokumen, operasi | Katalog resource menurut izin; daftar/pencarian/halaman, form native, inline, validasi, draf, aksi terdaftar | Semua resource yang dapat ditambah diuji menghasilkan schema; UAT tiap jenis record belum |
+| Leasing, pengadaan, alokasi, aset, dokumen, operasi, persuratan, kawasan | Katalog resource menurut izin; daftar/pencarian/halaman, form native, inline, validasi, draf, aksi terdaftar | Semua resource yang dapat ditambah diuji menghasilkan schema; UAT tiap jenis record belum |
 | Pengadaan tanah | Scope unit/proyek, serializer dan aturan milestone/Satgas, pembatasan penilaian final | Tes scope, form, penilaian final, dan 17 katalog role lolos; seluruh alur proyek nyata belum |
 | Portal pemohon/investor | Profil, permohonan, investasi, tagihan, bukti bayar, tindakan dan alur portal menjadi form native | Kepemilikan record, simpan profil dengan CSRF, serta penerimaan versi penawaran investasi diuji; rangkaian permohonan lengkap belum |
 | Dokumen/tanda tangan | Field berkas, unduhan private, proses server, tanda tangan jari menjadi PNG | Widget/otorisasi unduhan diuji; tanda tangan legal end-to-end dan perangkat belum |
