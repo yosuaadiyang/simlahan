@@ -19,7 +19,7 @@
 
 ## Melihat dan mengisi data
 
-1. Pilih modul, misalnya pengadaan, aset, operasi, atau dokumen.
+1. Pilih modul, misalnya pengadaan, aset, operasi, dokumen, persuratan, atau Kerja Sama Kawasan.
 2. Gunakan pencarian; gunakan tombol halaman untuk data berikutnya. Pencarian hanya menampilkan data dalam cakupan akun.
 3. Pilih record untuk melihat detail. Akun baca saja tidak memperoleh tombol simpan/hapus.
 4. Untuk menambah record, gunakan **Tambah** bila tersedia. Isi kolom bertanda `*`. Kolom pilihan dapat dibuka lalu dicari; beberapa kolom memperbolehkan lebih dari satu pilihan.
@@ -28,6 +28,12 @@
 7. Untuk lampiran, pilih berkas atau kamera. Laporan kegiatan mendukung hingga lima foto. Lepaskan berkas bila salah memilih. Ikuti batas ukuran/format yang ditetapkan server.
 8. Tekan **Simpan**. Jika ada pesan merah, perbaiki kolom yang ditandai dan kirim lagi. Penolakan server tidak berarti data berhasil tersimpan.
 9. Gunakan **Simpan draf** pada form record bila ingin melanjutkan nanti. Draf disimpan pada akun/perangkat ini; lampiran form record tidak ikut menjadi draf otomatis.
+
+## Persuratan dan Kerja Sama Kawasan
+
+1. Akun yang memakai persuratan melihat **Surat saya**, **Persetujuan surat**, dan **Tulis surat** di Beranda. Buka surat untuk membaca jalur pemeriksa, lalu pilih **Setuju**, **Revisi**, atau **Tolak** dengan catatan saat giliran Anda. Preview dan PDF final terbuka sebagai unduhan.
+2. Gambar tanda tangan disimpan di **Profil & tanda tangan** dan dibubuhkan server saat penanda tangan menyetujui.
+3. Akun Kerja Sama Kawasan melihat **Papan permohonan kawasan**, **Tugas tim kawasan**, dan **Rekap kawasan**. Lot, zona, register perusahaan, dan surat lot ada di menu Data. Peta 3D kawasan hanya tersedia di panel admin web.
 
 ## Petugas lapangan / operasi
 

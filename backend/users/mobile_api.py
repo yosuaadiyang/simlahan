@@ -49,6 +49,8 @@ APPS = {
     "asetlahan",
     "dokumen",
     "operasi",
+    "persuratan",
+    "kawasan",
     "users",
     "auth",
     "plotsearch",
@@ -62,12 +64,51 @@ LABELS = {
     "asetlahan": "Aset lahan",
     "dokumen": "Dokumen & perizinan",
     "operasi": "Pusat komando",
+    "persuratan": "Persuratan",
+    "kawasan": "Kerja Sama Kawasan",
     "users": "Pengguna",
     "auth": "Hak akses",
     "plotsearch": "Pencarian lahan",
     "forms": "Formulir",
     "batchrun": "Tugas terjadwal",
 }
+
+
+# Apps whose admin change pages open in the native workflow renderer.
+WORKFLOW_APPS = {
+    "alokasi",
+    "asetlahan",
+    "dokumen",
+    "users",
+    "operasi",
+    "persuratan",
+    "kawasan",
+}
+
+
+def _module_workspaces(user):
+    """Working pages of the letter and area-cooperation modules.
+
+    Each view keeps its own access check; this list only hides links the
+    user could not open anyway.
+    """
+    from kawasan import services as kawasan_services
+    from persuratan import access as persuratan_access
+
+    pages = []
+    if persuratan_access.can_use(user):
+        pages += [
+            {"label": "Surat saya", "path": "/admin/persuratan/surat-saya/"},
+            {"label": "Persetujuan surat", "path": "/admin/persuratan/persetujuan/"},
+            {"label": "Tulis surat", "path": "/admin/persuratan/tulis/"},
+        ]
+    if kawasan_services.can_view(user):
+        pages += [
+            {"label": "Papan permohonan kawasan", "path": "/admin/kawasan/papan/"},
+            {"label": "Tugas tim kawasan", "path": "/admin/kawasan/tugas-tim/"},
+            {"label": "Rekap kawasan", "path": "/admin/kawasan/rekap/"},
+        ]
+    return pages
 
 
 class MobileAccess(AccessToken):
@@ -730,6 +771,7 @@ class Catalog(NativeView):
             ]:
                 if app in available_apps and request.user.is_staff:
                     workspaces.append({"label": label, "path": target})
+            workspaces.extend(_module_workspaces(request.user))
             workspaces.append({"label": "Panduan peran", "path": "/akun/panduan/"})
         from operasi.auth_views import has_command_access
 
@@ -819,10 +861,7 @@ class Record(NativeView):
                 for name, (_, label) in available(ma, raw, obj).items()
             ]
             app = ma.model._meta.app_label
-            if (
-                app in {"alokasi", "asetlahan", "dokumen", "users", "operasi"}
-                and request.user.is_staff
-            ):
+            if app in WORKFLOW_APPS and request.user.is_staff:
                 from django.contrib.admin.utils import quote
 
                 schema["workflows"] = [
