@@ -217,6 +217,17 @@ jobs:
             test "$(docker compose ps --status running -q "$service" | wc -l)" = 1
           done
 
+      - name: Frontend health check passes
+        run: |
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q frontend)")
+            echo "frontend: $status"
+            [ "$status" = healthy ] && exit 0
+            sleep 5
+          done
+          docker inspect --format '{{json .State.Health}}' "$(docker compose ps -q frontend)"
+          exit 1
+
       - name: Production checks, sample data and a restart
         run: |
           docker compose exec -T backend python manage.py check --deploy
