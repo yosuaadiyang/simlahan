@@ -29,9 +29,9 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo" aria-hidden="true">{{ komando_config.appName|first|upper }}</span>
+    <img class="logo" src="{% static 'operasi/komando-icon.svg' %}" alt="" width="34" height="34">
     <div>
-      <strong>PUSAT KOMANDO</strong>
+      <strong>Pusat Komando</strong>
       <small>Operasi lapangan &amp; pendataan warga</small>
     </div>
   </div>
@@ -57,20 +57,20 @@
     <div id="peta" role="region" aria-label="Peta wilayah kerja"></div>
 
     <div class="map-tools" role="toolbar" aria-label="Alat peta">
-      <button type="button" data-tool="zoom-in" title="Perbesar">+</button>
-      <button type="button" data-tool="zoom-out" title="Perkecil">−</button>
-      <button type="button" data-tool="fullscreen" title="Layar penuh">⛶</button>
-      <button type="button" data-tool="locate" title="Lokasi saya">📍</button>
-      <button type="button" data-tool="measure" title="Ukur jarak">📏</button>
-      <button type="button" data-tool="satellite" title="Citra satelit">🛰️</button>
-      <button type="button" data-tool="tactical" title="Gaya peta taktis">🎯</button>
-      <button type="button" data-tool="ai" title="AI Satelit: analisis area">🤖</button>
-      <button type="button" data-tool="print" title="Cetak / export peta">🖨️</button>
-      <button type="button" data-tool="voice" title="Perintah suara">🎙️</button>
-      <button type="button" data-tool="chat" title="Chat internal">💬<span class="dot" id="chat-dot" hidden></span></button>
-      <button type="button" data-tool="legend" title="Legenda & lapisan">📜</button>
-      <button type="button" data-tool="search" title="Cari (Ctrl+K)">🔍</button>
-      <button type="button" data-tool="clear-analysis" title="Hapus hasil analisis dari peta" hidden>🧹</button>
+      <button type="button" data-tool="zoom-in" title="Perbesar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-tool="zoom-out" title="Perkecil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-tool="fullscreen" title="Layar penuh"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" data-tool="locate" title="Lokasi saya"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
+      <button type="button" data-tool="measure" title="Ukur jarak"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 16 3l5 5L8 21z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/></svg></button>
+      <button type="button" data-tool="satellite" title="Citra satelit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.5 7.5 4 4-5 5-4-4z"/><path d="m5.5 3.5 4 4-2 2-4-4zM16.5 14.5l4 4-2 2-4-4z"/><path d="M14 20a6 6 0 0 0 6-6"/></svg></button>
+      <button type="button" data-tool="tactical" title="Gaya peta taktis"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
+      <button type="button" data-tool="ai" title="AI Satelit: analisis area"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.8 5.2L18 10.5l-5.2 1.8L11 17.5l-1.8-5.2L4 10.5l5.2-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></button>
+      <button type="button" data-tool="print" title="Cetak / export peta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/></svg></button>
+      <button type="button" data-tool="voice" title="Perintah suara"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <button type="button" data-tool="chat" title="Chat internal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span class="dot" id="chat-dot" hidden></span></button>
+      <button type="button" data-tool="legend" title="Legenda & lapisan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 5-9 5-9-5z"/><path d="m3 14 9 5 9-5"/></svg></button>
+      <button type="button" data-tool="search" title="Cari (Ctrl+K)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" data-tool="clear-analysis" title="Hapus hasil analisis dari peta" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 9-9 7 7-6 6H8z"/><path d="M13 19h7"/></svg></button>
     </div>
 
     <div class="compass" id="kompas" title="Kompas">
@@ -79,7 +79,7 @@
       <small id="kompas-derajat">—</small>
     </div>
 
-    <button type="button" class="sos-button" id="sos-tombol" title="Tanda darurat">🆘</button>
+    <button type="button" class="sos-button" id="sos-tombol" title="Tanda darurat" aria-label="Kirim tanda darurat (SOS)">SOS</button>
 
     <div class="panel legend" id="legenda" hidden>
       <div class="panel-head"><strong>📜 LEGENDA</strong><button type="button" class="close" data-close="legenda">✕</button></div>
@@ -813,14 +813,14 @@
 </main>
 
 <nav class="tabbar" aria-label="Menu">
-  <button type="button" data-tab="peta" class="active">🗺️<span>Peta</span></button>
-  <button type="button" data-tab="absen">🕘<span>Absen</span></button>
-  <button type="button" data-tab="korwil">📝<span>Lapor</span></button>
-  <button type="button" data-tab="warga">👥<span>Warga</span></button>
-  <button type="button" data-tab="tasks">✅<span>Tugas</span></button>
-  <button type="button" data-tab="perf">📈<span>Kinerja</span></button>
-  <button type="button" data-tab="chat">💬<span>Chat</span><i class="dot" id="tab-chat-dot" hidden></i></button>
-  <button type="button" data-tab="lainnya" aria-label="Menu lainnya">☰<span>Menu</span><i class="dot" id="tab-menu-dot" hidden></i></button>
+  <button type="button" data-tab="peta" class="active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Peta</span></button>
+  <button type="button" data-tab="absen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Absen</span></button>
+  <button type="button" data-tab="korwil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v15.5H6V5h3"/><path d="M9 11.5h6M9 15.5h4"/></svg><span>Lapor</span></button>
+  <button type="button" data-tab="warga"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg><span>Warga</span></button>
+  <button type="button" data-tab="tasks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 5-5"/></svg><span>Tugas</span></button>
+  <button type="button" data-tab="perf"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="m5 15 4.5-4.5 3.5 3.5L19 7.5"/><path d="M15 7.5h4v4"/></svg><span>Kinerja</span></button>
+  <button type="button" data-tab="chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Chat</span><i class="dot" id="tab-chat-dot" hidden></i></button>
+  <button type="button" data-tab="lainnya" aria-label="Menu lainnya"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><i class="dot" id="tab-menu-dot" hidden></i></button>
 </nav>
 
 <!-- Dialog -->

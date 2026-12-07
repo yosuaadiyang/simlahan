@@ -29,14 +29,11 @@ html {
 body,
 #root {
   font-family: var(--sl-font);
-  font-feature-settings:
-    "cv11" 1,
-    "ss01" 1;
   color: variables.$black;
 }
 
 ::selection {
-  background: #cfe4fd;
+  background: #acd0fb;
   color: variables.$black;
 }
 
@@ -102,10 +99,8 @@ a {
   strong {
     display: block;
     margin-bottom: rem-calc(6px);
-    font-size: rem-calc(12px);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: rem-calc(13px);
+    font-weight: 650;
     color: variables.$text-muted;
   }
 
@@ -411,6 +406,34 @@ a {
   }
 }
 
+// Komponen HDS (pilihan, kolom cari, tombol sekunder): garis 1px dan sudut
+// membulat seperti isian lain, bukan garis abu-abu tebal bersudut tajam.
+[class*="Select-module_selectAndListContainer__"] {
+  border-width: 1px !important;
+  border-color: variables.$border-strong !important;
+  border-radius: variables.$radius-sm;
+  box-shadow: variables.$shadow-xs;
+
+  &:hover {
+    border-color: variables.$medium-dark-gray !important;
+  }
+
+  [class*="Select-module_dropdownButton__"],
+  [class*="Select-module_selectedOptionsContainer__"] {
+    border-radius: variables.$radius-sm;
+  }
+}
+
+[class*="TextInput-module_input__"] {
+  border-width: 1px !important;
+  border-radius: variables.$radius-sm !important;
+}
+
+[class*="Button-module_secondary__"] {
+  border-width: 1px !important;
+  border-radius: variables.$radius-sm !important;
+}
+
 // iOS memperbesar halaman bila isian < 16px saat difokuskan; di HP isian
 // memakai 16px agar tampilan tidak melompat.
 @media (max-width: 639px) and (pointer: coarse) {
@@ -465,11 +488,11 @@ a {
 
   th {
     color: variables.$text-muted !important;
-    font-size: rem-calc(12px) !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    border-bottom: 1px solid variables.$border-color;
+    font-size: rem-calc(13px) !important;
+    font-weight: 650 !important;
+    letter-spacing: 0;
+    text-transform: none;
+    border-bottom: 1px solid variables.$border-strong;
 
     svg,
     button {
@@ -506,10 +529,10 @@ a {
       td {
         background-color: variables.$lightest-gray !important;
         color: variables.$text-muted !important;
-        font-size: rem-calc(12px) !important;
-        font-weight: 600 !important;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
+        font-size: rem-calc(13px) !important;
+        font-weight: 650 !important;
+        letter-spacing: 0;
+        text-transform: none;
 
         div {
           padding: rem-calc(10px 12px) !important;

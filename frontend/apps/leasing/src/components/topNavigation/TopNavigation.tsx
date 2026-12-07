@@ -382,6 +382,8 @@ class TopNavigation extends Component<Props & WithRouterProps, State> {
                     className="logout-link"
                     onClick={handleLogout}
                     type="button"
+                    aria-label="Keluar"
+                    title="Keluar"
                   >
                     <svg
                       className="logout-link__icon"

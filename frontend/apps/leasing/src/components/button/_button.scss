@@ -6,7 +6,7 @@
   font-family: variables.$font-family-source;
   font-weight: 600;
   color: variables.$white;
-  background: variables.$blue;
+  background: variables.$blue-fill;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
   height: rem-calc(30px);
   padding: 0 1rem;
@@ -27,7 +27,7 @@
   }
 
   &.success {
-    background-color: variables.$blue;
+    background-color: variables.$blue-fill;
     color: variables.$white;
 
     &:hover {
