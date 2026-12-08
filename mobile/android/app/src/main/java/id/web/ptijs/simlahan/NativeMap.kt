@@ -9,10 +9,13 @@ import android.location.LocationManager
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -117,52 +120,52 @@ private suspend fun locate(context: Context): GeoPoint? {
         (!area || currentParts().all { rings -> rings.length() > 0 && (0 until rings.length()).all { rings.getJSONArray(it).length() >= 4 } }) &&
         (type != "MULTILINESTRING" || currentParts().all { it.length() >= 2 })
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.safeDrawingPadding().padding(16.dp)) {
-                Text(if (readOnly) "Peta lahan" else if (area) "Gambar batas bidang" else if (line) "Gambar jalur" else "Pilih lokasi", style = MaterialTheme.typography.titleLarge)
-                if (!readOnly) Text(if (area || line) "Ketuk peta untuk menambahkan titik berurutan." else "Ketuk peta atau gunakan GPS.")
+        Surface(Modifier.fillMaxSize(), color = SlColor.bg) { Column(Modifier.fillMaxSize()) {
+            SlTopBar(if (readOnly) "Peta lahan" else if (area) "Gambar batas bidang" else if (line) "Gambar jalur" else "Pilih lokasi",
+                if (readOnly) "Geser dan perbesar peta" else if (area || line) "Ketuk peta untuk menambahkan titik berurutan." else "Ketuk peta atau gunakan GPS.", onBack = close)
+            Column(Modifier.weight(1f).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                 if (genericType && !readOnly) Box {
-                    TextButton(onClick = { typeMenu = true }) { Text("Bentuk: " + type) }
-                    DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                    SlTextButton(onClick = { typeMenu = true }, icon = "layers") { Text("Bentuk: " + type) }
+                    DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }, containerColor = SlColor.surface) {
                         listOf("POINT" to "Titik", "MULTIPOINT" to "Beberapa titik", "POLYGON" to "Bidang", "MULTIPOLYGON" to "Beberapa bidang", "LINESTRING" to "Jalur", "MULTILINESTRING" to "Beberapa jalur").forEach { (kind, label) ->
                             DropdownMenuItem(text = { Text(label) }, onClick = { type = kind; points.clear(); polygonParts.clear(); activePart = 0; activeRing = 0; typeMenu = false })
                         }
                     }
                 }
                 if (readOnly) Row {
-                    TextButton(onClick = { measuring = !measuring; measured.clear() }) { Text(if (measuring) "Selesai mengukur" else "Ukur jarak") }
-                    TextButton(onClick = { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("GPS saya") }
+                    SlTextButton(onClick = { measuring = !measuring; measured.clear() }, icon = if (measuring) "check" else "pen") { Text(if (measuring) "Selesai mengukur" else "Ukur jarak") }
+                    SlTextButton(onClick = { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, icon = "locate") { Text("GPS saya") }
                     if (measuring) {
-                        TextButton(onClick = { if (measured.isNotEmpty()) measured.removeAt(measured.lastIndex) }) { Text("Urungkan") }
-                        TextButton(onClick = { measured.clear() }) { Text("Ukur ulang") }
+                        SlTextButton(onClick = { if (measured.isNotEmpty()) measured.removeAt(measured.lastIndex) }) { Text("Urungkan") }
+                        SlTextButton(onClick = { measured.clear() }) { Text("Ukur ulang") }
                     }
                 }
                 if (type in setOf("MULTIPOLYGON", "MULTILINESTRING") && !readOnly) Row {
-                    Box { TextButton(onClick={partMenu=true}) { Text("Bagian ${activePart+1} / ${maxOf(1,polygonParts.size)}") }; DropdownMenu(expanded=partMenu,onDismissRequest={partMenu=false}) { polygonParts.indices.forEach { index -> DropdownMenuItem(text={Text("Bagian ${index+1}")},onClick={selectPart(index);partMenu=false}) } } }
-                    TextButton(onClick={savePart();polygonParts.add(JSONArray());activePart=polygonParts.lastIndex;activeRing=0;points.clear()}) {Text("Tambah bagian")}
-                    if (polygonParts.size>1) TextButton(onClick={polygonParts.removeAt(activePart);activePart=minOf(activePart,polygonParts.lastIndex);activeRing=0;loadPart()}) {Text("Hapus bagian")}
+                    Box { SlTextButton(onClick={partMenu=true}) { Text("Bagian ${activePart+1} / ${maxOf(1,polygonParts.size)}") }; DropdownMenu(expanded=partMenu,onDismissRequest={partMenu=false}) { polygonParts.indices.forEach { index -> DropdownMenuItem(text={Text("Bagian ${index+1}")},onClick={selectPart(index);partMenu=false}) } } }
+                    SlTextButton(onClick={savePart();polygonParts.add(JSONArray());activePart=polygonParts.lastIndex;activeRing=0;points.clear()}) {Text("Tambah bagian")}
+                    if (polygonParts.size>1) SlTextButton(onClick={polygonParts.removeAt(activePart);activePart=minOf(activePart,polygonParts.lastIndex);activeRing=0;loadPart()}) {Text("Hapus bagian")}
 
                 }
                 if (area && !readOnly) Row {
                     Box {
-                        TextButton(onClick = { ringMenu = true }) { Text(if (activeRing == 0) "Tepi luar" else "Lubang " + activeRing) }
+                        SlTextButton(onClick = { ringMenu = true }) { Text(if (activeRing == 0) "Tepi luar" else "Lubang " + activeRing) }
                         DropdownMenu(expanded = ringMenu, onDismissRequest = { ringMenu = false }) {
                             for (index in 0 until maxOf(1, polygonParts.getOrNull(activePart)?.length() ?: 0)) DropdownMenuItem(
                                 text = { Text(if (index == 0) "Tepi luar" else "Lubang " + index) },
                                 onClick = { savePart(); activeRing = index; loadPart(); ringMenu = false })
                         }
                     }
-                    TextButton(enabled = points.size >= 3, onClick = {
+                    SlTextButton(enabled = points.size >= 3, onClick = {
                         savePart(); val rings = JSONArray(polygonParts[activePart].toString()); rings.put(JSONArray())
                         polygonParts[activePart] = rings; activeRing = rings.length() - 1; points.clear()
                     }) { Text("Tambah lubang") }
-                    if (activeRing > 0) TextButton(onClick = {
+                    if (activeRing > 0) SlTextButton(onClick = {
                         val rings = JSONArray(polygonParts[activePart].toString()); rings.remove(activeRing)
                         polygonParts[activePart] = rings; activeRing = 0; loadPart()
                     }) { Text("Hapus lubang") }
                 }
-                if (area && activeRing > 0 && !readOnly) Text("Gambar area yang dikecualikan di dalam batas bidang.", style = MaterialTheme.typography.bodySmall)
-                AndroidView(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp), factory = { ctx ->
+                if (area && activeRing > 0 && !readOnly) Text("Gambar area yang dikecualikan di dalam batas bidang.", style = SlTypography.bodySmall)
+                AndroidView(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(SlSize.radiusLg.dp)).border(1.dp, SlColor.border, RoundedCornerShape(SlSize.radiusLg.dp)), factory = { ctx ->
                     Configuration.getInstance().userAgentValue = "${ctx.packageName}/${BuildConfig.VERSION_NAME}"
                     MapView(ctx).apply {
                         setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true)
@@ -176,11 +179,11 @@ private suspend fun locate(context: Context): GeoPoint? {
                         if (initialCenter == null && center != null) { initialCenter = center; map.controller.setCenter(center) }
                         devicePosition?.let { point ->
                             val position = JSONObject().put("type", "Point").put("coordinates", JSONArray().put(point.longitude).put(point.latitude))
-                            NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#2563eb").put("title", "Lokasi perangkat")).put("geometry", position))
+                            NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#1d82f5").put("title", "Lokasi perangkat")).put("geometry", position))
                         }
                         if (measuring) {
-                            if (measured.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(measured.toList()); outlinePaint.color = android.graphics.Color.rgb(245,158,11) })
-                            measured.forEach { point -> NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#f59e0b").put("title", "Titik pengukuran")).put("geometry", JSONObject().put("type", "Point").put("coordinates", JSONArray().put(point.longitude).put(point.latitude)))) }
+                            if (measured.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(measured.toList()); outlinePaint.color = android.graphics.Color.rgb(245,183,0) })
+                            measured.forEach { point -> NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#f5b700").put("title", "Titik pengukuran")).put("geometry", JSONObject().put("type", "Point").put("coordinates", JSONArray().put(point.longitude).put(point.latitude)))) }
                             map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
                                 override fun singleTapConfirmedHelper(point: GeoPoint): Boolean { measured.add(point); return true }
                                 override fun longPressHelper(point: GeoPoint) = singleTapConfirmedHelper(point)
@@ -203,22 +206,22 @@ private suspend fun locate(context: Context): GeoPoint? {
                             NativeGeometry.add(map, JSONObject().put("type", "Polygon").put("coordinates", valid))
                         }
                     }
-                    else if (line && points.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(points.toList()); outlinePaint.color = android.graphics.Color.rgb(12, 68, 59) })
+                    else if (line && points.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(points.toList()); outlinePaint.color = android.graphics.Color.rgb(29, 130, 245) })
                     points.forEach { point -> map.overlays.add(Marker(map).apply { position = point; setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM) }) }
                     map.invalidate()
                 })
-                Text("© OpenStreetMap contributors", style = MaterialTheme.typography.labelSmall)
-                Text(feedback, style = MaterialTheme.typography.bodySmall)
-                if (area && !readOnly && points.size>=3) Text("Perkiraan luas bidang: %,.1f m²".format(NativeGeo.polygonArea(currentParts())),style=MaterialTheme.typography.labelMedium)
-                if (readOnly && measuring) Text("Ketuk peta. Perkiraan jarak: %,.1f m".format(NativeGeo.distance(measured.map { it.longitude to it.latitude })), style = MaterialTheme.typography.labelMedium)
+                Text("© OpenStreetMap contributors", style = SlTypography.labelSmall, color = SlColor.textMuted)
+                if (feedback.isNotBlank()) Text(feedback, style = SlTypography.bodySmall, color = SlColor.gray700)
+                if (area && !readOnly && points.size>=3) Text("Perkiraan luas bidang: %,.1f m²".format(NativeGeo.polygonArea(currentParts())),style=SlTypography.labelMedium)
+                if (readOnly && measuring) Text("Ketuk peta. Perkiraan jarak: %,.1f m".format(NativeGeo.distance(measured.map { it.longitude to it.latitude })), style = SlTypography.labelMedium)
                 if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("GPS saya") }
-                    OutlinedButton(onClick = { if (points.isNotEmpty()) points.removeAt(points.lastIndex) }) { Text("Urungkan titik") }
+                    SlOutlineButton(onClick = { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, icon = "locate") { Text("GPS saya") }
+                    SlOutlineButton(onClick = { if (points.isNotEmpty()) points.removeAt(points.lastIndex) }, icon = "back") { Text("Urungkan titik") }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = close) { Text(if (readOnly) "Tutup" else "Batal") }
-                    if (!readOnly && canClear) TextButton(onClick = { save("") }) { Text("Kosongkan") }
-                    if (!readOnly) Button(onClick = {
+                    SlTextButton(onClick = close) { Text(if (readOnly) "Tutup" else "Batal") }
+                    if (!readOnly && canClear) SlTextButton(onClick = { save("") }, color = SlColor.danger600) { Text("Kosongkan") }
+                    if (!readOnly) SlButton(onClick = {
                         val coordinates = if (type == "POINT") JSONArray().put(points[0].longitude).put(points[0].latitude)
                         else JSONArray().apply { points.forEach { put(JSONArray().put(it.longitude).put(it.latitude)) }; if (area && points.first() != points.last()) put(JSONArray().put(points[0].longitude).put(points[0].latitude)) }
                         val json = JSONObject().put("type", when { type == "MULTIPOLYGON" -> "MultiPolygon"; type == "MULTILINESTRING" -> "MultiLineString"; type == "MULTIPOINT" -> "MultiPoint"; area -> "Polygon"; line -> "LineString"; else -> "Point" })
@@ -226,10 +229,10 @@ private suspend fun locate(context: Context): GeoPoint? {
                         else if (type == "MULTILINESTRING") { savePart(); json.put("coordinates", JSONArray(polygonParts.toList())) }
                         else json.put("coordinates", coordinates)
                         save(json.toString())
-                    }, enabled = canSave) { Text("Gunakan lokasi") }
+                    }, enabled = canSave, icon = "check") { Text("Gunakan lokasi") }
                 }
             }
-        }
+        } }
     }
     DisposableEffect(Unit) { onDispose { mapRef?.onDetach() } }
 }

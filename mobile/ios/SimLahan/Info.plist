@@ -8,7 +8,9 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0.3</string>
 <key>CFBundleVersion</key><string>4</string>
-<key>UILaunchScreen</key><dict/>
+<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
+<key>UIAppFonts</key><array><string>PlusJakartaSans-W400.ttf</string><string>PlusJakartaSans-W500.ttf</string><string>PlusJakartaSans-W600.ttf</string><string>PlusJakartaSans-W650.ttf</string><string>PlusJakartaSans-W700.ttf</string><string>PlusJakartaSans-W750.ttf</string><string>PlusJakartaSans-W800.ttf</string></array>
+<key>UIUserInterfaceStyle</key><string>Light</string>
 <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 <key>NSCameraUsageDescription</key><string>Ambil foto lapangan dan lampiran laporan yang Anda pilih.</string>
 <key>NSLocationWhenInUseUsageDescription</key><string>Isi lokasi laporan dan titik bidang saat Anda menggunakan fitur peta.</string>

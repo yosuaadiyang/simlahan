@@ -21,13 +21,13 @@ import kotlin.math.roundToInt
     val labels=chart.points.map { it.label }.distinct()
     var selected by remember(chart) { mutableIntStateOf(0) }
     val top=if(chart.percent) 100.0 else maxOf(1.0,chart.points.maxOf { it.value })
-    val colors=listOf(Color(0xFF168349),Color(0xFF1468C2),Color(0xFFCD3131))
-    ElevatedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Text(chart.title,style=MaterialTheme.typography.titleMedium)
-        Text("0–${"%.1f".format(top)} ${chart.unit}",style=MaterialTheme.typography.labelSmall)
+    val colors=listOf(SlColor.success600,SlColor.primary,SlColor.danger600)
+    SlCard(Modifier.fillMaxWidth()) { Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Text(chart.title,style=SlTypography.titleMedium,color=SlColor.gray950)
+        Text("0–${"%.1f".format(top)} ${chart.unit}",style=SlTypography.labelSmall,color=SlColor.textMuted)
         Canvas(Modifier.fillMaxWidth().height(170.dp).pointerInput(labels) { detectTapGestures { point -> selected=((point.x/size.width)*(labels.size-1)).roundToInt().coerceIn(labels.indices) } }) {
             val left=8f; val width=size.width-16f; val height=size.height-12f
-            repeat(5) { i -> val y=height*i/4f; drawLine(Color.Gray.copy(alpha=.2f),Offset(left,y),Offset(left+width,y)) }
+            repeat(5) { i -> val y=height*i/4f; drawLine(SlColor.gray200,Offset(left,y),Offset(left+width,y)) }
             fun x(label: String)=left + labels.indexOf(label).toFloat()/maxOf(1,labels.size-1)*width
             fun y(value: Double)=height-(value/top*height).toFloat()
             chart.points.map { it.series }.distinct().forEachIndexed { index,series ->
@@ -35,14 +35,18 @@ import kotlin.math.roundToInt
                 val path=Path(); points.forEachIndexed { i,p -> if(i==0) path.moveTo(x(p.label),y(p.value)) else path.lineTo(x(p.label),y(p.value)) }
                 if(chart.bars) points.forEach { p -> drawLine(colors[index%colors.size],Offset(x(p.label),height),Offset(x(p.label),y(p.value)),strokeWidth=minOf(14f,width/maxOf(1,labels.size)*.6f)) }
                 else {
-                    drawPath(path,colors[index%colors.size],style=androidx.compose.ui.graphics.drawscope.Stroke(width=3f))
+                    drawPath(path,colors[index%colors.size],style=androidx.compose.ui.graphics.drawscope.Stroke(width=2.5f*density,cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
                     points.forEach { p -> drawCircle(colors[index%colors.size],if(p.label==labels[selected]) 6f else 3f,Offset(x(p.label),y(p.value))) }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(labels.first(),style=MaterialTheme.typography.labelSmall); Text(labels.last(),style=MaterialTheme.typography.labelSmall) }
-        if(labels.size>1) Slider(selected.toFloat(),{selected=it.roundToInt()},valueRange=0f..labels.lastIndex.toFloat(),steps=maxOf(0,labels.size-2))
-        Text(labels[selected],style=MaterialTheme.typography.labelLarge)
-        chart.points.filter { it.label==labels[selected] }.forEach { p -> Text("${p.series}: ${"%.1f".format(p.value)} ${chart.unit}",style=MaterialTheme.typography.bodySmall) }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(labels.first(),style=SlTypography.labelSmall,color=SlColor.textMuted); Text(labels.last(),style=SlTypography.labelSmall,color=SlColor.textMuted) }
+        if(labels.size>1) Slider(selected.toFloat(),{selected=it.roundToInt()},valueRange=0f..labels.lastIndex.toFloat(),steps=maxOf(0,labels.size-2),colors=SliderDefaults.colors(thumbColor=SlColor.primaryFill,activeTrackColor=SlColor.primary,inactiveTrackColor=SlColor.gray200,activeTickColor=Color.White.copy(alpha=.6f),inactiveTickColor=SlColor.gray400))
+        Text(labels[selected],style=SlTypography.labelLarge,color=SlColor.gray950)
+        val series=chart.points.map { it.series }.distinct()
+        chart.points.filter { it.label==labels[selected] }.forEach { p -> Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            Canvas(Modifier.size(10.dp)) { drawCircle(colors[series.indexOf(p.series).coerceAtLeast(0)%colors.size]) }
+            Text("${p.series}: ${"%.1f".format(p.value)} ${chart.unit}",style=SlTypography.bodySmall,color=SlColor.text,modifier=Modifier.padding(start=6.dp))
+        } }
     } }
 }

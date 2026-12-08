@@ -11,7 +11,9 @@ import android.view.ScaleGestureDetector
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -157,25 +159,18 @@ private class PanoramaSurface(context: Context, file: File, error: (String) -> U
     var surface by remember(file) { mutableStateOf<PanoramaSurface?>(null) }
     var error by remember(file) { mutableStateOf("") }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().padding(16.dp)) {
-                Text(title.ifBlank { "Foto 360°" }, style = MaterialTheme.typography.titleLarge)
-                Text("Geser untuk melihat sekeliling. Cubit untuk memperbesar.")
-                AndroidView(factory = { context -> PanoramaSurface(context, file) { error = it }.also { surface = it } },
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
-                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { surface?.rotate(-20f) }) { Text("Kiri") }
-                    TextButton(onClick = { surface?.zoom(0.8f) }) { Text("+") }
-                    TextButton(onClick = { surface?.reset() }) { Text("Atur ulang") }
-                    TextButton(onClick = { surface?.zoom(1.25f) }) { Text("−") }
-                    TextButton(onClick = { surface?.rotate(20f) }) { Text("Kanan") }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = close) { Text("Tutup") }
-                    TextButton(onClick = original) { Text("Berkas asli") }
-                }
+        SlFullScreen(title.ifBlank { "Foto 360°" }, "Geser untuk melihat sekeliling. Cubit untuk memperbesar.", close) {
+            AndroidView(factory = { context -> PanoramaSurface(context, file) { error = it }.also { surface = it } },
+                modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(SlSize.radiusLg.dp)))
+            if (error.isNotBlank()) SlMessage(error, failure = true, modifier = Modifier.padding(top = 10.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SlOutlineButton(onClick = { surface?.rotate(-20f) }, modifier = Modifier.weight(1f)) { Text("Kiri") }
+                SlIconButton(onClick = { surface?.zoom(0.8f) }, icon = "plus", contentDescription = "Perbesar")
+                SlIconButton(onClick = { surface?.reset() }, icon = "refresh", contentDescription = "Atur ulang")
+                SlIconButton(onClick = { surface?.zoom(1.25f) }, icon = "minus", contentDescription = "Perkecil")
+                SlOutlineButton(onClick = { surface?.rotate(20f) }, modifier = Modifier.weight(1f)) { Text("Kanan") }
             }
+            SlTextButton(onClick = original, icon = "download", modifier = Modifier.padding(top = 4.dp)) { Text("Berkas asli") }
         }
     }
     DisposableEffect(file, owner) {

@@ -16,6 +16,11 @@ jobs:
       - name: Test store-release helpers
         working-directory: mobile/tools
         run: python3 -m unittest test_release_tools -v
+      - name: Verify native design matches web tokens
+        run: |
+          python3 -m venv "$RUNNER_TEMP/design"
+          "$RUNNER_TEMP/design/bin/pip" install --quiet 'svgelements==1.9.6'
+          "$RUNNER_TEMP/design/bin/python" mobile/tools/generate_design.py --cek
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
