@@ -69,7 +69,12 @@ async function shotWithMargin(p, sel, out) {
         const p2 = await c2.newPage();
         await LOGIN[v.login](p2, v.user);
         await p2.goto(L.BASE + v.url, { waitUntil: 'networkidle' });
-        const href = await p2.locator(v.ambil).first().getAttribute('href');
+        let href = await p2.locator(v.ambil).first().getAttribute('href');
+        // "lalu": buka tautan pertama, lalu ambil tautan kedua dari halaman itu.
+        if (v.lalu) {
+          await p2.goto(new URL(href, L.BASE).href, { waitUntil: 'networkidle' });
+          href = await p2.locator(v.lalu).first().getAttribute('href');
+        }
         vars[k] = new URL(href, L.BASE).pathname;
         await c2.close();
       }

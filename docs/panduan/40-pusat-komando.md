@@ -45,26 +45,26 @@ Nomor pada gambar: (1) tombol alat peta, (2) kartu ringkasan, (3) tombol **Live*
 
 Tombol alat di kanan peta (nomor 1), dari atas:
 
-| Tombol | Fungsi |
+| Tombol (ikon garis) | Fungsi |
 |---|---|
 | + / − | Perbesar / perkecil. |
-| ⛶ Layar penuh | Peta memenuhi layar. |
-| 📍 Lokasi saya | Memusatkan peta ke posisi Anda. |
-| 📏 Ukur jarak | Ketuk titik awal, lalu titik berikutnya; jarak tampil di bawah. **Ulang** untuk mulai lagi. |
-| 🛰️ Citra satelit | Mengganti peta dasar ke citra satelit. |
-| 🎯 Gaya peta taktis | Tampilan peta gelap untuk operasi. |
-| 🤖 AI Satelit | Tahan lalu seret untuk menggambar kotak area; AI menganalisis tutupan lahan dan bangunan di kotak itu (hanya bila layanan AI aktif). |
-| 🖨️ Cetak / export peta | Lihat 10.2.2. |
-| 🎙️ Perintah suara | Ucapkan perintah, misalnya "korwil A" untuk memusatkan peta ke Korwil A, atau nama warga/tempat untuk mencarinya. Perlu izin mikrofon (paling baik di Chrome). |
-| 💬 Chat internal | Membuka chat. |
-| 📜 Legenda & lapisan | Lihat 10.2.1. |
-| 🔍 Cari (Ctrl+K) | Mencari warga, Korwil, tugas, atau perintah. Awali dengan `>` untuk perintah. |
+| Empat sudut: Layar penuh | Peta memenuhi layar. |
+| Lingkaran bidik: Lokasi saya | Memusatkan peta ke posisi Anda. |
+| Penggaris: Ukur jarak | Ketuk titik awal, lalu titik berikutnya; jarak tampil di bawah. **Ulang** untuk mulai lagi. |
+| Satelit: Citra satelit | Mengganti peta dasar ke citra satelit. |
+| Lingkaran sasaran: Gaya peta taktis | Tampilan peta gelap untuk operasi. |
+| Bintang kilau: AI Satelit | Tahan lalu seret untuk menggambar kotak area; AI menganalisis tutupan lahan dan bangunan di kotak itu (hanya bila layanan AI aktif). |
+| Pencetak: Cetak / export peta | Lihat 10.2.2. |
+| Mikrofon: Perintah suara | Ucapkan perintah, misalnya "korwil A" untuk memusatkan peta ke Korwil A, atau nama warga/tempat untuk mencarinya. Perlu izin mikrofon (paling baik di Chrome). |
+| Balon obrolan: Chat internal | Membuka chat. |
+| Tumpukan lapisan: Legenda & lapisan | Lihat 10.2.1. |
+| Kaca pembesar: Cari (Ctrl+K) | Mencari warga, Korwil, tugas, atau perintah. Awali dengan `>` untuk perintah. |
 
 Ketuk titik atau wilayah di peta untuk membuka rinciannya (warga, Korwil, bidang, titik uji, foto 360°).
 
 ### 10.2.1 Legenda dan lapisan
 
-1. Ketuk 📜 di tombol alat peta. Panel **Legenda** terbuka.
+1. Ketuk tombol **Legenda & lapisan** (ikon tumpukan lapisan) di tombol alat peta. Panel **Legenda** terbuka.
 
 ![Legenda](gambar/komando/legenda-desktop.png)
 
@@ -81,7 +81,7 @@ Ketuk titik atau wilayah di peta untuk membuka rinciannya (warga, Korwil, bidang
 ### 10.2.2 Cetak peta
 
 1. Nyalakan dulu lapisan yang ingin dicetak (10.2.1).
-2. Ketuk 🖨️ di tombol alat peta.
+2. Ketuk tombol **Cetak / export peta** (ikon pencetak) di tombol alat peta.
 
 ![Cetak peta](gambar/komando/cetak-desktop.png)
 

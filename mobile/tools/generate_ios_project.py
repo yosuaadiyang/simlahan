@@ -28,8 +28,9 @@ for group,files,refs,builds in [('app',sources,app_refs,app_build),('test',tests
     for file in files:
         ref=add(group+':'+file.name,'PBXFileReference',lastKnownFileType='sourcecode.metal' if file.suffix=='.metal' else 'sourcecode.swift',path=str(file.relative_to(ROOT)),sourceTree='<group>')
         refs.append(ref); builds.append(add('build:'+group+file.name,'PBXBuildFile',fileRef=ref))
-for file in ['SimLahan/PrivacyInfo.xcprivacy','SimLahan/Assets.xcassets']:
-    kind='folder.assetcatalog' if file.endswith('xcassets') else 'text.xml'
+fonts=[str(path.relative_to(ROOT)) for path in sorted((ROOT/'SimLahan'/'Fonts').glob('*.ttf'))]
+for file in ['SimLahan/PrivacyInfo.xcprivacy','SimLahan/Assets.xcassets',*fonts]:
+    kind='folder.assetcatalog' if file.endswith('xcassets') else 'file' if file.endswith('.ttf') else 'text.xml'
     ref=add(file,'PBXFileReference',lastKnownFileType=kind,path=file,sourceTree='<group>')
     resource_refs.append(ref); resources.append(add('build:'+file,'PBXBuildFile',fileRef=ref))
 app_product=add('product-app','PBXFileReference',explicitFileType='wrapper.application',path='SimLahan.app',sourceTree='BUILT_PRODUCTS_DIR')

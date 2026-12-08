@@ -107,11 +107,11 @@ struct NativePanoramaView: View {
     @State private var error = ""
     @State private var sharing = false
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                Text("Geser untuk melihat sekeliling. Cubit untuk memperbesar.").font(.caption)
+        SlFullScreen(title: title.isEmpty ? "Foto 360°" : title, subtitle: "Geser untuk melihat sekeliling. Cubit untuk memperbesar.", close: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 10) {
                 PanoramaCanvas(file: file, yaw: yaw, pitch: pitch, fov: fov) { error = $0 }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
                     .gesture(DragGesture(minimumDistance: 1).onChanged { event in
                         if dragStart == nil { dragStart = SIMD2(yaw, pitch) }
                         yaw = (dragStart?.x ?? 0) - Float(event.translation.width) * 0.003
@@ -121,20 +121,17 @@ struct NativePanoramaView: View {
                         if zoomStart == nil { zoomStart = fov }
                         fov = min(100, max(25, (zoomStart ?? 65) / Float(scale)))
                     }.onEnded { _ in zoomStart = nil })
-                if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.red) }
-                HStack {
-                    Button("Kiri") { yaw -= 0.35 }; Spacer()
-                    Button("+") { fov = max(25, fov * 0.8) }; Spacer()
-                    Button("Atur ulang") { yaw = 0; pitch = 0; fov = 65 }; Spacer()
-                    Button("−") { fov = min(100, fov * 1.25) }; Spacer()
-                    Button("Kanan") { yaw += 0.35 }
+                if !error.isEmpty { SlMessage(text: error, failure: true) }
+                HStack(spacing: 8) {
+                    Button("Kiri") { yaw -= 0.35 }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
+                    SlIconButton(icon: .plus, description: "Perbesar") { fov = max(25, fov * 0.8) }
+                    SlIconButton(icon: .refresh, description: "Atur ulang") { yaw = 0; pitch = 0; fov = 65 }
+                    SlIconButton(icon: .minus, description: "Perkecil") { fov = min(100, fov * 1.25) }
+                    Button("Kanan") { yaw += 0.35 }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
                 }
-            }.padding()
-            .navigationTitle(title.isEmpty ? "Foto 360°" : title).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Tutup") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { Button("Berkas asli") { sharing = true } }
+                Button { sharing = true } label: { SlButtonLabel("Berkas asli", icon: .download) }.buttonStyle(SlLinkStyle())
             }
+            .padding(16)
             .sheet(isPresented: $sharing) { FileShare(url: file) }
         }
     }
@@ -145,14 +142,15 @@ struct NativePanoramaButton: View {
     let path: String, title: String
     @State private var file: SharedDocument?
     var body: some View {
-        Button("Lihat foto 360°", systemImage: "view.3d") {
+        Button {
             Task { await model.perform {
                 var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: path)]
                 let result = try await model.api.call("workflow/?" + (c.percentEncodedQuery ?? ""))
                 guard !result["download"].text.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
                 file = SharedDocument(url: try await model.api.download(result["download"].text))
             } }
-        }.disabled(model.busy)
-        .sheet(item: $file) { item in NativePanoramaView(file: item.url, title: title) }
+        } label: { SlButtonLabel("Lihat foto 360°", icon: .panorama) }
+        .buttonStyle(SlButtonStyle(kind: .outline)).disabled(model.busy)
+        .fullScreenCover(item: $file) { item in NativePanoramaView(file: item.url, title: title) }
     }
 }

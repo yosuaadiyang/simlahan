@@ -246,7 +246,7 @@
           ]
         },
         {
-          "url": "/admin/kawasan/papan/INV-2026-00004/terima-loi/",
+          "url": "/admin/kawasan/papan/INV-2026-00001/terima-loi/",
           "name": "terima-loi",
           "mark": [
             [
@@ -377,7 +377,7 @@
           "actions": [
             {
               "fill": "#id_number",
-              "value": "INV-2026-00004"
+              "value": "INV-2026-00001"
             },
             {
               "fill": "#id_email",

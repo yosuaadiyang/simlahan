@@ -21,7 +21,7 @@
        "2"
       ],
       [
-       "button:has-text('🆘')",
+       "#sos-tombol",
        "3"
       ],
       [
@@ -1250,7 +1250,7 @@
        "wait": 2500
       },
       {
-       "click": "button:has-text('🆘')"
+       "click": "#sos-tombol"
       },
       {
        "wait": 800
@@ -1802,7 +1802,7 @@
        "3"
       ],
       [
-       "button:has-text('🆘')",
+       "#sos-tombol",
        "4"
       ],
       [

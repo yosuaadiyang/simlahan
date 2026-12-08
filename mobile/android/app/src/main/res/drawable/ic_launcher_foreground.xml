@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same mark as ic_simlahan, scaled into the adaptive-icon safe zone (66dp circle). -->
+<!-- Dibuat oleh mobile/tools/generate_design.py dari token dan ikon web. Jangan disunting tangan. Sama dengan logo-mark.svg web. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#D9EF9B" android:pathData="M28.5,60.75L46.5,35.25L59.25,51.75L68.25,39.75L79.5,60.75L79.5,72.75L28.5,72.75Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M33,65.25h42v3h-42z" />
+    <group android:translateX="24" android:translateY="24" android:scaleX="1.875" android:scaleY="1.875">
+        <path android:pathData="M6.5,21.5 L14.5,7.5 L25,10.5 L26.5,23.5 L13.5,26 Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M14.5,7.5 L16.5,19.5 L26.5,23.5 M16.5,19.5 L6.5,21.5" android:fillColor="#00000000" android:strokeColor="#1D82F5" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M18.9,19.5 C18.9,19.921 18.789,20.335 18.578,20.7 C18.368,21.065 18.065,21.368 17.7,21.578 C17.335,21.789 16.921,21.9 16.5,21.9 C16.079,21.9 15.665,21.789 15.3,21.578 C14.935,21.368 14.632,21.065 14.422,20.7 C14.211,20.335 14.1,19.921 14.1,19.5 C14.1,19.079 14.211,18.665 14.422,18.3 C14.632,17.935 14.935,17.632 15.3,17.422 C15.665,17.211 16.079,17.1 16.5,17.1 C16.921,17.1 17.335,17.211 17.7,17.422 C18.065,17.632 18.368,17.935 18.578,18.3 C18.789,18.665 18.9,19.079 18.9,19.5 Z" android:fillColor="#F5B700" android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

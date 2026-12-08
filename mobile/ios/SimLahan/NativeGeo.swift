@@ -53,17 +53,17 @@ enum NativeGeo {
             let coordinates: JSONValue = measuring.count == 1 ? .array(measuring[0].map(JSONValue.number))
                 : .array(measuring.map { .array($0.map(JSONValue.number)) })
             features.append(.object(["type": .string("Feature"),
-                "properties": .object(["title": .string("Pengukuran jarak"), "color": .string("#f59e0b")]),
+                "properties": .object(["title": .string("Pengukuran jarak"), "color": .string("#f5b700")]),
                 "geometry": .object(["type": .string(measuring.count == 1 ? "Point" : "LineString"), "coordinates": coordinates])]))
         }
         for (index, point) in vertices.enumerated() {
             features.append(.object(["type": .string("Feature"),
-                "properties": .object(["title": .string("Titik \(index + 1)"), "color": .string("#ef4444")]),
+                "properties": .object(["title": .string("Titik \(index + 1)"), "color": .string("#1570dc")]),
                 "geometry": .object(["type": .string("Point"), "coordinates": .array(point.map(JSONValue.number))])]))
         }
         if let position {
             features.append(.object(["type": .string("Feature"),
-                "properties": .object(["title": .string("Lokasi perangkat"), "color": .string("#2563eb"), "device": .bool(true)]),
+                "properties": .object(["title": .string("Lokasi perangkat"), "color": .string("#1d82f5"), "device": .bool(true)]),
                 "geometry": .object(["type": .string("Point"), "coordinates": .array(position.map(JSONValue.number))])]))
         }
         return .object(["type": .string("FeatureCollection"), "features": .array(features)])

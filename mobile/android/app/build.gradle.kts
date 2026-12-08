@@ -26,8 +26,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Every store upload needs a higher code: -Psimlahan.versionCode=N.
-        versionCode = (findProperty("simlahan.versionCode") as String?)?.toInt() ?: 4
-        versionName = (findProperty("simlahan.versionName") as String?) ?: "1.0.3"
+        versionCode = (findProperty("simlahan.versionCode") as String?)?.toInt() ?: 5
+        versionName = (findProperty("simlahan.versionName") as String?) ?: "1.0.4"
         buildConfigField("String", "DEFAULT_SERVER", "\"https://rempang.ptijs.web.id\"")
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -57,7 +57,6 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.09.01"))
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")

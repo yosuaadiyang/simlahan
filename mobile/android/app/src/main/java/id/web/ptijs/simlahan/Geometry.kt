@@ -18,7 +18,7 @@ object NativeGeometry {
         if (depth > 32) return null
         var first: GeoPoint? = null
         fun child(value: JSONObject, style: JSONObject = properties) { val p = add(map, value, depth + 1, style); if (first == null) first = p }
-        val color = try { Color.parseColor(properties.text("color", "#0C443B")) } catch (_: Exception) { Color.rgb(12,68,59) }
+        val color = try { Color.parseColor(properties.text("color", "#1D82F5")) } catch (_: Exception) { Color.rgb(29,130,245) }
         val label = properties.text("title", properties.text("name", "Lokasi"))
         val description = properties.optJSONArray("rows")?.let { rows ->
             (0 until rows.length()).mapNotNull { index -> rows.optJSONArray(index)?.let { it.optString(0) + ": " + it.optString(1) } }.joinToString("\n")

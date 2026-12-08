@@ -22,45 +22,56 @@ struct WorkflowView: View {
             throw URLError(.httpTooManyRedirects)
         }
     }
+    private var title: String { page["title"].text.isEmpty ? "SimLahan" : page["title"].text }
     var body: some View {
-        List {
-            if page["map"] != .null { Button(page["map"]["left"] == .null ? "Buka peta & lapisan" : "Buka pembanding citra") { mapOpen=true } }
-            Section {
-                ForEach(Array(page["paragraphs"].items.enumerated()), id: \.offset) { _, paragraph in Text(paragraph.text).textSelection(.enabled) }
-                if !page["detail"].text.isEmpty { Text(page["detail"].text) }
+        SlScroll(spacing: 12) {
+            SlScreenTitle(title: title)
+            if page["map"] != .null {
+                Button { mapOpen = true } label: { SlButtonLabel(page["map"]["left"] == .null ? "Buka peta & lapisan" : "Buka pembanding citra", icon: .map) }
+                    .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
+            }
+            ForEach(Array(page["paragraphs"].items.enumerated()), id: \.offset) { _, paragraph in
+                Text(paragraph.text).font(SlType.body).foregroundStyle(SlColor.text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(Array(page["tables"].items.enumerated()), id: \.offset) { _, table in
-                Section { ScrollView(.horizontal) {
-                    VStack(alignment: .leading, spacing: 12) {
+                ScrollView(.horizontal) {
+                    VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(table.items.enumerated()), id: \.offset) { index, row in
-                            HStack(alignment: .top) { ForEach(Array(row.items.enumerated()), id: \.offset) { _, cell in Text(cell.text).font(index == 0 ? .caption.bold() : .caption).frame(width: 140, alignment: .leading) } }
-                            Divider()
+                            HStack(alignment: .top, spacing: 0) {
+                                ForEach(Array(row.items.enumerated()), id: \.offset) { _, cell in
+                                    Text(cell.text).font(index == 0 ? SlType.labelMedium : SlType.bodySmall).foregroundStyle(index == 0 ? SlColor.gray700 : SlColor.text)
+                                        .frame(minWidth: 100, maxWidth: 220, alignment: .leading).padding(.horizontal, 8)
+                                }
+                            }
+                            .padding(.vertical, 10).padding(.horizontal, 6)
+                            .background(index == 0 ? SlColor.gray50 : SlColor.surface)
+                            if index < table.items.count - 1 { Rectangle().fill(SlColor.border).frame(height: 1) }
                         }
-                    }.padding(.vertical, 8)
-                } }
-            }
-            Section {
-                ForEach(Array(page["forms"].items.enumerated()), id: \.offset) { _, form in
-                    NavigationLink(form["title"].text) { WorkflowFormView(form: form) }
-                }
-            }
-            Section {
-                ForEach(Array(page["links"].items.enumerated()), id: \.offset) { _, link in
-                    NavigationLink(link["label"].text) { WorkflowView(path: link["path"].text) }
-                }
-            }
-            Section {
-                ForEach(Array(page["external_links"].items.enumerated()), id: \.offset) { _, link in
-                    if link["url"].text.hasPrefix("https://"), let url = URL(string: link["url"].text) {
-                        Link(destination: url) { Label(link["label"].text, systemImage: "arrow.up.right.square") }
                     }
                 }
+                .background(SlColor.surface)
+                .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
+                .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
             }
+            ForEach(Array(page["forms"].items.enumerated()), id: \.offset) { _, form in
+                NavigationLink(form["title"].text.isEmpty ? "Lanjutkan" : form["title"].text) { WorkflowFormView(form: form) }
+                    .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
+            }
+            ForEach(Array(page["links"].items.enumerated()), id: \.offset) { _, link in
+                NavigationLink { WorkflowView(path: link["path"].text) } label: { SlListRow(title: link["label"].text) }.buttonStyle(.plain)
+            }
+            ForEach(Array(page["external_links"].items.enumerated()), id: \.offset) { _, link in
+                if link["url"].text.hasPrefix("https://"), let url = URL(string: link["url"].text) {
+                    Link(destination: url) { SlButtonLabel(link["label"].text, icon: .external).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(SlLinkStyle())
+                }
+            }
+            if !page["detail"].text.isEmpty { Text(page["detail"].text).font(SlType.body).foregroundStyle(SlColor.text).frame(maxWidth: .infinity, alignment: .leading) }
+            Button { Task { await load() } } label: { SlButtonLabel("Segarkan halaman", icon: .refresh) }.buttonStyle(SlLinkStyle()).disabled(model.busy)
         }
-        .navigationTitle(page["title"].text.isEmpty ? "SimLahan" : page["title"].text)
-        .navigationBarTitleDisplayMode(.inline).task { await load() }
+        .slChrome(page["title"].text.isEmpty ? "Layanan" : page["title"].text)
+        .task { await load() }
         .refreshable { await load() }.sheet(item: $document) { FileShare(url: $0.url) }
-        .sheet(isPresented:$mapOpen) { NativeMapWorkspace(config:page["map"]) }
+        .fullScreenCover(isPresented: $mapOpen) { NativeMapWorkspace(config: page["map"]) }
     }
 }
 
@@ -107,18 +118,20 @@ struct WorkflowFormView: View {
         }
     }
     var body: some View {
-        Form {
+        SlScroll(spacing: 14) {
+            SlScreenTitle(title: form["title"].text.isEmpty ? "Lengkapi isian" : form["title"].text)
             ForEach(fields.filter { $0.kind != "hidden" && NativePayload.visible($0.raw, values: values) }) { field in
                 if field.kind == "file" && field.raw["multiple_upload"].flag {
                     NativeAttachments(field: field, files: $attachments, readOnly: field.raw["disabled"].flag)
                 } else {
-                NativeFormField(field: field, value: Binding(get: { values[field.id] ?? .null }, set: { values[field.id] = $0 }), file: Binding(get: { attachments[field.id] }, set: { attachments[field.id] = $0 }), path: "workflow/", lookupAllowed: false)
-                    .disabled(field.raw["disabled"].flag)
+                    NativeFormField(field: field, value: Binding(get: { values[field.id] ?? .null }, set: { values[field.id] = $0 }), file: Binding(get: { attachments[field.id] }, set: { attachments[field.id] = $0 }), path: "workflow/", lookupAllowed: false)
+                        .disabled(field.raw["disabled"].flag)
                 }
             }
-            Section { Button(form["title"].text) { Task { await submit() } }.disabled(model.busy) }
+            Button { Task { await submit() } } label: { SlButtonLabel(form["title"].text.isEmpty ? "Kirim" : form["title"].text, icon: form["emergency"].flag ? .sos : .send) }
+                .buttonStyle(SlButtonStyle(kind: form["emergency"].flag ? .dangerFill : .primary, fullWidth: true, minHeight: 48)).disabled(model.busy)
         }
-        .navigationTitle(form["title"].text).navigationBarTitleDisplayMode(.inline)
+        .slChrome(form["title"].text.isEmpty ? "Isian" : form["title"].text)
         .task {
             guard values.isEmpty else { return }
             values = Dictionary(uniqueKeysWithValues: fields.map { ($0.id, command && $0.id == "client_id" ? .string(UUID().uuidString) : $0.raw["value"]) })

@@ -148,63 +148,73 @@ struct NativeMapView: View {
         parts[activePart] = .array(rings); activeRing = 0; loadPart()
     }
     private var ringControls: some View {
-        HStack {
-            Menu(activeRing == 0 ? "Tepi luar" : "Lubang \(activeRing)") {
+        HStack(spacing: 0) {
+            Menu {
                 ForEach(savedParts()[activePart].items.indices, id: \.self) { index in
                     Button(index == 0 ? "Tepi luar" : "Lubang \(index)") { parts = savedParts(); activeRing = index; loadPart() }
                 }
-            }
-            Button("Tambah lubang") { addHole() }.disabled(points.count < 3)
-            if activeRing > 0 { Button("Hapus lubang", role: .destructive) { deleteHole() } }
-        }.font(.caption)
+            } label: { SlButtonLabel(activeRing == 0 ? "Tepi luar" : "Lubang \(activeRing)", icon: .chevronDown) }.buttonStyle(SlLinkStyle())
+            Button("Tambah lubang") { addHole() }.buttonStyle(SlLinkStyle()).disabled(points.count < 3)
+            if activeRing > 0 { Button("Hapus lubang") { deleteHole() }.buttonStyle(SlLinkStyle(color: SlColor.danger600)) }
+        }
     }
+    private var title: String { readOnly ? "Peta lahan" : area ? "Gambar batas bidang" : line ? "Gambar jalur" : "Pilih lokasi" }
+    private var hint: String { readOnly ? "Geser dan perbesar peta" : area && activeRing > 0 ? "Gambar area yang dikecualikan di dalam batas bidang." : area || line ? "Ketuk peta untuk menambahkan titik berurutan." : "Ketuk peta atau gunakan GPS." }
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
+        SlFullScreen(title: title, subtitle: hint, close: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
                 if !readOnly {
-                    Text(area && activeRing > 0 ? "Gambar area yang dikecualikan di dalam batas bidang." : area || line ? "Ketuk peta untuk menambahkan titik berurutan." : "Ketuk peta atau gunakan GPS.").font(.callout).padding(.horizontal)
                     if ["", "GEOMETRY"].contains(geometryType.uppercased()) {
-                        Picker("Bentuk", selection: Binding(get: { type }, set: { type = $0; points = []; parts = [.array([])]; activePart = 0; activeRing = 0 })) {
-                            ForEach(["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"], id: \.self) { Text($0).tag($0) }
-                        }
+                        Menu {
+                            ForEach([("Point", "Titik"), ("MultiPoint", "Beberapa titik"), ("Polygon", "Bidang"), ("MultiPolygon", "Beberapa bidang"), ("LineString", "Jalur"), ("MultiLineString", "Beberapa jalur")], id: \.0) { kind, label in
+                                Button(label) { type = kind; points = []; parts = [.array([])]; activePart = 0; activeRing = 0 }
+                            }
+                        } label: { SlButtonLabel("Bentuk: " + type, icon: .layers) }.buttonStyle(SlLinkStyle())
                     }
                     if multiple {
-                        HStack {
-                            Menu("Bagian \(activePart + 1) dari \(parts.count)") {
+                        HStack(spacing: 0) {
+                            Menu {
                                 ForEach(parts.indices, id: \.self) { index in Button("Bagian \(index + 1)") { parts = savedParts(); activePart = index; activeRing = 0; loadPart() } }
-                            }
-                            Button("Tambah bagian") { parts = savedParts(); parts.append(.array([])); activePart = parts.count - 1; activeRing = 0; points = [] }
-                            if parts.count > 1 { Button("Hapus bagian", role: .destructive) { parts.remove(at: activePart); activePart = 0; activeRing = 0; loadPart() } }
-                        }.font(.caption)
+                            } label: { SlButtonLabel("Bagian \(activePart + 1) / \(max(1, parts.count))", icon: .chevronDown) }.buttonStyle(SlLinkStyle())
+                            Button("Tambah bagian") { parts = savedParts(); parts.append(.array([])); activePart = parts.count - 1; activeRing = 0; points = [] }.buttonStyle(SlLinkStyle())
+                            if parts.count > 1 { Button("Hapus bagian") { parts.remove(at: activePart); activePart = 0; activeRing = 0; loadPart() }.buttonStyle(SlLinkStyle(color: SlColor.danger600)) }
+                        }
                     }
                     if area { ringControls }
                 } else {
-                    HStack {
-                        Button(measuring ? "Selesai mengukur" : "Ukur jarak") { measuring.toggle(); measured = [] }
-                        Button("GPS saya") { location.locate() }
+                    HStack(spacing: 0) {
+                        Button { measuring.toggle(); measured = [] } label: { SlButtonLabel(measuring ? "Selesai mengukur" : "Ukur jarak", icon: measuring ? .check : .pen) }.buttonStyle(SlLinkStyle())
+                        Button { location.locate() } label: { SlButtonLabel("GPS saya", icon: .locate) }.buttonStyle(SlLinkStyle())
                         if measuring {
-                            Button("Urungkan") { if !measured.isEmpty { measured.removeLast() } }
-                            Button("Ukur ulang") { measured = [] }
+                            Button("Urungkan") { if !measured.isEmpty { measured.removeLast() } }.buttonStyle(SlLinkStyle())
+                            Button("Ukur ulang") { measured = [] }.buttonStyle(SlLinkStyle())
                         }
-                    }.font(.caption)
+                    }
                 }
                 NativeGeoCanvas(geometry: NativeGeo.display(geometry,
                     measuring: readOnly && measuring ? measuredCoordinates : [],
                     vertices: readOnly ? [] : points.map { [$0.longitude, $0.latitude] },
                     position: readOnly ? focus.map { [$0.longitude, $0.latitude] } : nil), focus: focus, onTap: mapTap)
-                if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + String(format: "%.1f m", NativeGeo.distance(measuredCoordinates))).font(.caption) }
+                    .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
+                    .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
+                    .padding(.vertical, 10)
+                if !location.message.isEmpty { Text(location.message).font(SlType.bodySmall).foregroundStyle(SlColor.gray700) }
+                if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + String(format: "%.1f m", NativeGeo.distance(measuredCoordinates))).font(SlType.labelMedium).foregroundStyle(SlColor.text) }
                 if !readOnly {
-                    if area && points.count >= 3 { Text("Perkiraan luas bidang: " + String(format: "%.1f m²", NativeGeo.polygonArea(savedParts()))).font(.caption) }
-                    HStack { Button("GPS saya", systemImage: "location") { location.locate() }; Spacer(); Button("Urungkan titik", systemImage: "arrow.uturn.backward") { if !points.isEmpty { points.removeLast() } }.disabled(points.isEmpty) }.padding(.horizontal)
-                    Text(location.message).font(.caption)
+                    if area && points.count >= 3 { Text("Perkiraan luas bidang: " + String(format: "%.1f m²", NativeGeo.polygonArea(savedParts()))).font(SlType.labelMedium).foregroundStyle(SlColor.text) }
+                    HStack(spacing: 8) {
+                        Button { location.locate() } label: { SlButtonLabel("GPS saya", icon: .locate) }.buttonStyle(SlButtonStyle(kind: .outline))
+                        Button { if !points.isEmpty { points.removeLast() } } label: { SlButtonLabel("Urungkan titik", icon: .back) }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(points.isEmpty)
+                    }.padding(.top, 8)
                 }
+                HStack(spacing: 0) {
+                    Button(readOnly ? "Tutup" : "Batal") { dismiss() }.buttonStyle(SlLinkStyle())
+                    Spacer()
+                    if !readOnly && canClear { Button("Kosongkan") { save(.string("")) }.buttonStyle(SlLinkStyle(color: SlColor.danger600)); Spacer() }
+                    if !readOnly { Button { save(geometry) } label: { SlButtonLabel("Gunakan lokasi", icon: .check) }.buttonStyle(SlButtonStyle(kind: .primary)).disabled(!validDraft) }
+                }.padding(.top, 8)
             }
-            .navigationTitle(readOnly ? "Peta" : area ? "Batas bidang" : line ? "Jalur" : "Pilih lokasi").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Tutup") { dismiss() } }
-                if !readOnly && canClear { ToolbarItem(placement: .bottomBar) { Button("Kosongkan") { save(.string("")) } } }
-                if !readOnly { ToolbarItem(placement: .confirmationAction) { Button("Gunakan") { save(geometry) }.disabled(!validDraft) } }
-            }
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
             .task { load() }
             .onReceive(location.$position) { point in if let point { if !readOnly { add(point) }; focus = point } }
         }
@@ -287,7 +297,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         private func color(_ raw: String) -> UIColor {
             var text = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
             if text.count == 3 { text = text.map { String(repeating: String($0), count: 2) }.joined() }
-            guard text.count == 6, let value = UInt64(text, radix: 16) else { return UIColor(red: 0.08, green: 0.35, blue: 0.27, alpha: 1) }
+            guard text.count == 6, let value = UInt64(text, radix: 16) else { return UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1) }
             return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
         }
         func add(_ object: MKGeoJSONObject, to map: MKMapView, properties: JSONValue) {
@@ -307,7 +317,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
             let view = (mapView.dequeueReusableAnnotationView(withIdentifier: "native-point") as? MKMarkerAnnotationView)
                 ?? MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "native-point")
             view.annotation = annotation; view.canShowCallout = true
-            view.markerTintColor = annotationColors[ObjectIdentifier(annotation as AnyObject)] ?? UIColor.systemGreen
+            view.markerTintColor = annotationColors[ObjectIdentifier(annotation as AnyObject)] ?? UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1)
             view.clusteringIdentifier = parent.onTap == nil && !unclustered.contains(ObjectIdentifier(annotation as AnyObject)) ? "simlahan-points" : nil
             return view
         }
@@ -319,7 +329,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
             else if let line = overlay as? MKPolyline { renderer = MKPolylineRenderer(polyline: line) }
             else if let lines = overlay as? MKMultiPolyline { renderer = MKMultiPolylineRenderer(multiPolyline: lines) }
             else { return MKOverlayRenderer(overlay: overlay) }
-            let style = styles[ObjectIdentifier(overlay as AnyObject)] ?? (UIColor(red: 0.08, green: 0.35, blue: 0.27, alpha: 1), false)
+            let style = styles[ObjectIdentifier(overlay as AnyObject)] ?? (UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1), false)
             renderer.strokeColor = style.0; renderer.fillColor = style.1 ? .clear : style.0.withAlphaComponent(0.2); renderer.lineWidth = 2
             return renderer
         }

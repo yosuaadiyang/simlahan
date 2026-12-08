@@ -63,12 +63,36 @@ async function loginKomando(page, user) {
   await page.fill('input[type=password]', PW);
   await Promise.all([page.waitForNavigation(), page.click('form [type=submit]')]);
 }
+// Bila ada penanda di luar layar tetapi semua penanda muat dalam satu layar,
+// halaman digulir otomatis sehingga semuanya terlihat (kepala halaman yang lebih
+// tinggi tidak lagi menggagalkan gambar). Bila tidak muat, mark() tetap gagal.
+async function fitMarks(p, marks) {
+  const vp = p.viewportSize();
+  const ys = [];
+  for (const [sel] of marks) {
+    const loc = sel.startsWith('label=')
+      ? p.getByLabel(sel.slice(6)).filter({ visible: true }).first()
+      : p.locator(sel + ' >> visible=true').first();
+    let box;
+    try { box = await loc.boundingBox({ timeout: 4000 }); } catch (e) { box = null; }
+    if (!box) return;
+    ys.push([box.y, box.y + box.height]);
+  }
+  if (!ys.length || ys.every(([a, b]) => a >= 0 && b <= vp.height)) return;
+  const sy = await p.evaluate(() => window.scrollY);
+  const top = Math.min(...ys.map((y) => y[0])) + sy, bottom = Math.max(...ys.map((y) => y[1])) + sy;
+  if (bottom - top + 48 > vp.height) return;
+  const target = Math.max(0, Math.round((top + bottom) / 2 - vp.height / 2));
+  await p.evaluate((y) => window.scrollTo(0, y), target);
+  await p.waitForTimeout(300);
+}
 // Kotak merah bernomor untuk menunjuk tombol atau kolom di gambar.
 // Setiap penanda berupa [pemilih, nomor]. Pemilih memakai sintaks Playwright
 // (misalnya "text=Simpan", "#id_nama", "role=button[name='Simpan']"), atau
 // "label=Teks label" untuk kolom isian berlabel. Penanda yang tidak ditemukan
 // menggagalkan gambar agar nomor di teks tidak pernah menunjuk ke tempat kosong.
 async function mark(p, marks, full = false) {
+  if (!full) await fitMarks(p, marks);
   for (const [sel, n] of marks) {
     const loc = sel.startsWith('label=')
       ? p.getByLabel(sel.slice(6)).filter({ visible: true }).first()

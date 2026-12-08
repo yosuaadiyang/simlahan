@@ -16,6 +16,11 @@ jobs:
       - name: Test store-release helpers
         working-directory: mobile/tools
         run: python3 -m unittest test_release_tools -v
+      - name: Verify native design matches web tokens
+        run: |
+          python3 -m venv "$RUNNER_TEMP/design"
+          "$RUNNER_TEMP/design/bin/pip" install --quiet 'svgelements==1.9.6'
+          "$RUNNER_TEMP/design/bin/python" mobile/tools/generate_design.py --cek
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -48,11 +53,18 @@ jobs:
           set -e
           python3 ../tools/report_native_ci.py --log native-build.log --status "$result" --title 'Android build and tests' --results app/build/test-results --results contracts/build/test-results
           exit "$result"
+      # Gambar layar Robolectric juga dicetak ke log (base64) agar bisa diperiksa tanpa mengunduh artefak.
+      - name: Print Android screen previews
+        if: always()
+        working-directory: mobile/android/app/build/sl-screens
+        run: |
+          for f in *.png; do echo "::group::sl-screen android/$f"; echo "SLSHOT-BEGIN android/$f"; base64 -w 120 "$f"; echo "SLSHOT-END"; echo "::endgroup::"; done
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: android-native
           path: |
+            mobile/android/app/build/sl-screens/
             mobile/android/app/build/outputs/apk/
             mobile/android/app/build/outputs/bundle/
             mobile/android/app/build/reports/
@@ -138,6 +150,12 @@ jobs:
           images = [p for p in Path('build/Screenshots').rglob('*') if p.suffix.lower() in {'.png', '.jpg', '.jpeg'}]
           print(f'::notice::Exported {len(images)} simulator screenshot attachments.')
           PY
+            mkdir -p build/ScreenPreviews
+            find build/Screenshots -name '*.png' | while read -r f; do
+              out="build/ScreenPreviews/$(basename "$f")"
+              sips -Z 900 "$f" --out "$out" >/dev/null
+              echo "::group::sl-screen ios/$(basename "$f")"; echo "SLSHOT-BEGIN ios/$(basename "$f")"; base64 -b 120 -i "$out"; echo "SLSHOT-END"; echo "::endgroup::"
+            done
           fi
       - uses: actions/upload-artifact@v5
         if: always()

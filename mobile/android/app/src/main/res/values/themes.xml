@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar jendela sama dengan latar aplikasi (sl-bg); bilah status navy seperti bilah atas. API 26 tak punya ikon navigasi gelap, jadi bilah navigasinya navy juga. -->
+    <style name="Theme.SimLahan" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sl_bg</item>
+        <item name="android:statusBarColor">@color/sl_chrome</item>
+        <item name="android:navigationBarColor">@color/sl_chrome</item>
+    </style>
+    <color name="sl_chrome">#0F2B46</color>
+    <color name="sl_bg">#F2F5F8</color>
+    <color name="sl_surface">#FFFFFF</color>
+</resources>
