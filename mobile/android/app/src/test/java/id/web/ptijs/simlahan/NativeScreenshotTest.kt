@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Gambar layar untuk pemeriksaan visual di CI (build/sl-screens/*.png): bukan uji
+ * Gambar layar untuk pemeriksaan visual di CI (folder build/sl-screens): bukan uji
  * perbandingan piksel, hanya bukti bahwa layar tampil dengan desain "bingkai peta".
  */
 @RunWith(RobolectricTestRunner::class)
