@@ -114,8 +114,10 @@ fun summaryLabel(key: String): String = SlSummaryLabels[key] ?: key.replace('_',
 fun summaryValue(value: Any): String = when (value) {
     true -> "Ya"
     false -> "Tidak"
+    // Android org.json memberi Double, org.json JVM (uji) memberi BigDecimal: keduanya "56", bukan "56.0".
     is Double -> if (value.isFinite() && value == Math.rint(value)) value.toLong().toString() else value.toString()
     is Float -> summaryValue(value.toDouble())
+    is java.math.BigDecimal -> summaryValue(value.toDouble())
     else -> value.toString().let { raw ->
         when {
             ISO_DATE.matches(raw) -> raw.substring(8, 10) + "-" + raw.substring(5, 7) + "-" + raw.substring(0, 4)
