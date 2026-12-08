@@ -702,8 +702,9 @@
     "DOK": {
      "login": "portal",
      "user": "pemohon@contoh.simlahan.invalid",
-     "url": "/portal/dokumen/tanda-tangan/DOK-2026-00002/",
-     "ambil": "a:text-is('halaman verifikasi')"
+     "url": "/portal/dokumen/",
+     "ambil": "a:has-text('Berita acara serah terima lahan')",
+     "lalu": "a:text-is('halaman verifikasi')"
     }
    }
   },
@@ -1257,7 +1258,7 @@
      ]
     },
     {
-     "url": "/portal/dokumen/tanda-tangan/DOK-2026-00002/",
+     "url": "{SELESAI}",
      "name": "dokumen-ttd",
      "mark": [
       [
@@ -1279,7 +1280,7 @@
      ]
     },
     {
-     "url": "/portal/dokumen/tanda-tangan/DOK-2026-00002/",
+     "url": "{SELESAI}",
      "name": "dokumen-minta-unduh",
      "js": "document.querySelectorAll('details').forEach(x=>{if(x.querySelector('summary').textContent.includes('Minta unduh'))x.open=true})",
      "mark": [
@@ -1366,6 +1367,12 @@
      "user": "pemohon@contoh.simlahan.invalid",
      "url": "/portal/dokumen/",
      "ambil": "a.btn:text-is('Tanda tangani')"
+    },
+    "SELESAI": {
+     "login": "portal",
+     "user": "pemohon@contoh.simlahan.invalid",
+     "url": "/portal/dokumen/",
+     "ambil": "a:has-text('Berita acara serah terima lahan')"
     }
    }
   },
