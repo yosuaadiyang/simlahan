@@ -99,20 +99,50 @@ import org.json.JSONArray
 }
 
 @Composable private fun NativeSummary(data: JSONObject) {
-    val shown = setOf("title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows")
-    val skip = shown + setOf("id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng", "color", "colour", "kind", "icon")
-    val labels = mapOf("total" to "Total", "count" to "Jumlah", "pro_pct" to "Dukungan (%)", "rtrw_pct" to "Sesuai RTRW (%)", "released" to "Sudah dilepas", "pending" to "Belum dilepas", "score" to "Skor", "points" to "Poin", "progress" to "Progres (%)", "rank" to "Peringkat", "reviewed" to "Sudah ditinjau", "text" to "Hasil", "summary" to "Ringkasan", "answer" to "Jawaban", "ai" to "Analisis", "warnings" to "Catatan", "inbox" to "Kotak masuk", "activities" to "Kegiatan", "events" to "Riwayat", "revisions" to "Revisi", "excerpt" to "Ringkasan laporan", "sub" to "Keterangan")
+    for ((label, value) in summaryLines(data)) Text(buildAnnotatedString { withStyle(SpanStyle(color = SlColor.textMuted, fontWeight = FontWeight.W600)) { append("$label: ") }; append(value) }, style = SlTypography.bodySmall, color = SlColor.text)
+}
+
+/** Kunci yang sudah tampil di judul/isi kartu; di tingkat dalam tetap ditampilkan. Sama dengan iOS. */
+private val SUMMARY_SHOWN = setOf("title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows")
+private val ISO_DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
+private val ISO_DATE_TIME = Regex("""^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*""")
+
+/** Label ringkasan: dari summary-labels.json, selain itu garis bawah jadi spasi dan huruf pertama kapital. */
+fun summaryLabel(key: String): String = SlSummaryLabels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }
+
+/** Nilai ringkasan: tanggal dd-MM-yyyy, waktu lokal dd-MM-yyyy HH:mm, angka bulat tanpa ".0". */
+fun summaryValue(value: Any): String = when (value) {
+    true -> "Ya"
+    false -> "Tidak"
+    is Double -> if (value.isFinite() && value == Math.rint(value)) value.toLong().toString() else value.toString()
+    is Float -> summaryValue(value.toDouble())
+    else -> value.toString().let { raw ->
+        when {
+            ISO_DATE.matches(raw) -> raw.substring(8, 10) + "-" + raw.substring(5, 7) + "-" + raw.substring(0, 4)
+            ISO_DATE_TIME.matches(raw) -> runCatching {
+                java.time.OffsetDateTime.parse(raw).atZoneSameInstant(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))
+            }.recoverCatching { java.time.LocalDateTime.parse(raw).format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")) }.getOrDefault(raw)
+            else -> raw
+        }
+    }
+}
+
+fun summaryLines(data: JSONObject): List<Pair<String, String>> {
+    val skip = SUMMARY_SHOWN + SlSummaryHidden
     val lines = mutableListOf<Pair<String, String>>()
     fun visit(value: Any?, path: String, depth: Int) {
         if (depth > 5 || lines.size >= 300 || value == null || value == JSONObject.NULL) return
         when (value) {
-            is JSONObject -> value.keys().asSequence().filter { (it !in skip || (depth > 0 && it in shown)) && !it.startsWith("can_") }.forEach { key -> visit(value.opt(key), listOf(path, labels[key] ?: key.replace('_', ' ').replaceFirstChar { it.titlecase() }).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
-            is JSONArray -> for (i in 0 until minOf(value.length(), 50)) visit(value.opt(i), "$path ${i+1}", depth + 1)
-            else -> if (value.toString().isNotBlank()) lines.add(path to when (value) { true -> "Ya"; false -> "Tidak"; else -> value.toString() })
+            // Urutan kunci abjad, sama dengan iOS (kamus Swift tidak menyimpan urutan).
+            is JSONObject -> value.keys().asSequence().sorted()
+                .filter { (it !in skip || (depth > 0 && it in SUMMARY_SHOWN)) && !it.startsWith("can_") && !it.endsWith("_id") }
+                .forEach { key -> visit(value.opt(key), listOf(path, summaryLabel(key)).filter(String::isNotBlank).joinToString(" · "), depth + 1) }
+            is JSONArray -> for (i in 0 until minOf(value.length(), 50)) visit(value.opt(i), "$path ${i + 1}", depth + 1)
+            else -> if (value.toString().isNotBlank()) lines.add(path to summaryValue(value))
         }
     }
     visit(data, "", 0)
-    for ((label, value) in lines) Text(buildAnnotatedString { withStyle(SpanStyle(color = SlColor.textMuted, fontWeight = FontWeight.W600)) { append("$label: ") }; append(value) }, style = SlTypography.bodySmall, color = SlColor.text)
+    return lines
 }
 
 @Composable fun CommandChatScreen(model: AppModel) {
