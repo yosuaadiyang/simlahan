@@ -1,10 +1,11 @@
-/* Halaman masuk pusat komando: kartu putih di latar terang (token design system). */
+/* Halaman masuk pusat komando: kartu putih di atas lembar peta "laut"
+   (garis kontur & batas bidang), sama dengan halaman masuk panel. */
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body {
   font: 15px/1.5 var(--sl-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
   color: var(--sl-text, #28313c);
-  background: var(--sl-bg, #f7faff);
+  background: var(--sl-parcels) right -120px bottom -40px / min(1100px, 140vw) auto no-repeat, var(--sl-chrome, #0f2b46);
   -webkit-font-smoothing: antialiased;
 }
 .masuk {
@@ -13,12 +14,13 @@ body {
 }
 .kartu {
   width: 100%; max-width: 420px; background: var(--sl-surface, #fff); border: 1px solid var(--sl-border, #e8eef3);
-  border-radius: var(--sl-radius-lg, 14px); box-shadow: var(--sl-shadow-md, 0 6px 24px rgba(15, 23, 42, .06)); padding: 28px 24px;
+  border-radius: var(--sl-radius-lg, 12px); box-shadow: var(--sl-shadow-lg, 0 24px 48px -16px rgba(15, 43, 70, .34)); padding: 32px 24px 28px;
+  background-image: var(--sl-neatline-on-light); background-size: 100% 4px; background-repeat: no-repeat; overflow: hidden;
 }
 .kepala { display: flex; gap: 14px; align-items: center; margin-bottom: 20px; }
 .kepala img { flex: none; border-radius: 12px; }
-.aplikasi { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sl-primary, #1d82f5); }
-h1 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+.aplikasi { margin: 0; font-size: 13px; font-weight: 700; color: var(--sl-primary-strong, #0a4ea8); }
+h1 { margin: 0; font-size: 22px; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; }
 .sub { margin: 2px 0 0; font-size: 13px; color: var(--sl-text-muted, #616e80); }
 label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
 input[type="text"], input[type="password"] {
@@ -34,8 +36,8 @@ input:focus { outline: none; border-color: var(--sl-primary, #1d82f5); box-shado
 }
 .lihat:focus-visible, .tombol:focus-visible, .pindah a:focus-visible { outline: none; box-shadow: var(--sl-ring, 0 0 0 3px rgba(29, 130, 245, .3)); }
 .tombol {
-  width: 100%; min-height: 46px; margin-top: 20px; border: 1px solid var(--sl-primary, #1d82f5); border-radius: var(--sl-radius-sm, 6px);
-  background: var(--sl-primary, #1d82f5); color: var(--sl-primary-fg, #fff); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  width: 100%; min-height: 46px; margin-top: 20px; border: 1px solid var(--sl-primary-fill, #1570dc); border-radius: var(--sl-radius-sm, 6px);
+  background: var(--sl-primary-fill, #1570dc); color: var(--sl-primary-fg, #fff); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
 }
 .tombol:hover { background: var(--sl-primary-hover, #0b5fcc); border-color: var(--sl-primary-hover, #0b5fcc); }
 .tombol:disabled { opacity: .7; cursor: progress; }
@@ -50,7 +52,7 @@ input:focus { outline: none; border-color: var(--sl-primary, #1d82f5); box-shado
 .capslock { margin: 6px 0 0; font-size: 13px; color: var(--sl-warning-700, #92400e); }
 .catatan { margin: 16px 0 0; font-size: 13px; color: var(--sl-text-muted, #616e80); text-align: center; }
 .pindah { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; }
-.pindah a { color: var(--sl-link, #0b5fcc); font-weight: 600; text-decoration: none; padding: 6px 8px; border-radius: 6px; }
+.pindah a { color: #fff; font-weight: 600; text-decoration: none; padding: 6px 8px; border-radius: 6px; }
 .pindah a:hover { text-decoration: underline; }
 [hidden] { display: none !important; }
 @media (max-width: 380px) { .kartu { padding: 22px 16px; } h1 { font-size: 20px; } }

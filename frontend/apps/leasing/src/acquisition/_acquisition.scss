@@ -1,12 +1,12 @@
 // Modul pengadaan tanah
 // Warna mengikuti token design system (styles/_tokens.scss).
-$acq-green: #1d82f5;
+$acq-green: #1570dc;
 $acq-green-dark: #0b5fcc;
-$acq-border: #e8eef3;
-$acq-muted: #45505e;
+$acq-border: #e0e7ee;
+$acq-muted: #3d4e62;
 $acq-danger: #b91c1c;
 $acq-warning: #b45309;
-$acq-success: #1f7a00;
+$acq-success: #1e7b4f;
 $acq-shadow:
   0 1px 3px rgba(15, 23, 42, 0.08),
   0 1px 2px rgba(15, 23, 42, 0.04);
@@ -195,14 +195,14 @@ $acq-shadow:
 
 .acq-progress {
   position: relative;
-  background: #f1f4f8;
+  background: #edf1f5;
   border-radius: 999px;
   height: 1.4rem;
   min-width: 120px;
   overflow: hidden;
 
   &__bar {
-    background: linear-gradient(90deg, #3893f6, $acq-green);
+    background: $acq-green;
     border-radius: 999px;
     height: 100%;
     transition: width 0.3s ease;
@@ -219,7 +219,7 @@ $acq-shadow:
     padding: 0 0.5rem;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #28313c;
+    color: #152436;
     text-shadow:
       0 0 3px #fff,
       0 0 3px #fff;
@@ -248,7 +248,7 @@ $acq-shadow:
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
-  background: #f1f4f8;
+  background: #edf1f5;
   color: #45505e;
 
   &--success {
@@ -345,12 +345,10 @@ $acq-shadow:
   }
 
   th {
-    background: #f8fafc;
+    background: #f5f7fa;
     color: $acq-muted;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 650;
     white-space: nowrap;
   }
 
@@ -419,14 +417,14 @@ $acq-shadow:
 
   &--secondary {
     background: #fff;
-    border-color: #d3dbe4;
-    color: #28313c;
+    border-color: #cbd5df;
+    color: #152436;
 
     &:hover,
     &:focus-visible {
       background: #f8fafc;
       border-color: #99a5b5;
-      color: #28313c;
+      color: #152436;
     }
   }
 

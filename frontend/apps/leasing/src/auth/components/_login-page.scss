@@ -21,31 +21,28 @@
     gap: 2rem;
     padding: clamp(2rem, 4vw, 3.5rem);
     color: variables.$white;
-    background:
-      radial-gradient(
-        120% 80% at 0% 0%,
-        rgba(29, 130, 245, 0.35) 0%,
-        transparent 60%
-      ),
-      radial-gradient(
-        90% 70% at 100% 100%,
-        rgba(252, 189, 1, 0.18) 0%,
-        transparent 60%
-      ),
-      linear-gradient(160deg, #0b5fcc 0%, #0a4ea8 45%, #0a2752 100%);
+    // Lembar peta "laut": garis kontur pantai dan batas bidang tanah
+    // (kadaster) dengan titik patok, sama dengan halaman masuk panel/komando.
+    background: variables.$chrome;
     overflow: hidden;
 
-    // Pola kontur halus seperti garis peta.
     &::after {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: repeating-radial-gradient(
-        circle at 85% 20%,
-        rgba(255, 255, 255, 0.06) 0 1px,
-        transparent 1px 28px
-      );
+      background: var(--sl-parcels) right -260px top 40px / auto min(300px, 34%) no-repeat;
       pointer-events: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--sl-neatline);
+      z-index: 2;
     }
 
     > * {
@@ -84,7 +81,7 @@
       margin: 0;
       font-size: 1.0625rem;
       line-height: 1.6;
-      color: rgba(255, 255, 255, 0.85);
+      color: variables.$chrome-muted;
     }
   }
 
@@ -108,9 +105,9 @@
         height: 1.25rem;
         border-radius: 50%;
         background:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23052927' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f2b46' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")
             center / 0.75rem no-repeat,
-          #b3d4fc;
+          variables.$patok;
       }
     }
   }
@@ -132,7 +129,7 @@
     text-align: left;
     background: variables.$white;
     border: 1px solid variables.$border-color;
-    border-radius: 20px;
+    border-radius: variables.$radius-lg;
     box-shadow: variables.$shadow-md;
 
     .app-logo {
@@ -185,7 +182,7 @@
       height: 2.75rem;
       margin-top: 0.5rem;
       border-radius: variables.$radius-sm;
-      background: variables.$blue;
+      background: variables.$blue-fill;
       color: variables.$white;
       font-size: 1rem;
       font-weight: 600;

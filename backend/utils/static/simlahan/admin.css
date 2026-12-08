@@ -14,14 +14,15 @@ html[data-theme="light"],
 
   --body-fg: var(--sl-gray-900);
   --body-bg: #fff;
-  --body-quiet-color: var(--sl-gray-500);
-  --body-medium-color: var(--sl-gray-600);
+  --body-quiet-color: var(--sl-gray-600);
+  --body-medium-color: var(--sl-gray-700);
   --body-loud-color: var(--sl-gray-950);
 
-  --header-color: var(--sl-gray-900);
-  --header-branding-color: var(--sl-gray-900);
-  --header-bg: rgba(255, 255, 255, 0.9);
-  --header-link-color: var(--sl-gray-600);
+  /* Bilah atas memakai warna "laut" yang sama di semua aplikasi SimLahan. */
+  --header-color: var(--sl-chrome-fg);
+  --header-branding-color: var(--sl-chrome-fg);
+  --header-bg: var(--sl-chrome);
+  --header-link-color: var(--sl-chrome-muted);
 
   --breadcrumbs-fg: var(--sl-gray-500);
   --breadcrumbs-link-fg: var(--sl-brand-700);
@@ -45,9 +46,9 @@ html[data-theme="light"],
   --selected-row: var(--sl-brand-50);
 
   --button-fg: #fff;
-  --button-bg: var(--sl-brand-600);
+  --button-bg: var(--sl-primary-fill);
   --button-hover-bg: var(--sl-brand-700);
-  --default-button-bg: var(--sl-brand-600);
+  --default-button-bg: var(--sl-primary-fill);
   --default-button-hover-bg: var(--sl-brand-700);
   --close-button-bg: var(--sl-gray-500);
   --close-button-hover-bg: var(--sl-gray-700);
@@ -78,14 +79,14 @@ html[data-theme="light"],
     --primary-fg: #061a36;
 
     --body-fg: #e2e8f0;
-    --body-bg: #111827;
+    --body-bg: #10202f;
     --body-quiet-color: #94a3b8;
     --body-medium-color: #cbd5e1;
     --body-loud-color: #f8fafc;
 
     --header-color: #f1f5f9;
     --header-branding-color: #f1f5f9;
-    --header-bg: rgba(15, 23, 42, 0.88);
+    --header-bg: #0a1d31;
     --header-link-color: #cbd5e1;
 
     --breadcrumbs-fg: #94a3b8;
@@ -96,7 +97,7 @@ html[data-theme="light"],
     --link-hover-color: var(--sl-brand-200);
     --link-selected-fg: var(--sl-brand-300);
 
-    --hairline-color: #1f2a3b;
+    --hairline-color: #1d3247;
     --border-color: #334155;
 
     --error-fg: #f87171;
@@ -104,8 +105,8 @@ html[data-theme="light"],
     --message-warning-bg: #3b2506;
     --message-error-bg: #3f0d0d;
 
-    --darkened-bg: #0f172a;
-    --selected-bg: #1e293b;
+    --darkened-bg: #0d1b29;
+    --selected-bg: #172a3d;
     --selected-row: #0c2340;
 
     --button-fg: #061a36;
@@ -122,9 +123,9 @@ html[data-theme="light"],
     --object-tools-bg: #1e293b;
     --object-tools-hover-bg: #273449;
 
-    --sl-admin-page-bg: #0b1120;
-    --sl-admin-card: #111827;
-    --sl-admin-card-border: #1f2a3b;
+    --sl-admin-page-bg: #0a1622;
+    --sl-admin-card: #10202f;
+    --sl-admin-card-border: #1d3247;
     --sl-admin-soft: #0c2340;
     --sl-admin-soft-fg: var(--sl-brand-200);
     --sl-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -140,14 +141,14 @@ html[data-theme="dark"] {
   --primary-fg: #061a36;
 
   --body-fg: #e2e8f0;
-  --body-bg: #111827;
+  --body-bg: #10202f;
   --body-quiet-color: #94a3b8;
   --body-medium-color: #cbd5e1;
   --body-loud-color: #f8fafc;
 
   --header-color: #f1f5f9;
   --header-branding-color: #f1f5f9;
-  --header-bg: rgba(15, 23, 42, 0.88);
+  --header-bg: #0a1d31;
   --header-link-color: #cbd5e1;
 
   --breadcrumbs-fg: #94a3b8;
@@ -158,7 +159,7 @@ html[data-theme="dark"] {
   --link-hover-color: var(--sl-brand-200);
   --link-selected-fg: var(--sl-brand-300);
 
-  --hairline-color: #1f2a3b;
+  --hairline-color: #1d3247;
   --border-color: #334155;
 
   --error-fg: #f87171;
@@ -166,8 +167,8 @@ html[data-theme="dark"] {
   --message-warning-bg: #3b2506;
   --message-error-bg: #3f0d0d;
 
-  --darkened-bg: #0f172a;
-  --selected-bg: #1e293b;
+  --darkened-bg: #0d1b29;
+  --selected-bg: #172a3d;
   --selected-row: #0c2340;
 
   --button-fg: #061a36;
@@ -184,9 +185,9 @@ html[data-theme="dark"] {
   --object-tools-bg: #1e293b;
   --object-tools-hover-bg: #273449;
 
-  --sl-admin-page-bg: #0b1120;
-  --sl-admin-card: #111827;
-  --sl-admin-card-border: #1f2a3b;
+  --sl-admin-page-bg: #0a1622;
+  --sl-admin-card: #10202f;
+  --sl-admin-card-border: #1d3247;
   --sl-admin-soft: #0c2340;
   --sl-admin-soft-fg: var(--sl-brand-200);
   --sl-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -203,9 +204,16 @@ html[data-theme="light"] {
 body {
   background: var(--sl-admin-page-bg);
   font-size: 0.875rem;
-  line-height: 1.5;
-  font-feature-settings: "cv11" 1, "ss01" 1;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Angka di tabel & ringkasan sejajar per digit (nominal, luas, tanggal). */
+td,
+th,
+.readonly,
+.sl-num {
+  font-variant-numeric: var(--sl-numeric);
 }
 
 ::selection {
@@ -221,9 +229,9 @@ h4 {
 }
 
 #content h1 {
-  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
   line-height: 1.25;
   color: var(--body-loud-color);
   margin: 0 0 16px;
@@ -255,13 +263,22 @@ a:focus {
      menyusut dan tombol yang terlipat menutupi isi halaman. */
   flex: none;
   min-height: 60px;
-  padding: 8px 24px;
+  padding: 8px 24px 11px;
   gap: 16px;
   color: var(--header-color);
   background: var(--header-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid var(--hairline-color);
+  border-bottom: 0;
+}
+
+/* Garis tepi peta (neatline): ciri bilah atas semua aplikasi SimLahan. */
+#header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--sl-neatline);
 }
 
 #branding {
@@ -321,7 +338,7 @@ a:focus {
 }
 
 #user-tools strong {
-  color: var(--body-fg);
+  color: var(--header-color);
   font-weight: 600;
 }
 
@@ -342,21 +359,26 @@ a:focus {
 #user-tools a:focus,
 #logout-form button:hover,
 #logout-form button:focus {
-  background: var(--darkened-bg);
-  color: var(--body-loud-color) !important;
+  background: var(--sl-chrome-raised);
+  color: var(--sl-chrome-fg) !important;
+}
+
+#header a:focus-visible,
+#header button:focus-visible {
+  outline-color: var(--sl-accent-500);
 }
 
 /* Tombol pindah ke aplikasi lain (utama, pusat komando, aplikasi lapangan, portal). */
 #user-tools a.sl-switch {
-  border: 1px solid var(--border-color);
-  color: var(--link-fg) !important;
+  border: 1px solid var(--sl-chrome-line);
+  color: var(--sl-chrome-fg) !important;
   font-weight: 600;
 }
 
 #user-tools a.sl-switch:hover,
 #user-tools a.sl-switch:focus {
-  border-color: var(--primary);
-  background: var(--selected-row);
+  border-color: var(--sl-chrome-muted);
+  background: var(--sl-chrome-raised);
 }
 
 #logout-form {
@@ -372,6 +394,7 @@ a:focus {
 
 #user-tools .sl-welcome {
   margin-right: 6px;
+  color: var(--header-link-color);
 }
 
 #header .theme-toggle {
@@ -385,7 +408,7 @@ a:focus {
 }
 
 #header .theme-toggle:hover {
-  background: var(--darkened-bg);
+  background: var(--sl-chrome-raised);
 }
 
 #header .theme-toggle svg {
@@ -431,7 +454,7 @@ div.breadcrumbs a:focus {
 
 .dashboard #content {
   width: auto;
-  max-width: 1200px;
+  max-width: 1560px;
 }
 
 .dashboard .module table th {
@@ -466,10 +489,10 @@ div.breadcrumbs a:focus {
   padding: 6px 10px;
   background: transparent;
   border: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 #nav-sidebar .module caption a.section:link,
@@ -520,6 +543,7 @@ div.breadcrumbs a:focus {
   background: var(--sl-admin-soft);
   color: var(--sl-admin-soft-fg);
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 #nav-sidebar .current-app .section:link,
@@ -593,20 +617,24 @@ fieldset.module {
   white-space: nowrap;
 }
 
-/* Modul dasbor (app list) ditampilkan sebagai kisi kartu di layar lebar. */
+/* Modul dasbor (app list) disusun bertumpuk seperti lembar peta: kolom
+   mengisi tinggi masing-masing sehingga halaman tidak memanjang. */
 .dashboard #content-main {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-  align-items: start;
+  columns: 3 320px;
+  column-gap: 20px;
 }
 
 .dashboard #content-main > .module {
-  margin-bottom: 0;
+  break-inside: avoid;
+  margin-bottom: 20px;
 }
 
 .dashboard #content-main > :not(.module) {
-  grid-column: 1 / -1;
+  column-span: all;
+}
+
+.dashboard .module caption {
+  border-top: 3px solid var(--sl-chrome);
 }
 
 #content-related .module {
@@ -632,13 +660,13 @@ th {
 thead th,
 tfoot td {
   background: var(--darkened-bg);
-  color: var(--body-quiet-color);
+  color: var(--body-medium-color);
   border-top: 0;
-  border-bottom: 1px solid var(--hairline-color);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 thead th a:link,
@@ -861,9 +889,11 @@ div.help,
   overflow-wrap: anywhere;
 }
 
-/* Kotak isian dengan atribut size besar tidak melebihi lebar layar HP. */
+/* Kotak isian dengan atribut size besar (dan pilihan dengan opsi panjang)
+   tidak melebihi lebar layar HP. */
 #content input[type="search"],
-#content input[type="text"] {
+#content input[type="text"],
+#content select {
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -1034,7 +1064,12 @@ ul.messagelist li.error {
   min-width: 0;
 }
 
-#changelist-search,
+#changelist #toolbar #changelist-search {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 #changelist #toolbar {
   padding: 12px 16px;
   margin-bottom: 0;
@@ -1377,9 +1412,9 @@ ul.messagelist li.error {
 }
 
 /* ===================================================== Halaman masuk */
+/* Latar halaman masuk: lembar peta "laut" dengan garis kadaster & kontur. */
 body.login {
-  background: radial-gradient(120% 80% at 0% 0%, rgba(29, 130, 245, 0.18) 0%, transparent 55%),
-    radial-gradient(90% 70% at 100% 100%, rgba(252, 189, 1, 0.1) 0%, transparent 60%), var(--sl-admin-page-bg);
+  background: var(--sl-parcels) right -120px bottom -40px / min(1100px, 140vw) auto no-repeat, var(--sl-chrome);
 }
 
 .login #container {
@@ -1389,8 +1424,8 @@ body.login {
   height: auto;
   background: var(--sl-admin-card);
   border: 1px solid var(--sl-admin-card-border);
-  border-radius: var(--sl-radius-xl);
-  box-shadow: var(--sl-shadow-md);
+  border-radius: var(--sl-radius-lg);
+  box-shadow: var(--sl-shadow-lg);
   overflow: hidden;
 }
 
@@ -1399,8 +1434,15 @@ body.login {
   padding: 28px 28px 8px;
   border: 0;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  --header-color: var(--body-loud-color);
+  --header-branding-color: var(--body-loud-color);
+  --header-link-color: var(--body-medium-color);
+  border-top: 4px solid transparent;
+  border-image: var(--sl-neatline) 1;
+}
+
+.login #header::after {
+  content: none;
 }
 
 .login #site-name {
@@ -1519,7 +1561,7 @@ div.dj_map {
 
 @media (max-width: 1024px) {
   #header {
-    padding: 8px 16px;
+    padding: 8px 16px 11px;
   }
 
   div.breadcrumbs {
@@ -1545,7 +1587,7 @@ div.dj_map {
     align-items: center;
     justify-content: space-between;
     min-height: 56px;
-    padding: 8px 12px;
+    padding: 8px 12px 11px;
     gap: 4px 8px;
   }
 
@@ -1692,4 +1734,47 @@ form .aligned .selector-chosen-title label,
 
 .selector-chosen .list-footer-display__clear {
   color: rgba(255, 255, 255, 0.85);
+}
+
+/* ===================================================== Penyempurnaan tampilan 2026-12 */
+/* Baris tabel tanpa belang: garis tipis cukup memisahkan, belang membuat
+   daftar menu dan dasbor ramai. Baris terpilih tetap disorot. */
+#nav-sidebar tr,
+.dashboard .module tr,
+#nav-sidebar tbody tr:nth-child(odd),
+.dashboard .module tbody tr:nth-child(odd) {
+  background: transparent;
+}
+
+/* Kolom aksi (Tambah/Ubah/Lihat) di daftar modul selebar isinya; nama
+   model mendapat sisa lebar. */
+.dashboard .module table:not(.simlahan-tools) td {
+  padding-left: 8px;
+  padding-right: 12px;
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* Tabel pintasan alat modul (nama + keterangan) memakai lebar penuh. */
+.dashboard #content-main > .module:has(table.simlahan-tools) {
+  column-span: all;
+}
+
+.dashboard .module table th a {
+  font-weight: 550;
+}
+
+/* Kode/nomor di kolom pertama daftar data tidak dipatahkan. */
+#result_list tbody th {
+  white-space: nowrap;
+}
+
+#result_list tbody tr:hover > td,
+#result_list tbody tr:hover > th {
+  background: var(--selected-bg);
+}
+
+/* Garis tepi peta di atas kartu halaman masuk (latar terang). */
+.login #header {
+  border-image: var(--sl-neatline-on-light) 1;
 }

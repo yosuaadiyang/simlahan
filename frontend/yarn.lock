@@ -2254,10 +2254,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/inter@npm:5.2.8":
-  version: 5.2.8
-  resolution: "@fontsource-variable/inter@npm:5.2.8"
-  checksum: 10c0/35b46df31c8c18f55f87228acf6297e4dac6cc9f38d0faaafdaf5a40e40c386cf1bfb115fb0fe0dcdb9b7e14f582843693ccf070d9c903072a5b2fc0f8dfde56
+"@fontsource-variable/plus-jakarta-sans@npm:5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource-variable/plus-jakarta-sans@npm:5.3.0"
+  checksum: 10c0/ab1a3e2f50a0d8b0c1e3549188a8b178a6fe56628cf473bf50a9df96d90af5b7678691f53cf6eefa25b4317ba2d3af3d84a13e9d72518e6c40b7bcf84afffa2b
   languageName: node
   linkType: hard
 
@@ -3283,7 +3283,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@simlahan/leasing@workspace:apps/leasing"
   dependencies:
-    "@fontsource-variable/inter": "npm:5.2.8"
+    "@fontsource-variable/plus-jakarta-sans": "npm:5.3.0"
     "@reduxjs/toolkit": "npm:2.12.0"
     "@types/file-saver": "npm:2.0.7"
     "@types/history": "npm:4.7.11"

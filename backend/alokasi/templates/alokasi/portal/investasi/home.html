@@ -23,11 +23,11 @@
 </section>
 {% endblock %}
 {% block content %}
-<div class="grid grid-4 inv-kpis">
-  <div class="card"><div class="stat">{{ stats.total|default:0 }}</div><div class="muted">Lahan siap diinvestasikan</div></div>
-  <div class="card"><div class="stat">{{ stats.area|default:0|hektare|patah }}</div><div class="muted">Total luas tersedia</div></div>
-  <div class="card"><div class="stat">{{ lease_count }}</div><div class="muted">Lahan dapat disewa</div></div>
-  <div class="card"><div class="stat">{{ zone_count }}</div><div class="muted">Kawasan investasi</div></div>
+<div class="stat-strip inv-kpis">
+  <div><div class="stat">{{ stats.total|default:0 }}</div><div class="muted">Lahan siap diinvestasikan</div></div>
+  <div><div class="stat">{{ stats.area|default:0|hektare|patah }}</div><div class="muted">Total luas tersedia</div></div>
+  <div><div class="stat">{{ lease_count }}</div><div class="muted">Lahan dapat disewa</div></div>
+  <div><div class="stat">{{ zone_count }}</div><div class="muted">Kawasan investasi</div></div>
 </div>
 
 <div class="section-head">

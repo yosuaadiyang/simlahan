@@ -40,7 +40,7 @@ SHELL_STATIC = (
     "asetlahan/field.css",
     "asetlahan/field-icon.svg",
     "simlahan/tokens.css",
-    "simlahan/fonts/inter-latin-wght-normal.woff2",
+    "simlahan/fonts/plus-jakarta-sans-latin-wght-normal.woff2",
     "alokasi/vendor/leaflet/leaflet.js",
     "alokasi/vendor/leaflet/leaflet.css",
     "alokasi/vendor/leaflet/images/marker-icon.png",

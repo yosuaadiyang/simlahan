@@ -1,6 +1,6 @@
 @use "hds-design-tokens/lib/all" as hds;
 
-$font-family-source: "Inter Variable", "Inter", system-ui, -apple-system,
+$font-family-source: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system,
   "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 
 /// @type Font
@@ -20,35 +20,35 @@ $semibold: 600;
 /// @type Map
 $foundation-palette: (
   primary: #1d82f5,
-  secondary: #45505e,
-  success: #2cb100,
-  warning: #fcbd01,
-  alert: #d30000,
+  secondary: #3d4e62,
+  success: #1e7b4f,
+  warning: #f5b700,
+  alert: #c8261d,
 );
 
 /// @type Color
-$neutral-color: #616e80 !default;
-$focus-color: #d3dbe4 !default;
-$is-dirty-color: #e9f2fe !default;
-$red: #d30000 !default;
-$red-hover: #b42318 !default;
-$dark-green: #1f7a00 !default;
-$dark-green-hover: #1a6600 !default;
-$green: #e7f6e2 !default;
-$light-green: #f3fbf0 !default;
+$neutral-color: #56677b !default;
+$focus-color: #cbd5df !default;
+$is-dirty-color: #eaf3fe !default;
+$red: #c8261d !default;
+$red-hover: #9f1d16 !default;
+$dark-green: #1e7b4f !default;
+$dark-green-hover: #165c3b !default;
+$green: #d6ede0 !default;
+$light-green: #eef7f2 !default;
 $dark-yellow: #ffd600;
 $dark-yellow-hover: #ffde33 !default;
 $yellow: #ffe977 !default;
 $light-yellow: #fff6c9 !default;
 $yellow-enquiry-sent: #e1ae1a !default;
 
-$black: #28313c !default;
-$dark-gray: #616e80 !default;
-$medium-dark-gray: #99a5b5 !default;
-$medium-gray: #e8eef3 !default;
-$light-gray: #f7faff !default;
-$light-gray-secondary: #f1f4f8 !default;
-$lightest-gray: #f8fafc !default;
+$black: #152436 !default;
+$dark-gray: #56677b !default;
+$medium-dark-gray: #9aa8b7 !default;
+$medium-gray: #e0e7ee !default;
+$light-gray: #f2f5f8 !default;
+$light-gray-secondary: #edf1f5 !default;
+$lightest-gray: #f5f7fa !default;
 $white: #ffffff !default;
 
 $mvj-text-color: $black;
@@ -56,27 +56,32 @@ $mvj-focus-color: #b3d4fc;
 $body-background: $light-gray !default;
 $body-font-color: $mvj-text-color !default;
 
-$gray-separator: #d3dbe4 !default;
+$gray-separator: #cbd5df !default;
 
 $blue: #1d82f5 !default;
 $blue-hover: #0b5fcc !default;
-$light-blue: #e9f2fe !default;
+$light-blue: #eaf3fe !default;
 
 // Token design system (lihat _tokens.scss) untuk gaya baru.
 $radius-sm: 6px;
-$radius: 10px;
-$radius-lg: 14px;
+$radius: 8px;
+$radius-lg: 12px;
 $radius-full: 999px;
-$border-color: #e8eef3;
-$border-strong: #d3dbe4;
-$text-muted: #45505e;
-$shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
-$shadow-sm:
-  0 1px 3px rgba(15, 23, 42, 0.08),
-  0 1px 2px rgba(15, 23, 42, 0.04);
-$shadow-md:
-  0 4px 12px -2px rgba(15, 23, 42, 0.1),
-  0 2px 4px -2px rgba(15, 23, 42, 0.06);
-$shadow-lg: 0 16px 40px -12px rgba(15, 23, 42, 0.25);
+$border-color: #e0e7ee;
+$border-strong: #cbd5df;
+$text-muted: #3d4e62;
+$shadow-xs: 0 1px 1px rgba(15, 43, 70, 0.05);
+$shadow-sm: 0 1px 2px rgba(15, 43, 70, 0.07);
+$shadow-md: 0 8px 20px -8px rgba(15, 43, 70, 0.2);
+$shadow-lg: 0 24px 48px -16px rgba(15, 43, 70, 0.34);
+
+// Bilah atas "laut" (sama dengan panel, portal, komando, lapangan).
+$chrome: #0f2b46;
+$chrome-raised: #173a5c;
+$chrome-line: rgba(255, 255, 255, 0.14);
+$chrome-muted: #a9bfd4;
+$patok: #f5b700;
+// Latar tombol utama berteks putih (kontras ≥ 4,5:1).
+$blue-fill: #1570dc;
 $ring: 0 0 0 3px rgba(29, 130, 245, 0.35);
 $top-nav-height: 60px;

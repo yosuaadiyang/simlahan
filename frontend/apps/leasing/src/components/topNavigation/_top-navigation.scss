@@ -13,12 +13,29 @@
   gap: rem-calc(12px);
   height: rem-calc(variables.$top-nav-height);
   font-family: variables.$font-family-source;
-  padding: 0 rem-calc(16px) 0 rem-calc(8px);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid variables.$border-color;
+  padding: 0 rem-calc(16px) rem-calc(3px) rem-calc(8px);
+  // Bilah atas "laut" + garis tepi peta, sama dengan panel, portal, komando
+  // dan aplikasi lapangan.
+  background: variables.$chrome;
+  color: variables.$white;
   z-index: 1060;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--sl-neatline);
+    pointer-events: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible {
+    outline-color: variables.$patok !important;
+  }
 
   &__left-wrapper {
     display: flex;
@@ -35,20 +52,20 @@
       min-width: 0;
       margin: 0 0 0 rem-calc(8px);
       padding-left: rem-calc(16px);
-      border-left: 1px solid variables.$border-color;
+      border-left: 1px solid variables.$chrome-line;
       height: rem-calc(28px);
       font-size: rem-calc(16px);
-      font-weight: 600;
+      font-weight: 650;
 
       a {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: variables.$black;
+        color: variables.$white;
 
         &:hover {
-          color: variables.$blue;
+          color: variables.$chrome-muted;
         }
       }
     }
@@ -65,11 +82,11 @@
     height: rem-calc(44px);
     border-radius: variables.$radius;
     cursor: pointer;
-    color: variables.$black;
+    color: variables.$white;
     transition: background-color 0.15s ease;
 
     &:hover {
-      background-color: variables.$light-gray-secondary;
+      background-color: variables.$chrome-raised;
     }
 
     &:focus-visible {
@@ -134,9 +151,9 @@
     flex: 0 0 auto;
     padding: rem-calc(6px) rem-calc(8px);
     border-radius: variables.$radius;
-    color: variables.$black;
+    color: variables.$white;
     font-size: rem-calc(17px);
-    font-weight: 700;
+    font-weight: 750;
     letter-spacing: -0.02em;
 
     img {
@@ -151,7 +168,7 @@
 
     &:hover,
     &:focus {
-      color: variables.$black;
+      color: variables.$white;
     }
 
     &:focus-visible {
@@ -182,13 +199,47 @@
     .user-service-unit {
       min-width: 0;
       padding-right: rem-calc(16px);
-      border-right: 1px solid variables.$border-color;
+      border-right: 1px solid variables.$chrome-line;
 
       form {
         min-width: 200px;
 
         label {
           display: inline;
+        }
+
+        .form-field__label {
+          color: variables.$chrome-muted;
+          font-size: rem-calc(12px);
+          font-weight: 500;
+        }
+
+        // Pilihan unit layanan di atas latar "laut".
+        .select-input__control {
+          min-height: rem-calc(26px);
+          padding: 0 rem-calc(4px);
+          border: 1px solid variables.$chrome-line;
+          border-radius: variables.$radius-sm;
+          background: variables.$chrome-raised;
+
+          &:hover {
+            border-color: variables.$chrome-muted;
+          }
+        }
+
+        .select-input__single-value,
+        .select-input__input {
+          color: variables.$white !important;
+          font-weight: 600;
+        }
+
+        .select-input__indicators {
+          top: 50%;
+          transform: translateY(-50%);
+        }
+
+        .select-input__dropdown-indicator {
+          filter: brightness(0) invert(1);
         }
       }
 
@@ -200,7 +251,7 @@
 
       .service-unit-label {
         font-size: rem-calc(12px);
-        color: variables.$text-muted;
+        color: variables.$chrome-muted;
         font-weight: 400;
       }
 
@@ -229,11 +280,11 @@
       padding: rem-calc(4px) rem-calc(8px) rem-calc(4px) rem-calc(4px);
       border-radius: variables.$radius-full;
       cursor: pointer;
-      color: variables.$black;
+      color: variables.$white;
       transition: background-color 0.15s ease;
 
       &:hover {
-        background-color: variables.$light-gray-secondary;
+        background-color: variables.$chrome-raised;
       }
 
       &:focus-visible {
@@ -249,10 +300,10 @@
       width: rem-calc(32px);
       height: rem-calc(32px);
       border-radius: 50%;
-      background: linear-gradient(135deg, #3893f6, #0b5fcc);
-      color: variables.$white;
+      background: variables.$patok;
+      color: variables.$chrome;
       font-size: rem-calc(13px);
-      font-weight: 700;
+      font-weight: 750;
       letter-spacing: 0.02em;
     }
 
@@ -276,7 +327,7 @@
         width: rem-calc(16px);
         height: rem-calc(16px);
         fill: none;
-        stroke: variables.$text-muted;
+        stroke: variables.$chrome-muted;
         stroke-width: 2;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -291,7 +342,7 @@
       height: rem-calc(36px);
       padding: 0 rem-calc(12px);
       border-radius: variables.$radius-sm;
-      color: variables.$text-muted;
+      color: variables.$chrome-muted;
       font-weight: 600;
       font-size: rem-calc(14px);
       font-family: variables.$font-family-source;
@@ -312,8 +363,8 @@
       }
 
       &:hover {
-        background-color: variables.$is-dirty-color;
-        color: variables.$blue-hover;
+        background-color: variables.$chrome-raised;
+        color: variables.$white;
       }
 
       &:focus-visible {
@@ -330,10 +381,10 @@
       gap: rem-calc(6px);
       height: rem-calc(36px);
       padding: 0 rem-calc(12px);
-      border: 1px solid variables.$border-strong;
+      border: 1px solid variables.$chrome-line;
       border-radius: variables.$radius-sm;
-      background: variables.$white;
-      color: variables.$blue-hover;
+      background: transparent;
+      color: variables.$white;
       font-weight: 600;
       font-size: rem-calc(14px);
       text-decoration: none;
@@ -352,8 +403,8 @@
       }
 
       &:hover {
-        background-color: variables.$light-blue;
-        border-color: variables.$blue;
+        background-color: variables.$chrome-raised;
+        border-color: variables.$chrome-muted;
       }
 
       &:focus-visible {
@@ -450,9 +501,24 @@
   }
 
   @media (max-width: 360px) {
-    &__brand span,
+    &__brand span {
+      display: none;
+    }
+  }
+
+  // HP: tombol keluar cukup ikon (nama ada di tooltip & aria-label) agar
+  // tiga tombol pindah aplikasi + avatar + keluar muat satu baris.
+  @media (max-width: 480px) {
     &__right-wrapper .logout-link span {
       display: none;
+    }
+
+    &__right-wrapper .app-switch {
+      padding: 0 rem-calc(7px);
+    }
+
+    &__right-wrapper .logout-link {
+      padding: 0 rem-calc(6px);
     }
   }
 

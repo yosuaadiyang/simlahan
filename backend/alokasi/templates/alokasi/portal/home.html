@@ -25,11 +25,11 @@
   {% endfor %}
 </div>
 {% endif %}
-<div class="grid grid-4">
-  <div class="card"><div class="stat">{{ stats.total|default:0 }}</div><div class="muted">Lahan tersedia</div></div>
-  <div class="card"><div class="stat">{{ stats.area|default:0|hektare|patah }}</div><div class="muted">Total luas tersedia</div></div>
-  <div class="card"><div class="stat">{{ allocated_count }}</div><div class="muted">Lahan sudah dialokasikan</div></div>
-  <div class="card"><div class="stat">100%</div><div class="muted">Layanan daring</div></div>
+<div class="stat-strip">
+  <div><div class="stat">{{ stats.total|default:0 }}</div><div class="muted">Lahan tersedia</div></div>
+  <div><div class="stat">{{ stats.area|default:0|hektare|patah }}</div><div class="muted">Total luas tersedia</div></div>
+  <div><div class="stat">{{ allocated_count }}</div><div class="muted">Lahan sudah dialokasikan</div></div>
+  <div><div class="stat">100%</div><div class="muted">Layanan daring</div></div>
 </div>
 
 <section class="cta-band" style="margin-top:24px">
