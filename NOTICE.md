@@ -13,7 +13,7 @@ komersial) selama pemberitahuan hak cipta dipertahankan.
 | hds-react / hds-design-tokens | City of Helsinki | MIT | Komponen UI. Font Helsinki Grotesk **tidak** dipakai. |
 | Leaflet, react-leaflet, leaflet-draw, leaflet-geosearch | masing-masing | BSD-2 / MIT | Peta. |
 | OpenLayers 7.2.2 | OpenLayers Contributors – github.com/openlayers/openlayers | BSD-2 | Peta isian geometri di panel admin; disimpan lokal (`backend/utils/static/simlahan/vendor/ol/`, lisensi di `LICENSE.md`). |
-| Plus Jakarta Sans (font, via @fontsource-variable/plus-jakarta-sans) | The Plus Jakarta Sans Project Authors (Tokotype) – github.com/tokotype/PlusJakartaSans | SIL OFL 1.1 | Font antarmuka seluruh tampilan; disimpan lokal (`backend/utils/static/simlahan/fonts/`, lisensi di `OFL.txt`). |
+| Plus Jakarta Sans (font, via @fontsource-variable/plus-jakarta-sans) | The Plus Jakarta Sans Project Authors (Tokotype) – github.com/tokotype/PlusJakartaSans | SIL OFL 1.1 | Font antarmuka seluruh tampilan, termasuk aplikasi Android/iOS; disimpan lokal (`backend/utils/static/simlahan/fonts/`, `mobile/design/fonts/`, lisensi di `OFL.txt`). Font aplikasi adalah turunan berbobot tetap (nama "Plus Jakarta Sans SL") dengan hak cipta dan lisensi OFL tetap tertanam di tiap berkas. |
 
 Layanan eksternal bawaan (dapat diganti lewat konfigurasi):
 
