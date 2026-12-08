@@ -497,6 +497,7 @@ private fun Modifier.slFieldBox(focused: Boolean, error: Boolean, enabled: Boole
     Surface(Modifier.fillMaxSize(), color = SlColor.bg) {
         Column(Modifier.fillMaxSize()) {
             SlTopBar(title, subtitle, onBack = close)
+            UnofficialStrip()
             Column(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp), content = content)
         }
     }

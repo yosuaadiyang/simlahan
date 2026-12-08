@@ -14,6 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,8 +98,15 @@ private fun Modifier.disclaimerEdge() = drawBehind { drawRect(SlColor.chrome, si
     }
 }
 
+/** Strip untuk layar penuh (peta, panorama, isian): dialognya ditampilkan di layar itu sendiri. */
+@Composable fun UnofficialStrip() {
+    var open by remember { mutableStateOf(false) }
+    UnofficialBar { open = true }
+    if (open) OfficialSourcesDialog(null) { open = false }
+}
+
 /** Dialog penyangkalan: tampil otomatis saat aplikasi pertama dibuka dan setiap kali strip diketuk. */
-@Composable fun OfficialSourcesDialog(model: AppModel, dismiss: () -> Unit) {
+@Composable fun OfficialSourcesDialog(model: AppModel?, dismiss: () -> Unit) {
     SlDialog(
         onDismissRequest = dismiss,
         modifier = Modifier.testTag("unofficial.dialog"),
@@ -103,6 +114,6 @@ private fun Modifier.disclaimerEdge() = drawBehind { drawRect(SlColor.chrome, si
         title = "Bukan aplikasi pemerintah",
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(UNOFFICIAL_NOTICE); OfficialLinkList() } },
         confirmButton = { SlButton(onClick = dismiss, modifier = Modifier.testTag("unofficial.ack")) { Text("Saya mengerti") } },
-        dismissButton = { SlTextButton(onClick = { dismiss(); model.openWorkflow(OFFICIAL_SOURCES_PATH) }, enabled = !model.busy) { Text("Semua sumber") } },
+        dismissButton = model?.let { m -> { SlTextButton(onClick = { dismiss(); m.openWorkflow(OFFICIAL_SOURCES_PATH) }, enabled = !m.busy) { Text("Semua sumber") } } },
     )
 }

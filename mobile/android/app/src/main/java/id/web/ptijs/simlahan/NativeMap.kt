@@ -123,6 +123,7 @@ private suspend fun locate(context: Context): GeoPoint? {
         Surface(Modifier.fillMaxSize(), color = SlColor.bg) { Column(Modifier.fillMaxSize()) {
             SlTopBar(if (readOnly) "Peta lahan" else if (area) "Gambar batas bidang" else if (line) "Gambar jalur" else "Pilih lokasi",
                 if (readOnly) "Geser dan perbesar peta" else if (area || line) "Ketuk peta untuk menambahkan titik berurutan." else "Ketuk peta atau gunakan GPS.", onBack = close)
+            UnofficialStrip()
             Column(Modifier.weight(1f).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                 if (genericType && !readOnly) Box {
                     SlTextButton(onClick = { typeMenu = true }, icon = "layers") { Text("Bentuk: " + type) }

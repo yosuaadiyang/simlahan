@@ -106,6 +106,7 @@ private class SwipeTiles(provider: MapTileProviderBasic, map: MapView, val side:
         SlTopBar(if(compare) "Bandingkan peta" else "Peta wilayah", if(compare) "Geser untuk membandingkan" else "Pilih peta dasar dan lapisan", onBack=close) {
             if(!compare) SlChromeButton(onClick={refresh()}, icon="refresh", contentDescription="Muat lapisan", label="Muat", enabled=!loading)
         }
+        UnofficialStrip()
         if(compare) Column(Modifier.background(SlColor.surface).padding(horizontal=16.dp, vertical=8.dp)) {
             Text("Kiri: ${config.getJSONObject("left").text("name")} · Kanan: ${config.getJSONObject("right").text("name")}", style=SlTypography.labelMedium, color=SlColor.gray800)
             Slider(divider,{divider=it},colors=SliderDefaults.colors(thumbColor=SlColor.primaryFill, activeTrackColor=SlColor.primary, inactiveTrackColor=SlColor.gray200))

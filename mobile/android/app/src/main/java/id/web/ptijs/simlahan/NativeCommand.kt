@@ -100,7 +100,7 @@ import org.json.JSONArray
 
 @Composable private fun NativeSummary(data: JSONObject) {
     val shown = setOf("title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows")
-    val skip = shown + setOf("id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng")
+    val skip = shown + setOf("id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng", "color", "colour", "kind", "icon")
     val labels = mapOf("total" to "Total", "count" to "Jumlah", "pro_pct" to "Dukungan (%)", "rtrw_pct" to "Sesuai RTRW (%)", "released" to "Sudah dilepas", "pending" to "Belum dilepas", "score" to "Skor", "points" to "Poin", "progress" to "Progres (%)", "rank" to "Peringkat", "reviewed" to "Sudah ditinjau", "text" to "Hasil", "summary" to "Ringkasan", "answer" to "Jawaban", "ai" to "Analisis", "warnings" to "Catatan", "inbox" to "Kotak masuk", "activities" to "Kegiatan", "events" to "Riwayat", "revisions" to "Revisi", "excerpt" to "Ringkasan laporan", "sub" to "Keterangan")
     val lines = mutableListOf<Pair<String, String>>()
     fun visit(value: Any?, path: String, depth: Int) {

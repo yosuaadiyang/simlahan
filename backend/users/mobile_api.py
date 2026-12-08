@@ -21,6 +21,7 @@ from django.forms.formsets import all_valid
 from django.http import Http404, QueryDict
 from django.middleware.csrf import get_token
 from django.urls import path
+from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -484,6 +485,17 @@ def clean(value, *, display=True):
     if hasattr(value, "geojson"):
         return geometry_json(value)
     return strip_tags(str(value)) if display else str(value)
+
+
+def list_value(value):
+    """Nilai kolom daftar untuk dibaca orang: tanggal dd-mm-yyyy, waktu lokal tanpa detik."""
+    if isinstance(value, datetime):
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+        return value.strftime("%d-%m-%Y %H:%M")
+    if isinstance(value, date):
+        return value.strftime("%d-%m-%Y")
+    return clean(value)
 
 
 def private_field(name):
@@ -1230,7 +1242,7 @@ def _record_rows(ma, raw, request, qs, page, size):
                 values.append(
                     object_label(value, request.user)
                     if isinstance(value, Model)
-                    else clean(value)
+                    else list_value(value)
                 )
             except (AttributeError, TypeError, ValueError):
                 values.append("")

@@ -26,7 +26,7 @@ struct NativeAttachments: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SlFieldLabel(field.label + (field.raw["required"].flag ? " *" : ""))
+            SlFieldLabel(field.label)
             HStack(spacing: 8) {
                 Button { importing = true } label: { SlButtonLabel("Pilih berkas", icon: .paperclip) }.buttonStyle(SlButtonStyle(kind: .outline))
                 Button {

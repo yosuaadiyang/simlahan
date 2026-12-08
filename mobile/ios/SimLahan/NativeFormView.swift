@@ -174,7 +174,7 @@ struct NativeFormField: View {
     private func imported(_ url: URL) {
         Task { await model.perform { file = try await NativeFileImport.copy(url) } }
     }
-    private var label: String { field.label + (field.raw["required"].flag ? " *" : "") }
+    private var label: String { field.label }
     private var hasError: Bool { !field.raw["errors"].items.isEmpty }
     private var dateLabel: String {
         guard !value.text.isEmpty else { return "" }
@@ -217,7 +217,7 @@ struct NativeFormField: View {
                 }
                 if field.raw["accept"].text.contains("audio") || field.id.contains("voice") || field.id.contains("suara") { VoiceRecorderControl(file: $file).disabled(readOnly).padding(.top, 8) }
                 if !field.raw["download"]["path"].text.isEmpty {
-                    if field.raw["download"]["path"].text.contains("/foto-360/") { NativePanoramaButton(path: field.raw["download"]["path"].text, title: field.label).padding(.top, 8) }
+                    if field.raw["download"]["path"].text.contains("/foto-360/") { NativePanoramaButton(path: field.raw["download"]["path"].text, title: field.title).padding(.top, 8) }
                     else { NavigationLink { WorkflowView(path: field.raw["download"]["path"].text) } label: { SlButtonLabel("Buka lampiran tersimpan", icon: .download) }.buttonStyle(SlLinkStyle()) }
                 }
             case "geometry":
@@ -233,9 +233,9 @@ struct NativeFormField: View {
         .sheet(isPresented: $camera) { CameraCapture { url in file = url; camera = false } }
         .fullScreenCover(isPresented: $map) { NativeMapView(initial: value, geometryType: field.raw["geometry_type"].text, readOnly: readOnly, canClear: !field.raw["required"].flag) { value = $0; map = false } }
         .sheet(isPresented: $datePicking) {
-            SlFullScreen(title: field.label, subtitle: field.kind == "date" ? "Pilih tanggal" : "Pilih tanggal dan jam", close: { datePicking = false }) {
+            SlFullScreen(title: field.title, subtitle: field.kind == "date" ? "Pilih tanggal" : "Pilih tanggal dan jam", close: { datePicking = false }) {
                 VStack(spacing: 12) {
-                    DatePicker(field.label, selection: date, displayedComponents: field.kind == "date" ? [.date] : [.date, .hourAndMinute])
+                    DatePicker(field.title, selection: date, displayedComponents: field.kind == "date" ? [.date] : [.date, .hourAndMinute])
                         .datePickerStyle(.graphical).labelsHidden().tint(SlColor.primary).environment(\.locale, Locale(identifier: "id_ID"))
                         .slCard()
                     Button { if value.text.isEmpty { date.wrappedValue = date.wrappedValue }; datePicking = false } label: { SlButtonLabel("Gunakan tanggal", icon: .check) }
