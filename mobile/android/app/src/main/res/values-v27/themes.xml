@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 27+: ikon bilah navigasi gelap di atas latar putih. -->
+    <style name="Theme.SimLahan" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sl_bg</item>
+        <item name="android:statusBarColor">@color/sl_chrome</item>
+        <item name="android:navigationBarColor">@color/sl_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
