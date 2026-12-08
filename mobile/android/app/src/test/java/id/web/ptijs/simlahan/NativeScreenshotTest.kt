@@ -2,10 +2,9 @@ package id.web.ptijs.simlahan
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONArray
@@ -29,14 +28,19 @@ class NativeScreenshotTest {
     @get:Rule val compose = createComposeRule()
     private fun model() = AppModel(ApplicationProvider.getApplicationContext<Application>())
 
+    /** Setiap jendela (layar utama dan dialog) digambar dengan View.draw; PixelCopy tidak tersedia di Robolectric. */
     private fun save(name: String) {
+        compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         val dir = File("build/sl-screens").apply { mkdirs() }
-        val roots = compose.onAllNodes(isRoot())
-        val count = roots.fetchSemanticsNodes().size
-        for (index in 0 until count) {
-            val bitmap = roots[index].captureToImage().asAndroidBitmap()
-            val suffix = if (count > 1) "-$index" else ""
+        val global = Class.forName("android.view.WindowManagerGlobal")
+        val instance = global.getMethod("getInstance").invoke(null)
+        val field = global.getDeclaredField("mViews").apply { isAccessible = true }
+        val views = (field.get(instance) as List<*>).filterIsInstance<View>().filter { it.width > 0 && it.height > 0 }
+        views.forEachIndexed { index, view ->
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            val suffix = if (views.size > 1) "-$index" else ""
             File(dir, "$name$suffix.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
