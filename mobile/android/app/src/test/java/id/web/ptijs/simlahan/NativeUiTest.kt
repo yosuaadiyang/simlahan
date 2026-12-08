@@ -90,6 +90,14 @@ class NativeUiTest {
         compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.dialog"))).assertIsDisplayed()
     }
 
+    @Test fun fullScreenViewsAlsoShowTheDisclaimerStrip() {
+        compose.setContent { MaterialTheme { SlFullScreen("Peta lahan", "Geser dan perbesar peta", close = {}) { } } }
+        compose.onNodeWithTag("unofficial.bar").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("unofficial.dialog").assertExists()
+        compose.onNodeWithTag("unofficial.ack").performClick()
+        compose.onNodeWithTag("unofficial.dialog").assertDoesNotExist()
+    }
+
     @Test fun accountShowsDisclaimerCardFirst() {
         val model = model()
         compose.setContent { MaterialTheme { AccountScreen(model) } }

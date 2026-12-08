@@ -15,7 +15,7 @@ struct NativeObjects: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(field.label).font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
+            Text(field.title).font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
             if value.items.isEmpty { Text("Belum ada isian.").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted) }
             ForEach(Array(value.items.enumerated()), id: \.offset) { position, item in
                 HStack {
@@ -25,13 +25,13 @@ struct NativeObjects: View {
                 }
             }
             if !readOnly {
-                Button { open(value.items.count) } label: { SlButtonLabel("Tambah " + field.label.lowercased(), icon: .plus) }
+                Button { open(value.items.count) } label: { SlButtonLabel("Tambah " + field.title.lowercased(), icon: .plus) }
                     .buttonStyle(SlLinkStyle()).disabled(value.items.count >= max(1, field.raw["maximum"].integer))
             }
         }
         .slCard(padding: 14)
         .fullScreenCover(isPresented: $editing) {
-            SlFullScreen(title: field.label, subtitle: "Isian \(index + 1)", close: { editing = false }) {
+            SlFullScreen(title: field.title, subtitle: "Isian \(index + 1)", close: { editing = false }) {
                 VStack(spacing: 0) {
                     SlScroll(spacing: 14) {
                         ForEach(fields) { child in

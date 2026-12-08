@@ -658,12 +658,24 @@ struct SlFullScreen<Content: View>: View {
     var subtitle = ""
     let close: () -> Void
     @ViewBuilder var content: () -> Content
+    @AppStorage(unofficialAckKey) private var acknowledged = false
+    @State private var sources = false
+    @State private var sourcesPage = false
     var body: some View {
         VStack(spacing: 0) {
             SlTopBar(title: title, subtitle: subtitle, back: close) { EmptyView() }
+            // Strip penyangkalan juga tampil di layar penuh (peta, panorama, isian), sama dengan Android.
+            UnofficialBar { sources = true }
             content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .background(SlColor.bg.ignoresSafeArea())
+        .overlay {
+            if sources {
+                UnofficialSourcesDialog(acknowledge: { acknowledged = true; sources = false }, dismiss: { sources = false },
+                                        allSources: { acknowledged = true; sources = false; sourcesPage = true })
+            }
+        }
+        .fullScreenCover(isPresented: $sourcesPage) { NavigationStack { WorkflowView(path: officialSourcesPath) } }
     }
 }
 

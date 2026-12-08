@@ -51,7 +51,10 @@ struct RecordRoute: Hashable { let resource: Resource; let id: String? }
 struct NativeField: Identifiable {
     var raw: JSONValue
     var id: String { raw["name"].text }
-    var label: String { raw["label"].text + (raw["required"].flag ? " *" : "") }
+    /// Label isian; wajib diisi diakhiri " *" (SlFieldLabel mewarnainya merah).
+    var label: String { title + (raw["required"].flag ? " *" : "") }
+    /// Label tanpa tanda wajib, untuk judul layar dan tombol.
+    var title: String { raw["label"].text }
     var kind: String { raw["type"].text }
 }
 

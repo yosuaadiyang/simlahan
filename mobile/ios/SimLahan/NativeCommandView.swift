@@ -209,8 +209,9 @@ struct CommandChatView: View {
 private struct NativeReportSummary: View {
     let data: JSONValue
     private var rows: [(String, String)] {
-        let skip = Set(["title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows", "id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng"])
-        let labels = ["total":"Total", "count":"Jumlah", "progress":"Progres (%)", "score":"Skor", "points":"Poin", "rank":"Peringkat", "summary":"Ringkasan", "answer":"Jawaban", "text":"Hasil", "warnings":"Catatan", "events":"Riwayat", "activities":"Kegiatan", "excerpt":"Ringkasan laporan", "sub":"Keterangan"]
+        let skip = Set(["title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows", "id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng", "color", "colour", "kind", "icon"])
+        // Sama dengan label NativeSummary Android.
+        let labels = ["total":"Total", "count":"Jumlah", "pro_pct":"Dukungan (%)", "rtrw_pct":"Sesuai RTRW (%)", "released":"Sudah dilepas", "pending":"Belum dilepas", "score":"Skor", "points":"Poin", "progress":"Progres (%)", "rank":"Peringkat", "reviewed":"Sudah ditinjau", "text":"Hasil", "summary":"Ringkasan", "answer":"Jawaban", "ai":"Analisis", "warnings":"Catatan", "inbox":"Kotak masuk", "activities":"Kegiatan", "events":"Riwayat", "revisions":"Revisi", "excerpt":"Ringkasan laporan", "sub":"Keterangan"]
         var result: [(String, String)] = []
         func visit(_ value: JSONValue, path: String, depth: Int) {
             guard depth <= 5 && result.count < 300 else { return }
