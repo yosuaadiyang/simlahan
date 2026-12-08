@@ -14,29 +14,44 @@ struct NativeObjects: View {
         editing = true
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(field.label).font(.headline)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(field.label).font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
+            if value.items.isEmpty { Text("Belum ada isian.").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted) }
             ForEach(Array(value.items.enumerated()), id: \.offset) { position, item in
                 HStack {
                     Button("\(position + 1). " + (["nama", "deskripsi", "warga", "kategori"].map { item[$0].text }.first { !$0.isEmpty } ?? "Data")) { open(position) }
-                    Spacer()
-                    if !readOnly { Button("Hapus", role: .destructive) { var rows = value.items; rows.remove(at: position); value = .array(rows) } }
+                        .buttonStyle(SlLinkStyle()).frame(maxWidth: .infinity, alignment: .leading)
+                    if !readOnly { Button("Hapus") { var rows = value.items; rows.remove(at: position); value = .array(rows) }.buttonStyle(SlLinkStyle(color: SlColor.danger600)) }
                 }
             }
-            if !readOnly { Button("Tambah data", systemImage: "plus") { open(value.items.count) }.disabled(value.items.count >= max(1, field.raw["maximum"].integer)) }
+            if !readOnly {
+                Button { open(value.items.count) } label: { SlButtonLabel("Tambah " + field.label.lowercased(), icon: .plus) }
+                    .buttonStyle(SlLinkStyle()).disabled(value.items.count >= max(1, field.raw["maximum"].integer))
+            }
         }
-        .sheet(isPresented: $editing) {
-            NavigationStack {
-                Form {
-                    ForEach(fields) { child in
-                        NativeFormField(field: child, value: Binding(get: { row[child.id] ?? .null }, set: { row[child.id] = $0 }), file: .constant(nil), path: "workflow/", lookupAllowed: false, readOnly: readOnly)
-                            .disabled(readOnly && child.kind != "geometry")
+        .slCard(padding: 14)
+        .fullScreenCover(isPresented: $editing) {
+            SlFullScreen(title: field.label, subtitle: "Isian \(index + 1)", close: { editing = false }) {
+                VStack(spacing: 0) {
+                    SlScroll(spacing: 14) {
+                        ForEach(fields) { child in
+                            NativeFormField(field: child, value: Binding(get: { row[child.id] ?? .null }, set: { row[child.id] = $0 }), file: .constant(nil), path: "workflow/", lookupAllowed: false, readOnly: readOnly)
+                                .disabled(readOnly && child.kind != "geometry")
+                        }
                     }
-                }
-                .navigationTitle(field.label).navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Tutup") { editing = false } }
-                    if !readOnly { ToolbarItem(placement: .confirmationAction) { Button("Simpan") { var rows = value.items; if index < rows.count { rows[index] = NativePayload.build(fields: field.raw["fields"].items, values: row, normalizeGeometry: false) } else { rows.append(NativePayload.build(fields: field.raw["fields"].items, values: row, normalizeGeometry: false)) }; value = .array(rows); editing = false } } }
+                    HStack(spacing: 12) {
+                        Button("Tutup") { editing = false }.buttonStyle(SlButtonStyle(kind: .outline))
+                        if !readOnly {
+                            Button {
+                                var rows = value.items
+                                let built = NativePayload.build(fields: field.raw["fields"].items, values: row, normalizeGeometry: false)
+                                if index < rows.count { rows[index] = built } else { rows.append(built) }
+                                value = .array(rows); editing = false
+                            } label: { SlButtonLabel("Simpan ke laporan", icon: .check) }.buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
+                        }
+                    }
+                    .padding(16).background(SlColor.surface.ignoresSafeArea(edges: .bottom))
+                    .overlay(alignment: .top) { Rectangle().fill(SlColor.border).frame(height: 1) }
                 }
             }
         }

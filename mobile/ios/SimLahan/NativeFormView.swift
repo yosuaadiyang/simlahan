@@ -63,62 +63,84 @@ struct NativeFormView: View {
         }
         values[key] = .number(Double(index + 1))
     }
+    private var writable: Bool { schema["can_save"].flag }
     var body: some View {
-        Form {
+        SlScroll(spacing: 14) {
             if schema != .null {
-                Section {
-                    ForEach(Array(schema["readonly"].items.enumerated()), id: \.offset) { _, row in
-                        LabeledContent(row["label"].text) {
-                            if NativeGeo.isGeometry(row["value"]) { Button("Lihat di peta") { readonlyGeometry = SharedGeometry(value: row["value"]) } }
-                            else { Text(row["value"].text).textSelection(.enabled) }
+                SlScreenTitle(title: schema["title"].text)
+                if !schema["readonly"].items.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(schema["readonly"].items.enumerated()), id: \.offset) { index, row in
+                            if index > 0 { Rectangle().fill(SlColor.border).frame(height: 1).padding(.vertical, 10) }
+                            if NativeGeo.isGeometry(row["value"]) {
+                                Text(row["label"].text).font(SlType.labelMedium).foregroundStyle(SlColor.textMuted)
+                                Button { readonlyGeometry = SharedGeometry(value: row["value"]) } label: { SlButtonLabel("Lihat di peta", icon: .map) }
+                                    .buttonStyle(SlButtonStyle(kind: .outline)).padding(.top, 6)
+                            } else { SlKeyValue(label: row["label"].text, value: row["value"].text) }
                         }
-                    }
-                    ForEach(fields.filter { $0.kind != "hidden" }) { field in
-                        if field.kind == "file" && field.raw["multiple_upload"].flag {
-                            NativeAttachments(field: field, files: $attachments, readOnly: !schema["can_save"].flag || field.raw["disabled"].flag)
-                        } else {
-                        NativeFormField(field: field, value: Binding(get: { values[field.id] ?? .null }, set: { values[field.id] = $0 }), file: Binding(get: { attachments[field.id] }, set: { attachments[field.id] = $0 }), path: path, readOnly:!schema["can_save"].flag || field.raw["disabled"].flag)
-                            .disabled((!schema["can_save"].flag || field.raw["disabled"].flag) && !["geometry","file"].contains(field.kind))
-                        }
+                    }.slCard()
+                }
+                ForEach(fields.filter { $0.kind != "hidden" }) { field in
+                    if field.kind == "file" && field.raw["multiple_upload"].flag {
+                        NativeAttachments(field: field, files: $attachments, readOnly: !writable || field.raw["disabled"].flag)
+                    } else {
+                        NativeFormField(field: field, value: Binding(get: { values[field.id] ?? .null }, set: { values[field.id] = $0 }), file: Binding(get: { attachments[field.id] }, set: { attachments[field.id] = $0 }), path: path, readOnly: !writable || field.raw["disabled"].flag)
+                            .disabled((!writable || field.raw["disabled"].flag) && !["geometry", "file"].contains(field.kind))
                     }
                 }
                 ForEach(Array(schema["inlines"].items.enumerated()), id: \.offset) { _, inline in
-                    if schema["can_save"].flag && inline["can_add"].flag {
-                        Section { Button("Tambah " + inline["label"].text, systemImage: "plus") { addInline(inline) } }
+                    if writable && inline["can_add"].flag {
+                        Button { addInline(inline) } label: { SlButtonLabel("Tambah " + inline["label"].text, icon: .plus) }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
                     }
                 }
-                if !schema["errors"].items.isEmpty { Section { Text(schema["errors"].items.map(\.text).joined(separator: "\n")).foregroundStyle(.red) } }
                 ForEach(Array(schema["actions"].items.enumerated()), id: \.offset) { _, item in
-                    Section { Button(item["label"].text) { action = item["name"].text; Task { await load() } }.disabled(model.busy) }
+                    Button(item["label"].text) { action = item["name"].text; Task { await load() } }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true)).disabled(model.busy)
                 }
                 ForEach(Array(schema["workflows"].items.enumerated()), id: \.offset) { _, item in
-                    Section { NavigationLink(item["label"].text) { WorkflowView(path:item["path"].text) } }
+                    NavigationLink(item["label"].text) { WorkflowView(path: item["path"].text) }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
                 }
                 ForEach(Array(schema["downloads"].items.enumerated()), id: \.offset) { _, item in
-                    Section {
-                        if item["path"].text.contains("/foto-360/") { NativePanoramaButton(path: item["path"].text, title: schema["title"].text) }
-                        else if item["transport"].text=="workflow" { NavigationLink(item["label"].text) { WorkflowView(path:item["path"].text) } }
-                        else { Button(item["label"].text) { Task { await model.perform {
-                            var c=URLComponents();c.queryItems=[URLQueryItem(name:"path",value:item["path"].text)]
-                            let response=try await model.api.call("rpc/?"+(c.percentEncodedQuery ?? ""))
-                            downloaded=SharedDocument(url:try await model.api.download(response["download"].text))
-                        } } } }
+                    if item["path"].text.contains("/foto-360/") { NativePanoramaButton(path: item["path"].text, title: schema["title"].text) }
+                    else if item["transport"].text == "workflow" { NavigationLink { WorkflowView(path: item["path"].text) } label: { SlButtonLabel(item["label"].text, icon: .download) }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true)) }
+                    else {
+                        Button { Task { await model.perform {
+                            var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: item["path"].text)]
+                            let response = try await model.api.call("rpc/?" + (c.percentEncodedQuery ?? ""))
+                            downloaded = SharedDocument(url: try await model.api.download(response["download"].text))
+                        } } } label: { SlButtonLabel(item["label"].text, icon: .download) }
+                            .buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true)).disabled(model.busy)
                     }
                 }
-                if schema["can_save"].flag {
-                    Section { Button(action == nil ? "Simpan" : "Jalankan tindakan", systemImage: "checkmark.circle") { Task { await save() } }.disabled(model.busy)
-                        Button("Simpan draf di perangkat", systemImage: "square.and.arrow.down") { Task { await saveDraft() } }.disabled(model.busy) }
+                if !schema["errors"].items.isEmpty { SlMessage(text: schema["errors"].items.map(\.text).joined(separator: "\n"), failure: true) }
+                if writable {
+                    Button { Task { await save() } } label: { SlButtonLabel(action == nil ? "Simpan" : "Jalankan tindakan", icon: .check) }
+                        .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true, minHeight: 48)).disabled(model.busy).accessibilityIdentifier("form.save")
+                    Button { Task { await saveDraft() } } label: { SlButtonLabel("Simpan draf di perangkat", icon: .save) }
+                        .buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true)).disabled(model.busy)
                 }
-                if schema["can_delete"].flag { Section { Button("Hapus data", role: .destructive) { deleteConfirmation = true }.disabled(model.busy) } }
+                if schema["can_delete"].flag {
+                    Button { deleteConfirmation = true } label: { SlButtonLabel("Hapus data", icon: .trash) }
+                        .buttonStyle(SlButtonStyle(kind: .danger, fullWidth: true)).disabled(model.busy)
+                }
             }
         }
-        .navigationTitle(schema["title"].text).navigationBarTitleDisplayMode(.inline)
+        .overlay {
+            if deleteConfirmation {
+                SlDialog(title: "Hapus data ini?", icon: .trash, dismiss: { deleteConfirmation = false }) {
+                    Text("Data terkait akan diperiksa oleh server. Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.")
+                } actions: {
+                    Button("Batal") { deleteConfirmation = false }.buttonStyle(SlLinkStyle())
+                    Button("Hapus") { deleteConfirmation = false; Task { await model.perform { _ = try await model.api.call(path, method: "DELETE"); model.store.remove("draft:" + path); dismiss() } } }
+                        .buttonStyle(SlButtonStyle(kind: .dangerFill)).disabled(model.busy)
+                }
+            }
+        }
+        .slChrome(route.resource.label)
+        .onAppear { model.hideTabs = true }
+        .onDisappear { model.hideTabs = false }
         .task { await load() }
         .sheet(item: $downloaded, onDismiss: { dismiss() }) { document in FileShare(url: document.url) }
-        .sheet(item: $readonlyGeometry) { geometry in NativeMapView(initial: geometry.value, geometryType: geometry.value["type"].text, readOnly: true) { _ in readonlyGeometry = nil } }
-        .confirmationDialog("Hapus data ini? Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.", isPresented: $deleteConfirmation, titleVisibility: .visible) {
-            Button("Hapus", role: .destructive) { Task { await model.perform { _ = try await model.api.call(path, method: "DELETE"); model.store.remove("draft:" + path); dismiss() } } }
-        }
+        .fullScreenCover(item: $readonlyGeometry) { geometry in NativeMapView(initial: geometry.value, geometryType: geometry.value["type"].text, readOnly: true) { _ in readonlyGeometry = nil } }
     }
 }
 
@@ -152,63 +174,113 @@ struct NativeFormField: View {
     private func imported(_ url: URL) {
         Task { await model.perform { file = try await NativeFileImport.copy(url) } }
     }
+    private var label: String { field.label + (field.raw["required"].flag ? " *" : "") }
+    private var hasError: Bool { !field.raw["errors"].items.isEmpty }
+    private var dateLabel: String {
+        guard !value.text.isEmpty else { return "" }
+        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "id_ID")
+        formatter.dateStyle = .long; formatter.timeStyle = field.kind == "date" ? .none : .short
+        return formatter.string(from: date.wrappedValue)
+    }
+    @State private var datePicking = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 0) {
             switch field.kind {
             case "objects": NativeObjects(field: field, value: $value, readOnly: readOnly)
-            case "signature": SignatureControl(value: $value)
-            case "boolean": Toggle(field.label, isOn: Binding(get: { value.flag }, set: { value = .bool($0) }))
+            case "signature": SignatureControl(value: $value, label: label)
+            case "boolean": SlToggle(label: label, isOn: Binding(get: { value.flag }, set: { value = .bool($0) }))
             case "choice", "multiple":
-                Button { choices = field.raw["choices"].items; choosing = true } label: {
-                    VStack(alignment: .leading) { Text(field.label).font(.caption).foregroundStyle(.secondary)
-                        Text(choiceLabel)
-                    }
-                }
-            case "password": SecureField(field.label, text: text)
+                SlSelectBox(label: label, value: choiceLabel == "Pilih…" ? "" : choiceLabel) { choices = field.raw["choices"].items; choosing = true }
+            case "password": SlTextField(label: label, text: text, secure: true, error: hasError, content: .password, autocapitalize: false)
             case "date", "datetime":
-                DatePicker(field.label, selection: date, displayedComponents: field.kind == "date" ? [.date] : [.date, .hourAndMinute])
-                if value.text.isEmpty { Button("Isi tanggal hari ini") { date.wrappedValue = Date() }.font(.caption) }
-                if !field.raw["required"].flag { Button("Kosongkan tanggal") { value = .string("") }.font(.caption) }
-            case "multiline": TextField(field.label, text: text, axis: .vertical).lineLimit(3...8)
-            case "number": TextField(field.label, text: text).keyboardType(.decimalPad)
+                SlSelectBox(label: label, value: dateLabel, placeholder: "Pilih tanggal", icon: .calendar) { datePicking = true }
+                HStack(spacing: 0) {
+                    if value.text.isEmpty { Button("Isi tanggal hari ini") { date.wrappedValue = Date() }.buttonStyle(SlLinkStyle(font: .sl(13, 600))) }
+                    if !field.raw["required"].flag && !value.text.isEmpty { Button("Kosongkan tanggal") { value = .string("") }.buttonStyle(SlLinkStyle(font: .sl(13, 600))) }
+                }
+            case "multiline": SlTextField(label: label, text: text, multiline: true, error: hasError)
+            case "number": SlTextField(label: label, text: text, error: hasError, keyboard: .decimalPad)
             case "file":
-                Text(field.label).font(.caption).foregroundStyle(.secondary)
-                HStack { Button("Pilih berkas", systemImage: "paperclip") { importing = true }.disabled(readOnly)
-                    Spacer(); Button("Kamera", systemImage: "camera") { if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true } else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." } }.disabled(readOnly) }
-                if let file { Text(file.pathExtension.uppercased() + " dipilih").font(.caption); Button("Lepaskan berkas") { self.file = nil }.font(.caption) }
-                if field.raw["accept"].text.contains("audio") || field.id.contains("voice") || field.id.contains("suara") { VoiceRecorderControl(file: $file).disabled(readOnly) }
+                SlFieldLabel(label)
+                HStack(spacing: 8) {
+                    Button { importing = true } label: { SlButtonLabel("Pilih berkas", icon: .paperclip) }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(readOnly)
+                    Button { if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true } else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." } } label: { SlButtonLabel("Kamera", icon: .camera) }
+                        .buttonStyle(SlButtonStyle(kind: .outline)).disabled(readOnly)
+                }
+                if let file {
+                    HStack {
+                        SlIcon(.paperclip, size: 16).foregroundStyle(SlColor.textMuted)
+                        Text(file.pathExtension.uppercased() + " dipilih").font(SlType.bodySmall).foregroundStyle(SlColor.text)
+                        Spacer()
+                        Button("Lepaskan berkas") { self.file = nil }.buttonStyle(SlLinkStyle(color: SlColor.danger600, font: .sl(13, 600)))
+                    }.padding(.top, 8)
+                }
+                if field.raw["accept"].text.contains("audio") || field.id.contains("voice") || field.id.contains("suara") { VoiceRecorderControl(file: $file).disabled(readOnly).padding(.top, 8) }
                 if !field.raw["download"]["path"].text.isEmpty {
-                    if field.raw["download"]["path"].text.contains("/foto-360/") { NativePanoramaButton(path: field.raw["download"]["path"].text, title: field.label) }
-                    else { NavigationLink("Buka lampiran tersimpan") { WorkflowView(path:field.raw["download"]["path"].text) } }
+                    if field.raw["download"]["path"].text.contains("/foto-360/") { NativePanoramaButton(path: field.raw["download"]["path"].text, title: field.label).padding(.top, 8) }
+                    else { NavigationLink { WorkflowView(path: field.raw["download"]["path"].text) } label: { SlButtonLabel("Buka lampiran tersimpan", icon: .download) }.buttonStyle(SlLinkStyle()) }
                 }
             case "geometry":
-                Button(field.label + " — pilih di peta", systemImage: "map") { map = true }
-                if !value.text.isEmpty { Text("Lokasi/batas bidang sudah diisi.").font(.caption) }
-            default: TextField(field.label, text: text)
+                SlSelectBox(label: label, value: value.text.isEmpty ? "" : "Lokasi/batas bidang sudah diisi", placeholder: "Pilih di peta", icon: .map) { map = true }
+            default: SlTextField(label: label, text: text, error: hasError)
             }
-            if !field.raw["help"].text.isEmpty { Text(field.raw["help"].text).font(.caption).foregroundStyle(.secondary) }
-            if !field.raw["errors"].items.isEmpty { Text(field.raw["errors"].items.map(\.text).joined(separator: "\n")).font(.caption).foregroundStyle(.red) }
+            if !field.raw["help"].text.isEmpty { SlHelp(field.raw["help"].text) }
+            if hasError { SlFieldError(field.raw["errors"].items.map(\.text).joined(separator: "\n")) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { choices = field.raw["choices"].items }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in if case .success(let url) = result { imported(url) } else if case .failure(let error) = result { model.error = error.localizedDescription } }
         .sheet(isPresented: $camera) { CameraCapture { url in file = url; camera = false } }
-        .sheet(isPresented: $map) { NativeMapView(initial: value, geometryType: field.raw["geometry_type"].text, readOnly: readOnly, canClear: !field.raw["required"].flag) { value = $0; map = false } }
-        .sheet(isPresented: $choosing) {
-            NavigationStack {
-                List {
-                    if !field.raw["required"].flag { Button("Kosongkan pilihan") { value = field.kind == "multiple" ? .array([]) : .string(""); if field.kind == "choice" { choosing = false } } }
-                    ForEach(Array(choices.filter { search.isEmpty || $0["label"].text.localizedCaseInsensitiveContains(search) }.enumerated()), id: \.offset) { _, option in
-                        Button {
-                            let selected = option["value"].text
-                            if field.kind == "multiple" { let old = value.items.map(\.text); value = .array((old.contains(selected) ? old.filter { $0 != selected } : old + [selected]).map(JSONValue.string)) }
-                            else { value = .string(selected); choosing = false }
-                        } label: {
-                            HStack { Text(option["label"].text); Spacer(); if value.text == option["value"].text || value.items.map(\.text).contains(option["value"].text) { Image(systemName: "checkmark") } }
-                        }
+        .fullScreenCover(isPresented: $map) { NativeMapView(initial: value, geometryType: field.raw["geometry_type"].text, readOnly: readOnly, canClear: !field.raw["required"].flag) { value = $0; map = false } }
+        .sheet(isPresented: $datePicking) {
+            SlFullScreen(title: field.label, subtitle: field.kind == "date" ? "Pilih tanggal" : "Pilih tanggal dan jam", close: { datePicking = false }) {
+                VStack(spacing: 12) {
+                    DatePicker(field.label, selection: date, displayedComponents: field.kind == "date" ? [.date] : [.date, .hourAndMinute])
+                        .datePickerStyle(.graphical).labelsHidden().tint(SlColor.primary).environment(\.locale, Locale(identifier: "id_ID"))
+                        .slCard()
+                    Button { if value.text.isEmpty { date.wrappedValue = date.wrappedValue }; datePicking = false } label: { SlButtonLabel("Gunakan tanggal", icon: .check) }
+                        .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
+                }.padding(16)
+            }
+            .presentationDetents([.large])
+        }
+        .fullScreenCover(isPresented: $choosing) {
+            SlFullScreen(title: field.raw["label"].text, subtitle: field.kind == "multiple" ? "Pilih satu atau lebih" : "Pilih satu", close: { choosing = false }) {
+                VStack(spacing: 0) {
+                    SlTextField(label: nil, text: $search, placeholder: "Cari pilihan", icon: .search, autocapitalize: false).padding(16)
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            if !field.raw["required"].flag {
+                                Button { value = field.kind == "multiple" ? .array([]) : .string(""); if field.kind == "choice" { choosing = false } } label: {
+                                    Text("Kosongkan pilihan").font(SlType.label).foregroundStyle(SlColor.danger600).frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 14).padding(.vertical, 12).contentShape(Rectangle())
+                                }.buttonStyle(.plain)
+                            }
+                            ForEach(Array(choices.filter { search.isEmpty || $0["label"].text.localizedCaseInsensitiveContains(search) }.enumerated()), id: \.offset) { _, option in
+                                let chosen = value.text == option["value"].text || value.items.map(\.text).contains(option["value"].text)
+                                Button {
+                                    let selected = option["value"].text
+                                    if field.kind == "multiple" { let old = value.items.map(\.text); value = .array((old.contains(selected) ? old.filter { $0 != selected } : old + [selected]).map(JSONValue.string)) }
+                                    else { value = .string(selected); choosing = false }
+                                } label: {
+                                    HStack {
+                                        Text(option["label"].text).font(.sl(15, chosen ? 600 : 400)).foregroundStyle(chosen ? SlColor.brand800 : SlColor.text).multilineTextAlignment(.leading)
+                                        Spacer()
+                                        if chosen { SlIcon(.check, size: 18, stroke: 2.1).foregroundStyle(SlColor.primary) }
+                                    }
+                                    .padding(.horizontal, 14).padding(.vertical, 12)
+                                    .background(RoundedRectangle(cornerRadius: SlSize.radius).fill(chosen ? SlColor.primarySoft : SlColor.surface))
+                                    .overlay(RoundedRectangle(cornerRadius: SlSize.radius).stroke(chosen ? SlColor.brand100 : SlColor.border, lineWidth: 1))
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain).accessibilityAddTraits(chosen ? [.isSelected] : [])
+                            }
+                        }.padding(.horizontal, 16).padding(.bottom, 16)
+                    }
+                    if field.kind == "multiple" {
+                        Button { choosing = false } label: { SlButtonLabel("Selesai", icon: .check) }.buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true)).padding(16)
                     }
                 }
-                .searchable(text: $search, prompt: "Cari pilihan").navigationTitle(field.raw["label"].text)
-                .toolbar { Button("Selesai") { choosing = false } }
                 .task(id: search) {
                     try? await Task.sleep(for: .milliseconds(350))
                     if (!field.raw["lookup"].text.isEmpty || (lookupAllowed && !search.isEmpty && !field.id.contains("-"))) && !Task.isCancelled {

@@ -13,6 +13,13 @@ import SwiftUI
     @Published var notice = ""
     @Published var otpToken = ""
     @Published var outboxCount = 0
+    /// Tab aktif, dialog penyangkalan, bilah tab disembunyikan saat formulir, layar koneksi saat belum masuk.
+    @Published var tab: SlTab = .home
+    @Published var showUnofficial = false
+    @Published var hideTabs = false
+    @Published var showConnection = false
+    @Published var showSourcesPage = false
+    func openAccount() { if authenticated { tab = .account } else { showConnection = true } }
     init() {
         let storage = SecureStore()
         store = storage
@@ -42,7 +49,7 @@ import SwiftUI
             let json = otpToken.isEmpty ? try await api.call("auth/login/", method: "POST", body: .object(["username": .string(username), "password": .string(password)]), authenticated: false)
                 : try await api.call("auth/otp/", method: "POST", body: .object(["otp_token": .string(otpToken), "code": .string(code)]), authenticated: false)
             if json["otp_required"].flag { otpToken = json["otp_token"].text; notice = "Kode dikirim ke " + json["email"].text }
-            else { try await api.remember(json); catalog = .null; resources = []; authenticated = true; otpToken = ""; try await loadCatalog() }
+            else { try await api.remember(json); catalog = .null; resources = []; tab = .home; showConnection = false; authenticated = true; otpToken = ""; try await loadCatalog() }
         }
     }
     func changeServer(_ input: String) async {

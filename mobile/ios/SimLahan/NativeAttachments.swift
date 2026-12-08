@@ -25,24 +25,28 @@ struct NativeAttachments: View {
         files[key] = target
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(field.label).font(.caption).foregroundStyle(.secondary)
-            HStack {
-                Button("Pilih berkas", systemImage: "paperclip") { importing = true }
-                Spacer()
-                Button("Kamera", systemImage: "camera") {
+        VStack(alignment: .leading, spacing: 0) {
+            SlFieldLabel(field.label + (field.raw["required"].flag ? " *" : ""))
+            HStack(spacing: 8) {
+                Button { importing = true } label: { SlButtonLabel("Pilih berkas", icon: .paperclip) }.buttonStyle(SlButtonStyle(kind: .outline))
+                Button {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true }
                     else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." }
-                }
+                } label: { SlButtonLabel("Kamera", icon: .camera) }.buttonStyle(SlButtonStyle(kind: .outline))
             }.disabled(readOnly || selected.count >= maximum)
-            Text("\(selected.count)/\(maximum) berkas dipilih").font(.caption)
+            Text("\(selected.count)/\(maximum) berkas dipilih").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted).padding(.top, 6)
             ForEach(selected, id: \.self) { key in
                 HStack {
-                    Text(files[key]?.pathExtension.uppercased() ?? "Berkas")
-                    Spacer(); if !readOnly { Button("Lepaskan", role: .destructive) { files.removeValue(forKey: key) } }
-                }
+                    SlIcon(.paperclip, size: 16).foregroundStyle(SlColor.textMuted)
+                    Text(files[key]?.pathExtension.uppercased() ?? "Berkas").font(SlType.bodySmall).foregroundStyle(SlColor.text)
+                    Spacer()
+                    if !readOnly { Button("Lepaskan") { files.removeValue(forKey: key) }.buttonStyle(SlLinkStyle(color: SlColor.danger600, font: .sl(13, 600))) }
+                }.padding(.top, 4)
             }
+            if !field.raw["help"].text.isEmpty { SlHelp(field.raw["help"].text) }
+            if !field.raw["errors"].items.isEmpty { SlFieldError(field.raw["errors"].items.map(\.text).joined(separator: "\n")) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls): Task { await model.perform { for url in urls.prefix(maximum - selected.count) { try await add(url, copy: true) } } }
