@@ -1529,7 +1529,8 @@
        "button.btn-danger:text-is('Batalkan permintaan')",
        7
       ]
-     ]
+     ],
+     "tinggi": 1300
     },
     {
      "url": "/portal/investasi/permintaan/INV-2026-00001/",
@@ -1607,7 +1608,7 @@
     {
      "url": "/portal/investasi/ajukan/",
      "name": "ajukan-lokasi",
-     "tinggi": 1180,
+     "tinggi": 1500,
      "delay": 2000,
      "js": "window.scrollTo(0,1170)",
      "mark": [

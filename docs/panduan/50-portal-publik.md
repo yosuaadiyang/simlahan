@@ -12,7 +12,7 @@ Buka alamat portal (misalnya `https://simlahan.contoh.go.id/portal/`).
 
 Nomor pada gambar:
 
-1. **Menu atas**: Beranda, Peta Lahan, Investasi, Layanan, Informasi, Cek Dokumen, Lacak, Bantuan, Lelang, Pengaduan. Menu yang sedang dibuka diberi warna biru muda.
+1. **Menu atas**: Beranda, Peta Lahan, Investasi, Layanan, Informasi, Cek Dokumen, Lacak, Bantuan, Lelang, Pengaduan. Menu yang sedang dibuka diberi garis bawah kuning.
 2. **Lihat ketersediaan lahan** membuka peta lahan ([12.2](#122-peta-lahan-dan-detail-lahan)).
 3. **Peluang investasi & sewa** membuka beranda investasi ([12.3](#123-investasi)).
 4. **Daftar akun pemohon** membuka formulir pendaftaran ([12.11](#1211-mendaftar-akun)). Setelah Anda masuk, tombol ini berganti menjadi **Akun saya**.
