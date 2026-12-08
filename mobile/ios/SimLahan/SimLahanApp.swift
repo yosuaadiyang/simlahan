@@ -431,6 +431,7 @@ private struct OfficialLinkList: View {
                         Text(item.label + " ↗").font(.sl(15, 600)).foregroundStyle(SlColor.link)
                         Text(item.url.absoluteString).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted)
                     }
+                    .multilineTextAlignment(.leading)
                     .padding(.horizontal, 8).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("unofficial.link")
