@@ -129,7 +129,6 @@ struct NativeMapWorkspace: View {
                 .font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
                 .padding(.horizontal, 12).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).background(SlColor.surface)
             }
-        }
         }.task {
             selected=Set(config["layers"].items.filter { $0["visible"].flag }.map { $0["url"].text })
             if compare { geometry=config["focus"] } else { await refresh() }
