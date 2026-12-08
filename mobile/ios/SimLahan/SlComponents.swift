@@ -623,8 +623,9 @@ struct SlDialog<Content: View, Actions: View>: View {
             .frame(maxWidth: 420)
             .background(RoundedRectangle(cornerRadius: SlSize.radiusLg).fill(SlColor.surface))
             .padding(.horizontal, 24).padding(.vertical, 48)
-            .modifier(OptionalIdentifier(identifier: identifier))
+            // Wadah dulu, baru pengenal: tanpa urutan ini pengenal dialog menimpa pengenal tombol di dalamnya.
             .accessibilityElement(children: .contain)
+            .modifier(OptionalIdentifier(identifier: identifier))
             .accessibilityAddTraits(.isModal)
         }
         .transition(.opacity)
