@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Latar awal sama dengan bilah navy (--sl-chrome) agar tidak berkedip putih saat aplikasi dibuka. -->
+    <!-- Latar jendela sama dengan latar aplikasi (sl-bg); bilah status navy seperti bilah atas. -->
     <style name="Theme.SimLahan" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/sl_bg</item>
         <item name="android:statusBarColor">@color/sl_chrome</item>
