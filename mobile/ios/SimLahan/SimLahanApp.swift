@@ -256,6 +256,8 @@ struct ResourceList: View {
                 Spacer(); Text("Hal. \(page)").font(SlType.labelMedium).foregroundStyle(SlColor.textMuted); Spacer()
                 Button("Berikutnya") { page += 1; Task { await load() } }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(!result["has_next"].flag || model.busy)
             }
+            // Ruang kanan untuk tombol + (56 + tepi 16) agar "Berikutnya" tidak tertutup; sama dengan Android.
+            .padding(.trailing, resource.canAdd ? 72 : 0)
             Spacer().frame(height: 56)
         }
         .overlay(alignment: .bottomTrailing) {

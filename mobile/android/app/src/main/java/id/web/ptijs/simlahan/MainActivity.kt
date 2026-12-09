@@ -272,7 +272,8 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
         }
         if (model.records.items("results").isEmpty() && !model.busy) item { SlCard(Modifier.fillMaxWidth()) { Text("Data belum tersedia. Gunakan pencarian lain atau tambahkan data jika Anda memiliki izin.", style = SlTypography.bodyMedium, color = SlColor.textMuted) } }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            // Sisakan ruang kanan untuk tombol + (56 dp + tepi 16 dp) agar "Berikutnya" tidak tertutup di posisi gulir mana pun.
+            Row(Modifier.fillMaxWidth().padding(end = if (model.records.optBoolean("can_add")) 72.dp else 0.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 SlOutlineButton(onClick = { model.search(query, model.page - 1) }, enabled = model.page > 1 && !model.busy) { Text("Sebelumnya") }
                 Text("Hal. ${model.page}", style = SlTypography.labelMedium, color = SlColor.textMuted)
                 SlOutlineButton(onClick = { model.search(query, model.page + 1) }, enabled = model.records.optBoolean("has_next") && !model.busy) { Text("Berikutnya") }
