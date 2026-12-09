@@ -249,6 +249,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
         if center.items.count >= 2 { map.setCenter(CLLocationCoordinate2D(latitude:Double(center.items[0].text) ?? 0.87,longitude:Double(center.items[1].text) ?? 104.15),animated:false) }
         // Peta dasar OpenStreetMap, sama dengan Android (osmdroid MAPNIK); diganti bila ada peta dasar dari server.
         map.insertOverlay(OsmBaseOverlay(), at: 0, level: .aboveRoads)
+        // Jangan memperbesar melewati ubin OSM tertinggi (zoom 19); sama dengan Android setMaxZoomLevel(19).
+        map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 250)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
         tap.cancelsTouchesInView = false; tap.delegate = context.coordinator
         map.addGestureRecognizer(tap)
@@ -269,7 +271,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
                     } else { context.coordinator.add(object, to: map, properties: .null) }
                 }
                 if !context.coordinator.fitted {
-                    let bounds = map.overlays.filter { !($0 is MKTileOverlay) }.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) }
+                    let bounds = slMinimumFrame(map.overlays.filter { !($0 is MKTileOverlay) }.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) })
                     if !bounds.isNull { map.setVisibleMapRect(bounds, edgePadding: UIEdgeInsets(top: 30, left: 30, bottom: 30, right: 30), animated: false); context.coordinator.fitted = true }
                     else if let annotation = map.annotations.first { map.setRegion(MKCoordinateRegion(center: annotation.coordinate, span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)), animated: false); context.coordinator.fitted = true }
                 }
@@ -353,4 +355,16 @@ final class OsmBaseOverlay: MKTileOverlay {
         super.init(urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
         canReplaceMapContent = true; maximumZ = 19; tileSize = CGSize(width: 256, height: 256)
     }
+}
+
+/// Setengah rentang minimum bingkai bidang (±500 m), sama dengan Android NativeGeometry.MIN_HALF_SPAN.
+let slMinHalfSpan = 0.0045
+
+/// Perluas bingkai bidang ke rentang minimum di sekitar pusatnya agar jalan sekitar terlihat.
+func slMinimumFrame(_ rect: MKMapRect) -> MKMapRect {
+    guard !rect.isNull else { return rect }
+    let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
+    let a = MKMapPoint(CLLocationCoordinate2D(latitude: center.latitude + slMinHalfSpan, longitude: center.longitude - slMinHalfSpan))
+    let b = MKMapPoint(CLLocationCoordinate2D(latitude: center.latitude - slMinHalfSpan, longitude: center.longitude + slMinHalfSpan))
+    return rect.union(MKMapRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y)))
 }
