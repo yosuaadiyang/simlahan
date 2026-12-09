@@ -2,7 +2,7 @@
 
 Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + SwiftUI** di iOS. Kontrol form, kamera, GPS, perekam suara, tanda tangan, berkas, dan peta memakai komponen native. Tidak ada WebView, WKWebView, Flutter, React Native, atau halaman web yang dijalankan di dalam aplikasi.
 
-Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.0.4` (build `8`). Android minimal 8.0/API 26; iOS minimal 17.
+Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.0.4` (build `9`). Android minimal 8.0/API 26; iOS minimal 17.
 
 **Status: siap diajukan ke Google Play dan App Store.** Langkah upload, secret, dan formulir store ada di [RILIS-STORE.md](RILIS-STORE.md). APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
@@ -69,7 +69,7 @@ keyPassword=...
 Variabel lingkungan padanannya: `SIMLAHAN_UPLOAD_STORE_FILE`, `SIMLAHAN_UPLOAD_STORE_PASSWORD`, `SIMLAHAN_UPLOAD_KEY_ALIAS`, `SIMLAHAN_UPLOAD_KEY_PASSWORD`. Setiap unggahan ke Play Console wajib memakai versionCode lebih tinggi:
 
 ```bash
-./gradlew :app:bundleRelease -Psimlahan.versionCode=8 -Psimlahan.versionName=1.0.4
+./gradlew :app:bundleRelease -Psimlahan.versionCode=9 -Psimlahan.versionName=1.0.4
 ```
 
 Tanpa keystore, APK/AAB rilis tetap tidak bertanda tangan. CI memeriksa jalur penandatanganan dengan kunci sekali pakai (bukan untuk diunggah). Periksa hasil dengan `apksigner verify --verbose`.
