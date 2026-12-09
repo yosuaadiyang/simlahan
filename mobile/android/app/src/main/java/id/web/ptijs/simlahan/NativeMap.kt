@@ -177,7 +177,7 @@ private suspend fun locate(context: Context): GeoPoint? {
                     map.overlays.clear()
                     if (readOnly) {
                         val center = NativeGeometry.add(map,initialGeometry)
-                        if (initialCenter == null && center != null) { initialCenter = center; map.controller.setCenter(center) }
+                        if (initialCenter == null && center != null) { initialCenter = center; map.controller.setCenter(center); NativeGeometry.fit(map) }
                         devicePosition?.let { point ->
                             val position = JSONObject().put("type", "Point").put("coordinates", JSONArray().put(point.longitude).put(point.latitude))
                             NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#1d82f5").put("title", "Lokasi perangkat")).put("geometry", position))
@@ -193,7 +193,6 @@ private suspend fun locate(context: Context): GeoPoint? {
                         map.invalidate()
                         return@update
                     }
-                    if (initialCenter == null && points.isNotEmpty()) { initialCenter = points.first(); map.controller.setCenter(points.first()) }
                     map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
                         override fun singleTapConfirmedHelper(point: GeoPoint): Boolean { if (type == "POINT") points.clear(); points.add(point); return true }
                         override fun longPressHelper(point: GeoPoint) = singleTapConfirmedHelper(point)
@@ -209,6 +208,7 @@ private suspend fun locate(context: Context): GeoPoint? {
                     }
                     else if (line && points.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(points.toList()); outlinePaint.color = android.graphics.Color.rgb(29, 130, 245) })
                     points.forEach { point -> map.overlays.add(Marker(map).apply { position = point; setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM) }) }
+                    if (initialCenter == null && points.isNotEmpty()) { initialCenter = points.first(); map.controller.setCenter(points.first()); NativeGeometry.fit(map) }
                     map.invalidate()
                 })
                 Text("© OpenStreetMap contributors", style = SlTypography.labelSmall, color = SlColor.textMuted)

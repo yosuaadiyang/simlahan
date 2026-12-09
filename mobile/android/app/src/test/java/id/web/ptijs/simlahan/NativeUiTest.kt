@@ -90,6 +90,14 @@ class NativeUiTest {
         compose.onNode(hasText(UNOFFICIAL_NOTICE) and hasAnyAncestor(hasTestTag("unofficial.dialog"))).assertIsDisplayed()
     }
 
+    @Test fun tabBarKeepsMarkingTheTabADetailScreenCameFrom() {
+        val model = model()
+        model.screen = "modules"; model.screen = "records"
+        org.junit.Assert.assertEquals("modules", model.tab)
+        model.screen = "home"; model.screen = "command"
+        org.junit.Assert.assertEquals("home", model.tab)
+    }
+
     @Test fun fullScreenViewsAlsoShowTheDisclaimerStrip() {
         compose.setContent { MaterialTheme { SlFullScreen("Peta lahan", "Geser dan perbesar peta", close = {}) { } } }
         compose.onNodeWithTag("unofficial.bar").assertIsDisplayed().performClick()

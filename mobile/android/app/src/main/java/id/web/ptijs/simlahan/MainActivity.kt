@@ -110,7 +110,7 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
             }
         },
         bottomBar = {
-            if (model.api.hasSession && model.screen != "form") SlTabBar(MainTabs, model.screen, enabled = !model.busy) { model.screen = it }
+            if (model.api.hasSession && model.screen != "form") SlTabBar(MainTabs, model.tab, enabled = !model.busy) { model.screen = it }
             else Spacer(Modifier.navigationBarsPadding())
         },
         floatingActionButton = {

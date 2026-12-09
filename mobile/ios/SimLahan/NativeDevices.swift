@@ -198,6 +198,7 @@ struct NativeMapView: View {
                     .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
                     .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
                     .padding(.vertical, 10)
+                Text("© OpenStreetMap contributors").font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
                 if !location.message.isEmpty { Text(location.message).font(SlType.bodySmall).foregroundStyle(SlColor.gray700) }
                 if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + slDecimal(NativeGeo.distance(measuredCoordinates)) + " m").font(SlType.labelMedium).foregroundStyle(SlColor.text) }
                 if !readOnly {
@@ -246,6 +247,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
         map.showsCompass = true; map.showsScale = true
         map.isRotateEnabled = false; map.isPitchEnabled = false
         if center.items.count >= 2 { map.setCenter(CLLocationCoordinate2D(latitude:Double(center.items[0].text) ?? 0.87,longitude:Double(center.items[1].text) ?? 104.15),animated:false) }
+        // Peta dasar OpenStreetMap, sama dengan Android (osmdroid MAPNIK); diganti bila ada peta dasar dari server.
+        map.insertOverlay(OsmBaseOverlay(), at: 0, level: .aboveRoads)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
         tap.cancelsTouchesInView = false; tap.delegate = context.coordinator
         map.addGestureRecognizer(tap)
@@ -255,7 +258,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         context.coordinator.parent = self
         if context.coordinator.rendered != geometry {
             context.coordinator.rendered = geometry
-            map.removeOverlays(map.overlays.filter { !($0 is NativeTileOverlay) }); map.removeAnnotations(map.annotations)
+            map.removeOverlays(map.overlays.filter { !($0 is MKTileOverlay) }); map.removeAnnotations(map.annotations)
             context.coordinator.styles = [:]; context.coordinator.annotationColors = [:]; context.coordinator.unclustered = []
             let objects = Self.decodedGeometry(geometry)
             do {
@@ -266,7 +269,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
                     } else { context.coordinator.add(object, to: map, properties: .null) }
                 }
                 if !context.coordinator.fitted {
-                    let bounds = map.overlays.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) }
+                    let bounds = map.overlays.filter { !($0 is MKTileOverlay) }.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) }
                     if !bounds.isNull { map.setVisibleMapRect(bounds, edgePadding: UIEdgeInsets(top: 30, left: 30, bottom: 30, right: 30), animated: false); context.coordinator.fitted = true }
                     else if let annotation = map.annotations.first { map.setRegion(MKCoordinateRegion(center: annotation.coordinate, span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)), animated: false); context.coordinator.fitted = true }
                 }
@@ -275,6 +278,9 @@ struct NativeGeoCanvas: UIViewRepresentable {
         if context.coordinator.rasters != rasters {
             context.coordinator.rasters=rasters
             map.removeOverlays(map.overlays.filter { $0 is NativeTileOverlay })
+            let served = rasters.contains { NativeTiles.url($0,z:0,x:0,y:0) != nil }
+            let osm = map.overlays.filter { $0 is OsmBaseOverlay }
+            if served { map.removeOverlays(osm) } else if osm.isEmpty { map.insertOverlay(OsmBaseOverlay(), at: 0, level: .aboveRoads) }
             for (index,spec) in rasters.enumerated() where NativeTiles.url(spec,z:0,x:0,y:0) != nil {
                 map.insertOverlay(NativeTileOverlay(spec:spec,side:comparison ? index+1 : 0,base:index==0),at:min(index,map.overlays.count),level:.aboveRoads)
             }
@@ -323,6 +329,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         }
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let tile=overlay as? NativeTileOverlay { let renderer=NativeSwipeRenderer(tileOverlay:tile); renderer.configure(visible:mapView.visibleMapRect,split:parent.split); return renderer }
+            if let tile=overlay as? OsmBaseOverlay { return MKTileOverlayRenderer(tileOverlay:tile) }
             let renderer: MKOverlayPathRenderer
             if let polygon = overlay as? MKPolygon { renderer = MKPolygonRenderer(polygon: polygon) }
             else if let polygons = overlay as? MKMultiPolygon { renderer = MKMultiPolygonRenderer(multiPolygon: polygons) }
@@ -337,5 +344,13 @@ struct NativeGeoCanvas: UIViewRepresentable {
             for overlay in map.overlays where overlay is NativeTileOverlay { (map.renderer(for:overlay) as? NativeSwipeRenderer)?.configure(visible:map.visibleMapRect,split:parent.split) }
         }
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { refreshTiles(mapView) }
+    }
+}
+
+/// Peta dasar OpenStreetMap standar, sumber yang sama dengan Android (osmdroid TileSourceFactory.MAPNIK).
+final class OsmBaseOverlay: MKTileOverlay {
+    init() {
+        super.init(urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+        canReplaceMapContent = true; maximumZ = 19; tileSize = CGSize(width: 256, height: 256)
     }
 }

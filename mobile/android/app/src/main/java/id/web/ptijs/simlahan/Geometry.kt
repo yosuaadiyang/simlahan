@@ -2,6 +2,7 @@ package id.web.ptijs.simlahan
 
 import org.json.JSONArray
 import org.json.JSONObject
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -12,6 +13,20 @@ import android.graphics.drawable.GradientDrawable
 import kotlin.math.*
 
 object NativeGeometry {
+    /**
+     * Paskan peta sekali ke isi yang sudah digambar, sama dengan iOS NativeGeoCanvas:
+     * bidang/garis dengan tepi 30, satu titik saja dengan rentang 0,02 derajat.
+     */
+    fun fit(map: MapView) {
+        val shapes = map.overlays.flatMap { overlay -> when (overlay) { is Polygon -> overlay.actualPoints; is Polyline -> overlay.actualPoints; else -> emptyList() } }
+        val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()?.position
+        val padding = (30 * map.resources.displayMetrics.density).toInt()
+        val apply = {
+            if (shapes.isNotEmpty()) map.zoomToBoundingBox(BoundingBox.fromGeoPointsSafe(shapes), false, padding)
+            else if (marker != null) map.zoomToBoundingBox(BoundingBox(marker.latitude + 0.01, marker.longitude + 0.01, marker.latitude - 0.01, marker.longitude - 0.01), false)
+        }
+        if (map.isLayoutOccurred) apply() else map.addOnFirstLayoutListener { _, _, _, _, _ -> apply() }
+    }
     private fun point(pair: JSONArray) = GeoPoint(pair.getDouble(1), pair.getDouble(0))
     private fun line(coords: JSONArray) = (0 until coords.length()).map { point(coords.getJSONArray(it)) }
     fun add(map: MapView, geometry: JSONObject, depth: Int = 0, properties: JSONObject = JSONObject()): GeoPoint? {

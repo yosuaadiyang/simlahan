@@ -15,7 +15,12 @@ const val UNOFFICIAL_ACK_KEY = "unofficial_ack_v1"
 class AppModel(application: Application) : AndroidViewModel(application) {
     val store = SecureStore(application)
     val api = ApiClient(application, store)
-    var screen by mutableStateOf(if (api.hasSession) "home" else "login")
+    private var screenState by mutableStateOf(if (api.hasSession) "home" else "login")
+    /** Tab yang ditandai di bilah bawah. Layar turunan (data, formulir, komando) tetap menandai tab asalnya, sama dengan iOS. */
+    var tab by mutableStateOf("home"); private set
+    var screen: String
+        get() = screenState
+        set(value) { screenState = value; if (MainTabs.any { it.route == value }) tab = value }
     var busy by mutableStateOf(false)
     var error by mutableStateOf("")
     var notice by mutableStateOf("")
