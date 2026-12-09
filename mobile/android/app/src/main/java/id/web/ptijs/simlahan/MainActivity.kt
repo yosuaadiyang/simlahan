@@ -386,7 +386,8 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
             }
             else -> {
                 if (type == "date" || type == "datetime") {
-                    SlSelectBox(label, value, if (type == "date") "Pilih tanggal" else "Pilih tanggal dan waktu", icon = "calendar", enabled = enabled, onClick = {
+                    // Tampil dd-mm-yyyy (HH:mm), disimpan ISO; sama dengan iOS dateLabel.
+                    SlSelectBox(label, if (value.isBlank()) "" else summaryValue(value), if (type == "date") "Pilih tanggal" else "Pilih tanggal dan waktu", icon = "calendar", enabled = enabled, onClick = {
                         val cal = Calendar.getInstance()
                         try { if (value.isNotBlank()) cal.timeInMillis = java.time.LocalDate.parse(value.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } catch (_: Exception) { }
                         DatePickerDialog(context, { _, year, month, day ->
@@ -397,6 +398,10 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
                             }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
                         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
                     })
+                    if (value.isBlank() && enabled) SlTextButton(onClick = {
+                        model.values[name] = if (type == "date") java.time.LocalDate.now().toString()
+                        else java.time.OffsetDateTime.now().withSecond(0).withNano(0).toString()
+                    }) { Text("Isi tanggal hari ini") }
                     if (!field.optBoolean("required") && value.isNotBlank() && enabled) SlTextButton(onClick = { model.values[name] = "" }) { Text("Kosongkan tanggal") }
                 } else SlTextField(value, { model.values[name] = it }, label = label, enabled = enabled,
                     minLines = if (type == "multiline") 4 else 1, singleLine = type != "multiline",

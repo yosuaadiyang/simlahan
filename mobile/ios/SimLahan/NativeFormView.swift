@@ -178,9 +178,8 @@ struct NativeFormField: View {
     private var hasError: Bool { !field.raw["errors"].items.isEmpty }
     private var dateLabel: String {
         guard !value.text.isEmpty else { return "" }
-        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "id_ID")
-        formatter.dateStyle = .long; formatter.timeStyle = field.kind == "date" ? .none : .short
-        return formatter.string(from: date.wrappedValue)
+        // dd-mm-yyyy (HH:mm) lewat fungsi yang sama dengan Android summaryValue.
+        return summaryValue(.string(value.text))
     }
     @State private var datePicking = false
     var body: some View {

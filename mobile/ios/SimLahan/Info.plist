@@ -7,7 +7,7 @@
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0.4</string>
-<key>CFBundleVersion</key><string>8</string>
+<key>CFBundleVersion</key><string>9</string>
 <key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
 <key>UIAppFonts</key><array><string>PlusJakartaSans-W400.ttf</string><string>PlusJakartaSans-W500.ttf</string><string>PlusJakartaSans-W600.ttf</string><string>PlusJakartaSans-W650.ttf</string><string>PlusJakartaSans-W700.ttf</string><string>PlusJakartaSans-W750.ttf</string><string>PlusJakartaSans-W800.ttf</string></array>
 <key>UIUserInterfaceStyle</key><string>Light</string>
