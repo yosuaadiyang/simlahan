@@ -16,7 +16,7 @@ struct NativeChartView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(chart.title).font(SlType.titleMedium).foregroundStyle(SlColor.gray950)
-            Text("0–\(chart.percent ? 100 : max(1, chart.points.map(\.value).max() ?? 1), specifier: "%.1f") \(chart.unit)").font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
+            Text("0–\(slDecimal(chart.percent ? 100 : max(1, chart.points.map(\.value).max() ?? 1))) \(chart.unit)").font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
             Chart(chart.points) { point in
                 if chart.bars { BarMark(x: .value("Tanggal / indikator", point.label), y: .value(chart.unit, point.value)).foregroundStyle(by: .value("Seri", point.series)) }
                 else {
@@ -41,10 +41,19 @@ struct NativeChartView: View {
             ForEach(chart.points.filter { $0.label == current }) { point in
                 HStack(spacing: 6) {
                     Circle().fill(color(point.series)).frame(width: 10, height: 10)
-                    Text("\(point.series): \(point.value, specifier: "%.1f") \(chart.unit)").font(SlType.bodySmall).foregroundStyle(SlColor.text)
+                    Text("\(point.series): \(slDecimal(point.value)) \(chart.unit)").font(SlType.bodySmall).foregroundStyle(SlColor.text)
                 }
             }
         }
         .slCard()
     }
+}
+
+/// Angka desimal selalu berformat Indonesia (1.234,5), apa pun bahasa perangkat; sama dengan Android slDecimal.
+func slDecimal(_ value: Double) -> String {
+    let formatter = NumberFormatter()
+    formatter.locale = Locale(identifier: "id_ID"); formatter.numberStyle = .decimal
+    formatter.usesGroupingSeparator = true; formatter.groupingSeparator = "."; formatter.decimalSeparator = ","
+    formatter.minimumFractionDigits = 1; formatter.maximumFractionDigits = 1
+    return formatter.string(from: NSNumber(value: value)) ?? String(value)
 }

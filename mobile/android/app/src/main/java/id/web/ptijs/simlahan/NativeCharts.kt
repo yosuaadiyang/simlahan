@@ -14,6 +14,10 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
+/** Angka desimal selalu berformat Indonesia (1.234,5), apa pun bahasa perangkat; sama dengan iOS slDecimal. */
+val SlLocaleId: java.util.Locale = java.util.Locale.forLanguageTag("id-ID")
+fun slDecimal(value: Double): String = "%,.1f".format(SlLocaleId, value)
+
 @Composable fun NativeCharts(data: JSONObject) {
     for(chart in NativeChartData.charts(data)) NativeChartView(chart)
 }
@@ -24,7 +28,7 @@ import kotlin.math.roundToInt
     val colors=listOf(SlColor.success600,SlColor.primary,SlColor.danger600)
     SlCard(Modifier.fillMaxWidth()) { Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(chart.title,style=SlTypography.titleMedium,color=SlColor.gray950)
-        Text("0–${"%.1f".format(top)} ${chart.unit}",style=SlTypography.labelSmall,color=SlColor.textMuted)
+        Text("0–${slDecimal(top)} ${chart.unit}",style=SlTypography.labelSmall,color=SlColor.textMuted)
         Canvas(Modifier.fillMaxWidth().height(170.dp).pointerInput(labels) { detectTapGestures { point -> selected=((point.x/size.width)*(labels.size-1)).roundToInt().coerceIn(labels.indices) } }) {
             val left=8f; val width=size.width-16f; val height=size.height-12f
             repeat(5) { i -> val y=height*i/4f; drawLine(SlColor.gray200,Offset(left,y),Offset(left+width,y)) }
@@ -46,7 +50,7 @@ import kotlin.math.roundToInt
         val series=chart.points.map { it.series }.distinct()
         chart.points.filter { it.label==labels[selected] }.forEach { p -> Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             Canvas(Modifier.size(10.dp)) { drawCircle(colors[series.indexOf(p.series).coerceAtLeast(0)%colors.size]) }
-            Text("${p.series}: ${"%.1f".format(p.value)} ${chart.unit}",style=SlTypography.bodySmall,color=SlColor.text,modifier=Modifier.padding(start=6.dp))
+            Text("${p.series}: ${slDecimal(p.value)} ${chart.unit}",style=SlTypography.bodySmall,color=SlColor.text,modifier=Modifier.padding(start=6.dp))
         } }
     } }
 }

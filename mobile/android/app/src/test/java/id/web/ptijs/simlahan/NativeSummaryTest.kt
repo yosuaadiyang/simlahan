@@ -12,6 +12,10 @@ class NativeSummaryTest {
         assertEquals(listOf("Kegiatan 7 hari 1 · Jumlah: 8", "Kegiatan 7 hari 1 · Jenis: Komsos", "Jumlah warga · Dukungan (%): 56", "Jumlah warga · Total: 136", "Diperbarui: 08-12-2026"), lines)
     }
 
+    @Test fun decimalsUseIndonesianSeparatorsLikeIos() {
+        assertEquals(listOf("56,0", "100,0", "1.234,5"), listOf(56.0, 100.0, 1234.5).map(::slDecimal))
+    }
+
     @Test fun unknownKeysOnlyCapitaliseTheFirstLetter() {
         assertEquals("Hari kerja efektif", summaryLabel("hari_kerja_efektif"))
     }

@@ -199,9 +199,9 @@ struct NativeMapView: View {
                     .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
                     .padding(.vertical, 10)
                 if !location.message.isEmpty { Text(location.message).font(SlType.bodySmall).foregroundStyle(SlColor.gray700) }
-                if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + String(format: "%.1f m", NativeGeo.distance(measuredCoordinates))).font(SlType.labelMedium).foregroundStyle(SlColor.text) }
+                if readOnly && measuring { Text("Ketuk peta. Perkiraan jarak: " + slDecimal(NativeGeo.distance(measuredCoordinates)) + " m").font(SlType.labelMedium).foregroundStyle(SlColor.text) }
                 if !readOnly {
-                    if area && points.count >= 3 { Text("Perkiraan luas bidang: " + String(format: "%.1f m²", NativeGeo.polygonArea(savedParts()))).font(SlType.labelMedium).foregroundStyle(SlColor.text) }
+                    if area && points.count >= 3 { Text("Perkiraan luas bidang: " + slDecimal(NativeGeo.polygonArea(savedParts())) + " m²").font(SlType.labelMedium).foregroundStyle(SlColor.text) }
                     HStack(spacing: 8) {
                         Button { location.locate() } label: { SlButtonLabel("GPS saya", icon: .locate) }.buttonStyle(SlButtonStyle(kind: .outline))
                         Button { if !points.isEmpty { points.removeLast() } } label: { SlButtonLabel("Urungkan titik", icon: .back) }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(points.isEmpty)

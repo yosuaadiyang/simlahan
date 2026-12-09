@@ -213,8 +213,8 @@ private suspend fun locate(context: Context): GeoPoint? {
                 })
                 Text("© OpenStreetMap contributors", style = SlTypography.labelSmall, color = SlColor.textMuted)
                 if (feedback.isNotBlank()) Text(feedback, style = SlTypography.bodySmall, color = SlColor.gray700)
-                if (area && !readOnly && points.size>=3) Text("Perkiraan luas bidang: %,.1f m²".format(NativeGeo.polygonArea(currentParts())),style=SlTypography.labelMedium)
-                if (readOnly && measuring) Text("Ketuk peta. Perkiraan jarak: %,.1f m".format(NativeGeo.distance(measured.map { it.longitude to it.latitude })), style = SlTypography.labelMedium)
+                if (area && !readOnly && points.size>=3) Text("Perkiraan luas bidang: ${slDecimal(NativeGeo.polygonArea(currentParts()))} m²",style=SlTypography.labelMedium)
+                if (readOnly && measuring) Text("Ketuk peta. Perkiraan jarak: ${slDecimal(NativeGeo.distance(measured.map { it.longitude to it.latitude }))} m", style = SlTypography.labelMedium)
                 if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SlOutlineButton(onClick = { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, icon = "locate") { Text("GPS saya") }
                     SlOutlineButton(onClick = { if (points.isNotEmpty()) points.removeAt(points.lastIndex) }, icon = "back") { Text("Urungkan titik") }
