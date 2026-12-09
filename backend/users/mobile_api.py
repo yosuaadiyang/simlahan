@@ -8,6 +8,7 @@ older officer API (a different token_type is deliberately used).
 import json
 import re
 from datetime import date, datetime
+from decimal import Decimal
 
 from django import forms
 from django.contrib import admin
@@ -495,6 +496,10 @@ def list_value(value):
         return value.strftime("%d-%m-%Y %H:%M")
     if isinstance(value, date):
         return value.strftime("%d-%m-%Y")
+    if isinstance(value, (Decimal, float)) and not isinstance(value, bool):
+        # Angka pecahan (luas, nilai) dengan pemisah Indonesia: 17.712,78.
+        text = f"{value:,.2f}".rstrip("0").rstrip(".")
+        return text.replace(",", "\u2009").replace(".", ",").replace("\u2009", ".")
     return clean(value)
 
 

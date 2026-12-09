@@ -254,7 +254,9 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
 @Composable fun RecordsScreen(model: AppModel) {
     var query by remember(model.selected?.key) { mutableStateOf(model.query) }
     LaunchedEffect(query) { delay(450); snapshotFlow { model.busy }.first { !it }; if (query != model.query) model.search(query) }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Ruang bawah untuk tombol + (56 dp + tepi 16 dp) agar tidak menutupi tombol halaman; sama dengan iOS.
+    val bottom = if (model.records.optBoolean("can_add")) 88.dp else 16.dp
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SlScreenTitle(model.selected?.label.orEmpty(), model.selected?.module) }
         item { SlTextField(query, { query = it }, enabled = !model.busy, label = null, placeholder = "Cari data", leadingIcon = "search", modifier = Modifier.padding(top = 4.dp)) }
         item {

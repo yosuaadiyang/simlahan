@@ -6,7 +6,8 @@ Sumber:
 - ikon garis: SVG 24x24 yang sama dengan pusat komando dan aplikasi utama;
 - logo: backend/utils/static/simlahan/logo-mark.svg;
 - pola persil: token --sl-parcels;
-- huruf: Plus Jakarta Sans (mobile/design/fonts, OFL), versi yang sama dengan web.
+- huruf: Plus Jakarta Sans (mobile/design/fonts, OFL), versi yang sama dengan web;
+- label ringkasan Pusat komando: mobile/contracts/summary-labels.json.
 
 Keluaran (jangan disunting tangan):
 - android/app/src/main/java/id/web/ptijs/simlahan/SlGenerated.kt
@@ -36,6 +37,7 @@ ANDROID_PKG = MOBILE / "android/app/src/main/java/id/web/ptijs/simlahan"
 ANDROID_RES = MOBILE / "android/app/src/main/res"
 IOS_APP = MOBILE / "ios/SimLahan"
 FONT_SOURCE = MOBILE / "design/fonts/PlusJakartaSans[wght].ttf"
+SUMMARY_LABELS = MOBILE / "contracts/summary-labels.json"
 FONT_WEIGHTS = [400, 500, 600, 650, 700, 750, 800]
 
 # Ikon garis 24x24 (stroke 1.8, ujung dan sambungan bulat), sama dengan web:
@@ -281,6 +283,17 @@ def neatline(tokens: dict[str, str]) -> tuple[float, str, str]:
 HEADER = "Dibuat oleh mobile/tools/generate_design.py dari token dan ikon web. Jangan disunting tangan."
 
 
+def summary_labels() -> tuple[list[str], dict[str, str]]:
+    import json
+
+    data = json.loads(SUMMARY_LABELS.read_text(encoding="utf-8"))
+    return sorted(data["hidden"]), dict(sorted(data["labels"].items()))
+
+
+def quoted(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def kotlin_source(tokens) -> str:
     lines = [f"// {HEADER}", "package id.web.ptijs.simlahan", "",
              "import androidx.compose.ui.graphics.Color", "", "object SlColor {"]
@@ -324,6 +337,14 @@ def kotlin_source(tokens) -> str:
         fill, stroke = color_hex(layer["fill"]), color_hex(layer["stroke"])
         dash = ", ".join(f"{d}f" for d in layer["dash"])
         lines.append(f'    SlVectorLayer("{path_string(layer["commands"])}", {("0xFF" + fill) if fill else "null"}, {("0xFF" + stroke) if stroke else "null"}, {layer["width"]}f, {layer["opacity"]}f, listOf({dash})),')
+    lines.append(")")
+    hidden, labels = summary_labels()
+    lines.append("")
+    lines.append("/** Ringkasan Pusat komando: kunci yang tidak ditampilkan dan label Indonesia (summary-labels.json). */")
+    lines.append("val SlSummaryHidden = setOf(" + ", ".join(quoted(k) for k in hidden) + ")")
+    lines.append("val SlSummaryLabels = mapOf(")
+    for key, label in labels.items():
+        lines.append(f"    {quoted(key)} to {quoted(label)},")
     lines.append(")")
     lines.append("")
     return "\n".join(lines)
@@ -394,6 +415,14 @@ def swift_source(tokens) -> str:
         lines.append("    SlVectorLayer(path: Path { p in")
         lines.append(swift_path(layer["commands"], indent="        "))
         lines.append(f"    }}, fill: {to_color(fill) if fill else 'nil'}, stroke: {to_color(stroke) if stroke else 'nil'}, width: {layer['width']}, opacity: {layer['opacity']}, dash: [{dash}]),")
+    lines.append("]")
+    hidden, labels = summary_labels()
+    lines.append("")
+    lines.append("/// Ringkasan Pusat komando: kunci yang tidak ditampilkan dan label Indonesia (summary-labels.json).")
+    lines.append("let slSummaryHidden: Set<String> = [" + ", ".join(quoted(k) for k in hidden) + "]")
+    lines.append("let slSummaryLabels: [String: String] = [")
+    for key, label in labels.items():
+        lines.append(f"    {quoted(key)}: {quoted(label)},")
     lines.append("]")
     lines.append("")
     return "\n".join(lines)

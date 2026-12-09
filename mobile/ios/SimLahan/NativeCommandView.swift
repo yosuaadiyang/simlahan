@@ -208,28 +208,64 @@ struct CommandChatView: View {
 
 private struct NativeReportSummary: View {
     let data: JSONValue
-    private var rows: [(String, String)] {
-        let skip = Set(["title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows", "id", "client_id", "geometry", "coordinates", "native_actions", "native_details", "attachment", "photo", "voice", "voice_note", "file", "photos", "attachments", "type", "lat", "lng", "color", "colour", "kind", "icon"])
-        // Sama dengan label NativeSummary Android.
-        let labels = ["total":"Total", "count":"Jumlah", "pro_pct":"Dukungan (%)", "rtrw_pct":"Sesuai RTRW (%)", "released":"Sudah dilepas", "pending":"Belum dilepas", "score":"Skor", "points":"Poin", "progress":"Progres (%)", "rank":"Peringkat", "reviewed":"Sudah ditinjau", "text":"Hasil", "summary":"Ringkasan", "answer":"Jawaban", "ai":"Analisis", "warnings":"Catatan", "inbox":"Kotak masuk", "activities":"Kegiatan", "events":"Riwayat", "revisions":"Revisi", "excerpt":"Ringkasan laporan", "sub":"Keterangan"]
-        var result: [(String, String)] = []
-        func visit(_ value: JSONValue, path: String, depth: Int) {
-            guard depth <= 5 && result.count < 300 else { return }
-            switch value {
-            case .object(let fields):
-                for key in fields.keys.sorted() where (!skip.contains(key) || (depth > 0 && ["name", "title", "body", "description", "date", "at", "by", "note", "user", "korwil"].contains(key))) && !key.hasPrefix("can_") { visit(fields[key]!, path: [path, labels[key] ?? key.replacingOccurrences(of: "_", with: " ").capitalized].filter { !$0.isEmpty }.joined(separator: " · "), depth: depth + 1) }
-            case .array(let items): for (index, item) in items.prefix(50).enumerated() { visit(item, path: path + " \(index+1)", depth: depth+1) }
-            case .null: break
-            default: if !value.text.isEmpty { result.append((path, value == .bool(true) ? "Ya" : value == .bool(false) ? "Tidak" : value.text)) }
-            }
-        }
-        visit(data, path: "", depth: 0)
-        return result
-    }
+    private var rows: [(String, String)] { summaryLines(data) }
     var body: some View {
         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
             (Text(row.0 + ": ").font(.sl(13, 600)).foregroundColor(SlColor.textMuted) + Text(row.1).foregroundColor(SlColor.text))
                 .font(SlType.bodySmall).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+}
+
+
+/// Kunci yang sudah tampil di judul/isi kartu; di tingkat dalam tetap ditampilkan. Sama dengan Android.
+private let summaryShown: Set<String> = ["title", "name", "number", "sender", "by", "user", "date", "status_label", "stage_label", "priority_label", "body", "description", "message", "content", "note", "at", "due_date", "korwil", "assignee", "recipient", "rows"]
+
+/// Label ringkasan: dari summary-labels.json, selain itu garis bawah jadi spasi dan huruf pertama kapital.
+func summaryLabel(_ key: String) -> String {
+    if let label = slSummaryLabels[key] { return label }
+    let text = key.replacingOccurrences(of: "_", with: " ")
+    return text.prefix(1).uppercased() + text.dropFirst()
+}
+
+/// Nilai ringkasan: tanggal dd-MM-yyyy, waktu lokal dd-MM-yyyy HH:mm, angka bulat tanpa ".0".
+func summaryValue(_ value: JSONValue) -> String {
+    if value == .bool(true) { return "Ya" }
+    if value == .bool(false) { return "Tidak" }
+    let raw = value.text
+    guard case .string = value else { return raw }
+    if raw.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil {
+        let parts = raw.split(separator: "-")
+        return "\(parts[2])-\(parts[1])-\(parts[0])"
+    }
+    if raw.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"#, options: .regularExpression) != nil {
+        let output = DateFormatter(); output.dateFormat = "dd-MM-yyyy HH:mm"; output.locale = Locale(identifier: "en_US_POSIX")
+        let withFraction = ISO8601DateFormatter(); withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = withFraction.date(from: raw) ?? ISO8601DateFormatter().date(from: raw) { return output.string(from: date) }
+        let local = DateFormatter(); local.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"] {
+            local.dateFormat = format
+            if let date = local.date(from: raw) { return output.string(from: date) }
+        }
+    }
+    return raw
+}
+
+func summaryLines(_ data: JSONValue) -> [(String, String)] {
+    let skip = summaryShown.union(slSummaryHidden)
+    var result: [(String, String)] = []
+    func visit(_ value: JSONValue, path: String, depth: Int) {
+        guard depth <= 5 && result.count < 300 else { return }
+        switch value {
+        case .object(let fields):
+            for key in fields.keys.sorted() where (!skip.contains(key) || (depth > 0 && summaryShown.contains(key))) && !key.hasPrefix("can_") && !key.hasSuffix("_id") {
+                visit(fields[key]!, path: [path, summaryLabel(key)].filter { !$0.isEmpty }.joined(separator: " · "), depth: depth + 1)
+            }
+        case .array(let items): for (index, item) in items.prefix(50).enumerated() { visit(item, path: path + " \(index + 1)", depth: depth + 1) }
+        case .null: break
+        default: if !value.text.isEmpty { result.append((path, summaryValue(value))) }
+        }
+    }
+    visit(data, path: "", depth: 0)
+    return result
 }
