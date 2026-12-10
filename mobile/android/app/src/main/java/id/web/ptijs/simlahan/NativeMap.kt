@@ -169,7 +169,8 @@ private suspend fun locate(context: Context): GeoPoint? {
                 AndroidView(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(SlSize.radiusLg.dp)).border(1.dp, SlColor.border, RoundedCornerShape(SlSize.radiusLg.dp)), factory = { ctx ->
                     Configuration.getInstance().userAgentValue = "${ctx.packageName}/${BuildConfig.VERSION_NAME}"
                     MapView(ctx).apply {
-                        setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); setMaxZoomLevel(19.0)
+                        // Ubin 256 px digambar per dp seperti MKTileOverlay iOS (per pt), jadi label jalan sama besar dan level zoom sama.
+                        setTilesScaledToDpi(true); setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); setMaxZoomLevel(19.0)
                         controller.setZoom(14.0); controller.setCenter(points.firstOrNull() ?: GeoPoint(0.87, 104.15))
                         mapRef = this
                     }

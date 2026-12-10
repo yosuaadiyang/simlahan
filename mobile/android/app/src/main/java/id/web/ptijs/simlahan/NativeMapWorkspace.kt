@@ -55,7 +55,7 @@ private class SwipeTiles(provider: MapTileProviderBasic, map: MapView, val side:
     var loading by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf("") }
     val map = remember { Configuration.getInstance().userAgentValue="SimLahan/1.0 (Android)"; MapView(context).apply {
-        setMultiTouchControls(true); setBackgroundColor(Color.rgb(224,231,238)); overlayManager.tilesOverlay.isEnabled=false
+        setTilesScaledToDpi(true); setMultiTouchControls(true); setBackgroundColor(Color.rgb(224,231,238)); overlayManager.tilesOverlay.isEnabled=false
         val center=config.optJSONArray("center"); controller.setZoom(config.optDouble("zoom",13.0).coerceIn(2.0,19.0)); controller.setCenter(GeoPoint(center?.optDouble(0) ?: .87,center?.optDouble(1) ?: 104.15))
     } }
     val tiles = remember { mutableListOf<SwipeTiles>() }
