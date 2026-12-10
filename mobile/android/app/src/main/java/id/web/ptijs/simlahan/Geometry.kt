@@ -15,18 +15,26 @@ import kotlin.math.*
 object NativeGeometry {
     /**
      * Paskan peta sekali ke isi yang sudah digambar, sama dengan iOS NativeGeoCanvas:
-     * bidang/garis dengan tepi 30, satu titik saja dengan rentang 0,02 derajat.
+     * bidang/garis dengan tepi 30 dan rentang minimum ±0,0045° (±500 m) agar jalan sekitar terlihat
+     * dan zoom tidak melewati ubin OSM (maks. 19); satu titik saja dengan rentang 0,02 derajat.
      */
     fun fit(map: MapView) {
         val shapes = map.overlays.flatMap { overlay -> when (overlay) { is Polygon -> overlay.actualPoints; is Polyline -> overlay.actualPoints; else -> emptyList() } }
         val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()?.position
         val padding = (30 * map.resources.displayMetrics.density).toInt()
         val apply = {
-            if (shapes.isNotEmpty()) map.zoomToBoundingBox(BoundingBox.fromGeoPointsSafe(shapes), false, padding)
+            if (shapes.isNotEmpty()) {
+                val box = BoundingBox.fromGeoPointsSafe(shapes); val lat = box.centerLatitude; val lon = box.centerLongitude
+                map.zoomToBoundingBox(BoundingBox(maxOf(box.latNorth, lat + MIN_HALF_SPAN), maxOf(box.lonEast, lon + MIN_HALF_SPAN), minOf(box.latSouth, lat - MIN_HALF_SPAN), minOf(box.lonWest, lon - MIN_HALF_SPAN)), false, padding)
+            }
             else if (marker != null) map.zoomToBoundingBox(BoundingBox(marker.latitude + 0.01, marker.longitude + 0.01, marker.latitude - 0.01, marker.longitude - 0.01), false)
         }
         if (map.isLayoutOccurred) apply() else map.addOnFirstLayoutListener { _, _, _, _, _ -> apply() }
     }
+    /** Setengah rentang minimum bingkai bidang, sama dengan iOS slMinHalfSpan. */
+    const val MIN_HALF_SPAN = 0.0045
+    /** Tebal garis bidang/garis: 2 dp, sama dengan iOS (lineWidth 2). */
+    fun stroke(map: MapView) = 2f * map.resources.displayMetrics.density
     private fun point(pair: JSONArray) = GeoPoint(pair.getDouble(1), pair.getDouble(0))
     private fun line(coords: JSONArray) = (0 until coords.length()).map { point(coords.getJSONArray(it)) }
     fun add(map: MapView, geometry: JSONObject, depth: Int = 0, properties: JSONObject = JSONObject()): GeoPoint? {
@@ -53,10 +61,10 @@ object NativeGeometry {
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     } else setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 }); first = p }
-                "LineString" -> { val points = line(coords!!); map.overlays.add(Polyline(map).apply { setPoints(points); outlinePaint.color = color; title = label }); first = points.firstOrNull() }
+                "LineString" -> { val points = line(coords!!); map.overlays.add(Polyline(map).apply { setPoints(points); outlinePaint.color = color; outlinePaint.strokeWidth = stroke(map); title = label }); first = points.firstOrNull() }
                 "Polygon" -> {
                     val points = line(coords!!.getJSONArray(0))
-                    map.overlays.add(Polygon(map).apply { setPoints(points); if (coords.length()>1) setHoles((1 until coords.length()).map { line(coords.getJSONArray(it)) }); fillPaint.color=if(properties.optBoolean("outline")) Color.TRANSPARENT else (color and 0x00ffffff) or 0x55000000; outlinePaint.color=color; title=label })
+                    map.overlays.add(Polygon(map).apply { setPoints(points); if (coords.length()>1) setHoles((1 until coords.length()).map { line(coords.getJSONArray(it)) }); fillPaint.color=if(properties.optBoolean("outline")) Color.TRANSPARENT else (color and 0x00ffffff) or 0x33000000; outlinePaint.color=color; outlinePaint.strokeWidth=stroke(map); title=label })
                     first = points.firstOrNull()
                 }
                 "MultiPoint", "MultiLineString", "MultiPolygon" -> {

@@ -169,7 +169,7 @@ private suspend fun locate(context: Context): GeoPoint? {
                 AndroidView(modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(SlSize.radiusLg.dp)).border(1.dp, SlColor.border, RoundedCornerShape(SlSize.radiusLg.dp)), factory = { ctx ->
                     Configuration.getInstance().userAgentValue = "${ctx.packageName}/${BuildConfig.VERSION_NAME}"
                     MapView(ctx).apply {
-                        setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true)
+                        setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); setMaxZoomLevel(19.0)
                         controller.setZoom(14.0); controller.setCenter(points.firstOrNull() ?: GeoPoint(0.87, 104.15))
                         mapRef = this
                     }
@@ -183,7 +183,7 @@ private suspend fun locate(context: Context): GeoPoint? {
                             NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#1d82f5").put("title", "Lokasi perangkat")).put("geometry", position))
                         }
                         if (measuring) {
-                            if (measured.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(measured.toList()); outlinePaint.color = android.graphics.Color.rgb(245,183,0) })
+                            if (measured.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(measured.toList()); outlinePaint.color = android.graphics.Color.rgb(245,183,0); outlinePaint.strokeWidth = NativeGeometry.stroke(map) })
                             measured.forEach { point -> NativeGeometry.add(map, JSONObject().put("type", "Feature").put("properties", JSONObject().put("color", "#f5b700").put("title", "Titik pengukuran")).put("geometry", JSONObject().put("type", "Point").put("coordinates", JSONArray().put(point.longitude).put(point.latitude)))) }
                             map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
                                 override fun singleTapConfirmedHelper(point: GeoPoint): Boolean { measured.add(point); return true }
@@ -206,7 +206,7 @@ private suspend fun locate(context: Context): GeoPoint? {
                             NativeGeometry.add(map, JSONObject().put("type", "Polygon").put("coordinates", valid))
                         }
                     }
-                    else if (line && points.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(points.toList()); outlinePaint.color = android.graphics.Color.rgb(29, 130, 245) })
+                    else if (line && points.size >= 2) map.overlays.add(Polyline(map).apply { setPoints(points.toList()); outlinePaint.color = android.graphics.Color.rgb(29, 130, 245); outlinePaint.strokeWidth = NativeGeometry.stroke(map) })
                     points.forEach { point -> map.overlays.add(Marker(map).apply { position = point; setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM) }) }
                     if (initialCenter == null && points.isNotEmpty()) { initialCenter = points.first(); map.controller.setCenter(points.first()); NativeGeometry.fit(map) }
                     map.invalidate()
