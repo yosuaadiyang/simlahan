@@ -1,6 +1,6 @@
 import React from "react";
 import { GeoJSON } from "react-leaflet";
-import { formatDate, getLabelOfOption } from "@/util/helpers";
+import { formatDate, getLabelOfOption, safeHtml } from "@/util/helpers";
 import type { LeafletGeoJson } from "types";
 type Props = {
   color: string;
@@ -68,7 +68,7 @@ const RentBasisLayer = ({
           };
 
           const identifierText = getPropertyIdentifierString();
-          const popupContent = `<p class='title'><strong>Prinsip sewa</strong></p>
+          const popupContent = safeHtml`<p class='title'><strong>Prinsip sewa</strong></p>
             <p><strong>Id:</strong> ${id}</p>
             <p><strong>Jenis kavling:</strong> ${getLabelOfOption(plotTypeOptions, plot_type) || "-"}</p>
             <p><strong>Tgl mulai:</strong> ${formatDate(start_date) || "-"}</p>

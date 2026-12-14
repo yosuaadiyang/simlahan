@@ -1,6 +1,6 @@
 import React from "react";
 import { GeoJSON } from "react-leaflet";
-import { formatNumber, getLabelOfOption } from "@/util/helpers";
+import { formatNumber, getLabelOfOption, safeHtml } from "@/util/helpers";
 import type { LeafletGeoJson } from "types";
 type Props = {
   areasGeoJson: LeafletGeoJson;
@@ -37,7 +37,7 @@ const AreasLayer = ({
       onEachFeature={(feature, layer) => {
         if (feature.properties) {
           const { area, id, identifier, location, type } = feature.properties;
-          const popupContent = `<p class='title'><strong>Objek sewa</strong></p>
+          const popupContent = safeHtml`<p class='title'><strong>Objek sewa</strong></p>
             <p><strong>Id:</strong> ${id}</p>
             <p><strong>Pengenal:</strong> ${identifier}</p>
             <p><strong>Definisi:</strong> ${getLabelOfOption(typeOptions, type) || "-"}</p>

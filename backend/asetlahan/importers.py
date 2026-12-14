@@ -13,7 +13,7 @@ import zipfile
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.gis.gdal.error import GDALException
-from django.contrib.gis.geos import GEOSException, GEOSGeometry
+from django.contrib.gis.geos import GEOSException
 from django.db import transaction
 
 from asetlahan import geo, scope
@@ -25,6 +25,7 @@ from utils.geometry import (
     SHAPEFILE_DRIVERS,
     SpatialFileError,
     force_2d,
+    geos_from_geojson,
     kml_attributes,
     kml_from_kmz,
     ogr_feature_geometry,
@@ -98,7 +99,7 @@ def _geojson_features(data: bytes):
         if not geometry:
             raise AssetImportError(f"Fitur ke-{index} tidak memiliki geometri.")
         try:
-            geom = GEOSGeometry(json.dumps(geometry))
+            geom = geos_from_geojson(geometry)
         except (GEOSException, GDALException, ValueError, TypeError) as error:
             raise AssetImportError(f"Fitur ke-{index}: geometri tidak valid ({error}).")
         if geom.srid is None:

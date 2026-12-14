@@ -954,4 +954,20 @@ export const escapeHtml = (text: unknown): string =>
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+/**
+ * Template HTML yang meng-escape setiap nilai `${…}` (popup & tooltip peta
+ * Leaflet merender string sebagai HTML). Pakai untuk semua HTML yang memuat
+ * data dari server: `safeHtml\`<p>${note}</p>\``.
+ */
+export const safeHtml = (
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+): string =>
+  strings.reduce(
+    (html, part, index) =>
+      html + part + (index < values.length ? escapeHtml(values[index]) : ""),
+    "",
+  );

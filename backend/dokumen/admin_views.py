@@ -8,6 +8,7 @@ from django.contrib import admin, messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Avg, Count, F, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -360,6 +361,10 @@ def staff_request_download(request, kind, pk):
         level = document.get_confidentiality_display()
     else:
         raise PermissionDenied
+    # Judul & tingkat kerahasiaan dokumen di luar hak lihat pengguna tidak
+    # boleh tampil (audit F-002): 404 sama dengan dokumen yang tidak ada.
+    if not access.can_request_download(request.user, **target):
+        raise Http404
     form = DownloadRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:

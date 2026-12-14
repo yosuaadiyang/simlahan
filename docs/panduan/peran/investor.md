@@ -416,7 +416,7 @@ Di halaman lahan portal, kotak **Kerja sama kawasan** menampilkan:
 
 ![Lacak permintaan](../gambar/kawasan/portal-lacak.png)
 
-Buka **Lacak permintaan LoI** (`/portal/kawasan/lacak/`), isi nomor permintaan (INV-…) dan surel akun investor, lalu **Lacak**. Tanpa perlu masuk, Anda melihat status permintaan, progres tahap kerja sama lotnya, dan riwayat permintaan. Setelah masuk, progres yang sama tampil di **Akun saya** dan di halaman permintaan.
+Buka **Lacak permintaan LoI** (`/portal/kawasan/lacak/`), isi nomor permintaan (INV-…) dan **PIN pelacakan**, lalu **Lacak**. Nomor dan PIN tercantum di halaman permintaan Anda di portal, kotak **Lacak tanpa login**; jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya. Tanpa perlu masuk, Anda melihat status permintaan, progres tahap kerja sama lotnya, dan riwayat permintaan. Setelah masuk, progres yang sama tampil di **Akun saya** dan di halaman permintaan.
 
 <!-- akhir sisip -->
 

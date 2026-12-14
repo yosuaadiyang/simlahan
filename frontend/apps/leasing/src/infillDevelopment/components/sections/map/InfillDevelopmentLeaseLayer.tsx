@@ -11,6 +11,7 @@ import {
   formatNumber,
   getLabelOfOption,
   isEmptyValue,
+  safeHtml,
 } from "@/util/helpers";
 type Props = {
   areaLocationOptions: Array<Record<string, any>>;
@@ -46,7 +47,7 @@ const InfillDevelopmentLeaseLayer = ({
       return;
     }
 
-    const popupContent = `<p class='title'><strong>${leaseIdentifier}</strong></p>`;
+    const popupContent = safeHtml`<p class='title'><strong>${leaseIdentifier}</strong></p>`;
     layerRef.current.leafletElement.bindPopup(popupContent);
 
     try {
@@ -104,7 +105,7 @@ const InfillDevelopmentLeaseLayer = ({
 
           switch (feature_type) {
             case "area":
-              popupContent = `<p class='title'><strong>${leaseIdentifier}: Objek sewa</strong></p>
+              popupContent = safeHtml`<p class='title'><strong>${leaseIdentifier}: Objek sewa</strong></p>
                   <p><strong>Id:</strong> ${id}</p>
                   <p><strong>${LeaseAreasFieldTitles.IDENTIFIER}:</strong> ${identifier}</p>
                   <p><strong>${LeaseAreasFieldTitles.TYPE}:</strong> ${getLabelOfOption(areaTypeOptions, type) || "-"}</p>
@@ -113,7 +114,7 @@ const InfillDevelopmentLeaseLayer = ({
               break;
 
             case "plan_unit":
-              popupContent = `<p class='title'><strong>${leaseIdentifier}: Unit rencana</strong></p>
+              popupContent = safeHtml`<p class='title'><strong>${leaseIdentifier}: Unit rencana</strong></p>
                   <p><strong>Id:</strong> ${id}</p>
                   <p><strong>${LeasePlanUnitsFieldTitles.IDENTIFIER}:</strong> ${identifier}</p>
                   <p><strong>${LeasePlanUnitsFieldTitles.AREA}:</strong> ${!isEmptyValue(area) ? `${formatNumber(area)} m²` : ""}</p>
@@ -130,7 +131,7 @@ const InfillDevelopmentLeaseLayer = ({
               break;
 
             case "plot":
-              popupContent = `<p class='title'><strong>${leaseIdentifier}: ${getLabelOfOption(plotTypeOptions, type) || "-"}</strong></p>
+              popupContent = safeHtml`<p class='title'><strong>${leaseIdentifier}: ${getLabelOfOption(plotTypeOptions, type) || "-"}</strong></p>
                   <p><strong>Id:</strong> ${id}</p>
                   <p><strong>${LeasePlotsFieldTitles.IDENTIFIER}:</strong> ${identifier}</p>
                   <p><strong>${LeasePlotsFieldTitles.AREA}:</strong> ${!isEmptyValue(area) ? `${formatNumber(area)} m²` : ""}</p>

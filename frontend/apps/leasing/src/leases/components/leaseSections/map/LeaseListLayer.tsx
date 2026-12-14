@@ -2,7 +2,7 @@ import React from "react";
 import { useLocation } from "react-router";
 import { GeoJSON } from "react-leaflet";
 import { LeaseFieldTitles } from "@/leases/enums";
-import { formatDate, getLabelOfOption } from "@/util/helpers";
+import { formatDate, getLabelOfOption, safeHtml } from "@/util/helpers";
 import { getRouteById, Routes } from "@/root/routes";
 import type { LeafletGeoJson } from "types";
 
@@ -48,9 +48,9 @@ const LeaseListLayer: React.FC<Props> = ({
             return `${getRouteById(Routes.LEASES)}/${id}/${search}`;
           };
 
-          const popupContent = `<p class='title'><strong>${getLabelOfOption(stateOptions, state) || "-"}</strong></p>
+          const popupContent = safeHtml`<p class='title'><strong>${getLabelOfOption(stateOptions, state) || "-"}</strong></p>
             <p><strong>Id:</strong> ${id}</p>
-            <p><strong>${LeaseFieldTitles.IDENTIFIER}:</strong> <a href=${getLeaseLink()}>${identifier}</a></p>
+            <p><strong>${LeaseFieldTitles.IDENTIFIER}:</strong> <a href="${getLeaseLink()}">${identifier}</a></p>
             <p><strong>${LeaseFieldTitles.START_DATE}:</strong> ${formatDate(start_date) || "-"}</p>
             <p><strong>${LeaseFieldTitles.END_DATE}:</strong> ${formatDate(end_date) || "-"}</p>`;
           layer.bindPopup(popupContent);

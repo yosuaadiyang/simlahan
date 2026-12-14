@@ -104,3 +104,37 @@ def test_signing_token_not_written_to_audit_log(secret_signing):
     for entry in entries:
         assert str(recipient.token) not in str(entry.changes)
         assert recipient.token.hex not in str(entry.changes)
+
+
+def test_request_page_hides_documents_outside_view_rights(
+    client, land_use, officer, make_officer, secret_signing
+):
+    """Audit F-002: halaman minta-unduh tidak menampilkan judul & kerahasiaan
+    dokumen yang tidak boleh dilihat pengguna staf."""
+    record = record_of(land_use, "perjanjian")
+    version = services.officer_upload(
+        record, officer, pdf_upload(title="Perjanjian"), verify_now=True
+    )
+    outsider = make_officer("persuratan", UserGroup.STAF_PERSURATAN)
+    outsider.is_staff = True
+    outsider.save()
+    version_url = reverse("dokumen-staff-request", args=["versi", version.pk])
+    signing_url = reverse("dokumen-staff-request", args=["dokumen", secret_signing.pk])
+
+    client.force_login(outsider)
+    for url in (version_url, signing_url):
+        response = client.get(url)
+        assert response.status_code == 404
+        assert land_use.title.encode() not in response.content
+        assert b"Pernyataan rahasia" not in response.content
+        assert client.post(url, {"purpose": "lainnya", "reason": "x"}).status_code == (
+            404
+        )
+
+    # Petugas yang berhak melihat berkas tetap mendapat formulirnya.
+    officer.is_staff = True
+    officer.save()
+    client.force_login(officer)
+    response = client.get(version_url)
+    assert response.status_code == 200
+    assert land_use.title.encode() in response.content

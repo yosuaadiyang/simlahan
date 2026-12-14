@@ -9,13 +9,17 @@ import { authReducer } from "./reducer";
 import {
   OtpRequiredError,
   clearKomandoDeviceData,
+  clearSession,
   getTokenExpiry,
   hasBrowserSession,
+  hasStoredSession,
   login,
   normalizeUser,
   restoreFromBrowserSession,
+  restoreSession,
   verifyOtp,
 } from "./session";
+import { REFRESH_TOKEN_STORAGE_KEY } from "./constants";
 import type { AuthUser } from "./types";
 
 vi.mock("@/root/store", () => ({
@@ -232,6 +236,53 @@ describe("clearKomandoDeviceData", () => {
       },
     });
     await expect(clearKomandoDeviceData()).resolves.toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("Refresh token tidak disimpan di localStorage (audit F-004)", () => {
+  const tokens = (refresh: string) =>
+    new Response(
+      JSON.stringify({
+        access: makeJwt({ exp: 1893456000 }),
+        refresh,
+        user: getMockUser(),
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+
+  it("login menyimpan refresh token hanya di memori", async () => {
+    clearSession();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(tokens("rahasia-1")));
+    await login("petugas", "rahasia");
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBe(null);
+    expect(JSON.stringify({ ...localStorage })).not.toContain("rahasia-1");
+    expect(hasStoredSession()).toBe(true);
+    clearSession();
+    expect(hasStoredSession()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
+  it("token versi lama dipakai sekali lalu dihapus dari localStorage", async () => {
+    clearSession();
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, "token-lama");
+    expect(hasStoredSession()).toBe(true);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(tokens("token-baru"))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(getMockUser()), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = await restoreSession();
+    expect(user?.username).toBe("petugas");
+    const request = fetchMock.mock.calls[0][0] as Request;
+    expect(JSON.parse(await request.text())).toEqual({ refresh: "token-lama" });
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBe(null);
+    clearSession();
     vi.unstubAllGlobals();
   });
 });

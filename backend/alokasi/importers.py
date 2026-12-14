@@ -4,7 +4,7 @@ import json
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.contrib.gis.gdal.error import GDALException
-from django.contrib.gis.geos import GEOSException, GEOSGeometry, MultiPolygon
+from django.contrib.gis.geos import GEOSException, MultiPolygon
 from django.db import transaction
 
 from alokasi import enums
@@ -13,6 +13,7 @@ from utils.geometry import (
     KML_EXTENSIONS,
     SpatialFileError,
     force_2d,
+    geos_from_geojson,
     read_kml_features,
 )
 
@@ -44,7 +45,7 @@ def _decimal(value, label):
 
 def _geometry(raw) -> MultiPolygon:
     try:
-        geom = GEOSGeometry(json.dumps(raw))
+        geom = geos_from_geojson(raw)
     except (GEOSException, GDALException, ValueError, TypeError) as error:
         raise PlotImportError(f"Geometri tidak valid: {error}")
     geom = force_2d(geom)

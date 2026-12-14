@@ -3,7 +3,7 @@ import L from "leaflet";
 import { GeoJSON } from "react-leaflet";
 import MapContainer from "@/areaNote/components/MapContainer";
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/util/constants";
-import { escapeHtml } from "@/util/helpers";
+import { safeHtml } from "@/util/helpers";
 
 /** Warna bidang per status (mudah dibedakan juga oleh pengguna buta warna). */
 export const PARCEL_STATUS_COLORS: Record<string, string> = {
@@ -30,7 +30,6 @@ type Props = {
   /** Tampilkan nama pihak yang berhak pada keterangan bidang. */
   showParties?: boolean;
 };
-
 
 const AcquisitionMap: React.FC<Props> = ({
   featureCollection,
@@ -74,14 +73,18 @@ const AcquisitionMap: React.FC<Props> = ({
   const onEachFeature = (feature: any, layer: any) => {
     const p = feature?.properties || {};
     if (p.kind !== "parcel") return;
-    layer.bindTooltip(
-      `<strong>Bidang ${escapeHtml(p.parcel_number)}</strong><br/>` +
-        `${escapeHtml(p.status_display)}<br/>` +
-        `${escapeHtml(p.right_type)}${p.affected_area_m2 ? ` · ${escapeHtml(p.affected_area_m2)} m²` : ""}` +
-        `${showParties && p.parties ? `<br/>${escapeHtml(p.parties)}` : ""}` +
-        `${p.is_disputed ? "<br/><em>Bersengketa</em>" : ""}`,
-      { sticky: true },
-    );
+    const area = p.affected_area_m2
+      ? safeHtml` · ${p.affected_area_m2} m²`
+      : "";
+    const parties = showParties && p.parties ? safeHtml`<br/>${p.parties}` : "";
+    const disputed = p.is_disputed ? "<br/><em>Bersengketa</em>" : "";
+    const tooltipContent =
+      safeHtml`<strong>Bidang ${p.parcel_number}</strong><br/>` +
+      safeHtml`${p.status_display}<br/>${p.right_type}` +
+      area +
+      parties +
+      disputed;
+    layer.bindTooltip(tooltipContent, { sticky: true });
     if (onParcelClick) {
       layer.on("click", () => onParcelClick(p.id));
     }

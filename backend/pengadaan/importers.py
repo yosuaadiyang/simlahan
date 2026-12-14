@@ -27,6 +27,7 @@ from utils.geometry import (
     SHAPEFILE_DRIVERS,
     SpatialFileError,
     force_2d,
+    geos_from_geojson,
     ogr_feature_geometry,
     ogr_to_geos,
     open_vector_file,
@@ -144,7 +145,7 @@ def _iter_geojson(raw: bytes):
             yield properties, None
             continue
         try:
-            geom = GEOSGeometry(json.dumps(geometry), srid=srid)
+            geom = geos_from_geojson(geometry, srid=srid)
         except (GEOSException, GDALException, ValueError, TypeError):
             # Dilaporkan per baris oleh _import_rows, tidak menggagalkan impor.
             yield properties, InvalidGeometry()

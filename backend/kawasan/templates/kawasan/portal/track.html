@@ -2,7 +2,7 @@
 {% block title %}Lacak Permintaan Investasi{% endblock %}
 {% block content %}
 <h1>Lacak permintaan investasi / LoI</h1>
-<p class="muted">Lacak status permintaan investasi tanpa masuk akun. Masukkan nomor permintaan (INV-…) dan surel akun investor yang dipakai saat mengajukan.</p>
+<p class="muted">Lacak status permintaan investasi tanpa masuk akun. Masukkan nomor permintaan (INV-…) dan PIN pelacakan yang tertera di halaman permintaan Anda di portal.</p>
 <section class="card">
   <form method="post" action="{% url 'kawasan-track' %}">{% csrf_token %}
     {% include "alokasi/portal/_form.html" with form=form %}

@@ -1,5 +1,84 @@
 """Utilitas geometri bersama untuk semua impor peta."""
 
+import json
+import re
+
+# --------------------------------------------------------------------------
+# GeoJSON tanpa anggota ``crs`` mentah
+# --------------------------------------------------------------------------
+
+# Anggota ``crs`` GeoJSON diteruskan ke GDAL, yang dapat mengambil definisi CRS
+# eksternal (CVE Django/GDAL 2026, SSRF). Hanya nama EPSG/CRS84 yang dikenali
+# di sini; anggota itu lalu dibuang sebelum geometri dibaca.
+_EPSG_NAME = re.compile(
+    r"^(?:EPSG:{1,2}|urn:ogc:def:crs:EPSG:[0-9.]*:)(\d{4,6})$", re.IGNORECASE
+)
+_CRS84_NAMES = {"crs84", "ogc:crs84", "urn:ogc:def:crs:ogc:1.3:crs84"}
+_CRS84_NAMES |= {"urn:ogc:def:crs:ogc::crs84"}
+
+
+def geojson_crs_srid(crs) -> int | None:
+    """SRID dari anggota ``crs`` GeoJSON (bentuk nama EPSG/CRS84 saja).
+
+    None bila tidak ada; ValueError untuk bentuk lain (mis. tautan URL).
+    """
+    if crs is None:
+        return None
+    properties = crs.get("properties") if isinstance(crs, dict) else None
+    name = properties.get("name") if isinstance(properties, dict) else None
+    if not (isinstance(crs, dict) and crs.get("type") == "name") or not isinstance(
+        name, str
+    ):
+        raise ValueError("Sistem koordinat GeoJSON tidak didukung.")
+    name = name.strip()
+    if name.lower() in _CRS84_NAMES:
+        return 4326
+    match = _EPSG_NAME.match(name)
+    if not match:
+        raise ValueError(f"Sistem koordinat GeoJSON tidak didukung: {name[:60]}")
+    return int(match.group(1))
+
+
+def _without_crs(data: dict) -> dict:
+    clean = {key: value for key, value in data.items() if key != "crs"}
+    if isinstance(clean.get("geometries"), list):
+        clean["geometries"] = [
+            _without_crs(item) if isinstance(item, dict) else item
+            for item in clean["geometries"]
+        ]
+    return clean
+
+
+def geos_from_geojson(value, srid: int | None = None):
+    """Geometri GEOS dari GeoJSON (teks atau dict) tanpa meneruskan ``crs``.
+
+    SRID: dari ``crs`` bernama EPSG bila ada, selain itu ``srid``, selain itu
+    4326 (bawaan GeoJSON). Koordinat dibaca apa adanya dalam SRID tersebut.
+    Melempar ValueError/GEOSException/GDALException untuk masukan tidak sah.
+    """
+    from django.contrib.gis.geos import GEOSGeometry
+
+    data = json.loads(value) if isinstance(value, (str, bytes)) else value
+    if not isinstance(data, dict):
+        raise ValueError("GeoJSON harus berupa objek geometri.")
+    declared = geojson_crs_srid(data.get("crs"))
+    geom = GEOSGeometry(json.dumps(_without_crs(data)))
+    target = declared or srid
+    if target and geom.srid != target:
+        geom.srid = target
+    return geom
+
+
+def parse_geometry(text: str, srid: int | None = None):
+    """GeoJSON, WKT, atau HEX(E)WKB dari masukan pengguna; GeoJSON lewat
+    ``geos_from_geojson`` (tanpa ``crs``)."""
+    from django.contrib.gis.geos import GEOSGeometry
+
+    text = (text or "").strip()
+    if text.startswith("{"):
+        return geos_from_geojson(text, srid=srid)
+    return GEOSGeometry(text, srid=srid)
+
 
 def force_2d(geom):
     """Buang koordinat Z (ketinggian) dari KML/GPS; kolom geometri basis data 2D."""

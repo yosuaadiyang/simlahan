@@ -27,7 +27,7 @@ click==8.1.7
     #   black
 coverage[toml]==7.13.5
     # via pytest-cov
-django==5.2.17
+django==5.2.20
     # via
     #   -c requirements.txt
     #   django-debug-toolbar

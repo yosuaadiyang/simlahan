@@ -109,9 +109,21 @@ def korwil_q(user, prefix: str = "korwil", owner: str | None = None) -> Q:
         units = scope.unit_ids(user)
         if not prefix:
             return Q(service_unit__isnull=True) | Q(service_unit__in=units)
+        without_korwil = Q(**{f"{prefix}__isnull": True})
+        if owner:
+            # Data tanpa Korwil hanya dari pembuat yang seunit dengan pengawas
+            # (audit F-001): tanpa ini data itu terlihat lintas unit.
+            from django.contrib.auth import get_user_model
+
+            colleagues = (
+                get_user_model().objects.filter(service_units__in=units).values("pk")
+            )
+            without_korwil &= Q(**{f"{owner}__in": colleagues}) | Q(**{owner: user})
         return (
-            Q(**{f"{prefix}__isnull": True})
-            | Q(**{f"{prefix}__service_unit__isnull": True})
+            without_korwil
+            # Korwil bersama (tanpa unit). Syarat Korwil terisi wajib: LEFT JOIN
+            # membuat ``service_unit`` NULL juga untuk data tanpa Korwil.
+            | Q(**{f"{prefix}__isnull": False, f"{prefix}__service_unit__isnull": True})
             | Q(**{f"{prefix}__service_unit__in": units})
         )
     mine = user_korwils(user).values("pk")
