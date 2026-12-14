@@ -11,7 +11,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.gis.admin import GISModelAdmin
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Model, Q
 from django.forms.models import BaseInlineFormSet
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
@@ -59,6 +59,7 @@ from asetlahan.models import (
     ValuationItem,
 )
 from file_operations.private_files import PrivateFileField
+from leasing.models import ServiceUnit
 from utils.admin_links import current_request
 from utils.group_permissions import UserGroup
 
@@ -154,12 +155,82 @@ def _strip_hidden(names, hidden):
     return [item for item in names if visible(item)]
 
 
+def _linked_unit(cleaned_data):
+    """Unit layanan objek asetlahan yang ditautkan di formulir (aset lebih dulu).
+
+    Pilihan tautan sudah dibatasi ke data yang terlihat pengguna, jadi unitnya
+    selalu salah satu unit pengguna.
+    """
+    items = sorted(cleaned_data.items(), key=lambda item: item[0] != "asset")
+    for _name, value in items:
+        if (
+            isinstance(value, Model)
+            and value._meta.app_label == "asetlahan"
+            and getattr(value, "service_unit_id", None)
+        ):
+            return value.service_unit
+    return None
+
+
+class ServiceUnitRequiredMixin:
+    """Data yang disimpan petugas unit selalu memakai unit layanan.
+
+    Tanpa unit, data terlihat oleh petugas semua unit (``scope.scope_q``);
+    petugas dengan beberapa unit dulu tidak mendapat unit bawaan sehingga
+    datanya menjadi data bersama tanpa disadari. Bila dikosongkan, unit diambil
+    dari objek tertaut atau satu-satunya unit akun; selain itu wajib dipilih.
+    """
+
+    unit_user = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields.get("service_unit")
+        if field is not None:
+            field.help_text = _(
+                "Wajib untuk petugas unit. Bila kosong, diambil dari aset/objek "
+                "tertaut atau dari satu-satunya unit akun Anda."
+            )
+
+    def clean(self):
+        cleaned = super().clean()
+        if (
+            "service_unit" not in self.fields
+            or cleaned.get("service_unit") is not None
+            or "service_unit" in self.errors
+        ):
+            return cleaned
+        unit = _linked_unit(cleaned) or scope.default_unit(self.unit_user)
+        if unit is not None:
+            cleaned["service_unit"] = unit
+        elif not self.unit_user.service_units.exists():
+            self.add_error(
+                "service_unit",
+                _(
+                    "Akun Anda belum memiliki unit layanan. Minta Administrator "
+                    "mengaturnya."
+                ),
+            )
+        else:
+            self.add_error(
+                "service_unit",
+                _(
+                    "Pilih unit layanan. Tanpa unit, data ini terlihat oleh "
+                    "petugas semua unit."
+                ),
+            )
+        return cleaned
+
+
 class AsetAdminMixin(ForeignFieldsMixin):
     """Pemisahan data per unit layanan, modul yang dapat dimatikan, berkas privat."""
 
     scope_lookup = "service_unit"
     module_flag = ""
     file_kind = ""
+    # Unit wajib bagi petugas unit (ServiceUnitRequiredMixin). False untuk model
+    # yang tanpa unit tidak menjadi data bersama.
+    require_service_unit = True
 
     def module_enabled(self, request=None) -> bool:
         if not self.module_flag:
@@ -244,6 +315,22 @@ class AsetAdminMixin(ForeignFieldsMixin):
         if isinstance(db_field, PrivateFileField) and self.file_kind:
             kwargs["widget"] = PrivateFileWidget(self.file_kind)
         return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        user = request.user
+        if (
+            self.require_service_unit
+            and "service_unit" in form.base_fields
+            and not scope.sees_all(user)
+            # Data lama tanpa unit boleh tetap tanpa unit saat diubah, tetapi
+            # data ber-unit tidak boleh dijadikan data bersama.
+            and (obj is None or obj.service_unit_id is not None)
+        ):
+            form = type(
+                form.__name__, (ServiceUnitRequiredMixin, form), {"unit_user": user}
+            )
+        return form
 
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
@@ -491,6 +578,40 @@ class AssetImportForm(forms.Form):
         choices=enums.AssetStatus.choices,
         initial=enums.AssetStatus.CONTROLLED,
     )
+    service_unit = forms.ModelChoiceField(
+        ServiceUnit.objects.none(),
+        label=_("Unit layanan / lokasi"),
+        required=False,
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        field = self.fields["service_unit"]
+        unit = scope.default_unit(user)
+        if unit is not None:
+            field.initial = unit.pk
+        if scope.sees_all(user):
+            field.queryset = ServiceUnit.objects.all()
+            field.help_text = _(
+                "Untuk aset baru. Kosong = terlihat oleh petugas semua unit."
+            )
+        else:
+            field.queryset = user.service_units.all()
+            field.help_text = _("Untuk aset baru. Wajib untuk petugas unit.")
+
+    def clean_service_unit(self):
+        # Aset tanpa unit terlihat oleh petugas semua unit; petugas unit tidak
+        # boleh membuatnya (sama dengan formulir tambah aset).
+        unit = self.cleaned_data.get("service_unit") or scope.default_unit(self.user)
+        if unit is None and not scope.sees_all(self.user):
+            raise forms.ValidationError(
+                _(
+                    "Pilih unit layanan. Tanpa unit, aset terlihat oleh petugas "
+                    "semua unit."
+                )
+            )
+        return unit
 
 
 @admin.register(LandAsset)
@@ -741,7 +862,9 @@ class LandAssetAdmin(AsetGISAdmin):
             from django.core.exceptions import PermissionDenied
 
             raise PermissionDenied
-        form = AssetImportForm(request.POST or None, request.FILES or None)
+        form = AssetImportForm(
+            request.POST or None, request.FILES or None, user=request.user
+        )
         if request.method == "POST" and form.is_valid():
             from asetlahan.importers import AssetImportError, import_assets
 
@@ -752,7 +875,7 @@ class LandAssetAdmin(AsetGISAdmin):
                     filename=upload.name,
                     category=form.cleaned_data["category"],
                     status=form.cleaned_data["status"],
-                    service_unit=scope.default_unit(request.user),
+                    service_unit=form.cleaned_data["service_unit"],
                     user=request.user,
                 )
             except AssetImportError as error:
@@ -2399,6 +2522,8 @@ class MapShareForm(forms.ModelForm):
 class MapShareAdmin(AsetModelAdmin):
     # Tanpa scope_lookup bawaan: tautan dibatasi per unit atau pembuat (get_queryset).
     scope_lookup = ""
+    # Tautan tanpa unit hanya terlihat oleh pembuatnya, bukan data bersama.
+    require_service_unit = False
     form = MapShareForm
     list_display = (
         "title",

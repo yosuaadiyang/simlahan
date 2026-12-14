@@ -400,9 +400,9 @@ def overlay(request, pk):
 
 
 def _public_host(url: str) -> bool:
-    from operasi.satellite import _public_host as check
+    from utils.safe_http import public_host
 
-    return check(url)
+    return public_host(url)
 
 
 @officer_view
@@ -410,6 +410,8 @@ def live_layer(request, pk):  # noqa: C901
     """Teruskan kueri lapisan ArcGIS (server ke server) dalam kotak peta."""
     import requests
     from django.conf import settings
+
+    from utils.safe_http import public_get
 
     layer = get_object_or_404(LiveLayer, pk=pk, is_active=True)
     try:
@@ -444,12 +446,13 @@ def live_layer(request, pk):  # noqa: C901
         "geometryPrecision": "6",
     }
     try:
-        response = requests.get(
+        # Alamat diperiksa lagi saat soket dibuka (DNS rebinding); pengalihan
+        # tidak diikuti.
+        response = public_get(
             url,
             params=params,
             timeout=20,
             stream=True,
-            allow_redirects=False,
             headers={"User-Agent": f"{settings.APP_NAME} (lapisan langsung)"},
         )
         if response.status_code != 200:

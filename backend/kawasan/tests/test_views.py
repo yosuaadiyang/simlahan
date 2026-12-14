@@ -233,13 +233,13 @@ def test_live_layer_proxy(client, officer, kawasan):
     fake = mock.Mock(status_code=200)
     fake.iter_content.return_value = [json.dumps(payload).encode()]
     with mock.patch("kawasan.views._public_host", return_value=True), mock.patch(
-        "requests.get", return_value=fake
+        "utils.safe_http.public_get", return_value=fake
     ) as get:
         layer.label_field = "NAMA"
         layer.save()
         body = client.get(url, {"bbox": "104,0.7,104.3,0.9"}).json()
         assert body["features"][0]["properties"]["title"] == "Blok A"
-        assert get.call_args.kwargs["allow_redirects"] is False
+        assert get.call_args.kwargs["stream"] is True
         client.get(url, {"bbox": "104,0.7,104.3,0.9"})
         assert get.call_count == 1  # tersimpan di cache
     with mock.patch("kawasan.views._public_host", return_value=False):

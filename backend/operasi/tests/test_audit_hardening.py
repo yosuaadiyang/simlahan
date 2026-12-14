@@ -83,17 +83,33 @@ def test_search_parcels_follow_project_scope(field, korwil):
     ],
 )
 def test_satellite_tiles_never_fetch_internal_addresses(url):
-    with mock.patch("requests.get") as get:
+    with mock.patch("utils.safe_http.public_get") as get:
         assert satellite._fetch_tile(url) is None
     get.assert_not_called()
 
 
 def test_satellite_tiles_do_not_follow_redirects(monkeypatch):
     monkeypatch.setattr(satellite, "_public_host", lambda url: True)
-    with mock.patch("requests.get") as get:
+    with mock.patch("utils.safe_http.public_get") as get:
         get.return_value = mock.Mock(status_code=302, content=b"")
         assert satellite._fetch_tile("https://tile.example.com/1/2/3.png") is None
-    assert get.call_args.kwargs["allow_redirects"] is False
+    get.assert_called_once()
+
+
+def test_satellite_tiles_refuse_dns_rebinding(monkeypatch):
+    """Nama host lolos pemeriksaan awal, lalu berganti ke alamat internal saat
+    koneksi dibuka: koneksi tidak pernah dibuat."""
+    import socket
+
+    answers = iter(["93.184.216.34", "127.0.0.1"])
+
+    def resolve(host, port, *args, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (next(answers), port))]
+
+    monkeypatch.setattr("utils.safe_http.socket.getaddrinfo", resolve)
+    with mock.patch("utils.safe_http.connection.create_connection") as connect:
+        assert satellite._fetch_tile("https://tile.example.com/1/2/3.png") is None
+    connect.assert_not_called()
 
 
 def test_reporter_edit_resets_verification(rf, field, korwil):

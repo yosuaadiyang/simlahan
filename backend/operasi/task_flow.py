@@ -245,7 +245,13 @@ def create_task(user, data) -> Task:
         start_date=timezone.localdate(),
         point_value=points,
         created_by=user,
-        service_unit=korwil.service_unit if korwil else None,
+        # Tanpa unit, tugas terlihat oleh petugas semua unit: pakai unit Korwil,
+        # atau satu-satunya unit pembuat bila Korwil belum diberi unit.
+        service_unit=(
+            korwil.service_unit
+            if korwil and korwil.service_unit_id
+            else aset_scope.default_unit(user)
+        ),
     )
     task.full_clean()
     task.save()

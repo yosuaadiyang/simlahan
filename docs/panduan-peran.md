@@ -464,7 +464,7 @@ Mengelola seluruh data aset lahan unit layanannya.
 
 **Batas akses**
 
-- Hanya data unit layanannya (data tanpa unit layanan terlihat semua).
+- Hanya data unit layanannya (data tanpa unit layanan terlihat semua). Data baru wajib diberi unit layanan; bila punya beberapa unit, pilih salah satunya.
 - Tidak melapor kegiatan/uji tanah di pusat komando dan tidak melihat NIK warga.
 - Tidak mengubah titik uji tanah PLTS dan tidak menjalankan audit data.
 - Tidak membuka modul sewa, pengadaan, atau alokasi.
