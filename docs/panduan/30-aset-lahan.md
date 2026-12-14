@@ -11,7 +11,7 @@ Modul ini adalah **bank tanah**: daftar seluruh aset lahan beserta alas hak, nil
 | Administrator | Semua, termasuk **Pengaturan modul aset lahan**. |
 | Petugas Lapangan | Membuat laporan lapangan, okupasi dan tindakan teguran; menindaklanjuti pengaduan, survei, dan tugas (lihat [Bab 9](31-aplikasi-lapangan.md) dan [Bab 10](40-pusat-komando.md)). |
 
-> **Unit layanan:** setiap data punya kolom **Unit layanan / lokasi**. Petugas hanya melihat data unit layanannya sendiri. Data dengan unit layanan kosong terlihat oleh semua petugas.
+> **Unit layanan:** setiap data punya kolom **Unit layanan / lokasi**. Petugas hanya melihat data unit layanannya sendiri. Data dengan unit layanan kosong terlihat oleh semua petugas, jadi data yang Anda buat wajib diberi unit layanan: terisi otomatis dari aset/objek yang ditautkan atau dari unit tunggal akun Anda; bila akun Anda punya beberapa unit, pilih salah satunya (juga saat impor aset). Hanya Administrator yang dapat membuat data bersama tanpa unit.
 
 ## 8.1 Dasbor aset lahan
 

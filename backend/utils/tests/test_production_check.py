@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from django.test import override_settings
 
-from utils.production_check import FAIL, WARN, run_checks
+from utils.production_check import FAIL, INFO, WARN, run_checks
 
 READY = {
     "DEBUG": False,
@@ -97,3 +97,15 @@ def test_initial_admin_with_placeholder_password_fails(monkeypatch):
     with override_settings(**READY):
         failed = messages(FAIL)
     assert any("sandi contoh dari .env.example" in m for m in failed)
+
+
+@pytest.mark.django_db
+def test_leftover_initial_password_is_reported_after_change(monkeypatch):
+    User = get_user_model()
+    User.objects.create_superuser("admin", "a@pemda.go.id", "Sandi-Baru-456")
+    monkeypatch.setenv("DJANGO_SUPERUSER_USERNAME", "admin")
+    monkeypatch.setenv("DJANGO_SUPERUSER_PASSWORD", "Sandi-Awal-123")
+    with override_settings(**READY):
+        assert not [m for m in messages(WARN) if "sandi awal" in m]
+        infos = messages(INFO)
+    assert any("DJANGO_SUPERUSER_PASSWORD masih terisi" in m for m in infos)

@@ -92,6 +92,18 @@ def test_hierarchy_fallback_profile_and_cycles(chain, other_field):
 # --------------------------------------------------------------------------
 
 
+def test_task_without_korwil_unit_gets_creator_unit(chain, korwil, units):
+    """Audit IDOR 2026-12-14: tugas tanpa unit terlihat oleh semua unit."""
+    field, coordinator, _manager = chain
+    korwil.service_unit = None
+    korwil.save()
+    response = login(coordinator).post(
+        api("tugas/"), {"judul": "Pendataan RT 04", "penerima": field.pk}
+    )
+    assert response.status_code == 201, response.content
+    assert Task.objects.get(pk=response.json()["id"]).service_unit == units[0]
+
+
 def test_create_task_only_for_subordinates(chain, other_field, korwil):
     field, coordinator, manager = chain
     client = login(coordinator)

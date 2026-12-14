@@ -91,34 +91,23 @@ def choose_zoom(polygon: Polygon) -> int:
 def _public_host(url: str) -> bool:
     """Ubin hanya diambil dari alamat publik: URL ubin diatur Administrator,
     tetapi server tidak boleh dipakai menjangkau layanan internal (SSRF)."""
-    import ipaddress
-    import socket
-    from urllib.parse import urlsplit
+    from utils.safe_http import public_host
 
-    parts = urlsplit(url)
-    if parts.scheme != "https" or not parts.hostname:
-        return False
-    try:
-        infos = socket.getaddrinfo(parts.hostname, parts.port or 443)
-    except (socket.gaierror, UnicodeError, ValueError):
-        return False
-    for info in infos:
-        address = ipaddress.ip_address(info[4][0])
-        if not address.is_global or address.is_multicast:
-            return False
-    return bool(infos)
+    return public_host(url)
 
 
 def _fetch_tile(url: str) -> bytes | None:
     if not _public_host(url):
         return None
+    from utils.safe_http import public_get
+
     try:
-        response = requests.get(
+        # Alamat diperiksa lagi saat soket dibuka (DNS rebinding); pengalihan
+        # tidak diikuti karena tujuan barunya tidak diperiksa.
+        response = public_get(
             url,
             timeout=15,
             headers={"User-Agent": f"{settings.APP_NAME} (AI Satelit)"},
-            # Pengalihan tidak diikuti: tujuan barunya tidak diperiksa.
-            allow_redirects=False,
         )
     except requests.RequestException:
         return None

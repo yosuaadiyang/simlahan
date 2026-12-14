@@ -252,6 +252,17 @@ def _initial_admin() -> list[Finding]:
                 "/akun/sandi/ lalu kosongkan DJANGO_SUPERUSER_PASSWORD.",
             )
         ]
+    if user is not None:
+        # Sandi sudah diganti, tetapi sandi awal masih tersimpan teks polos di
+        # .env (dan di cadangan .env); bootstrap memakainya lagi bila akun admin
+        # pernah dihapus.
+        return [
+            Finding(
+                INFO,
+                "DJANGO_SUPERUSER_PASSWORD masih terisi di .env padahal tidak "
+                "dipakai lagi. Kosongkan nilainya.",
+            )
+        ]
     return []
 
 
