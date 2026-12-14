@@ -9,6 +9,7 @@ from django.contrib import admin, messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -789,7 +790,6 @@ def board(request):
 @require_POST
 def forward(request, number):
     investment = get_object_or_404(InvestmentRequest, number=number)
-    services.ensure_route(investment, request.user)
     raw = request.POST.get("langkah", "")
     target = None
     if raw != "selesai":
@@ -798,9 +798,13 @@ def forward(request, number):
             messages.error(request, _("Pilih langkah tujuan."))
             return redirect(_back(request))
     try:
-        services.forward(
-            investment, request.user, target, request.POST.get("catatan", "")
-        )
+        # Alur yang baru dibuat ikut dibatalkan bila pengguna ternyata tidak
+        # berhak meneruskan (audit OBS-03): tidak ada tugas/notifikasi liar.
+        with transaction.atomic():
+            services.ensure_route(investment, request.user)
+            services.forward(
+                investment, request.user, target, request.POST.get("catatan", "")
+            )
     except ValidationError as error:
         messages.error(request, _errors(error))
     else:

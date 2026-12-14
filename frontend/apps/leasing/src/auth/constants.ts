@@ -1,4 +1,4 @@
-/** Kunci penyimpanan token sesi di localStorage. */
+/** Kunci token sesi di localStorage versi lama (hanya untuk dibersihkan). */
 export const REFRESH_TOKEN_STORAGE_KEY = "simlahan.refreshToken";
 
 /** Perbarui access token sekian detik sebelum kedaluwarsa. */

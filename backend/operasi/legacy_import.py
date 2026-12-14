@@ -85,6 +85,7 @@ from operasi.models import (
 )
 from operasi.pgdump import Dump
 from operasi.spatial import TRACK_KEEP_DAYS
+from utils.geometry import geos_from_geojson
 from utils.group_permissions import UserGroup
 
 NO_KORWIL = {"", "-", "NK", "ALL", "LINTAS", "TL"}
@@ -373,14 +374,14 @@ def parse_years(value, unit=("tahun", "thn", "th")) -> int | None:
 
 def _read_geometry(value):
     if isinstance(value, dict):
-        return GEOSGeometry(json.dumps(value), srid=4326)
+        return geos_from_geojson(value, srid=4326)
     text = str(value).strip()
     if not text.startswith(("{", "[")):
         return GEOSGeometry(text)  # EWKB heks dari kolom PostGIS
     data = json.loads(text)
     if isinstance(data, list):  # hanya koordinat cincin poligon
         data = {"type": "Polygon", "coordinates": data}
-    return GEOSGeometry(json.dumps(data), srid=4326)
+    return geos_from_geojson(data, srid=4326)
 
 
 def _scalar_props(data: dict) -> dict:

@@ -651,7 +651,8 @@ def _xlsx(filename, title, headers, data):
 
 def _pdf(filename, title, headers, data):
     from django.conf import settings
-    from xhtml2pdf import pisa
+
+    from utils.pdf import create_pdf
 
     html = render_to_string(
         "asetlahan/report_pdf.html",
@@ -665,7 +666,7 @@ def _pdf(filename, title, headers, data):
         },
     )
     buffer = io.BytesIO()
-    pisa.CreatePDF(html, dest=buffer, encoding="utf-8")
+    create_pdf(html, buffer)
     response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{filename}.pdf"'
     return response

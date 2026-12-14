@@ -15,6 +15,7 @@ from kawasan.models import (
     KawasanTask,
     LiveLayer,
     LotLetter,
+    RequestRoute,
     RouteStep,
     Stage,
 )
@@ -133,6 +134,21 @@ def test_letter_upload_and_download(client, lot, officer, verifier):
         url, {"aksi": "surat", "date": "2026-10-01", "direction": "masuk"}
     )
     assert bad.status_code == 400
+
+
+def test_forward_without_rights_leaves_no_route(client, investment, verifier):
+    """Audit OBS-03: pengguna tanpa hak teruskan tidak boleh membuat alur,
+    tugas, atau notifikasi sebagai efek samping."""
+    assert not RequestRoute.objects.filter(request=investment).exists()
+    steps = list(RouteStep.objects.order_by("order"))
+    staff(client, verifier)
+    response = client.post(
+        reverse("kawasan-forward", args=[investment.number]),
+        {"langkah": steps[1].pk},
+    )
+    assert response.status_code == 403
+    assert not RequestRoute.objects.filter(request=investment).exists()
+    assert not KawasanTask.objects.filter(request=investment).exists()
 
 
 def test_board_forward_and_accept_loi_views(client, lot, investment, officer, verifier):
@@ -295,15 +311,34 @@ def test_map_attachment_and_loi_draft(client, lot, applicant):
 
 
 def test_track_request_without_account(client, lot, investment, applicant, officer):
+    """Audit F-003: pelacakan tanpa login memakai PIN acak, bukan email."""
     services.accept_loi(investment, officer)
+    investment.refresh_from_db()
+    assert len(investment.tracking_pin) == 16
     url = reverse("kawasan-track")
-    wrong = client.post(url, {"number": investment.number, "email": "lain@contoh.id"})
+    wrong = client.post(url, {"number": investment.number, "pin": "0" * 16})
     assert "tidak cocok" in wrong.content.decode()
+    # Email pemohon (mudah ditebak/diketahui) tidak lagi membuka status.
+    by_email = client.post(
+        url, {"number": investment.number, "email": applicant.user.email}
+    )
+    assert investment.project_name not in by_email.content.decode()
     right = client.post(
-        url, {"number": investment.number.lower(), "email": applicant.user.email}
+        url,
+        {"number": investment.number.lower(), "pin": investment.tracking_pin.lower()},
     )
     body = right.content.decode()
     assert investment.project_name in body and "LoI" in body
+
+
+def test_track_pin_shown_to_applicant(client, investment, applicant):
+    client.login(username=applicant.user.username, password=PASSWORD)
+    response = client.get(
+        reverse("portal:investment_request", args=[investment.number])
+    )
+    body = response.content.decode()
+    assert investment.tracking_pin and investment.tracking_pin in body
+    assert reverse("kawasan-track") in body
 
 
 def test_plot_page_shows_kawasan_info(client, lot):

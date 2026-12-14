@@ -268,6 +268,14 @@ INSTALLED_APPS = [
     "kawasan",
 ]
 
+# gis.W001: GDAL < 3.9 (Debian bookworm: 3.6) tidak bisa memblokir akses
+# berkas/jaringan saat SpatialReference membaca masukan pengguna. SimLahan tidak
+# pernah membuat SpatialReference dari masukan pengguna, dan anggota "crs"
+# GeoJSON diperiksa Django (ExternalCRSBlocker, 5.2.20+) serta dibuang oleh
+# utils.geometry.geos_from_geojson sebelum sampai ke GDAL. Berkas GeoJSON tidak
+# pernah dibuka lewat driver OGR (utils.geometry: hanya KML, GPKG, Shapefile).
+SILENCED_SYSTEM_CHECKS = ["gis.W001"]
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

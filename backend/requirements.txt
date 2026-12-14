@@ -35,10 +35,10 @@ certifi==2026.10.23
     #   sentry-sdk
 cffi==2.1.1
     # via cryptography
-chardet==5.2.0
-    # via reportlab
 charset-normalizer==3.3.2
-    # via requests
+    # via
+    #   reportlab
+    #   requests
 click==8.1.7
     # via pyhanko
 cryptography==50.0.2
@@ -51,7 +51,7 @@ cssselect2==0.7.0
     # via svglib
 deepmerge==3.0.1
     # via -r requirements.in
-django==5.2.17
+django==5.2.20
     # via
     #   -r requirements.in
     #   django-auditlog
@@ -171,7 +171,7 @@ oauthlib==4.0.1
     # via
     #   -c constraints.txt
     #   django-oauth-toolkit
-opentelemetry-api==1.45.1
+opentelemetry-api==1.45.2
     # via anthropic
 oscrypto==1.3.0
     # via pyhanko-certvalidator
@@ -237,7 +237,7 @@ referencing==0.35.1
     # via
     #   jsonschema
     #   jsonschema-specifications
-reportlab==4.0.9
+reportlab==4.4.10
     # via
     #   svglib
     #   xhtml2pdf
@@ -265,7 +265,7 @@ sqlparse==0.6.0
     # via
     #   -c constraints.txt
     #   django
-svglib==1.5.1
+svglib==2.3.1
     # via xhtml2pdf
 swagger-spec-validator==3.0.3
     # via drf-yasg

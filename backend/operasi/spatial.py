@@ -39,6 +39,7 @@ from operasi.models import (
     SosAlert,
     ThreatZone,
 )
+from utils.geometry import parse_geometry
 from utils.spreadsheet import neutralize_formula
 
 Stance = enums.Stance
@@ -1564,7 +1565,7 @@ def threat_geometry(data) -> MultiPolygon:
     text = (data.get("geometry") or "").strip()
     if text:
         try:
-            geom = GEOSGeometry(text, srid=4326)
+            geom = parse_geometry(text, srid=4326)
         except Exception:  # noqa: BLE001 - masukan GeoJSON bebas
             raise ValidationError({"geometry": [_("Geometri zona tidak sah.")]})
         multi = aset_geo.as_multipolygon(geom)

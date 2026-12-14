@@ -1,6 +1,11 @@
 import React from "react";
 import { GeoJSON } from "react-leaflet";
-import { formatDate, formatNumber, getLabelOfOption } from "@/util/helpers";
+import {
+  formatDate,
+  formatNumber,
+  getLabelOfOption,
+  safeHtml,
+} from "@/util/helpers";
 import type { LeafletGeoJson } from "types";
 type Props = {
   color: string;
@@ -43,7 +48,7 @@ const PlotsLayer = ({
             section_area,
             type,
           } = feature.properties;
-          const popupContent = `<p class='title'><strong>${getLabelOfOption(typeOptions, type) || "-"}</strong></p>
+          const popupContent = safeHtml`<p class='title'><strong>${getLabelOfOption(typeOptions, type) || "-"}</strong></p>
             <p><strong>Id:</strong> ${id}</p>
             <p><strong>Pengenal:</strong> ${identifier}</p>
             <p><strong>Luas total:</strong> ${area || area === 0 ? `${formatNumber(area)} m²` : ""}</p>

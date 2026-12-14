@@ -11,9 +11,9 @@ import qrcode
 from django.core.files.base import ContentFile
 from django.template.loader import render_to_string
 from django.utils import timezone
-from xhtml2pdf import pisa
 
 from alokasi.models import AllocationSettings, IssuedDocument
+from utils.pdf import create_pdf
 
 TEMPLATES = {
     "kpt": "alokasi/pdf/kpt.html",
@@ -37,7 +37,7 @@ class PdfError(RuntimeError):
 def render_pdf(template: str, context: dict) -> bytes:
     html = render_to_string(template, context)
     output = io.BytesIO()
-    result = pisa.CreatePDF(html, dest=output, encoding="utf-8")
+    result = create_pdf(html, output)
     if result.err:
         raise PdfError(f"Gagal membuat PDF dari {template}")
     return output.getvalue()

@@ -2,8 +2,12 @@
  * Manajemen sesi JWT (login lokal SimLahan).
  *
  * - Access token hanya disimpan di memori (Redux).
- * - Refresh token disimpan di localStorage agar sesi bertahan saat halaman
- *   dimuat ulang; dirotasi setiap kali dipakai dan di-blacklist saat logout.
+ * - Refresh token juga hanya di memori tab ini (bukan localStorage, yang bisa
+ *   dibaca skrip apa pun di origin yang sama); dirotasi setiap kali dipakai
+ *   dan di-blacklist saat logout.
+ * - Saat halaman dimuat ulang atau tab baru dibuka, sesi dipulihkan dari
+ *   cookie sesi peramban (HttpOnly) lewat POST /v1/auth/session/. Cookie itu
+ *   dibuat saat login dan berumur sama dengan refresh token.
  */
 import store from "@/root/store";
 import createUrl from "@/api/createUrl";
@@ -37,21 +41,37 @@ export class OtpRequiredError extends Error {
   }
 }
 
-const readRefreshToken = (): string | null => {
+let memoryRefreshToken: string | null = null;
+
+/** Refresh token lama di localStorage (versi sebelumnya): dipakai sekali
+ * untuk memulihkan sesi lalu langsung dihapus dari penyimpanan. */
+const takeLegacyRefreshToken = (): string | null => {
   try {
-    return localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
+    const token = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
+    if (token !== null) localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+    return token;
   } catch {
     return null;
   }
 };
 
-const writeRefreshToken = (token: string | null) => {
+const hasLegacyRefreshToken = (): boolean => {
   try {
-    if (token) localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, token);
-    else localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+    return Boolean(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY));
   } catch {
-    // localStorage tidak tersedia (mode privat): sesi hanya di memori.
+    return false;
   }
+};
+
+const readRefreshToken = (): string | null => {
+  if (!memoryRefreshToken) memoryRefreshToken = takeLegacyRefreshToken();
+  return memoryRefreshToken;
+};
+
+const writeRefreshToken = (token: string | null) => {
+  memoryRefreshToken = token;
+  // Pastikan tidak ada sisa token versi lama di penyimpanan peramban.
+  takeLegacyRefreshToken();
 };
 
 /** Ambil klaim `exp` (detik epoch) dari JWT tanpa memverifikasi tanda tangan. */
@@ -325,4 +345,5 @@ export const logout = async () => {
   }
 };
 
-export const hasStoredSession = (): boolean => Boolean(readRefreshToken());
+export const hasStoredSession = (): boolean =>
+  Boolean(memoryRefreshToken) || hasLegacyRefreshToken();

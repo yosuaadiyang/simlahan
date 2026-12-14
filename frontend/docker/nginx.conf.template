@@ -3,9 +3,23 @@
 # lingkungan yang ada, jadi variabel nginx seperti $http_host tetap utuh).
 
 # Pertahankan skema asli bila ada reverse proxy HTTPS di depan kontainer ini.
-map $http_x_forwarded_proto $simlahan_forwarded_proto {
-    default $http_x_forwarded_proto;
-    ""      $scheme;
+# Header X-Forwarded-Proto hanya dipercaya dari alamat jaringan lokal/privat
+# (nginx/Caddy di host masuk lewat gateway Docker); klien internet yang
+# langsung ke port ini tidak dapat memalsukan "https" (audit OBS-08).
+geo $simlahan_from_proxy {
+    default        0;
+    127.0.0.0/8    1;
+    10.0.0.0/8     1;
+    172.16.0.0/12  1;
+    192.168.0.0/16 1;
+    ::1            1;
+    fc00::/7       1;
+}
+
+map "$simlahan_from_proxy:$http_x_forwarded_proto" $simlahan_forwarded_proto {
+    default   $scheme;
+    "1:https" https;
+    "1:http"  http;
 }
 
 server {

@@ -1,7 +1,12 @@
 import React from "react";
 import { GeoJSON } from "react-leaflet";
 import { LeasePlanUnitsFieldTitles } from "@/leases/enums";
-import { formatDate, formatNumber, getLabelOfOption } from "@/util/helpers";
+import {
+  formatDate,
+  formatNumber,
+  getLabelOfOption,
+  safeHtml,
+} from "@/util/helpers";
 import type { LeafletGeoJson } from "types";
 type Props = {
   color: string;
@@ -56,7 +61,7 @@ const PlanUnitsLayer = ({
             plot_division_state,
             section_area,
           } = feature.properties;
-          const popupContent = `<p class='title'><strong>Unit rencana</strong></p>
+          const popupContent = safeHtml`<p class='title'><strong>Unit rencana</strong></p>
             <p><strong>Id:</strong> ${id}</p>
             <p><strong>${LeasePlanUnitsFieldTitles.IDENTIFIER}:</strong> ${identifier}</p>
             <p><strong>${LeasePlanUnitsFieldTitles.AREA}:</strong> ${area || area === 0 ? `${formatNumber(area)} m²` : ""}</p>

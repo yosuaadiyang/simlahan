@@ -5,7 +5,7 @@ import json
 
 from django import forms
 from django.contrib.gis.gdal.error import GDALException
-from django.contrib.gis.geos import GEOSException, GEOSGeometry, MultiPolygon
+from django.contrib.gis.geos import GEOSException, MultiPolygon
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -20,6 +20,7 @@ from alokasi.models import (
     InvestmentZone,
     LandPlot,
 )
+from utils.geometry import geos_from_geojson
 
 DATE_INPUT = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 MAX_PLOTS_PER_REQUEST = 10
@@ -47,7 +48,9 @@ def _load_geojson(value: str):
             "MultiPolygon",
         ):
             raise ValueError
-        geom = GEOSGeometry(json.dumps(data), srid=4326)
+        # Formulir publik: koordinat selalu WGS84; anggota crs tidak diteruskan.
+        data.pop("crs", None)
+        geom = geos_from_geojson(data, srid=4326)
     except (ValueError, TypeError, GEOSException, GDALException):
         raise forms.ValidationError(
             _("Gambar lokasi tidak valid. Gambar ulang di peta.")

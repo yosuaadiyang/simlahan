@@ -380,8 +380,7 @@
               "value": "INV-2026-00001"
             },
             {
-              "fill": "#id_email",
-              "value": "investor@contoh.simlahan.invalid"
+              "js": "(async () => { const html = await (await fetch('/portal/investasi/permintaan/INV-2026-00001/')).text(); const pin = (html.match(/<dt>PIN<\\/dt><dd><strong>([0-9A-F]+)</) || [])[1] || ''; document.querySelector('#id_pin').value = pin; })()"
             },
             {
               "click": "main button[type=submit]"

@@ -4,9 +4,9 @@ import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
+from django.contrib.gis.geos import MultiPolygon, Polygon
 
-from utils.geometry import force_2d
+from utils.geometry import force_2d, geos_from_geojson
 
 
 def utm_srid(geom) -> int:
@@ -148,14 +148,14 @@ def parse_geojson_geometry(text: str):
     data = json.loads(text)
     if data.get("type") == "FeatureCollection":
         geoms = [
-            GEOSGeometry(json.dumps(f["geometry"]))
+            geos_from_geojson(f["geometry"])
             for f in data.get("features", [])
             if f.get("geometry")
         ]
     elif data.get("type") == "Feature":
-        geoms = [GEOSGeometry(json.dumps(data["geometry"]))]
+        geoms = [geos_from_geojson(data["geometry"])]
     else:
-        geoms = [GEOSGeometry(json.dumps(data))]
+        geoms = [geos_from_geojson(data)]
     polygons = []
     for geom in geoms:
         geom = force_2d(geom)

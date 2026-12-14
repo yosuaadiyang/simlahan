@@ -1807,6 +1807,16 @@ class InvestmentRequest(TimeStampedModel):
     number = models.CharField(
         verbose_name=_("Nomor"), max_length=32, unique=True, editable=False
     )
+    # PIN pelacakan publik (/portal/kawasan/lacak/): nomor permintaan berurutan
+    # dan surel investor bukan rahasia, jadi PIN acak inilah kuncinya.
+    tracking_pin = models.CharField(
+        verbose_name=_("PIN pelacakan"),
+        max_length=20,
+        blank=True,
+        default="",
+        editable=False,
+        help_text=_("Nomor + PIN ini dapat dipakai melacak status tanpa login."),
+    )
     applicant = models.ForeignKey(
         Applicant,
         verbose_name=_("Investor"),
@@ -2061,6 +2071,8 @@ class InvestmentRequest(TimeStampedModel):
     def save(self, *args, **kwargs):
         if not self.number:
             self.number = _next_number("INV")
+        if not self.tracking_pin:
+            self.tracking_pin = secrets.token_hex(8).upper()
         super().save(*args, **kwargs)
 
     @property

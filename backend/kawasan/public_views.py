@@ -227,7 +227,13 @@ def loi_draft(request):
 
 class TrackForm(forms.Form):
     number = forms.CharField(label=gettext_lazy("Nomor permintaan"), max_length=32)
-    email = forms.EmailField(label=gettext_lazy("Surel akun investor"), max_length=254)
+    pin = forms.CharField(
+        label=gettext_lazy("PIN pelacakan"),
+        max_length=20,
+        help_text=gettext_lazy(
+            "Tertera di halaman permintaan Anda di portal (menu Investasi)."
+        ),
+    )
 
 
 def track(request):
@@ -240,16 +246,19 @@ def track(request):
     if request.method == "POST" and form.is_valid():
         if _throttled(request, "kawasan-lacak", limit=10, window=60):
             return _too_many(request)
+        # Nomor berurutan + surel bisa ditebak pihak luar (audit F-003): kunci
+        # pelacakan adalah PIN acak 64-bit milik permintaan itu.
         investment = (
             InvestmentRequest.objects.filter(
                 number__iexact=form.cleaned_data["number"].strip(),
-                applicant__user__email__iexact=form.cleaned_data["email"].strip(),
+                tracking_pin__iexact=form.cleaned_data["pin"].strip(),
             )
+            .exclude(tracking_pin="")
             .select_related("sector")
             .first()
         )
         if investment is None:
-            form.add_error(None, _("Nomor atau surel tidak cocok."))
+            form.add_error(None, _("Nomor atau PIN pelacakan tidak cocok."))
         else:
             events = list(investment.events.order_by("created_at", "pk"))
             timeline = kawasan_progress(investment)

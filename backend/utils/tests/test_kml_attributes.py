@@ -3,7 +3,8 @@
 import struct
 
 import pytest
-from django.contrib.gis.gdal import OGRGeometry
+from django.contrib.gis.gdal import GDALException, OGRGeometry
+from django.contrib.gis.geos import GEOSGeometry
 
 from utils.branding import neutralize
 from utils.geometry import description_attributes, kml_attributes, ogr_to_geos
@@ -94,9 +95,8 @@ def test_ogr_to_geos_large_polygon_is_not_mistaken_for_collections():
     )
     wkt = "POLYGON((" + ",".join(f"{x!r} {y!r}" for x, y in points) + "))"
     ogr = OGRGeometry(wkt, srs=4326)
-    with pytest.raises(ValueError, match="GeometryCollections"):
-        ogr.geos
-
+    # Django <= 5.2.17 menolak poligon ini lewat ``ogr.geos``; sejak 5.2.20
+    # pemeriksaannya sudah benar. ``ogr_to_geos`` harus lolos di keduanya.
     geom = ogr_to_geos(ogr)
 
     assert geom.geom_type == "Polygon"
@@ -105,8 +105,14 @@ def test_ogr_to_geos_large_polygon_is_not_mistaken_for_collections():
 
 
 def test_ogr_to_geos_keeps_limit_for_real_collections():
-    collection = OGRGeometry(
+    # Banyak koleksi bersebelahan itu sah (Django 5.2.20 membatasi kedalaman,
+    # bukan jumlah), tetapi koleksi yang bersarang terlalu dalam tetap ditolak.
+    siblings = OGRGeometry(
         "GEOMETRYCOLLECTION(" + ",".join(["GEOMETRYCOLLECTION(POINT(1 1))"] * 250) + ")"
     )
+    assert ogr_to_geos(siblings).num_geom == 250
+    deep = "GEOMETRYCOLLECTION(" * 250 + "POINT(1 1)" + ")" * 250
     with pytest.raises(ValueError, match="GeometryCollections"):
-        ogr_to_geos(collection)
+        GEOSGeometry(deep)
+    with pytest.raises(GDALException):
+        ogr_to_geos(OGRGeometry(deep))

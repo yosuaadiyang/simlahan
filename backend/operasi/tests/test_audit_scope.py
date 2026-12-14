@@ -178,3 +178,25 @@ def test_performance_detail_limited_to_viewer_korwils(
         .json()["detail"]
     )
     assert {row["title"] for row in own["recent"]} == {"Di A", "Di B", "Tanpa Korwil"}
+
+
+def test_supervisor_sees_unitless_data_only_from_own_unit(seeded, units):
+    """Audit F-001 (perluasan operasi): data tanpa Korwil dari pembuat di unit
+    lain tidak terlihat oleh pengawas (Petugas Aset Lahan) unit ini."""
+    from operasi import geo
+    from operasi.models import Resident
+    from operasi.tests.conftest import make_user
+    from utils.group_permissions import UserGroup
+
+    supervisor = make_user("pengawas", UserGroup.PETUGAS_ASET, units=[units[0]])
+    colleague = make_user("rekan", UserGroup.KOORDINATOR_WILAYAH, units=[units[0]])
+    outsider = make_user("luar", UserGroup.KOORDINATOR_WILAYAH, units=[units[1]])
+    own = Resident.objects.create(head_name="Milik sendiri", created_by=supervisor)
+    near = Resident.objects.create(head_name="Rekan seunit", created_by=colleague)
+    far = Resident.objects.create(head_name="Unit lain", created_by=outsider)
+
+    visible = set(geo.scoped(Resident.objects.all(), supervisor))
+    assert {own, near} <= visible
+    assert far not in visible
+    # Tidak ada baris ganda akibat relasi banyak-ke-banyak unit layanan.
+    assert geo.scoped(Resident.objects.all(), supervisor).count() == len(visible)

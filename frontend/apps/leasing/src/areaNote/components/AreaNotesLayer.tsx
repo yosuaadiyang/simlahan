@@ -8,7 +8,7 @@ import {
   convertFeatureToFeatureCollection,
 } from "@/areaNote/helpers";
 import { getUserFullName } from "@/users/helpers";
-import { formatDate, isMethodAllowed } from "@/util/helpers";
+import { formatDate, isMethodAllowed, safeHtml } from "@/util/helpers";
 import {
   getIsEditMode,
   getMethods as getAreaNoteMethods,
@@ -42,7 +42,7 @@ const AreaNotesLayer: React.FC<Props> = ({
       onEachFeature={(feature, layer) => {
         if (feature.properties) {
           const { id, modified_at, note, user } = feature.properties;
-          const popupContent = `<p>
+          const popupContent = safeHtml`<p>
               <strong>${formatDate(modified_at)} ${getUserFullName(user)}</strong><br/>
               ${note || "-"}
             </p>`;

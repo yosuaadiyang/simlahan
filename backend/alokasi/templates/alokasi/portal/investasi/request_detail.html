@@ -138,6 +138,17 @@
         {% for e in events %}<li><strong>{{ e.get_status_display }}</strong><br><span class="small muted">{{ e.created_at|date:"d-m-Y H.i" }}</span>{% if e.note %}<div class="small prose">{{ e.note }}</div>{% endif %}</li>{% endfor %}
       </ul>
     </div>
+    {% if investment.tracking_pin %}
+    <div class="card">
+      <h2>Lacak tanpa login</h2>
+      <p class="small">Gunakan nomor dan PIN berikut di halaman <a href="{% url 'kawasan-track' %}">Lacak permintaan</a> untuk memantau status tanpa masuk:</p>
+      <dl class="props">
+        <dt>Nomor</dt><dd><strong>{{ investment.number }}</strong></dd>
+        <dt>PIN</dt><dd><strong>{{ investment.tracking_pin }}</strong></dd>
+      </dl>
+      <p class="small muted">Jangan bagikan PIN ini bila Anda tidak ingin orang lain melihat status permintaan.</p>
+    </div>
+    {% endif %}
     {% if can_cancel %}
     <details class="panel">
       <summary>Batalkan permintaan</summary>

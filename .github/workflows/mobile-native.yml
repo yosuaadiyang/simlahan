@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Test store-release helpers
         working-directory: mobile/tools
         run: python3 -m unittest test_release_tools -v
@@ -21,7 +21,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/design"
           "$RUNNER_TEMP/design/bin/pip" install --quiet 'svgelements==1.9.6'
           "$RUNNER_TEMP/design/bin/python" mobile/tools/generate_design.py --cek
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
@@ -41,7 +41,7 @@ jobs:
           set -e
           python3 mobile/tools/report_native_ci.py --log "$RUNNER_TEMP/sdk-install.log" --status "$result" --title 'Android SDK installation'
           exit "$result"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           cache-read-only: false
       - name: Test and build Android
@@ -59,7 +59,7 @@ jobs:
         working-directory: mobile/android/app/build/sl-screens
         run: |
           for f in *.png; do echo "::group::sl-screen android/$f"; echo "SLSHOT-BEGIN android/$f"; base64 -w 120 "$f"; echo "SLSHOT-END"; echo "::endgroup::"; done
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with:
           name: android-native
@@ -93,7 +93,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
         run: |
           python3 mobile/tools/generate_ios_project.py
@@ -157,7 +157,7 @@ jobs:
               echo "::group::sl-screen ios/$(basename "$f")"; echo "SLSHOT-BEGIN ios/$(basename "$f")"; base64 -b 120 -i "$out"; echo "SLSHOT-END"; echo "::endgroup::"
             done
           fi
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with:
           name: ios-native-tests
@@ -167,7 +167,7 @@ jobs:
             mobile/ios/build/Screenshots/
             mobile/ios/build/test-summary.json
           retention-days: 14
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: ios-native-archive-unsigned
           path: mobile/ios/build/SimLahan-UNSIGNED.xcarchive
