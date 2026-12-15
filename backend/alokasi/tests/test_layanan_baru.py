@@ -191,6 +191,25 @@ def test_public_tracking(client, filled_application, seeded):
     assert application.applicant.name not in body
 
 
+def test_public_tracking_pin_is_random_and_guessing_is_throttled(
+    client, filled_application, seeded
+):
+    """Laporan pentest temuan 5: nomor berurutan, jadi kerahasiaan bertumpu
+    pada PIN acak 64-bit dan batas percobaan per alamat IP."""
+    services.submit(filled_application, filled_application.applicant.user)
+    pin = filled_application.tracking_pin
+    assert len(pin) == 16 and int(pin, 16) >= 0
+    url = reverse("portal:track")
+    for attempt in range(10):
+        wrong = client.post(
+            url, {"number": filled_application.number, "pin": f"{attempt:016X}"}
+        )
+        assert wrong.status_code == 200
+    blocked = client.post(url, {"number": filled_application.number, "pin": pin})
+    assert blocked.status_code == 429
+    assert filled_application.number not in blocked.content.decode()
+
+
 # --------------------------------------------------------------------------
 # Kalkulator UWT & katalog layanan
 # --------------------------------------------------------------------------

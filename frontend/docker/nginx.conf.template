@@ -22,7 +22,16 @@ map "$simlahan_from_proxy:$http_x_forwarded_proto" $simlahan_forwarded_proto {
     "1:http"  http;
 }
 
+# HSTS hanya pada permintaan yang tiba lewat HTTPS (laporan pentest temuan 2):
+# akses HTTP langsung ke port ini (mis. uji lokal) tidak ikut dipaksa HTTPS.
+map $simlahan_forwarded_proto $simlahan_hsts {
+    default "";
+    https   "max-age=31536000; includeSubDomains";
+}
+
 server {
+    # Jangan umumkan versi nginx di header & halaman galat (temuan 6).
+    server_tokens off;
     # Non-root: port >= 1024 (lihat Dockerfile & docker-compose.yml).
     listen 8080;
     server_name _;
@@ -46,6 +55,13 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options SAMEORIGIN always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Strict-Transport-Security $simlahan_hsts always;
+    # Kamera, mikrofon (catatan suara), dan lokasi (GPS lapangan) hanya untuk
+    # SimLahan sendiri; fitur lain mati (temuan 3).
+    add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
+    # Header yang sama dari backend dibuang agar tidak dobel.
+    proxy_hide_header Strict-Transport-Security;
+    proxy_hide_header Permissions-Policy;
 
     # Berkas statis panel/portal/PWA bernama tetap (mis. admin.css): selalu dicek
     # ulang ke backend (304 bila tidak berubah) agar tampilan baru langsung
@@ -60,6 +76,8 @@ server {
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options SAMEORIGIN always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Strict-Transport-Security $simlahan_hsts always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
     }
 
     # API, panel admin SimLahan, portal pemohon, aplikasi lapangan / peta berbagi (/aset), pusat komando (/komando), panduan & sandi (/akun)
@@ -83,6 +101,8 @@ server {
         expires 30d;
         add_header Cache-Control "public, immutable";
         add_header X-Content-Type-Options nosniff always;
+        add_header Strict-Transport-Security $simlahan_hsts always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
         try_files $uri =404;
     }
 
@@ -91,6 +111,8 @@ server {
     location /assets/ {
         add_header Cache-Control "no-cache";
         add_header X-Content-Type-Options nosniff always;
+        add_header Strict-Transport-Security $simlahan_hsts always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
         try_files $uri =404;
     }
 
@@ -100,6 +122,8 @@ server {
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options SAMEORIGIN always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Strict-Transport-Security $simlahan_hsts always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
         # CSP untuk SPA (skrip hanya dari aset build sendiri, tanpa skrip
         # inline): menutup kelas injeksi script-src termasuk URI javascript:
         # pada href. Halaman panel/portal yang dirender Django tidak kena

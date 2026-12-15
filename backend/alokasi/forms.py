@@ -102,13 +102,11 @@ class ApplicantProfileForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get(
-            "applicant_type"
-        ) == enums.ApplicantType.COMPANY and not cleaned.get("nib"):
-            self.add_error("nib", _("NIB wajib diisi untuk badan usaha."))
-        nik = cleaned.get("nik") or ""
-        if nik and (not nik.isdigit() or len(nik) != 16):
-            self.add_error("nik", _("NIK harus 16 digit angka."))
+        # Saat dikunci, identitas memakai nilai tersimpan yang sudah diverifikasi
+        # petugas dan tidak bisa diubah pemohon; jangan menghalangi perubahan
+        # kontak karena aturan field yang terkunci.
+        if not self.identity_locked:
+            self._clean_identity(cleaned)
         if (
             "capital_origin" in self.fields
             and cleaned.get("capital_origin") == enums.CapitalOrigin.FOREIGN
@@ -116,6 +114,15 @@ class ApplicantProfileForm(forms.ModelForm):
         ):
             self.add_error("origin_country", _("Isi negara asal untuk PMA."))
         return cleaned
+
+    def _clean_identity(self, cleaned):
+        if cleaned.get(
+            "applicant_type"
+        ) == enums.ApplicantType.COMPANY and not cleaned.get("nib"):
+            self.add_error("nib", _("NIB wajib diisi untuk badan usaha."))
+        nik = cleaned.get("nik") or ""
+        if nik and (not nik.isdigit() or len(nik) != 16):
+            self.add_error("nik", _("NIK harus 16 digit angka."))
 
 
 class RegistrationForm(ApplicantProfileForm):

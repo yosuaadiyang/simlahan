@@ -17,6 +17,7 @@ READY = {
     "SESSION_COOKIE_SECURE": True,
     "CSRF_COOKIE_SECURE": True,
     "FLAG_FILE_SCAN": True,
+    "OFFICER_OTP_REQUIRED": True,
 }
 
 
@@ -109,3 +110,17 @@ def test_leftover_initial_password_is_reported_after_change(monkeypatch):
         assert not [m for m in messages(WARN) if "sandi awal" in m]
         infos = messages(INFO)
     assert any("DJANGO_SUPERUSER_PASSWORD masih terisi" in m for m in infos)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "otp, networks, warned",
+    [(False, [], True), (True, [], False), (False, ["203.0.113.0/24"], False)],
+)
+def test_open_admin_without_otp_is_warned(monkeypatch, otp, networks, warned):
+    """Laporan pentest temuan 1: panel admin terbuka tanpa OTP."""
+    monkeypatch.delenv("DJANGO_SUPERUSER_PASSWORD", raising=False)
+    settings = dict(READY, OFFICER_OTP_REQUIRED=otp, ADMIN_ALLOWED_NETWORKS=networks)
+    with override_settings(**settings):
+        found = any("/admin/" in m for m in messages(WARN))
+    assert found is warned

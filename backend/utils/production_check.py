@@ -103,6 +103,18 @@ def _config() -> list[Finding]:
     return found
 
 
+def _admin_exposure() -> list[Finding]:
+    if settings.OFFICER_OTP_REQUIRED or settings.ADMIN_ALLOWED_NETWORKS:
+        return []
+    return [
+        Finding(
+            WARN,
+            "Panel /admin/ terbuka ke internet tanpa OTP. Aktifkan "
+            "OFFICER_OTP_REQUIRED=1 atau batasi lewat ADMIN_ALLOWED_NETWORKS.",
+        )
+    ]
+
+
 def _sample_data() -> list[Finding]:
     from alokasi.models import ContactMessage, LandPlot, UwtRegion
     from asetlahan.models import LandAsset, MapOverlay
@@ -267,4 +279,4 @@ def _initial_admin() -> list[Finding]:
 
 
 def run_checks() -> list[Finding]:
-    return _config() + _sample_data() + _initial_admin()
+    return _config() + _admin_exposure() + _sample_data() + _initial_admin()
