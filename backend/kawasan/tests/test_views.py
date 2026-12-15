@@ -331,6 +331,18 @@ def test_track_request_without_account(client, lot, investment, applicant, offic
     assert investment.project_name in body and "LoI" in body
 
 
+def test_track_guessing_is_throttled(client, investment):
+    """Laporan pentest temuan 5: tebakan PIN dibatasi per alamat IP."""
+    url = reverse("kawasan-track")
+    for attempt in range(10):
+        client.post(url, {"number": investment.number, "pin": f"{attempt:016X}"})
+    blocked = client.post(
+        url, {"number": investment.number, "pin": investment.tracking_pin}
+    )
+    assert blocked.status_code == 429
+    assert investment.project_name not in blocked.content.decode()
+
+
 def test_track_pin_shown_to_applicant(client, investment, applicant):
     client.login(username=applicant.user.username, password=PASSWORD)
     response = client.get(

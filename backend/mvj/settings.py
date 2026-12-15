@@ -59,6 +59,7 @@ env = environ.Env(
     CSRF_TRUSTED_ORIGINS=(list, []),
     TRUST_PROXY_HEADERS=(bool, False),
     TRUSTED_PROXY_COUNT=(int, 1),
+    ADMIN_ALLOWED_NETWORKS=(list, []),
     CORS_ALLOWED_ORIGINS=(list, []),
     OFFICER_UI_URL=(str, ""),
     PUBLIC_UI_URL=(str, ""),
@@ -278,6 +279,7 @@ SILENCED_SYSTEM_CHECKS = ["gis.W001"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "utils.middleware.AdminNetworkMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -453,6 +455,10 @@ MAP_EXTRA_BASEMAPS = env.str("MAP_EXTRA_BASEMAPS")
 
 # OTP surel saat petugas masuk (aplikasi petugas & /admin/).
 OFFICER_OTP_REQUIRED = env.bool("OFFICER_OTP_REQUIRED")
+# Batasi panel /admin/ ke jaringan tertentu (CIDR/IP, dipisah koma), mis. IP
+# kantor atau VPN. Kosong = terbuka. Klien lain mendapat 404. Aplikasi native,
+# portal, pusat komando, dan API tidak terpengaruh.
+ADMIN_ALLOWED_NETWORKS = env.list("ADMIN_ALLOWED_NETWORKS")
 
 # Notifikasi WhatsApp Cloud API (opsional).
 WHATSAPP_TOKEN = env.str("WHATSAPP_TOKEN")

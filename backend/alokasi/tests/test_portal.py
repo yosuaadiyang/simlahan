@@ -657,6 +657,39 @@ def test_profile_identity_locked_while_application_in_process(
     assert applicant.phone == "0778-111"
 
 
+def test_profile_lock_ignores_direct_post_of_identity_fields(
+    client, applicant, filled_application
+):
+    """Laporan pentest temuan 4: kunci identitas ditegakkan di server.
+
+    POST langsung yang mengirim jenis pemohon, NIB, NIK, dan nama lain tidak
+    mengubah apa pun, dan aturan validasi field terkunci (mis. NIB wajib) tidak
+    menghalangi pembaruan kontak.
+    """
+    Application.objects.filter(pk=filled_application.pk).update(status=S.VERIFYING)
+    type(applicant).objects.filter(pk=applicant.pk).update(
+        applicant_type=enums.ApplicantType.COMPANY, nib=""
+    )
+    applicant.refresh_from_db()
+    before = {
+        f: getattr(applicant, f) for f in ("applicant_type", "name", "nib", "nik")
+    }
+    login(client, applicant)
+    response = client.post(
+        reverse("portal:profile"),
+        _profile_data(
+            applicant_type=enums.ApplicantType.PERSON,
+            nib="",
+            nik="1234567890123456",
+            phone="0778-222",
+        ),
+    )
+    assert response.status_code == 302
+    applicant.refresh_from_db()
+    assert {f: getattr(applicant, f) for f in before} == before
+    assert applicant.phone == "0778-222"
+
+
 @pytest.mark.parametrize("status", [S.DRAFT, S.REVISION, S.ISSUED, S.REJECTED])
 def test_profile_identity_editable_otherwise(
     client, applicant, filled_application, status

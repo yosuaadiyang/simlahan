@@ -1,13 +1,60 @@
+import ipaddress
+
 from auditlog.context import set_actor
 from auditlog.middleware import AuditlogMiddleware
 from django.conf import settings
-from django.http import HttpResponseBadRequest
+from django.core.exceptions import ImproperlyConfigured
+from django.http import Http404, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext as _
 from rest_framework.views import APIView
 
 from utils.client_ip import client_ip
+
+
+def admin_networks():
+    """Jaringan yang boleh membuka /admin/ (kosong = semua)."""
+    networks = []
+    for raw in getattr(settings, "ADMIN_ALLOWED_NETWORKS", []) or []:
+        value = raw.strip()
+        if not value:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(value, strict=False))
+        except ValueError as error:
+            raise ImproperlyConfigured(
+                f"ADMIN_ALLOWED_NETWORKS berisi nilai tidak sah: {value!r}"
+            ) from error
+    return networks
+
+
+class AdminNetworkMiddleware:
+    """Panel /admin/ hanya untuk jaringan di ADMIN_ALLOWED_NETWORKS.
+
+    Klien dari luar mendapat 404 agar keberadaan panel tidak terlihat (laporan
+    pentest temuan 1). Alamat klien diambil dari hop proxy tepercaya.
+    """
+
+    PREFIX = "/admin/"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.networks = admin_networks()
+
+    def __call__(self, request):
+        if self.networks and (
+            request.path == self.PREFIX[:-1] or request.path.startswith(self.PREFIX)
+        ):
+            try:
+                address = ipaddress.ip_address(client_ip(request))
+            except ValueError:
+                raise Http404
+            if address.version == 6 and address.ipv4_mapped:
+                address = address.ipv4_mapped
+            if not any(address in network for network in self.networks):
+                raise Http404
+        return self.get_response(request)
 
 
 class CustomAuditlogMiddleware(AuditlogMiddleware):
