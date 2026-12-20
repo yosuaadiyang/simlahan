@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
+from django.middleware.gzip import GZipMiddleware
 from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext as _
 from rest_framework.views import APIView
@@ -147,3 +148,59 @@ def _json_body_has_null(request) -> bool:
 def _is_drf_view(view_func) -> bool:
     view_class = getattr(view_func, "cls", None)
     return isinstance(view_class, type) and issubclass(view_class, APIView)
+
+
+class DynamicNoCacheMiddleware:
+    """Respons dinamis tanpa ``Cache-Control`` → ``private, no-cache``.
+
+    Data SimLahan berubah terus (layar real time). Tanpa header ini, peramban,
+    URLCache aplikasi iOS, atau proxy di depan server boleh menyimpan respons
+    JSON/HTML dan menampilkan data lama. ``no-cache`` tetap mengizinkan
+    salinan disimpan untuk luring, tetapi wajib dicek ulang ke server setiap
+    dipakai. Respons yang sudah menentukan cache sendiri (berkas privat
+    ``no-store``, admin ``never_cache``) tidak diubah.
+    """
+
+    SKIP_PREFIXES = ("/static/", "/media/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if not response.has_header("Cache-Control") and not request.path.startswith(
+            self.SKIP_PREFIXES
+        ):
+            response["Cache-Control"] = "private, no-cache"
+        return response
+
+
+class CompressDynamicMiddleware(GZipMiddleware):
+    """Kompres gzip untuk HTML/JSON/GeoJSON dinamis (data peta jauh lebih cepat
+    sampai di HP: GeoJSON biasanya menyusut 80–90%).
+
+    Memakai GZipMiddleware Django yang menambah panjang acak (mitigasi BREACH),
+    tetapi hanya untuk respons teks utuh: unduhan berkas (respons streaming,
+    foto, PDF, KMZ) tidak dikompres ulang agar tidak memboroskan CPU dan tetap
+    punya Content-Length. Berkas statis dikompres nginx.
+    """
+
+    TEXT_TYPES = (
+        "text/html",
+        "text/plain",
+        "text/csv",
+        "application/json",
+        "application/geo+json",
+        "application/javascript",
+        "text/javascript",
+        "application/manifest+json",
+        "application/xml",
+    )
+
+    def process_response(self, request, response):
+        if response.streaming:
+            return response
+        content_type = response.get("Content-Type", "").split(";")[0].strip().lower()
+        if content_type not in self.TEXT_TYPES:
+            return response
+        return super().process_response(request, response)

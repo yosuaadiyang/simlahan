@@ -150,6 +150,7 @@ from users.auth_views import (
 from users.otp_views import officer_otp
 from users.views import UsersPermissions
 from users.viewsets import OfficerViewSet, UserViewSet
+from utils.realtime_views import RealtimeVersionsView
 
 router = routers.DefaultRouter()
 router.register(r"area_note", AreaNoteViewSet)
@@ -397,7 +398,18 @@ auth_api_urls = [
     path("auth/password/", PasswordChangeView.as_view(), name="auth-password"),
 ]
 
-v1_urls = api_urls + auth_api_urls + pub_api_urls + pengadaan_urls + asetlahan_api_urls
+realtime_api_urls = [
+    path("realtime/", RealtimeVersionsView.as_view(), name="realtime"),
+]
+
+v1_urls = (
+    realtime_api_urls
+    + api_urls
+    + auth_api_urls
+    + pub_api_urls
+    + pengadaan_urls
+    + asetlahan_api_urls
+)
 
 urlpatterns = [
     path("v1/mobile/", include("users.mobile_api")),
@@ -440,6 +452,8 @@ urlpatterns = [
     path("aset/", include(asetlahan_urls.public_urlpatterns)),
     path("komando/", include("operasi.urls")),
     path("akun/panduan/", account_views.guide, name="akun-panduan"),
+    # Versi data real time untuk sesi portal/komando (pemohon tidak boleh ke /v1/).
+    path("akun/realtime/", RealtimeVersionsView.as_view(), name="akun-realtime"),
     path("akun/sandi/", account_views.change_password, name="akun-sandi"),
     path("akun/persuratan/", include(persuratan_urls.account_urlpatterns)),
     path("portal/persuratan/", include(persuratan_urls.public_urlpatterns)),

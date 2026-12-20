@@ -42,7 +42,9 @@ from kawasan.models import (
 )
 
 S = alokasi_enums.InvestmentStatus
-LIVE_CACHE_SECONDS = 600
+# Lapisan live dari layanan ArcGIS luar disimpan sebentar (melindungi layanan
+# sumber dari semburan geser peta) tanpa membuat data tertinggal lama.
+LIVE_CACHE_SECONDS = 120
 LIVE_MAX_BYTES = 8 * 1024 * 1024
 LIVE_MAX_FEATURES = 2000
 
@@ -76,7 +78,23 @@ def tools(user) -> list[dict]:
     ]
 
 
+# Data yang dipantau tiap halaman alat (utils.realtime): halaman memuat ulang
+# isinya saat data ini berubah. Halaman formulir (mis. terima LoI) tidak dipantau.
+LIVE_TOPICS = {
+    "kawasan-map": (
+        "kawasan.lot,kawasan.stageevent,kawasan.zone,kawasan.region,"
+        "kawasan.landuse,kawasan.livelayer,operasi.landplot,operasi.korwil,"
+        "asetlahan.mapoverlay,asetlahan.mapoverlayfeature"
+    ),
+    "kawasan-board": "alokasi.investmentrequest,kawasan.requestroute,kawasan.routeevent",
+    "kawasan-tasks": "kawasan.kawasantask",
+    "kawasan-registers": "kawasan.companyregister",
+    "kawasan-recap": "kawasan.lot,kawasan.stageevent,kawasan.zone,kawasan.region",
+}
+
+
 def render_page(request, template, title, context=None, status=200):
+    url_name = request.resolver_match.url_name if request.resolver_match else ""
     return TemplateResponse(
         request,
         template,
@@ -84,9 +102,8 @@ def render_page(request, template, title, context=None, status=200):
             **admin.site.each_context(request),
             "title": title,
             "tools": tools(request.user),
-            "current": (
-                request.resolver_match.url_name if request.resolver_match else ""
-            ),
+            "current": url_name,
+            "live_topics": LIVE_TOPICS.get(url_name, ""),
             "config": KawasanSettings.load(),
             **(context or {}),
         },

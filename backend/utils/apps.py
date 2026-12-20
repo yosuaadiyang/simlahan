@@ -17,9 +17,10 @@ class UtilsConfig(AppConfig):
     name = "utils"
 
     def ready(self):
-        from utils import admin_links, admin_numbers, gis_widgets
+        from utils import admin_links, admin_numbers, gis_widgets, realtime
 
         admin_numbers.install()
         admin_links.install()
         gis_widgets.install()
+        realtime.install()
         _freeze_constraint_fields()

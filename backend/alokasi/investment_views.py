@@ -257,7 +257,8 @@ def investment_data(request):
         },
         json_dumps_params={"ensure_ascii": False},
     )
-    response["Cache-Control"] = "public, max-age=60"
+    # Status lahan berubah real time: boleh disimpan, tetapi selalu dicek ulang.
+    response["Cache-Control"] = "public, no-cache"
     return response
 
 

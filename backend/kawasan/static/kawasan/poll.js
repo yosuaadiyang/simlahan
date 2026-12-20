@@ -6,8 +6,10 @@
   var url = script.getAttribute("data-url");
   var board = script.getAttribute("data-board");
   var seconds = Math.max(15, parseInt(script.getAttribute("data-seconds"), 10) || 45);
-  var since = new Date().toISOString();
+  // Waktu server saat halaman dirender (bukan jam perangkat yang bisa meleset).
+  var since = script.getAttribute("data-since") || new Date().toISOString();
   var timer = null;
+  var busy = false;
 
   function show(body) {
     var box = document.getElementById("kw-toast");
@@ -28,20 +30,30 @@
   }
 
   function tick() {
-    if (document.hidden) { schedule(); return; }
-    fetch(url + "?sejak=" + encodeURIComponent(since), { credentials: "same-origin", headers: { Accept: "application/json" } })
+    clearTimeout(timer);
+    if (document.hidden) { return; }
+    if (busy) { return; }
+    busy = true;
+    fetch(url + "?sejak=" + encodeURIComponent(since), { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (body) {
         if (!body) { return; }
         if (body.count) {
           show(body);
-          since = body.now || new Date().toISOString();
+          since = body.now || since;
           try { document.dispatchEvent(new CustomEvent("kawasan:baru", { detail: body })); } catch (e) { /* abaikan */ }
         }
       })
       .catch(function () { /* jaringan putus: coba lagi nanti */ })
-      .then(schedule);
+      .then(function () { busy = false; schedule(); });
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(tick, seconds * 1000); }
+  function schedule() { clearTimeout(timer); if (!document.hidden) { timer = setTimeout(tick, seconds * 1000); } }
+
+  // Permintaan baru tampil dalam hitungan detik lewat sinyal real time; jadwal
+  // berkala di atas tetap ada sebagai jaring pengaman.
+  if (window.SimLahanLive) {
+    window.SimLahanLive.watch(["alokasi.investmentrequest"], function () { setTimeout(tick, 300); });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { tick(); } });
   schedule();
 })();

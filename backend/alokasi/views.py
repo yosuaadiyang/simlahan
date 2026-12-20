@@ -287,7 +287,8 @@ def plot_geojson(request):
             }
         )
     response = JsonResponse({"type": "FeatureCollection", "features": features})
-    response["Cache-Control"] = "public, max-age=60"
+    # Status lahan berubah real time: boleh disimpan, tetapi selalu dicek ulang.
+    response["Cache-Control"] = "public, no-cache"
     return response
 
 

@@ -77,8 +77,14 @@
     this.data = data;
   }
 
+  // Pembaruan real time di latar (lihat bagian "Real time"): permintaannya tidak
+  // memunculkan galat/placeholder; bila gagal, cukup dicoba lagi berikutnya.
+  var liveSilent = false;
+  function hang() { return new Promise(function () {}); }
+
   function request(url, options) {
     options = options || {};
+    var silent = liveSilent && !options.method;
     var init = { method: options.method || "GET", credentials: "same-origin", headers: { "Accept": "application/json" } };
     if (init.method !== "GET") { init.headers["X-CSRFToken"] = csrf(); }
     if (options.json !== undefined) {
@@ -87,7 +93,9 @@
     } else if (options.body) {
       init.body = options.body;
     }
+    if (init.method === "GET") { init.cache = "no-store"; }
     return fetch(url, init).catch(function () {
+      if (silent) { return hang(); }
       // TypeError bawaan peramban ("Failed to fetch") berbahasa Inggris.
       throw new ApiError("Tidak dapat terhubung ke server. Periksa koneksi internet.", 0, null);
     }).then(function (response) {
@@ -101,11 +109,18 @@
           throw new ApiError("Sesi berakhir. Silakan masuk kembali.", 401, data);
         }
         if (!response.ok) {
+          if (silent) { return hang(); }
           throw new ApiError(errorText(data, "Gagal (" + response.status + ")."), response.status, data);
         }
         return data;
       });
     });
+  }
+
+  // Placeholder "Memuat…" hanya saat pengguna membuka layar, bukan saat data
+  // diperbarui otomatis (agar daftar tidak berkedip).
+  function placeholder(id, html) {
+    if (!liveSilent) { $(id).innerHTML = html; }
   }
 
   function form(fields) {
@@ -515,9 +530,21 @@
     });
   }
 
+  var layerSeq = {};
+  var layerStale = {};
+  function popupOpenOn(key) {
+    // Popup yang sedang dibaca pengguna jangan ditutup oleh pembaruan otomatis.
+    var popup = map._popup;
+    var source = popup && map.hasLayer(popup) ? popup._source : null;
+    return !!(source && layers[key] && layers[key].hasLayer(source));
+  }
+
   function loadLayer(key) {
     var url = urls.layer.replace("__key__", key);
+    var seq = layerSeq[key] = (layerSeq[key] || 0) + 1;
     return request(url).then(function (data) {
+      // Jawaban lama yang tiba setelah jawaban baru diabaikan.
+      if (seq !== layerSeq[key]) { return data; }
       layerData[key] = data;
       if (layers[key]) { map.removeLayer(layers[key]); }
       layers[key] = buildLayer(key, data);
@@ -654,7 +681,8 @@
       layerState[key] = input.checked;
       store("lapisan", layerState);
       if (input.checked) {
-        if (layers[key]) { layers[key].addTo(map); } else { loadLayer(key); }
+        // Lapisan yang datanya berubah selagi disembunyikan dimuat ulang saat ditampilkan.
+        if (layers[key] && !layerStale[key]) { layers[key].addTo(map); } else { layerStale[key] = false; loadLayer(key); }
       } else if (layers[key]) { map.removeLayer(layers[key]); }
       renderLegend();
     }
@@ -3193,7 +3221,7 @@
 
   function loadHome() {
     loadAnomalies();
-    $("beranda-angka").innerHTML = "<p class='muted'>Memuat…</p>";
+    placeholder("beranda-angka", "<p class='muted'>Memuat…</p>");
     request(urls.home).then(function (data) {
       var c = data.counts;
       $("beranda-waktu").textContent = "Diperbarui " + fmtDate(data.updated_at, true) + ". Angka hanya dari wilayah yang boleh Anda lihat.";
@@ -3302,8 +3330,12 @@
 
   function loadAnomalies() {
     request(urls.anomalies).then(function (data) {
+      // Bagian yang dibuka/ditutup pengguna tetap begitu setelah pembaruan otomatis.
+      var opened = {};
+      document.querySelectorAll("#beranda-anomali details[data-judul]").forEach(function (d) { opened[d.getAttribute("data-judul")] = d.open; });
       $("beranda-anomali").innerHTML = data.anomalies.map(function (a) {
-        return "<details class='anomaly' style='--c:" + (LEVEL_COLORS[a.level] || "#8c959f") + "'" + (a.level === "kritis" ? " open" : "") + "><summary>" + levelBadge(a.level) + " " + escapeHtml(a.title) +
+        var open = Object.prototype.hasOwnProperty.call(opened, a.title) ? opened[a.title] : a.level === "kritis";
+        return "<details class='anomaly' data-judul='" + escapeHtml(a.title) + "' style='--c:" + (LEVEL_COLORS[a.level] || "#8c959f") + "'" + (open ? " open" : "") + "><summary>" + levelBadge(a.level) + " " + escapeHtml(a.title) +
           " <span class='muted small'>(" + a.items.length + ")</span></summary><ul class='list compact'>" + a.items.map(function (i) {
             var go = i.center ? " class='clickable' data-lat='" + i.center[0] + "' data-lng='" + i.center[1] + "'" : "";
             return "<li" + go + "><b>" + escapeHtml(i.label) + "</b>" + (i.center ? " 📍" : "") + "<div class='sub'>" + escapeHtml(i.detail) + "</div></li>";
@@ -3437,7 +3469,7 @@
     if ($("bd-korwil").value) { params.push("korwil=" + $("bd-korwil").value); }
     if ($("bd-status").value) { params.push("status=" + $("bd-status").value); }
     if ($("bd-cari").value.trim()) { params.push("q=" + encodeURIComponent($("bd-cari").value.trim())); }
-    $("bd-daftar").innerHTML = "<li class='muted'>Memuat…</li>";
+    placeholder("bd-daftar", "<li class='muted'>Memuat…</li>");
     request(urls.plots + "?" + params.join("&")).then(function (data) {
       var s = data.summary;
       $("bd-ringkas").innerHTML =
@@ -3812,7 +3844,7 @@
   // ---------------------------------------------------------------- Zona ancaman
 
   function loadThreatZones() {
-    $("za-daftar").innerHTML = "<li class='muted'>Memuat…</li>";
+    placeholder("za-daftar", "<li class='muted'>Memuat…</li>");
     request(urls.threatZones + ($("za-semua").checked ? "?semua=1" : "")).then(function (d) {
       $("za-daftar").innerHTML = d.zones.map(function (z) {
         return "<li" + (z.active ? "" : " class='inactive'") + "><div class='row' style='justify-content:space-between;gap:8px'><b>" + escapeHtml(z.name) + "</b>" +
@@ -3869,7 +3901,7 @@
   // ---------------------------------------------------------------- Foto 360°
 
   function loadSitePhotos() {
-    $("f3-daftar").innerHTML = "<li class='muted'>Memuat…</li>";
+    placeholder("f3-daftar", "<li class='muted'>Memuat…</li>");
     request(urls.sitePhotos).then(function (d) {
       $("f3-daftar").innerHTML = d.photos.map(function (p) {
         return "<li><b>" + escapeHtml(p.title) + "</b><div class='sub'>" + escapeHtml([p.korwil ? "Korwil " + p.korwil : "", p.captured_on ? fmtDate(p.captured_on) : "", p.uploaded_by].filter(Boolean).join(" · ")) + "</div>" +
@@ -4129,7 +4161,7 @@
       fillSelect($("historis-korwil"), config.korwils.map(function (k) { return { value: k.id, label: "Korwil " + k.code }; }), "Semua Korwil");
     }
     var params = "?periode=" + $("historis-periode").value + ($("historis-korwil").value ? "&korwil=" + $("historis-korwil").value : "");
-    $("historis-isi").innerHTML = "<p class='muted'>Memuat…</p>";
+    placeholder("historis-isi", "<p class='muted'>Memuat…</p>");
     request(urls.history + params).then(function (data) { historyData = data; renderHistory(); })
       .catch(function (error) { $("historis-isi").textContent = error.message; });
   }
@@ -4570,7 +4602,7 @@
 
   function loadGeotech() {
     prepareGeotech();
-    $("up-daftar").innerHTML = "<li class='muted'>Memuat…</li>";
+    placeholder("up-daftar", "<li class='muted'>Memuat…</li>");
     request(urls.geotech + geoParams()).then(function (data) {
       var batch = $("up-batch").value;
       fillSelect($("up-batch"), data.batches.map(function (b) { return { value: String(b), label: "Batch " + b }; }), "Semua batch");
@@ -4906,7 +4938,7 @@
     var params = [];
     if ($("tk-status").value) { params.push("status=" + $("tk-status").value); }
     if ($("tk-cari").value.trim()) { params.push("q=" + encodeURIComponent($("tk-cari").value.trim())); }
-    $("tk-daftar").innerHTML = "<li class='muted'>Memuat…</li>";
+    placeholder("tk-daftar", "<li class='muted'>Memuat…</li>");
     request(urls.tickets + (params.length ? "?" + params.join("&") : "")).then(function (data) {
       $("tk-ringkas").innerHTML = data.summary.status.map(function (x) {
         return "<div class='metric'><b style='color:" + escapeHtml(x.color) + "'>" + fmtNum(x.count) + "</b><span>" + escapeHtml(x.label) + "</span></div>";
@@ -5137,6 +5169,182 @@
     navigator.serviceWorker.register(urls.serviceWorker, { scope: urls.scope }).catch(function () { /* HTTP biasa / mode privat */ });
   }
 
+  // ================================================================ Real time
+  //
+  // Server menaikkan versi topik data ("operasi.sosalert", dst.) setiap ada
+  // perubahan; SimLahanLive (simlahan/live.js) memeriksanya tiap ±3 detik selama
+  // layar terlihat dan langsung saat aplikasi dibuka kembali. Hanya bagian yang
+  // datanya berubah yang dimuat ulang, tanpa placeholder/galat yang mengganggu.
+
+  var LIVE_LAYER_TOPICS = {
+    korwil: ["operasi.korwil", "operasi.resident", "operasi.stancechange", "operasi.activity", "operasi.soiltest"],
+    warga: ["operasi.resident", "operasi.stancechange", "operasi.landareachange"],
+    kegiatan: ["operasi.activity", "operasi.activityphoto"],
+    tanah: ["operasi.soiltest"],
+    petugas: ["operasi.officerposition"],
+    sos: ["operasi.sosalert"],
+    temuan: ["operasi.illegalfinding", "operasi.illegalfindingvisit"],
+    patroli: ["operasi.patrolsession", "operasi.patrolobservation", "operasi.patrolphoto"],
+    bidang: ["operasi.landplot"],
+    ancaman: ["operasi.threatzone"],
+    foto360: ["operasi.sitephoto360"],
+    "uji-plts": ["operasi.geotechpoint", "operasi.geotechphoto"]
+  };
+  var LIVE_REF_TOPICS = ["asetlahan.mapoverlay", "asetlahan.mapoverlayfeature"];
+  // Topik yang sangat sering berubah dan punya penanganan sendiri.
+  var LIVE_NOISY = ["operasi.officerposition", "operasi.chatmessage"];
+  // Tab yang aman dimuat ulang otomatis (tanpa formulir yang sedang diisi).
+  // Laporan harian & kinerja tidak termasuk: isiannya/pilihannya bisa tereset.
+  var LIVE_TABS = {
+    beranda: loadHome,
+    tasks: loadTasks,
+    warga: loadResidents,
+    persetujuan: loadApprovals,
+    absen: loadAttendance,
+    feed: loadFeed,
+    peringkat: loadLeaderboard,
+    struktur: loadStructure,
+    historis: loadHistory,
+    spasial: function () { showSpatialPart(spatialPart); },
+    ujiplts: loadGeotech,
+    alat: function () { if (toolPart === "tiket") { loadTickets(); } },
+    korwil: loadMyReports
+  };
+
+  var liveLast = {};
+  var livePending = {};
+  var liveTimers = {};
+
+  function silently(fn) {
+    liveSilent = true;
+    try { fn(); } finally { liveSilent = false; }
+  }
+
+  // Jalankan pembaruan paling sering sekali per `gap` ms; perubahan beruntun
+  // digabung menjadi satu muat ulang di akhir jeda.
+  function liveRun(name, gap, fn) {
+    var wait = Math.max(0, gap - (Date.now() - (liveLast[name] || 0)));
+    if (liveTimers[name]) { return; }
+    liveTimers[name] = setTimeout(function () {
+      liveTimers[name] = null;
+      liveLast[name] = Date.now();
+      silently(fn);
+    }, wait);
+  }
+
+  function userBusyIn(view) {
+    if (document.querySelector("dialog[open]")) { return true; }
+    var active = document.activeElement;
+    if (view && active && view.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) { return true; }
+    return !!(window.getSelection && String(window.getSelection()));
+  }
+
+  function refreshTab() {
+    var loader = LIVE_TABS[currentTab];
+    if (!loader) { return; }
+    if (userBusyIn($("tab-" + currentTab))) { livePending.tab = true; return; }
+    livePending.tab = false;
+    loader();
+  }
+
+  function refreshLayer(key) {
+    if (!(layerState[key] || key === "korwil")) { layerStale[key] = true; return; }
+    if (popupOpenOn(key)) { livePending["layer:" + key] = true; return; }
+    livePending["layer:" + key] = false;
+    loadLayer(key);
+  }
+
+  function hasAny(changed, topics) {
+    return changed.some(function (t) { return topics.indexOf(t) !== -1; });
+  }
+
+  var liveHidden = {};
+  document.addEventListener("visibilitychange", function () {
+    var changed = Object.keys(liveHidden);
+    if (document.hidden || !changed.length) { return; }
+    liveHidden = {};
+    onLiveChange(changed);
+  });
+
+  function onLiveChange(changed) {
+    if (!navigator.onLine) { return; }
+    if (hasAny(changed, ["operasi.sosalert"])) {
+      liveRun("sos", 0, function () { loadSos(); refreshLayer("sos"); });
+    }
+    if (document.hidden) {
+      // Tab tersembunyi: hanya SOS; sisanya dimuat saat layar dibuka lagi.
+      changed.forEach(function (t) { liveHidden[t] = true; });
+      return;
+    }
+    if (hasAny(changed, ["operasi.chatmessage"])) {
+      liveRun("chat", 0, function () { loadChat(false); });
+    }
+    if (hasAny(changed, ["operasi.officerposition"])) {
+      liveRun("layer:petugas", 4000, function () { refreshLayer("petugas"); });
+      liveRun("summary-online", 15000, loadSummary);
+    }
+    LAYER_SPECS.forEach(function (spec) {
+      if (spec.key === "petugas" || spec.key === "sos") { return; }
+      var topics = spec.ref ? LIVE_REF_TOPICS : LIVE_LAYER_TOPICS[spec.key];
+      if (topics && hasAny(changed, topics)) {
+        liveRun("layer:" + spec.key, spec.ref ? 15000 : 2500, function () { refreshLayer(spec.key); });
+      }
+    });
+    var data = changed.filter(function (t) { return LIVE_NOISY.indexOf(t) === -1; });
+    if (data.length) {
+      liveRun("summary", 2500, loadSummary);
+      liveRun("badges", 2500, loadBadges);
+      liveRun("tab", 2500, refreshTab);
+    }
+  }
+
+  function retryPending() {
+    // Pembaruan yang ditunda (dialog/popup terbuka, sedang mengetik) dicoba lagi.
+    Object.keys(livePending).forEach(function (name) {
+      if (!livePending[name]) { return; }
+      if (name === "tab") { liveRun("tab", 2500, refreshTab); }
+      else if (name.indexOf("layer:") === 0) {
+        var key = name.slice(6);
+        liveRun(name, 2500, function () { refreshLayer(key); });
+      }
+    });
+  }
+
+  function startLive() {
+    var since = config.realtime && config.realtime.since;
+    if (window.SimLahanLive) {
+      // background: SOS tetap terpantau (±30 detik) saat tab tersembunyi agar
+      // peringatan berbunyi di pusat komando.
+      window.SimLahanLive.watch(["operasi", "asetlahan"], onLiveChange, { since: since, background: !!perms.lihatSos });
+      window.SimLahanLive.every(5000, retryPending);
+      // Jaring pengaman: perubahan massal tanpa sinyal & data berbasis waktu
+      // (petugas yang berhenti mengirim posisi, "hadir hari ini").
+      window.SimLahanLive.every(30000, function () {
+        if (!navigator.onLine) { return; }
+        silently(function () { loadSos(); refreshLayer("petugas"); });
+      });
+      window.SimLahanLive.every(60000, function () {
+        if (!navigator.onLine) { return; }
+        silently(function () { loadSummary(); loadBadges(); loadChat(false); });
+      });
+      window.SimLahanLive.every(300000, function () {
+        if (!navigator.onLine) { return; }
+        silently(function () {
+          LAYER_SPECS.forEach(function (spec) { if (spec.key !== "petugas") { refreshLayer(spec.key); } });
+          refreshTab();
+        });
+      });
+      return;
+    }
+    // Cadangan bila live.js gagal dimuat (luring tanpa cache): pola lama.
+    setInterval(loadSummary, 60000);
+    setInterval(loadBadges, 60000);
+    setInterval(loadSos, 20000);
+    setInterval(function () { loadChat(false); }, 10000);
+    setInterval(function () { if (layerState.petugas) { loadLayer("petugas"); } }, 30000);
+    setInterval(function () { if (layerState.sos) { loadLayer("sos"); } }, 30000);
+  }
+
   function reloadData() {
     loadSummary();
     LAYER_SPECS.forEach(function (spec) { if (layerState[spec.key] || spec.key === "korwil") { loadLayer(spec.key); } });
@@ -5198,15 +5406,10 @@
     refreshQueue();
     loadSos();
     loadChat(true);
-    setInterval(loadSummary, 60000);
     loadBadges();
-    setInterval(loadBadges, 60000);
-    setInterval(loadSos, 20000);
-    setInterval(function () { loadChat(false); }, 10000);
-    setInterval(function () { if (layerState.petugas) { loadLayer("petugas"); } }, 30000);
-    setInterval(function () { if (layerState.sos) { loadLayer("sos"); } }, 30000);
+    // Antrean luring dikirim berkala (selain saat kembali daring).
     setInterval(function () { sync(true); }, 45000);
-    setInterval(function () { if (navigator.onLine) { loadLayer("korwil"); loadLayer("warga"); } }, 300000);
+    startLive();
     applyTabPermissions();
     showTab(config.initialTab);
   }

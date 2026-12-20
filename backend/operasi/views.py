@@ -69,6 +69,7 @@ from operasi.models import (
     TaskEvent,
     Ticket,
 )
+from utils import realtime
 from utils.pwa import shell_version
 
 APP_VERSION = "1.0.0"
@@ -77,6 +78,7 @@ SW_VERSION = "4"
 SHELL_STATIC = (
     "operasi/komando.js",
     "operasi/komando.css",
+    "simlahan/live.js",
     "operasi/komando-icon.svg",
     "simlahan/tokens.css",
     "simlahan/fonts/plus-jakarta-sans-latin-wght-normal.woff2",
@@ -249,6 +251,9 @@ def _spatial_config(user) -> dict:
 
 def _base_config(request) -> dict:
     user = request.user
+    # Diambil sebelum data apa pun dibaca: perubahan sesudah titik ini dikenali
+    # layar sebagai data baru (utils.realtime).
+    rendered_at = realtime.now_ms()
     config = CommandSettings.load()
     lock = SystemLock.state()
     korwils = services.visible_korwils(user)
@@ -376,6 +381,7 @@ def _base_config(request) -> dict:
             "onlineMinutes": config.online_minutes,
         },
         "lock": {**lock, "canDefuse": user.is_superuser},
+        "realtime": {"since": rendered_at},
         "urls": {
             "summary": reverse("operasi-summary"),
             "layer": reverse("operasi-layer", args=["__key__"]),

@@ -119,20 +119,49 @@
       { maxZoom: 19, attribution: "&copy; Esri" });
     var control = L.control.layers({ "Peta jalan": osm, "Citra satelit": satellite }, null).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
-    fetch(config.boundaries, { credentials: "same-origin" })
-      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-      .then(function (data) {
-        var layer = L.geoJSON(data, {
-          style: function (f) { var c = f.properties.color || "#0969da"; return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 }; },
-          pointToLayer: function (f, latlng) {
-            return L.circleMarker(latlng, { radius: 7, color: "#fff", weight: 2, fillColor: f.properties.color, fillOpacity: 0.9 });
-          },
-          onEachFeature: function (f, lyr) { lyr.bindPopup(popup(f.properties)); }
-        }).addTo(map);
-        control.addOverlay(layer, "Batas aset & okupasi");
-        if (data.features.length && !position) { map.fitBounds(layer.getBounds(), { maxZoom: 16 }); }
-      })
-      .catch(function () { message("Batas bidang belum tersedia luring. Buka aplikasi saat ada sinyal sekali.", "error"); });
+    var boundaryLayer = null;
+    var boundarySeq = 0;
+    function loadBoundaries(quiet) {
+      var seq = ++boundarySeq;
+      return fetch(config.boundaries, { credentials: "same-origin", cache: "no-store" })
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+        .then(function (data) {
+          if (seq !== boundarySeq) { return; }
+          var first = !boundaryLayer;
+          var visible = first || map.hasLayer(boundaryLayer);
+          var layer = L.geoJSON(data, {
+            style: function (f) { var c = f.properties.color || "#0969da"; return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 }; },
+            pointToLayer: function (f, latlng) {
+              return L.circleMarker(latlng, { radius: 7, color: "#fff", weight: 2, fillColor: f.properties.color, fillOpacity: 0.9 });
+            },
+            onEachFeature: function (f, lyr) { lyr.bindPopup(popup(f.properties)); }
+          });
+          if (boundaryLayer) { control.removeLayer(boundaryLayer); map.removeLayer(boundaryLayer); }
+          boundaryLayer = layer;
+          if (visible) { layer.addTo(map); }
+          control.addOverlay(layer, "Batas aset & okupasi");
+          if (first && data.features.length && !position) { map.fitBounds(layer.getBounds(), { maxZoom: 16 }); }
+        })
+        .catch(function () {
+          if (!quiet) { message("Batas bidang belum tersedia luring. Buka aplikasi saat ada sinyal sekali.", "error"); }
+        });
+    }
+    loadBoundaries(false);
+    // Aset/okupasi yang diubah petugas lain langsung tampil (popup terbuka tidak ditutup).
+    if (window.SimLahanLive) {
+      var refreshTimer = null;
+      var refresh = function () {
+        clearTimeout(refreshTimer);
+        var popupOpen = map._popup && map.hasLayer(map._popup) && boundaryLayer && boundaryLayer.hasLayer(map._popup._source);
+        if (popupOpen || !navigator.onLine) { refreshTimer = setTimeout(refresh, 5000); return; }
+        loadBoundaries(true);
+      };
+      window.SimLahanLive.watch(["asetlahan.landasset", "asetlahan.encroachmentcase"], function () {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(refresh, 1500);
+      }, { since: config.realtimeSince });
+      window.SimLahanLive.every(300000, function () { if (navigator.onLine) { loadBoundaries(true); } });
+    }
 
     map.on("click", function (event) {
       tapped = event.latlng;
@@ -353,7 +382,9 @@
     var userChecked = checkUser();
     if (typeof L !== "undefined") { userChecked.then(function () { initMap(); initGps(); }); }
     userChecked.then(renderQueue).then(sync);
+    // Antrean dikirim berkala, dan segera saat aplikasi dibuka kembali.
     setInterval(sync, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && navigator.onLine) { sync(); } });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register(config.serviceWorker, { scope: config.scope }).catch(function () {});

@@ -88,6 +88,7 @@ def officer_view(*perms):
 
 
 def render(request, template, title, context=None):
+    url_name = request.resolver_match.url_name if request.resolver_match else ""
     return TemplateResponse(
         request,
         template,
@@ -95,9 +96,9 @@ def render(request, template, title, context=None):
             **admin.site.each_context(request),
             "title": title,
             "tools": tools(request.user),
-            "current": (
-                request.resolver_match.url_name if request.resolver_match else ""
-            ),
+            "current": url_name,
+            # Dasbor diperbarui otomatis saat data dokumen berubah (utils.realtime).
+            "live_topics": "dokumen" if url_name == "dokumen-dashboard" else "",
             **(context or {}),
         },
     )

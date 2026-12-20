@@ -146,13 +146,17 @@ export const buildPayload = (
 const ResourceForm: React.FC<Props> = ({
   endpoint,
   fields,
-  instance,
+  instance: instanceProp,
   defaults,
   fkOptions,
   submitLabel,
   onSaved,
   onCancel,
 }) => {
+  // Data saat formulir dibuka. Pembaruan real time pada daftar di belakang
+  // formulir tidak mengubah isian ataupun pembanding "kolom tidak diubah",
+  // sehingga perubahan pengguna lain tidak tertimpa nilai lama formulir ini.
+  const [instance] = useState(instanceProp);
   const { data: meta, isLoading, error: metaError } = useFieldMeta(endpoint);
   const specs = useMemo(() => fields.map(normalizeSpec), [fields]);
   const [values, setValues] = useState<Record<string, any>>(() => {

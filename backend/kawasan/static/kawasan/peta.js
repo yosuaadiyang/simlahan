@@ -139,8 +139,8 @@
 
   // ------------------------------------------------------------------ data
 
-  function load() {
-    return api(urls.data).then(function (body) {
+  function load(quiet) {
+    return api(urls.data, quiet === true ? { cache: "no-store" } : undefined).then(function (body) {
       data = body;
       lotsById = {};
       data.lots.features.forEach(function (f) { lotsById[f.properties.id] = f; });
@@ -151,7 +151,10 @@
       }
       buildLayerList();
       applyFilters();
-    }).catch(function (error) { $("kw-summary").innerHTML = "<p class='kw-late'>" + esc(error.message) + "</p>"; });
+    }).catch(function (error) {
+      // Pembaruan otomatis yang gagal (sinyal putus) tidak menimpa ringkasan.
+      if (quiet !== true) { $("kw-summary").innerHTML = "<p class='kw-late'>" + esc(error.message) + "</p>"; }
+    });
   }
 
   function fillOptions(select, rows, label) {
@@ -745,4 +748,13 @@
 
   map.on("load", load);
   map.on("moveend", function () { if (data) { renderLabels(); } });
+
+  // Real time (simlahan/live.js): lot/tahap yang diubah petugas lain langsung
+  // tampil tanpa memuat ulang halaman; panel rincian & filter tetap.
+  var liveTimer = null;
+  document.addEventListener("simlahan:berubah", function (event) {
+    event.preventDefault();
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { if (data) { load(true); } }, 1000);
+  });
 })();
