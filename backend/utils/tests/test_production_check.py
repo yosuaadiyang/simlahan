@@ -5,7 +5,8 @@ from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from django.test import override_settings
 
-from utils.production_check import FAIL, INFO, WARN, run_checks
+from utils import production_check
+from utils.production_check import FAIL, INFO, WARN, _shared_cache, run_checks
 
 READY = {
     "DEBUG": False,
@@ -19,6 +20,12 @@ READY = {
     "FLAG_FILE_SCAN": True,
     "OFFICER_OTP_REQUIRED": True,
 }
+
+
+@pytest.fixture(autouse=True)
+def _shared_cache_in_tests(monkeypatch):
+    # Tes memakai locmem (conftest); produksi memakai DB cache bersama.
+    monkeypatch.setattr(production_check, "_shared_cache", lambda: [])
 
 
 def messages(level):
@@ -124,3 +131,19 @@ def test_open_admin_without_otp_is_warned(monkeypatch, otp, networks, warned):
     with override_settings(**settings):
         found = any("/admin/" in m for m in messages(WARN))
     assert found is warned
+
+
+def test_process_local_cache_is_warned():
+    locmem = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    with override_settings(CACHES=locmem):
+        warned = _shared_cache()
+    assert [f.level for f in warned] == [WARN]
+    assert "CACHE_URL" in warned[0].message
+    shared = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "simlahan_cache",
+        }
+    }
+    with override_settings(CACHES=shared):
+        assert _shared_cache() == []

@@ -204,12 +204,29 @@ def tool_view(permission: str, flag: str = ""):
     return decorator
 
 
+# Halaman alat yang ikut diperbarui saat data aset berubah (utils.realtime).
+# Pencarian, perbandingan citra, dan asisten AI tidak (hasilnya dari isian pengguna).
+LIVE_TOOLS = frozenset(
+    {
+        "asetlahan-dashboard",
+        "asetlahan-map",
+        "asetlahan-gantt",
+        "asetlahan-reports",
+        "asetlahan-ledger",
+        "asetlahan-overlaps",
+        "asetlahan-stakeholder-matrix",
+    }
+)
+
+
 def render(request, template: str, title: str, context: dict | None = None):
+    url_name = request.resolver_match.url_name if request.resolver_match else ""
     full = {
         **admin.site.each_context(request),
         "title": title,
         "tools": available_tools(request.user),
-        "current": request.resolver_match.url_name if request.resolver_match else "",
+        "current": url_name,
+        "live_topics": "asetlahan" if url_name in LIVE_TOOLS else "",
         **(context or {}),
     }
     return TemplateResponse(request, template, full)

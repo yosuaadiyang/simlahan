@@ -62,11 +62,13 @@
     L.control.scale({ imperial: false }).addTo(map);
     var bounds = L.latLngBounds([]);
     var pending = config.layers.length;
-    config.layers.forEach(function (spec) {
+    var loaded = {};
+    config.layers.forEach(function (spec, index) {
       fetch(spec.url, { credentials: "same-origin" })
         .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
         .then(function (data) {
           var layer = geoJsonLayer(data);
+          loaded[index] = layer;
           control.addOverlay(layer, spec.name + " (" + data.features.length + ")");
           if (spec.visible) {
             layer.addTo(map);
@@ -81,6 +83,40 @@
           pending -= 1;
           if (pending === 0 && bounds.isValid()) { map.fitBounds(bounds, { padding: [20, 20], maxZoom: 17 }); }
         });
+    });
+
+    // Real time (simlahan/live.js): lapisan dimuat ulang di tempat saat data aset
+    // berubah, tanpa menggeser peta atau menutup popup yang sedang dibaca.
+    function popupOpen() {
+      var popup = map._popup;
+      var source = popup && map.hasLayer(popup) ? popup._source : null;
+      return Object.keys(loaded).some(function (i) { return source && loaded[i].hasLayer(source); });
+    }
+    function refresh() {
+      if (popupOpen()) { liveTimer = setTimeout(refresh, 5000); return; }
+      config.layers.forEach(function (spec, index) {
+        var old = loaded[index];
+        if (!old) { return; }
+        fetch(spec.url, { credentials: "same-origin", cache: "no-store" })
+          .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+          .then(function (data) {
+            if (loaded[index] !== old) { return; }
+            var layer = geoJsonLayer(data);
+            var visible = map.hasLayer(old);
+            control.removeLayer(old);
+            map.removeLayer(old);
+            loaded[index] = layer;
+            control.addOverlay(layer, spec.name + " (" + data.features.length + ")");
+            if (visible) { layer.addTo(map); }
+          })
+          .catch(function () { /* coba lagi pada perubahan berikutnya */ });
+      });
+    }
+    var liveTimer = null;
+    document.addEventListener("simlahan:berubah", function (event) {
+      event.preventDefault();
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(refresh, 1500);
     });
   }
 

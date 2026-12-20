@@ -32,6 +32,25 @@ class Finding:
     message: str
 
 
+PROCESS_LOCAL_CACHES = (
+    "django.core.cache.backends.locmem.LocMemCache",
+    "django.core.cache.backends.dummy.DummyCache",
+)
+
+
+def _shared_cache() -> list[Finding]:
+    if settings.CACHES.get("default", {}).get("BACKEND") not in PROCESS_LOCAL_CACHES:
+        return []
+    return [
+        Finding(
+            WARN,
+            "CACHE_URL memakai cache per proses (locmem/dummy): pembaruan data "
+            "real time antarlayar, pembatas percobaan masuk, dan kunci sistem "
+            "tidak dibagi antar-worker. Pakai bawaan dbcache://simlahan_cache.",
+        )
+    ]
+
+
 def _config() -> list[Finding]:
     found = []
     if settings.DEBUG:
@@ -279,4 +298,10 @@ def _initial_admin() -> list[Finding]:
 
 
 def run_checks() -> list[Finding]:
-    return _config() + _admin_exposure() + _sample_data() + _initial_admin()
+    return (
+        _config()
+        + _shared_cache()
+        + _admin_exposure()
+        + _sample_data()
+        + _initial_admin()
+    )

@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 from alokasi.templatetags.alokasi_tags import angka
 from asetlahan import enums, geo, scope
 from asetlahan.models import EncroachmentCase, FieldReport, LandAsset, MapShare
+from utils import realtime
 from utils.pwa import shell_version
 
 MAX_FEATURES = 5000
@@ -38,6 +39,7 @@ SW_VERSION = "2"
 SHELL_STATIC = (
     "asetlahan/field.js",
     "asetlahan/field.css",
+    "simlahan/live.js",
     "asetlahan/field-icon.svg",
     "simlahan/tokens.css",
     "simlahan/fonts/plus-jakarta-sans-latin-wght-normal.woff2",
@@ -211,6 +213,8 @@ def field_app(request):
     config = {
         "center": [settings.MAP_CENTER_LAT, settings.MAP_CENTER_LNG],
         "zoom": settings.MAP_DEFAULT_ZOOM,
+        # Batas bidang dimuat ulang saat aset/okupasi berubah (utils.realtime).
+        "realtimeSince": realtime.now_ms(),
         "boundaries": reverse("asetlahan-field-boundaries"),
         "sync": reverse("asetlahan-field-sync"),
         "serviceWorker": reverse("asetlahan-field-sw"),

@@ -67,6 +67,7 @@ env = environ.Env(
     DATABASE_URL=(str, "postgis:///simlahan"),
     DATABASE_PASSWORD=(str, ""),
     CACHE_URL=(str, "dbcache://simlahan_cache"),
+    REALTIME_INTERVAL_SECONDS=(int, 3),
     SENTRY_DSN=(str, ""),
     SENTRY_ENVIRONMENT=(str, ""),
     EMAIL_URL=(str, "consolemail://"),
@@ -151,6 +152,9 @@ if env("DATABASE_PASSWORD"):
 
 
 CACHES = {"default": env.cache()}
+# Jeda polling versi data real time (utils.realtime) yang disarankan ke layar.
+# Cache di atas wajib dibagi semua proses (DB cache/Redis), bukan locmem.
+REALTIME_INTERVAL_SECONDS = env.int("REALTIME_INTERVAL_SECONDS")
 # Pembatas percobaan masuk/daftar/reset memakai cache default. Tanpa MAX_ENTRIES
 # yang besar, DBCache (bawaan 300 entri) dapat menghapus penghitung lockout
 # yang masih aktif saat tabel dipenuhi kunci lain (mis. semburan nama akun).
@@ -279,6 +283,8 @@ SILENCED_SYSTEM_CHECKS = ["gis.W001"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "utils.middleware.DynamicNoCacheMiddleware",
+    "utils.middleware.CompressDynamicMiddleware",
     "utils.middleware.AdminNetworkMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",

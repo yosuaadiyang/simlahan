@@ -93,7 +93,15 @@ def tools(user) -> list[dict]:
     ]
 
 
+# Daftar surat yang diperbarui otomatis saat data persuratan berubah
+# (utils.realtime). Formulir tulis, rincian (persetujuan), dan profil tidak.
+LIVE_PAGES = frozenset(
+    {"persuratan-mine", "persuratan-tasks", "persuratan-queue", "persuratan-all"}
+)
+
+
 def render_page(request, template, title, context=None, status=200):
+    url_name = request.resolver_match.url_name if request.resolver_match else ""
     return TemplateResponse(
         request,
         template,
@@ -101,9 +109,8 @@ def render_page(request, template, title, context=None, status=200):
             **admin.site.each_context(request),
             "title": title,
             "tools": tools(request.user),
-            "current": (
-                request.resolver_match.url_name if request.resolver_match else ""
-            ),
+            "current": url_name,
+            "live_topics": "persuratan" if url_name in LIVE_PAGES else "",
             "is_control": access.is_control(request.user),
             **(context or {}),
         },

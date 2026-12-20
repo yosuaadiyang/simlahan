@@ -16,5 +16,5 @@
   <div class="kw-toast" id="kw-toast" role="status" aria-live="polite" hidden></div>
   {% block tool %}{% endblock %}
 </div>
-<script src="{% static 'kawasan/poll.js' %}" data-url="{% url 'kawasan-new-requests' %}" data-seconds="{{ config.refresh_seconds }}" data-board="{% url 'kawasan-board' %}" defer></script>
+<script src="{% static 'kawasan/poll.js' %}" data-url="{% url 'kawasan-new-requests' %}" data-seconds="{{ config.refresh_seconds }}" data-since="{% now 'c' %}" data-board="{% url 'kawasan-board' %}" defer></script>
 {% endblock %}

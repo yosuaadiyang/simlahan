@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiGetAll, apiOptions } from "./api";
+import { subscribeLive } from "./live";
 import type { ChoiceMap, FieldMeta } from "./types";
 
 type AsyncState<T> = {
@@ -9,7 +10,11 @@ type AsyncState<T> = {
   reload: () => void;
 };
 
-/** Ambil data dari API; muat ulang saat `deps` berubah atau `reload()` dipanggil. */
+/**
+ * Ambil data dari API; muat ulang saat `deps` berubah atau `reload()` dipanggil.
+ * Data juga dimuat ulang diam-diam (tanpa indikator memuat) saat data
+ * pengadaan berubah di server (real time, lihat live.ts).
+ */
 export const useApi = <T = any>(
   loader: (() => Promise<T>) | null,
   deps: Array<unknown>,
@@ -20,25 +25,34 @@ export const useApi = <T = any>(
   const [nonce, setNonce] = useState(0);
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
+  const silentRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     const current = loaderRef.current;
+    const silent = silentRef.current;
+    silentRef.current = false;
     if (!current) {
       setIsLoading(false);
       return;
     }
-    setIsLoading(true);
-    setError(null);
+    if (!silent) {
+      setIsLoading(true);
+      setError(null);
+    }
     current()
       .then((result) => {
-        if (!cancelled) setData(result);
+        if (cancelled) return;
+        setData(result);
+        if (silent) setError(null);
       })
       .catch((e: Error) => {
-        if (!cancelled) setError(e.message || "Gagal memuat data.");
+        // Pembaruan diam-diam yang gagal (mis. sinyal putus) tidak mengganti
+        // data yang sedang tampil dengan pesan galat.
+        if (!cancelled && !silent) setError(e.message || "Gagal memuat data.");
       })
       .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled && !silent) setIsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -47,6 +61,16 @@ export const useApi = <T = any>(
   }, [...deps, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const hasLoader = Boolean(loader);
+
+  useEffect(() => {
+    if (!hasLoader) return undefined;
+    return subscribeLive(() => {
+      silentRef.current = true;
+      setNonce((n) => n + 1);
+    });
+  }, [hasLoader]);
+
   return { data, error, isLoading, reload };
 };
 
