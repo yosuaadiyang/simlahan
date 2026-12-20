@@ -1,0 +1,472 @@
+{
+  "out": "../../gambar/persuratan",
+  "groups": [
+    {
+      "login": "admin",
+      "user": "contoh.persuratan",
+      "items": [
+        {
+          "url": "/admin/persuratan/",
+          "name": "menu",
+          "mark": [
+            [
+              "table.simlahan-tools >> text=Tambah Data",
+              "1"
+            ],
+            [
+              "table.simlahan-tools >> text=Surat Saya",
+              "2"
+            ],
+            [
+              "table.simlahan-tools >> text=Persetujuan",
+              "3"
+            ],
+            [
+              "table.simlahan-tools >> text=Antrean Terbit",
+              "4"
+            ],
+            [
+              "table.simlahan-tools >> text=Semua Surat",
+              "5"
+            ],
+            [
+              "table.simlahan-tools >> text=Profil & tanda tangan",
+              "6"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/persuratan/tulis/",
+          "name": "tulis-data",
+          "actions": [
+            {
+              "js": "(() => { const s = document.querySelector('#id_category'); s.selectedIndex = 1; s.dispatchEvent(new Event('change', {bubbles: true})); })()"
+            },
+            {
+              "wait": 300
+            },
+            {
+              "js": "(() => { const s = document.querySelector('#id_letter_type'); const o = [...s.options].find(x => x.value && !x.disabled); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); })()"
+            },
+            {
+              "wait": 2500
+            },
+            {
+              "waitFor": "#id_letterhead"
+            },
+            {
+              "js": "(() => { const k = document.querySelector('#id_letterhead'); k.selectedIndex = 1; })()"
+            },
+            {
+              "fill": "#id_unit",
+              "value": "Sekretariat"
+            },
+            {
+              "fill": "#id_addressee",
+              "value": "Kepala Kantor Contoh Pertanahan"
+            },
+            {
+              "fill": "#id_addressee_position",
+              "value": "Kepala Kantor"
+            }
+          ],
+          "el": "#ps-form fieldset.module.ps-grid",
+          "mark": [
+            [
+              "#id_category",
+              "1"
+            ],
+            [
+              "#id_letter_type",
+              "2"
+            ],
+            [
+              "#id_nature",
+              "3"
+            ],
+            [
+              "#id_letterhead",
+              "4"
+            ],
+            [
+              "#id_incoming_number",
+              "5"
+            ],
+            [
+              "#ps-subject-pick",
+              "6"
+            ],
+            [
+              "#id_addressee",
+              "7"
+            ]
+          ],
+          "tinggi": 1100
+        },
+        {
+          "url": "/admin/persuratan/tulis/",
+          "name": "tulis-isi",
+          "actions": [
+            {
+              "scroll": "#id_signer1"
+            },
+            {
+              "js": "window.scrollBy(0, -420)"
+            },
+            {
+              "wait": 300
+            }
+          ],
+          "mark": [
+            [
+              "#ps-form fieldset:nth-of-type(2) select",
+              "1"
+            ],
+            [
+              "#id_signer1",
+              "2"
+            ],
+            [
+              "#id_is_plh",
+              "3"
+            ],
+            [
+              "#id_signer2",
+              "4"
+            ]
+          ],
+          "tinggi": 1000
+        },
+        {
+          "url": "/admin/persuratan/tulis/",
+          "name": "tulis-jalur",
+          "actions": [
+            {
+              "scroll": "#btnSend"
+            },
+            {
+              "wait": 300
+            }
+          ],
+          "mark": [
+            [
+              "#id_carbon_copy_text",
+              "1"
+            ],
+            [
+              "#id_route",
+              "2"
+            ],
+            [
+              "#ps-approver-pick",
+              "3"
+            ],
+            [
+              "#ps-approver-add",
+              "4"
+            ],
+            [
+              "#f_files",
+              "5"
+            ],
+            [
+              "#ps-form .submit-row button[data-aksi=simpan]",
+              "6"
+            ],
+            [
+              "#ps-form .submit-row button[data-aksi=pratinjau]",
+              "7"
+            ],
+            [
+              "#btnSend",
+              "8"
+            ]
+          ],
+          "tinggi": 1000
+        },
+        {
+          "url": "/admin/persuratan/surat-saya/",
+          "name": "surat-saya",
+          "mark": [
+            [
+              "#ps-q",
+              "1"
+            ],
+            [
+              "#ps-status",
+              "2"
+            ],
+            [
+              "#ps-urut",
+              "3"
+            ],
+            [
+              "#content-main table a >> nth=0",
+              "4"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00003/",
+          "name": "revisi-detail",
+          "mark": [
+            [
+              ".dk-summary .ps-status",
+              "1"
+            ],
+            [
+              "a.button >> text=Edit Dokumen",
+              "2"
+            ],
+            [
+              "section.dk-panel:has(h2:text('Riwayat revisi'))",
+              "3"
+            ]
+          ],
+          "tinggi": 1300
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00003/ubah/",
+          "name": "revisi-ubah",
+          "actions": [
+            {
+              "scroll": "#ps-form .submit-row"
+            },
+            {
+              "wait": 300
+            }
+          ],
+          "mark": [
+            [
+              "fieldset:has(h2:text('Kirim ulang setelah revisi'))",
+              "1"
+            ],
+            [
+              "#ps-form .submit-row button[data-aksi=pratinjau]",
+              "2"
+            ],
+            [
+              "#btnSend",
+              "3"
+            ]
+          ],
+          "tinggi": 1000
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00003/ubah/",
+          "name": "revisi-catatan",
+          "mark": [
+            [
+              ".dk-reason",
+              "1"
+            ],
+            [
+              "#id_category",
+              "2"
+            ]
+          ],
+          "actions": [
+            {
+              "click": "#toggle-nav-sidebar"
+            },
+            {
+              "wait": 400
+            }
+          ]
+        },
+        {
+          "url": "/admin/persuratan/antrean/",
+          "name": "antrean",
+          "mark": [
+            [
+              "ul.al-tools a.active",
+              "1"
+            ],
+            [
+              "#content-main table a >> nth=0",
+              "2"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00005/",
+          "name": "terbitkan",
+          "actions": [
+            {
+              "scroll": "button >> text=Kembalikan untuk revisi"
+            },
+            {
+              "wait": 300
+            }
+          ],
+          "mark": [
+            [
+              "#id_letter_number",
+              "1"
+            ],
+            [
+              "#id_letter_date",
+              "2"
+            ],
+            [
+              "#id_letterhead",
+              "3"
+            ],
+            [
+              "summary >> text=Edit akhir isi surat",
+              "4"
+            ],
+            [
+              "button >> text=Terbitkan dokumen",
+              "5"
+            ],
+            [
+              "#id_note",
+              "6"
+            ],
+            [
+              "button >> text=Kembalikan untuk revisi",
+              "7"
+            ]
+          ],
+          "tinggi": 1000
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00006/",
+          "name": "terbit",
+          "el": ".dk-summary",
+          "mark": [
+            [
+              ".dk-summary .ps-status",
+              "1"
+            ],
+            [
+              ".dk-summary-head strong",
+              "2"
+            ],
+            [
+              ".dk-hash",
+              "3"
+            ],
+            [
+              "a.button >> text=Lihat PDF Final",
+              "4"
+            ],
+            [
+              "a.button >> text=Halaman verifikasi",
+              "5"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/persuratan/profil/",
+          "name": "profil",
+          "mark": [
+            [
+              "a.button >> text=Ganti sandi",
+              "1"
+            ],
+            [
+              "#id_name",
+              "2"
+            ],
+            [
+              "#id_image",
+              "3"
+            ],
+            [
+              "button >> text=Simpan tanda tangan",
+              "4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "login": "admin",
+      "user": "contoh.administrator",
+      "items": [
+        {
+          "url": "/admin/persuratan/persetujuan/",
+          "name": "persetujuan",
+          "mark": [
+            [
+              "nav.ps-tabs a >> nth=0",
+              "1"
+            ],
+            [
+              "nav.ps-tabs a >> nth=1",
+              "2"
+            ],
+            [
+              "#content-main table a >> nth=0",
+              "3"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/persuratan/surat/SRT-2026-00002/",
+          "name": "keputusan",
+          "actions": [
+            {
+              "click": "#toggle-nav-sidebar"
+            },
+            {
+              "wait": 400
+            }
+          ],
+          "mark": [
+            [
+              "a.button >> text=Preview",
+              "1"
+            ],
+            [
+              ".dk-decide",
+              "2"
+            ],
+            [
+              "#id_note",
+              "3"
+            ],
+            [
+              "button >> text=Simpan keputusan",
+              "4"
+            ],
+            [
+              "section.dk-panel:has(h2:text('Alur persetujuan')) table",
+              "5"
+            ]
+          ],
+          "tinggi": 1300
+        }
+      ]
+    },
+    {
+      "login": "none",
+      "tautan": {
+        "VERIFIKASI": {
+          "login": "admin",
+          "user": "contoh.persuratan",
+          "url": "/admin/persuratan/surat/SRT-2026-00006/",
+          "ambil": "a.button:has-text('Halaman verifikasi')"
+        }
+      },
+      "items": [
+        {
+          "url": "{VERIFIKASI}",
+          "name": "verifikasi",
+          "mark": [
+            [
+              ".alert-ok",
+              "1"
+            ],
+            [
+              "dl.props",
+              "2"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

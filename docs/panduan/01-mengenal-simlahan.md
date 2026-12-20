@@ -1,12 +1,14 @@
 # Bab 1 – Mengenal SimLahan
 
-SimLahan (Sistem Informasi Manajemen Lahan) adalah satu sistem untuk mengelola lahan: dari pengadaan tanah, alokasi lahan kepada badan usaha, sewa lahan, pengelolaan aset, sampai operasi petugas di lapangan. Semua data tersimpan di satu tempat dan terhubung dengan peta.
+SimLahan (Sistem Informasi Manajemen Lahan) adalah satu sistem untuk mengelola lahan: dari pengadaan tanah, alokasi lahan kepada badan usaha, sewa lahan, pengelolaan aset, persuratan, kerja sama kawasan, sampai operasi petugas di lapangan. Semua data tersimpan di satu tempat dan terhubung dengan peta.
+
+SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah. Ringkasan peraturan dan tata ruang di dalamnya hanya rujukan; teks resminya ada di situs pemerintah yang didaftar di halaman **Sumber informasi resmi** portal ([Bab 12.12](50-portal-publik.md#1212-sumber-informasi-resmi-privasi-dan-hapus-akun)).
 
 Bab ini menjelaskan bagian-bagian SimLahan dan istilah yang sering muncul. Anda tidak perlu menghafalnya; cukup baca sekali agar tahu "di mana mengerjakan apa".
 
-## 1.1 Enam "pintu" SimLahan
+## 1.1 Tujuh "pintu" SimLahan
 
-SimLahan terdiri dari beberapa aplikasi yang dibuka lewat peramban (Chrome, Edge, Firefox, Safari). Satu kali masuk berlaku untuk semua aplikasi petugas yang boleh Anda buka.
+SimLahan terdiri dari beberapa aplikasi yang dibuka lewat peramban (Chrome, Edge, Firefox, Safari), ditambah aplikasi HP. Satu kali masuk berlaku untuk semua aplikasi petugas yang boleh Anda buka.
 
 | Aplikasi | Alamat | Dipakai oleh | Isinya |
 |---|---|---|---|
@@ -16,8 +18,9 @@ SimLahan terdiri dari beberapa aplikasi yang dibuka lewat peramban (Chrome, Edge
 | **Aplikasi lapangan** | `/aset/lapangan/` | Petugas Lapangan, Petugas Aset | Laporan & foto lapangan aset, bisa tanpa sinyal |
 | **Portal** | `/portal/` | Masyarakat, pemohon, investor | Informasi layanan, peta lahan, permohonan alokasi, minat investasi, pengaduan, cek keaslian dokumen |
 | **Halaman akun** | `/akun/panduan/`, `/akun/sandi/` | Semua petugas | Panduan peran singkat dan ganti kata sandi |
+| **Aplikasi HP** | Google Play dan App Store ("SimLahan") | Semua peran | Data, persetujuan, pusat komando, permohonan, dan peta dari HP Android atau iPhone ([Bab 19](72-aplikasi-hp.md)) |
 
-> **Catatan alamat.** Di buku ini alamat ditulis singkat, misalnya `/portal/`. Artinya: alamat SimLahan instansi Anda ditambah tulisan itu, misalnya `https://simlahan.instansi-anda.go.id/portal/`.
+> **Catatan alamat.** Di buku ini alamat ditulis singkat, misalnya `/portal/`. Artinya: alamat SimLahan yang dipakai di tempat kerja Anda ditambah tulisan itu, misalnya `https://simlahan.example.com/portal/`.
 
 ## 1.2 Peran (role) pengguna
 

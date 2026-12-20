@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
+from django.forms.utils import ErrorDict
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -370,7 +371,12 @@ def _compose(request, letter=None):
     form = LetterForm(request.POST or None, instance=letter, user=request.user)
     if request.method == "POST":
         action = request.POST.get("aksi", "simpan")
-        if not request.POST.get("letter_type"):
+        if action == "jenis":
+            # Jenis surat diganti: tampilkan ulang formulir dengan isian khusus
+            # jenis baru tanpa menyimpan dan tanpa menandai isian yang belum
+            # diisi (pengguna biasanya memilih jenis sebelum isian lain).
+            form._errors = ErrorDict()
+        elif not request.POST.get("letter_type"):
             messages.error(
                 request, _("Pilih Jenis Dokumen dulu untuk menyimpan draft.")
             )

@@ -79,6 +79,12 @@ Setelah itu perkecil dan kompres gambar (butuh Pillow dan `pngquant`):
 ./rapikan-gambar.sh
 ```
 
+Gambar Bab 19 (aplikasi HP) tidak diambil dari peramban, tetapi dibuat dari screenshot store di `mobile/store/screenshots/android-phone/`. Setelah screenshot store diperbarui, jalankan lalu periksa apakah kotak merah masih tepat:
+
+```
+python3 gambar-aplikasi-hp.py
+```
+
 ## 4. Membuat PDF
 
 ```
@@ -87,4 +93,4 @@ npm install
 node buat-pdf.js            # hasil di alat/keluaran/
 ```
 
-Hasilnya `panduan-simlahan-lengkap.pdf` (README dan Bab 1–18) dan `peran/<peran>.pdf` (buku peran + Bab 1, Bab 2, dan bab yang ditautkan di luar sisipan, misalnya semua bab untuk Administrator). Folder `keluaran/` tidak disimpan di repositori.
+Hasilnya `panduan-simlahan-lengkap.pdf` (README dan Bab 1–19) dan `peran/<peran>.pdf` (buku peran + Bab 1, Bab 2, dan bab yang ditautkan di luar sisipan, misalnya semua bab untuk Administrator). Folder `keluaran/` tidak disimpan di repositori.

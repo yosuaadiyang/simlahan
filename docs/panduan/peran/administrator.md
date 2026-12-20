@@ -12,7 +12,7 @@ Buku ini untuk **Administrator**: pengelola semua modul dan data master SimLahan
 
 ![Halaman masuk aplikasi utama](../gambar/dasar/masuk-aplikasi-utama.png)
 
-1. Buka alamat SimLahan, misalnya `https://simlahan.instansi-anda.go.id/`.
+1. Buka alamat SimLahan, misalnya `https://simlahan.example.com/`.
 2. Ketik nama pengguna Anda di kotak **Nama pengguna** (nomor 1 di gambar).
 3. Ketik kata sandi di kotak **Kata sandi** (nomor 2).
 4. Klik tombol biru **Masuk** (nomor 3).
@@ -112,9 +112,10 @@ Administrator bisa mengerjakan semua pekerjaan di semua modul. Langkah per modul
 | Dokumen & perizinan | [Bab 7](../22-dokumen-perizinan.md) |
 | Aset lahan | [Bab 8](../30-aset-lahan.md), [Bab 9](../31-aplikasi-lapangan.md) |
 | Pusat komando | [Bab 10](../40-pusat-komando.md), [Bab 11](../41-panel-pusat-komando.md) |
-| Portal (yang dilihat pemohon dan investor) | [Bab 12](../50-portal-publik.md)–[Bab 15](../53-portal-dokumen.md) |
+| Portal (yang dilihat pemohon dan investor) | [Bab 12](../50-portal-publik.md), [Bab 13](../51-portal-pemohon.md), [Bab 14](../52-portal-investor.md), [Bab 15](../53-portal-dokumen.md) |
 | Persuratan | [Bab 17](../70-persuratan.md) |
 | Kerja sama kawasan | [Bab 18](../71-kerja-sama-kawasan.md) |
+| Aplikasi HP (Android dan iPhone) | [Bab 19](../72-aplikasi-hp.md) |
 
 Buku ini memuat pekerjaan yang **hanya** dikerjakan Administrator: data master, pengaturan modul, persetujuan khusus, dan penyiapan pusat komando.
 
@@ -631,3 +632,4 @@ Pilih alat di nomor 1: **Tiket & masukan**, **OCR dokumen**, **AI dokumen → la
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

@@ -1,8 +1,10 @@
 # Panduan SimLahan Native
 
+Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan](../docs/panduan/72-aplikasi-hp.md). Berkas ini merangkum kontrol aplikasi native untuk tim pengembang dan pengujian.
+
 ## Mulai menggunakan
 
-1. Pasang APK uji dari administrator pada Android. Pada iPhone, gunakan build perangkat/TestFlight yang ditandatangani administrator; file proyek Xcode tidak dapat dipasang sebagai aplikasi.
+1. Pasang **SimLahan** dari Google Play (Android 8.0 atau lebih baru) atau App Store (iOS/iPadOS 17 atau lebih baru). Build uji (APK/TestFlight) hanya untuk tim pengembang.
 2. Buka **SimLahan**. Jika alamat server perlu diubah, buka **Akun & koneksi** dan isi `https://rempang.ptijs.web.id`, kemudian **Simpan alamat**.
 3. Masukkan nama pengguna/surel dan password akun sistem. Tekan **Masuk**.
 4. Jika diminta OTP, buka surel akun, masukkan kode yang masih berlaku, kemudian lanjutkan. Jika kode kedaluwarsa atau ingin memakai akun lain, tekan **Ulangi login**, masukkan kembali nama pengguna dan sandi untuk meminta kode baru. Jangan bagikan kode kepada orang lain.
@@ -86,7 +88,7 @@
 
 ## Administrator
 
-1. Pastikan API mobile terpasang dan HTTPS/email/penyimpanan private sehat sebelum mendistribusikan APK/TestFlight.
+1. Pastikan API mobile terpasang dan HTTPS/email/penyimpanan private sehat sebelum merilis versi baru ke Google Play/App Store.
 2. Atur grup, permission model/field, unit dan Korwil melalui mekanisme administrasi sistem.
 3. Uji dengan akun role bersangkutan. Hak administrator tidak dapat dijadikan bukti bahwa role lain bekerja benar.
 4. Hindari mengubah status proses melalui edit data umum bila sistem menyediakan tombol transisi khusus. Aturan serializer pengadaan dan service proses tetap berlaku.
@@ -100,7 +102,9 @@
 - Jika aplikasi menampilkan API tidak ditemukan, minta administrator memeriksa versi backend dan alamat server.
 - Jika unggahan/unduhan ditolak, periksa format/ukuran, status proses, izin role, dan kondisi layanan pemindai berkas server.
 
-Panduan ini menjelaskan kontrol kandidat native. CI menyertakan screenshot asli simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests`. Hasil UAT setiap role dan screenshot alur bisnis perangkat masih perlu dilengkapi dari pengujian yang benar-benar dijalankan.
+- Hapus akun: **Akun → Hapus akun**, isi kata sandi dan alasan (opsional), lalu **Kunci & hapus akun**. Akun langsung dikunci dan penghapusan diselesaikan pengelola sistem.
+
+CI menyertakan screenshot simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests`; screenshot toko ada di `mobile/store/screenshots/`.
 
 ## Menjelajahi foto 360°
 

@@ -12,7 +12,7 @@ Buku ini untuk **Ahli Hukum Penagihan**: petugas hukum penagihan sewa, sekaligus
 
 ![Halaman masuk aplikasi utama](../gambar/dasar/masuk-aplikasi-utama.png)
 
-1. Buka alamat SimLahan, misalnya `https://simlahan.instansi-anda.go.id/`.
+1. Buka alamat SimLahan, misalnya `https://simlahan.example.com/`.
 2. Ketik nama pengguna Anda di kotak **Nama pengguna** (nomor 1 di gambar).
 3. Ketik kata sandi di kotak **Kata sandi** (nomor 2).
 4. Klik tombol biru **Masuk** (nomor 3).
@@ -450,6 +450,8 @@ Batas putusan dan batas kasasi dihitung otomatis dan masuk ke tab **Tenggat**.
 6. Bila ada, isi Pengadilan Negeri, tanggal permohonan, nomor dan tanggal penetapan, tanggal dititipkan, dan tanggal diambil pihak yang berhak.
 7. Klik **Simpan** (nomor 5).
 
+Aturan untuk status **Dititipkan** atau **Diambil pihak yang berhak**: nomor penetapan, tanggal dititipkan, dan jumlah wajib diisi; ganti kerugian bidang itu harus sudah divalidasi Ketua Pelaksana; dan **Jumlah (Rp)** tidak boleh kurang dari sisa ganti kerugian yang belum dibayar. Bila kurang, sistem menolak penyimpanan dan menyebut sisa yang harus dititipkan. Bidang tanah sebuah konsinyasi tidak bisa diganti setelah disimpan; bila salah pilih, buat konsinyasi baru.
+
 <!-- akhir sisip -->
 
 <!-- sisip: 11-pengadaan-tanah.md#413-dokumen-proyek -->
@@ -479,3 +481,4 @@ Jenis berkas diperiksa saat diunggah. Berkas yang isinya tidak sesuai ekstensiny
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

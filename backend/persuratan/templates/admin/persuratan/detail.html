@@ -27,7 +27,8 @@
   <div class="ps-actions ps-gap">
     {% if can_edit %}<a class="button" href="{% url 'persuratan-edit' letter.number %}">✎ Edit Dokumen</a>{% endif %}
     {% if letter.status != "terbit" %}<a class="button" href="{% url 'persuratan-preview' letter.number %}" target="_blank" rel="noopener">👁 Preview</a>{% endif %}
-    {% if letter.status == "terbit" %}<a class="button default" href="{% url 'persuratan-pdf' letter.number %}">Lihat PDF Final</a>{% endif %}
+    {% if letter.status == "terbit" %}<a class="button default" href="{% url 'persuratan-pdf' letter.number %}">Lihat PDF Final</a>
+    <a class="button" href="{% url 'persuratan-verify' letter.verify_token %}" target="_blank" rel="noopener">Halaman verifikasi</a>{% endif %}
   </div>
 </div>
 

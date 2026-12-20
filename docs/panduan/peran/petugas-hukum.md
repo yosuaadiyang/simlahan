@@ -12,7 +12,7 @@ Buku ini untuk **Petugas Hukum**: petugas yang menangani perkara, sidang, okupas
 
 ![Halaman masuk panel admin](../gambar/dasar/masuk-panel-admin.png)
 
-1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.instansi-anda.go.id/admin/`.
+1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.example.com/admin/`.
 2. Isi **Nama pengguna** (nomor 1) dan **Sandi** (nomor 2).
 3. Klik **Masuk** (nomor 3).
 
@@ -234,6 +234,8 @@ Unggah sertipikat, akta, putusan, surat, peta, foto, laporan, perjanjian, izin, 
 ![Daftar tugas](../gambar/aset/tugas.png)
 
 Isi tugas: judul, jenis (survei, verifikasi, administrasi, hukum, patroli, pemeliharaan aset), **Prioritas** (Rendah, Normal, Tinggi, Mendesak), penerima, **Kontributor lapangan**, tenggat, Korwil, dan objek terkait. Status: Baru → Dikerjakan → Menunggu verifikasi / Menunggu pihak lain → Selesai (atau Batal). Tugas untuk petugas lapangan juga muncul di tab **Tugas** pusat komando.
+
+Yang mengerjakan tugas tidak bisa menandainya **Selesai** sendiri: bila ia memilih **Selesai**, status otomatis menjadi **Menunggu verifikasi**. Hanya pemberi tugas, atasan, koordinator Korwil, atau Administrator yang bisa mengubah **Menunggu verifikasi** menjadi **Selesai**. Poin tugas (bila diisi) baru masuk KPI penerima, kontributor, dan pemberi tugas setelah verifikasi itu, satu kali saja.
 
 **Tampilan Gantt** menampilkan tugas dan tonggak pengadaan pada garis waktu:
 
@@ -491,3 +493,4 @@ Permintaan Anda sendiri harus diputuskan pejabat lain. Dokumen **rahasia** hanya
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

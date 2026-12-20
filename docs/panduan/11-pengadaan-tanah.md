@@ -255,6 +255,8 @@ Batas putusan dan batas kasasi dihitung otomatis dan masuk ke tab **Tenggat**.
 6. Bila ada, isi Pengadilan Negeri, tanggal permohonan, nomor dan tanggal penetapan, tanggal dititipkan, dan tanggal diambil pihak yang berhak.
 7. Klik **Simpan** (nomor 5).
 
+Aturan untuk status **Dititipkan** atau **Diambil pihak yang berhak**: nomor penetapan, tanggal dititipkan, dan jumlah wajib diisi; ganti kerugian bidang itu harus sudah divalidasi Ketua Pelaksana; dan **Jumlah (Rp)** tidak boleh kurang dari sisa ganti kerugian yang belum dibayar. Bila kurang, sistem menolak penyimpanan dan menyebut sisa yang harus dititipkan. Bidang tanah sebuah konsinyasi tidak bisa diganti setelah disimpan; bila salah pilih, buat konsinyasi baru.
+
 ## 4.10 Ganti kerugian dan pembayaran
 
 Urutannya selalu: **tetapkan** ganti kerugian, lalu **validasi**, lalu **catat pembayaran**.
@@ -293,6 +295,8 @@ Urutannya selalu: **tetapkan** ganti kerugian, lalu **validasi**, lalu **catat p
 6. Klik **Simpan** (nomor 5).
 
 Hasilnya: kolom **Dibayar** dan **Sisa** di tabel ganti kerugian diperbarui. Bila sisa menjadi Rp 0, status berubah menjadi **Dibayar**.
+
+Setelah ganti kerugian berstatus **Dibayar** atau **Dititipkan**, baris itu dan pembayarannya terkunci: nilai, tanggal, penerima, dan rujukan bank tidak bisa diubah atau dihapus, hanya **Catatan** yang masih bisa dilengkapi. Total pembayaran juga tidak bisa melebihi jumlah ganti kerugian. Kunci ini berlaku untuk semua peran, termasuk Administrator, karena data itu menjadi bukti penyelesaian; jelaskan koreksi apa pun di **Catatan**.
 
 ## 4.11 Pelepasan hak & penyerahan hasil
 
