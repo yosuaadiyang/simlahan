@@ -199,6 +199,8 @@ Buka **Permintaan investasi saya** (dari dasbor atau menu **Investasi**).
 
 Halaman permintaan menampilkan tahapan (**Diajukan → Ditinjau → Konsultasi → Penawaran → Diterima → Selesai**), **Ringkasan**, **Lahan diminati**, **Rencana usaha**, **Usulan lokasi**, dan **Riwayat**.
 
+Kotak **Lacak tanpa login** di halaman permintaan berisi **Nomor** dan **PIN** pelacakan. Dengan keduanya, status permintaan bisa dipantau tanpa masuk di **Lacak permintaan LoI** ([Bab 18.10](../71-kerja-sama-kawasan.md#1810-lot-kawasan-di-portal-investor)). Jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya.
+
 **Konsultasi:** bila petugas menjadwalkan konsultasi atau kunjungan lapangan, Anda menerima surel.
 
 ![Permintaan dengan jadwal konsultasi](../gambar/portal/investor-permintaan-konsultasi.png)
@@ -257,6 +259,8 @@ Klik **Ubah profil** di dasbor. Bagian atas sama dengan profil pemohon ([Bab 13.
 2. Centang **Sektor usaha yang diminati** (nomor 2 dan seterusnya). **Lahan sesuai minat Anda** di dasbor mengikuti pilihan ini.
 3. Pilih **Asal modal** (nomor 3), isi **Negara asal investor** (nomor 4) dan **Situs web perusahaan** (nomor 5).
 4. Klik **Simpan** (nomor 6).
+
+Ganti kata sandi dan hapus akun sama dengan pemohon ([Bab 13.10](../51-portal-pemohon.md#1310-profil-dan-kata-sandi)).
 
 <!-- akhir sisip -->
 
@@ -426,3 +430,4 @@ Buka **Lacak permintaan LoI** (`/portal/kawasan/lacak/`), isi nomor permintaan (
 - **Surel aktivasi atau surel lain tidak masuk.** Periksa folder *Spam*/*Promosi*. Bila tetap tidak ada, klik **Bantuan** → **Kirim pesan ke petugas** di portal.
 - **Tombol yang disebut di buku ini tidak ada.** Tombol muncul sesuai status permohonan atau dokumen Anda. Contoh: tombol bayar baru muncul setelah tagihan terbit.
 - **Pertanyaan lain.** Buka **Bantuan** di portal untuk tanya jawab, atau klik **Kirim pesan ke petugas**. Petugas membalas ke surel Anda.
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

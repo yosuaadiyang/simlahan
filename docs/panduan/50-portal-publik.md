@@ -6,7 +6,7 @@ Angka merah pada setiap gambar menunjukkan tempat yang Anda klik atau isi. Langk
 
 ## 12.1 Beranda
 
-Buka alamat portal (misalnya `https://simlahan.contoh.go.id/portal/`).
+Buka alamat portal (misalnya `https://simlahan.example.com/portal/`).
 
 ![Beranda portal](gambar/portal/beranda.png)
 
@@ -29,6 +29,8 @@ Di bawah tombol ada angka **Lahan tersedia**, **Total luas tersedia**, **Lahan s
 4. **Tahapan permohonan**: urutan Daftar akun → Pilih lahan → Ajukan & unggah dokumen → Verifikasi teknis → Bayar tagihan → KPT & PPT terbit → Lapor progres.
 
 Paling bawah ada **Pengumuman**, **Lahan terbaru**, dan **Video tutorial**.
+
+Di atas isi setiap halaman portal ada kotak keterangan bahwa SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah, dengan tautan **Sumber informasi resmi** ([12.12](#1212-sumber-informasi-resmi-privasi-dan-hapus-akun)).
 
 **Di HP**, menu atas disembunyikan:
 
@@ -299,3 +301,26 @@ Klik **Daftar** di menu atas. Calon investor sebaiknya memakai **Daftar sebagai 
 1. Isi **Surel** akun Anda (nomor 1).
 2. Klik **Kirim tautan** (nomor 2).
 3. Buka surel dari SimLahan, klik tautannya, lalu buat kata sandi baru. Langkah lengkapnya ada di [Bab 13.1](51-portal-pemohon.md#lupa-kata-sandi).
+
+## 12.12 Sumber informasi resmi, privasi, dan hapus akun
+
+SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah. Ringkasan peraturan dan tata ruang di portal hanya rujukan. Teks resmi selalu ada di situs pemerintah.
+
+![Sumber informasi resmi](gambar/portal/sumber-resmi.png)
+
+1. Kotak keterangan (nomor 1) tampil di atas isi setiap halaman portal. Klik **Sumber informasi resmi** untuk membuka halaman ini.
+2. **Status aplikasi** (nomor 2) menjelaskan siapa pengelola SimLahan.
+3. Di bawahnya ada daftar situs resmi per topik (nomor 3), misalnya peraturan perundang-undangan di JDIH BPK RI, pertanahan, tata ruang, dan perizinan berusaha. Klik alamatnya untuk membuka teks resmi. Halaman yang membahas topik itu (misalnya Regulasi atau detail lahan) juga menampilkan kotak **Sumber resmi terkait** di bagian bawah.
+
+Tautan ke halaman ini, kebijakan privasi, dan hapus akun juga ada di kaki setiap halaman portal:
+
+![Kaki halaman portal](gambar/portal/kaki-halaman.png)
+
+1. **Sumber informasi resmi** (nomor 1).
+2. **Kebijakan privasi** (nomor 2) menjelaskan data pribadi yang diproses, tujuannya, pihak yang menerima, cara penyimpanan, hak Anda menurut UU Pelindungan Data Pribadi, dan kontak pengelola.
+3. **Hapus akun** (nomor 3) untuk pemilik akun yang ingin berhenti memakai SimLahan. Langkahnya ada di [Bab 13.10](51-portal-pemohon.md#1310-profil-dan-kata-sandi).
+
+![Kebijakan privasi](gambar/portal/privasi.png)
+
+1. Judul halaman (nomor 1). Kebijakan berlaku untuk portal, aplikasi petugas, dan aplikasi HP SimLahan.
+2. Bagian pertama **Data yang kami proses** (nomor 2). Gulir ke bawah untuk bagian berikutnya sampai **Kontak**.

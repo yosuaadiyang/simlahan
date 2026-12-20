@@ -5,7 +5,7 @@ Bab ini berisi hal-hal yang sama untuk semua pengguna: cara masuk, mengenal laya
 ## 2.1 Yang Anda perlukan
 
 - Komputer, laptop, atau HP dengan peramban terbaru (Chrome, Edge, Firefox, atau Safari).
-- Alamat SimLahan instansi Anda.
+- Alamat SimLahan yang dipakai di tempat kerja Anda (tanyakan ke petugas TI).
 - **Nama pengguna** dan **kata sandi awal** dari pengelola SimLahan (superuser). Pemohon dan investor portal membuat akun sendiri dengan alamat surel.
 - Untuk petugas lapangan: HP dengan GPS dan kamera, serta izin lokasi untuk peramban.
 
@@ -17,7 +17,7 @@ Ada empat halaman masuk. Pakai yang sesuai pekerjaan Anda; semuanya memakai akun
 
 ![Halaman masuk aplikasi utama](gambar/dasar/masuk-aplikasi-utama.png)
 
-1. Buka alamat SimLahan, misalnya `https://simlahan.instansi-anda.go.id/`.
+1. Buka alamat SimLahan, misalnya `https://simlahan.example.com/`.
 2. Ketik nama pengguna Anda di kotak **Nama pengguna** (nomor 1 di gambar).
 3. Ketik kata sandi di kotak **Kata sandi** (nomor 2).
 4. Klik tombol biru **Masuk** (nomor 3).
@@ -29,7 +29,7 @@ Tautan di bawah kotak masuk (nomor 4: **⇄ Pusat Komando**, **⇄ Panel admin**
 
 ![Halaman masuk panel admin](gambar/dasar/masuk-panel-admin.png)
 
-1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.instansi-anda.go.id/admin/`.
+1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.example.com/admin/`.
 2. Isi **Nama pengguna** (nomor 1) dan **Sandi** (nomor 2).
 3. Klik **Masuk** (nomor 3).
 
@@ -60,7 +60,7 @@ Nomornya sama: **Nama pengguna** (nomor 1), **Kata sandi** (nomor 2), **Lihat** 
 
 Lupa sandi? Klik **Lupa kata sandi?** (nomor 4). Belum punya akun? Klik **Daftar akun baru** (nomor 5); caranya ada di [Bab 12.11](50-portal-publik.md#1211-mendaftar-akun).
 
-> **Kode OTP.** Bila instansi mengaktifkan OTP, setelah mengisi sandi Anda diminta memasukkan kode 6 angka yang dikirim ke surel Anda. Buka surel, salin kodenya, lalu klik lanjut. Kode hanya berlaku sebentar; minta kode baru bila kedaluwarsa.
+> **Kode OTP.** Bila pengelola sistem mengaktifkan OTP, setelah mengisi sandi Anda diminta memasukkan kode 6 angka yang dikirim ke surel Anda. Buka surel, salin kodenya, lalu klik lanjut. Kode hanya berlaku sebentar; minta kode baru bila kedaluwarsa.
 
 > **Terlalu banyak percobaan.** Setelah beberapa kali salah sandi dalam waktu singkat, sistem menolak percobaan berikutnya selama sekitar satu menit. Tunggu sebentar lalu coba lagi dengan sandi yang benar.
 
@@ -200,6 +200,7 @@ Aturan sandi: minimal 10 karakter, tidak mirip nama pengguna atau nama Anda, buk
 - Izinkan **Lokasi** dan **Kamera** saat peramban meminta. Tanpa izin lokasi, absen dan laporan tidak bisa mencatat koordinat GPS.
 - **Bekerja tanpa sinyal**: laporan yang disimpan saat luring masuk ke **Antrean kirim** dan terkirim otomatis begitu ada sinyal. Tanda **Daring/Luring** di bilah atas menunjukkan status sambungan.
 - Aplikasi utama dan panel admin juga bisa dibuka di HP; tabel lebar dapat digeser ke samping.
+- Ada juga aplikasi **SimLahan** untuk Android dan iPhone di Google Play dan App Store, dengan akun yang sama. Cara memakainya ada di [Bab 19](72-aplikasi-hp.md).
 
 ![Halaman masuk aplikasi utama di HP](gambar/dasar/masuk-aplikasi-utama-hp.png)
 

@@ -228,7 +228,7 @@ Setelah permohonan disetujui, statusnya menjadi **Disetujui, menunggu pembayaran
 ![Tagihan dan unggah bukti bayar](../gambar/portal/pemohon-permohonan-bayar.png)
 
 4. Setiap tagihan di **Tagihan** (nomor 1) menampilkan nomor, jenis (UWT atau biaya administrasi), rincian, jumlah, jatuh tempo, dan status. Tanda **Lewat jatuh tempo** muncul bila terlambat.
-5. Klik **Unduh tagihan (PDF)** (nomor 2) dan bayar sesuai petunjuk pembayaran di halaman itu, hanya ke rekening resmi instansi.
+5. Klik **Unduh tagihan (PDF)** (nomor 2) dan bayar sesuai petunjuk pembayaran di halaman itu, hanya ke rekening resmi yang tercantum di tagihan.
 6. Di **Bukti pembayaran**, klik **Pilih File** (nomor 4) dan pilih bukti bayar (PDF, JPG, atau PNG; maksimal 10 MB).
 7. Klik **Unggah bukti bayar** (nomor 5). Status tagihan menjadi **Bukti bayar menunggu verifikasi**.
 8. **Lihat bukti bayar** (nomor 3) membuka bukti yang sudah Anda kirim. Bila petugas menolak bukti bayar, baca **Catatan petugas**, lalu unggah lagi; tombolnya bernama **Unggah ulang bukti bayar**.
@@ -320,12 +320,35 @@ Klik **Ubah profil** di **Akun saya**.
 3. Ingin memakai fitur investor? Centang **Akun investor** (nomor 11) dan pilih **Sektor usaha yang diminati** (nomor 12 dan seterusnya). Isi juga **Asal modal** (nomor 13), **Negara asal investor** (nomor 14, untuk modal asing), dan **Situs web perusahaan** (nomor 15).
 4. Klik **Simpan** (nomor 16).
 5. Untuk mengganti kata sandi, klik **Ubah kata sandi** (nomor 17).
+6. Untuk berhenti memakai SimLahan, klik **Hapus akun** (nomor 18). Langkahnya ada di bawah.
 
 ![Ganti kata sandi portal](../gambar/portal/pemohon-sandi.png)
 
 1. Isi **Sandi lama** (nomor 1).
 2. Isi **Sandi baru** (nomor 2) sesuai aturan di bawah kotak itu, lalu ulangi di **Konfirmasi sandi baru** (nomor 3).
 3. Klik **Simpan** (nomor 4).
+
+#### Menghapus akun
+
+Hapus akun bisa dibuka dari **Hapus akun** di profil, di kaki halaman portal, atau di aplikasi HP (**Akun → Hapus akun**).
+
+![Hapus akun](../gambar/portal/pemohon-hapus-akun.png)
+
+Baca dulu bagian **Yang terjadi setelah Anda mengajukan** di atas formulir:
+
+- Akun langsung dikunci: tidak bisa dipakai masuk lagi, dan sesi di semua perangkat serta aplikasi berakhir.
+- Petugas menghapus akun dan data pribadi yang tidak wajib disimpan.
+- Arsip yang wajib disimpan menurut peraturan (misalnya permohonan yang sudah diajukan, keputusan, tagihan, dan bukti bayar) tetap disimpan selama masa retensi, lalu dimusnahkan.
+- Untuk memakai layanan lagi, Anda perlu mendaftar ulang.
+
+Lalu:
+
+1. Isi **Kata sandi** (nomor 1) untuk memastikan permintaan ini dari Anda.
+2. Tulis **Alasan** (nomor 2) bila mau. Tidak wajib.
+3. Centang **Saya mengerti akun ini langsung dikunci dan akan dihapus** (nomor 3).
+4. Klik **Kunci dan hapus akun saya** (nomor 4). Anda langsung keluar dari semua perangkat. Klik **Batal** (nomor 5) bila tidak jadi.
+
+Tidak bisa masuk lagi tetapi ingin akun dihapus? Kirim permintaan dari alamat surel akun Anda ke kontak layanan di halaman **Bantuan**.
 
 <!-- akhir sisip -->
 
@@ -603,3 +626,4 @@ Klik tab **Cek keaslian dokumen** untuk memeriksa dokumen bertanda tangan elektr
 - **Surel aktivasi atau surel lain tidak masuk.** Periksa folder *Spam*/*Promosi*. Bila tetap tidak ada, klik **Bantuan** → **Kirim pesan ke petugas** di portal.
 - **Tombol yang disebut di buku ini tidak ada.** Tombol muncul sesuai status permohonan atau dokumen Anda. Contoh: tombol bayar baru muncul setelah tagihan terbit.
 - **Pertanyaan lain.** Buka **Bantuan** di portal untuk tanya jawab, atau klik **Kirim pesan ke petugas**. Petugas membalas ke surel Anda.
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

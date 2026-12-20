@@ -54,6 +54,17 @@ Klik **Tambahkan pengguna**.
 - **Petugas berhenti:** hapus centang **Aktif** (jangan hapus akunnya agar jejak audit tetap utuh).
 - **Akun pemohon dan investor** dibuat sendiri oleh mereka di portal. Data pemohonnya ada di **Alokasi lahan → Pemohon**.
 
+**Permintaan hapus akun:**
+
+Pemilik akun (pemohon, investor, atau petugas selain superuser) bisa meminta akunnya dihapus sendiri dari portal (**Hapus akun** di kaki halaman, profil, atau halaman akun petugas) atau dari aplikasi HP (**Akun → Hapus akun**). Lihat [Bab 13.10](51-portal-pemohon.md#1310-profil-dan-kata-sandi) dan [Bab 19.7](72-aplikasi-hp.md#197-akun-kata-sandi-dan-keluar). Begitu diajukan, akun langsung dikunci (tidak bisa masuk) dan semua sesi serta token aplikasinya dicabut. Superuser menyelesaikannya:
+
+1. Buka **Panel admin → Pengguna → Permintaan hapus akun**. Saring **Selesai diproses: Tidak ada** untuk melihat yang belum dikerjakan.
+2. Klik permintaan. Periksa **Nama pengguna**, **Jenis akun**, **Diajukan lewat**, dan **Alasan**.
+3. Klik **Buka akun**, lalu hapus akun itu (tombol **Hapus** di bawah formulir pengguna). Data yang wajib disimpan menurut peraturan (permohonan yang sudah diajukan, keputusan, tagihan, bukti bayar, jejak audit) tetap tersimpan tanpa akun. Bila akun petugas masih menjadi pembuat data kerja, cukup biarkan nonaktif.
+4. Kembali ke daftar, centang permintaan itu, pilih aksi **Tandai selesai diproses**, lalu klik **Jalankan**. Tulis **Catatan petugas** bila perlu.
+
+Permintaan tidak bisa dihapus dari daftar, jadi jejaknya tetap ada walau akunnya sudah dihapus.
+
 ## 16.2 Grup (peran)
 
 Buka **Panel admin → Autentikasi dan Otorisasi → Grup**.
@@ -84,6 +95,14 @@ OFFICER_OTP_REQUIRED=True
 Pastikan pengiriman surel (`EMAIL_URL`) sudah berfungsi dan setiap akun petugas punya **Alamat surel** sebelum menyalakannya.
 
 Selama OTP diwajibkan, token API statis (`Authorization: Token ...`) ditolak karena tidak melewati OTP. Integrasi aplikasi lain memakai aplikasi OAuth2 dengan akun layanan. Setiap kali sandi pengguna diganti (dari jalur mana pun), token API lamanya (JWT, token statis, OAuth) otomatis dicabut.
+
+**Membatasi panel admin per jaringan.** Panel admin (`/admin/`) bisa dibatasi hanya untuk jaringan kantor atau VPN. Isi daftar alamat IP atau jaringan (dipisah koma) di `.env`, lalu jalankan ulang layanan:
+
+```
+ADMIN_ALLOWED_NETWORKS=203.0.113.10/32,10.8.0.0/24
+```
+
+Pengunjung dari jaringan lain mendapat halaman "tidak ditemukan", seolah panel tidak ada. Portal, aplikasi utama, pusat komando, aplikasi lapangan, dan aplikasi HP tidak terpengaruh. Bila kosong, panel terbuka dari mana saja; dalam keadaan itu `cek_produksi` mengingatkan agar OTP dinyalakan. Pastikan alamat Anda sendiri ikut terdaftar sebelum menyimpan, agar tidak terkunci dari panel.
 
 ## 16.5 Kunci hidup sistem
 
@@ -144,7 +163,7 @@ docker compose exec backend python manage.py <perintah>
 | `data_contoh` | Membuat seluruh data contoh fiktif di semua modul (untuk pelatihan). `--cek` memeriksa cakupan, `--hapus` menghapusnya. |
 | `pengguna_contoh` | Membuat akun contoh untuk setiap peran (`contoh.<peran>`, `pemohon@contoh.simlahan.invalid`, `investor@contoh.simlahan.invalid`). `--sandi` menetapkan satu sandi untuk semua, `--sandi-baru` membuat sandi acak baru, `--hapus` menghapus akun contoh. |
 | `hapus_data_contoh` | Menghapus **semua** data contoh dan akun contoh sebelum dibuka untuk publik. Data kerja nyata tidak disentuh. |
-| `cek_produksi` | Memeriksa kesiapan publik (pengaturan, surel, alamat publik, akun & data contoh, sandi admin awal). Harus mencetak "Siap dibuka untuk publik". |
+| `cek_produksi` | Memeriksa kesiapan publik (pengaturan, surel, alamat publik, akun & data contoh, sandi admin awal, panel admin terbuka tanpa OTP atau batas jaringan). Harus mencetak "Siap dibuka untuk publik". |
 | `cek_halaman` | Membuka semua halaman (panel, portal, komando, aplikasi lapangan, akun, API) sebagai superuser dan pengunjung, lalu melaporkan halaman error dan tautan rusak. Hanya membaca, tidak mengirim formulir. `--pengguna <nama>` (boleh diulang) untuk memeriksa peran tertentu, `--rinci` untuk melihat halaman 400/403. Harus mencetak "Semua halaman terbuka tanpa error". |
 | `panduan_peran` | Mencetak panduan peran dalam format Markdown (sumber `docs/panduan-peran.md`). |
 | `impor_komando` | Mengimpor data pusat komando lama (berkas cadangan). `--coba` untuk uji coba tanpa menyimpan. Jalankan `hapus_data_contoh` lebih dulu. |

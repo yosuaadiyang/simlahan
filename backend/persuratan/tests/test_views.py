@@ -99,6 +99,38 @@ def test_compose_preview_send_decide_publish(client, people, kop):
     assert b"".join(pdf.streaming_content).startswith(b"%PDF")
 
 
+def test_changing_letter_type_reloads_without_saving_or_errors(client, people, kop):
+    """Memilih jenis surat memuat ulang isian khususnya tanpa menyimpan draft
+    dan tanpa menandai isian lain yang memang belum diisi."""
+    from persuratan.models import LetterType
+
+    letter_type = LetterType.objects.get(code="A.1.1")
+    login(client, people["creator"])
+    response = client.post(
+        reverse("persuratan-new"),
+        {
+            "category": letter_type.category_id,
+            "letter_type": letter_type.pk,
+            "aksi": "jenis",
+        },
+    )
+    assert response.status_code == 200
+    page = response.content.decode()
+    assert "errornote" not in page and "errorlist" not in page
+    assert f'<option value="{letter_type.pk}" selected' in page
+    assert not Letter.objects.exists()
+
+
+def test_published_letter_links_to_public_verification(client, people, make_letter):
+    letter = make_letter()
+    letter.status = enums.Status.PUBLISHED
+    letter.save(update_fields=["status"])
+    login(client, people["creator"])
+    page = client.get(reverse("persuratan-detail", args=[letter.number])).content
+    verify = reverse("persuratan-verify", args=[letter.verify_token])
+    assert verify.encode() in page
+
+
 def test_unknown_body_field_is_rejected(client, people, kop):
     login(client, people["creator"])
     response = client.post(

@@ -12,7 +12,7 @@ Buku ini untuk **Pelaksana Pengadaan Tanah**: pelaksana yang menjalankan seluruh
 
 ![Halaman masuk aplikasi utama](../gambar/dasar/masuk-aplikasi-utama.png)
 
-1. Buka alamat SimLahan, misalnya `https://simlahan.instansi-anda.go.id/`.
+1. Buka alamat SimLahan, misalnya `https://simlahan.example.com/`.
 2. Ketik nama pengguna Anda di kotak **Nama pengguna** (nomor 1 di gambar).
 3. Ketik kata sandi di kotak **Kata sandi** (nomor 2).
 4. Klik tombol biru **Masuk** (nomor 3).
@@ -357,6 +357,8 @@ Batas putusan dan batas kasasi dihitung otomatis dan masuk ke tab **Tenggat**.
 6. Bila ada, isi Pengadilan Negeri, tanggal permohonan, nomor dan tanggal penetapan, tanggal dititipkan, dan tanggal diambil pihak yang berhak.
 7. Klik **Simpan** (nomor 5).
 
+Aturan untuk status **Dititipkan** atau **Diambil pihak yang berhak**: nomor penetapan, tanggal dititipkan, dan jumlah wajib diisi; ganti kerugian bidang itu harus sudah divalidasi Ketua Pelaksana; dan **Jumlah (Rp)** tidak boleh kurang dari sisa ganti kerugian yang belum dibayar. Bila kurang, sistem menolak penyimpanan dan menyebut sisa yang harus dititipkan. Bidang tanah sebuah konsinyasi tidak bisa diganti setelah disimpan; bila salah pilih, buat konsinyasi baru.
+
 <!-- akhir sisip -->
 
 <!-- sisip: 11-pengadaan-tanah.md#410-ganti-kerugian-dan-pembayaran -->
@@ -399,6 +401,8 @@ Urutannya selalu: **tetapkan** ganti kerugian, lalu **validasi**, lalu **catat p
 6. Klik **Simpan** (nomor 5).
 
 Hasilnya: kolom **Dibayar** dan **Sisa** di tabel ganti kerugian diperbarui. Bila sisa menjadi Rp 0, status berubah menjadi **Dibayar**.
+
+Setelah ganti kerugian berstatus **Dibayar** atau **Dititipkan**, baris itu dan pembayarannya terkunci: nilai, tanggal, penerima, dan rujukan bank tidak bisa diubah atau dihapus, hanya **Catatan** yang masih bisa dilengkapi. Total pembayaran juga tidak bisa melebihi jumlah ganti kerugian. Kunci ini berlaku untuk semua peran, termasuk Administrator, karena data itu menjadi bukti penyelesaian; jelaskan koreksi apa pun di **Catatan**.
 
 <!-- akhir sisip -->
 
@@ -547,3 +551,4 @@ Tab **Tenggat** berisi semua tenggat hukum proyek ini: kewajiban, batas waktu, s
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

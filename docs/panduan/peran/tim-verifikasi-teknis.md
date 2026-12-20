@@ -12,7 +12,7 @@ Buku ini untuk **Tim Verifikasi Teknis**: anggota tim lintas unit yang menilai p
 
 ![Halaman masuk panel admin](../gambar/dasar/masuk-panel-admin.png)
 
-1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.instansi-anda.go.id/admin/`.
+1. Buka alamat SimLahan diikuti `/admin/`, misalnya `https://simlahan.example.com/admin/`.
 2. Isi **Nama pengguna** (nomor 1) dan **Sandi** (nomor 2).
 3. Klik **Masuk** (nomor 3).
 
@@ -347,3 +347,4 @@ Centang lot di daftar, atau tahan Shift/Ctrl sambil mengklik lot di peta. Kotak 
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).

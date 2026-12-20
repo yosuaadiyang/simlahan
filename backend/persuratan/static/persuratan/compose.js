@@ -50,7 +50,7 @@
     letterType.addEventListener("change", function () {
       fillSubjects();
       if (letterType.value && letterType.value !== initialType) {
-        aksi.value = "simpan";
+        aksi.value = "jenis";
         form.submit();
       }
     });

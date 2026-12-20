@@ -316,6 +316,8 @@ Unggah sertipikat, akta, putusan, surat, peta, foto, laporan, perjanjian, izin, 
 
 Isi tugas: judul, jenis (survei, verifikasi, administrasi, hukum, patroli, pemeliharaan aset), **Prioritas** (Rendah, Normal, Tinggi, Mendesak), penerima, **Kontributor lapangan**, tenggat, Korwil, dan objek terkait. Status: Baru → Dikerjakan → Menunggu verifikasi / Menunggu pihak lain → Selesai (atau Batal). Tugas untuk petugas lapangan juga muncul di tab **Tugas** pusat komando.
 
+Yang mengerjakan tugas tidak bisa menandainya **Selesai** sendiri: bila ia memilih **Selesai**, status otomatis menjadi **Menunggu verifikasi**. Hanya pemberi tugas, atasan, koordinator Korwil, atau Administrator yang bisa mengubah **Menunggu verifikasi** menjadi **Selesai**. Poin tugas (bila diisi) baru masuk KPI penerima, kontributor, dan pemberi tugas setelah verifikasi itu, satu kali saja.
+
 **Tampilan Gantt** menampilkan tugas dan tonggak pengadaan pada garis waktu:
 
 ![Jadwal Gantt](gambar/aset/gantt.png)

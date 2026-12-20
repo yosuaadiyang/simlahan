@@ -12,7 +12,7 @@ Buku ini untuk **Petugas Penagihan**: petugas yang mengelola tagihan dan pembaya
 
 ![Halaman masuk aplikasi utama](../gambar/dasar/masuk-aplikasi-utama.png)
 
-1. Buka alamat SimLahan, misalnya `https://simlahan.instansi-anda.go.id/`.
+1. Buka alamat SimLahan, misalnya `https://simlahan.example.com/`.
 2. Ketik nama pengguna Anda di kotak **Nama pengguna** (nomor 1 di gambar).
 3. Ketik kata sandi di kotak **Kata sandi** (nomor 2).
 4. Klik tombol biru **Masuk** (nomor 3).
@@ -394,6 +394,8 @@ Urutannya selalu: **tetapkan** ganti kerugian, lalu **validasi**, lalu **catat p
 
 Hasilnya: kolom **Dibayar** dan **Sisa** di tabel ganti kerugian diperbarui. Bila sisa menjadi Rp 0, status berubah menjadi **Dibayar**.
 
+Setelah ganti kerugian berstatus **Dibayar** atau **Dititipkan**, baris itu dan pembayarannya terkunci: nilai, tanggal, penerima, dan rujukan bank tidak bisa diubah atau dihapus, hanya **Catatan** yang masih bisa dilengkapi. Total pembayaran juga tidak bisa melebihi jumlah ganti kerugian. Kunci ini berlaku untuk semua peran, termasuk Administrator, karena data itu menjadi bukti penyelesaian; jelaskan koreksi apa pun di **Catatan**.
+
 <!-- akhir sisip -->
 
 ## Bila ada kendala
@@ -403,3 +405,4 @@ Hasilnya: kolom **Dibayar** dan **Sisa** di tabel ganti kerugian diperbarui. Bil
 - **Lupa kata sandi.** Hubungi superuser SimLahan untuk dibuatkan sandi baru, lalu ganti sandi itu setelah masuk (klik nama Anda → **Ganti sandi**, atau buka `/akun/sandi/`).
 - **Terlalu banyak percobaan masuk.** Tunggu beberapa menit, lalu coba lagi dengan sandi yang benar.
 - **Ringkasan peran di dalam aplikasi.** Isi bagian *Ringkasan peran* di atas juga bisa dibuka kapan saja lewat **Panduan peran** (`/akun/panduan/`).
+- **Bekerja dari HP.** Aplikasi **SimLahan** untuk Android dan iPhone memakai akun yang sama; cara memasang dan memakainya ada di [Bab 19](../72-aplikasi-hp.md).
