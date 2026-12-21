@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -189,8 +190,9 @@ private suspend fun locate(context: Context): GeoPoint? {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SlColor.bg),
             )
             UnofficialStrip()
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
+            // Peta/permukaan GL bisa menggambar di luar kotaknya; potong agar strip penyangkalan di atasnya tetap terlihat.
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                AndroidView(modifier = Modifier.fillMaxSize().clipToBounds(), factory = { ctx ->
                     Configuration.getInstance().userAgentValue = "${ctx.packageName}/${BuildConfig.VERSION_NAME}"
                     MapView(ctx).apply {
                         // Ubin 256 px digambar per dp seperti MKTileOverlay iOS (per pt), jadi label jalan sama besar dan level zoom sama.
