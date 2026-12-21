@@ -72,10 +72,18 @@ Pemerintah daerah: Pemerintah Kota Batam https://batam.go.id/
 Di aplikasi, penyangkalan dan tautan ini muncul saat aplikasi pertama dibuka, pada strip "Bukan aplikasi resmi pemerintah" di bagian atas setiap layar, di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.5** (maks. 500 karakter):
+**Catatan rilis versi 1.0.5** (maks. 500 karakter; teks per store, karena App Store menolak metadata yang menyebut platform lain):
+
+Google Play:
 
 ```
-Tampilan baru yang sepenuhnya native: Material 3 di Android dan gaya iOS asli di iPhone, termasuk mode gelap, judul besar, daftar bergrup, pencarian, tarik untuk memuat ulang, pemilih tanggal dan pilihan bawaan sistem, serta peta layar penuh. Penyangkalan bukan aplikasi pemerintah dan tautan sumber resmi tetap tampil di setiap layar.
+Tampilan baru yang sepenuhnya native dengan Material 3: mode gelap, judul besar, daftar bergrup, pencarian, tarik untuk memuat ulang, pemilih tanggal dan pilihan bawaan sistem, serta peta layar penuh. Penyangkalan bukan aplikasi pemerintah dan tautan ke sumber informasi pemerintah tetap tampil di setiap layar.
+```
+
+App Store (What's New):
+
+```
+Tampilan baru yang sepenuhnya native dengan gaya iOS asli: mode gelap, judul besar, daftar bergrup, pencarian, tarik untuk memuat ulang, pemilih tanggal dan pilihan bawaan sistem, serta peta layar penuh. Penyangkalan bukan aplikasi pemerintah dan tautan ke sumber informasi pemerintah tetap tampil di setiap layar.
 ```
 
 Catatan rilis 1.0.4: `Tampilan baru yang sama dengan SimLahan versi web: bilah atas navy bergaris tepi peta, huruf Plus Jakarta Sans, ikon garis, tombol dan kartu yang lebih jelas, serta menu bawah Beranda, Data, Lapangan, dan Akun. Penyangkalan bukan aplikasi pemerintah dan tautan sumber resmi tetap tampil di setiap layar.`
