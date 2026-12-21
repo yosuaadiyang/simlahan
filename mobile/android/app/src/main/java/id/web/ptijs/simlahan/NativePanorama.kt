@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -168,7 +169,8 @@ private class PanoramaSurface(context: Context, file: File, error: (String) -> U
         SlFullScreen(title.ifBlank { "Foto 360°" }, "Geser untuk melihat sekeliling. Cubit untuk memperbesar.", close, padded = false, actions = {
             IconButton(onClick = original) { SlIcon("download", "Berkas asli") }
         }) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            // Peta/permukaan GL bisa menggambar di luar kotaknya; potong agar strip penyangkalan di atasnya tetap terlihat.
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 AndroidView(factory = { context -> PanoramaSurface(context, file) { error = it }.also { surface = it } }, modifier = Modifier.fillMaxSize())
                 if (error.isNotBlank()) SlMessage(error, failure = true, modifier = Modifier.align(Alignment.TopCenter).padding(12.dp))
                 Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .92f), shadowElevation = 6.dp) {

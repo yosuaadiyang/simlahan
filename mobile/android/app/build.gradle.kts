@@ -72,3 +72,19 @@ dependencies {
     testImplementation("androidx.test:core:1.7.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// Robolectric biasanya mengunduh android-all saat uji berjalan, tanpa cache dan tanpa ulang-coba,
+// sehingga CI kadang gagal (IOException dari Maven Central). Unduh lewat Gradle (ter-cache, ada
+// ulang-coba) lalu jalankan Robolectric dalam mode offline dari folder itu.
+val robolectricAndroidAll: Configuration by configurations.creating { isTransitive = false }
+dependencies { robolectricAndroidAll("org.robolectric:android-all-instrumented:15-robolectric-13954326-i7") }
+val robolectricJars = tasks.register<Copy>("robolectricJars") {
+    from(robolectricAndroidAll)
+    into(layout.buildDirectory.dir("robolectric-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    val folder = layout.buildDirectory.dir("robolectric-jars").get().asFile.absolutePath
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", folder)
+}

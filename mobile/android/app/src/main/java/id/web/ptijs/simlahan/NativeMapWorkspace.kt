@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -106,8 +107,9 @@ private class SwipeTiles(provider: MapTileProviderBasic, map: MapView, val side:
         SlFullScreen(if (compare) "Bandingkan peta" else "Peta wilayah", if (compare) "Geser pembatas untuk membandingkan" else null, close, padded = false, actions = {
             if (!compare) IconButton(onClick = { layersOpen = true }) { Icon(Icons.Outlined.Layers, "Peta dasar & lapisan") }
         }) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                AndroidView(factory = { map }, modifier = Modifier.fillMaxSize(), update = { tiles.forEach { it.ratio = divider }; it.invalidate() })
+            // Peta/permukaan GL bisa menggambar di luar kotaknya; potong agar strip penyangkalan di atasnya tetap terlihat.
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                AndroidView(factory = { map }, modifier = Modifier.fillMaxSize().clipToBounds(), update = { tiles.forEach { it.ratio = divider }; it.invalidate() })
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
                 if (attribution.isNotBlank()) Text(attribution, Modifier.align(Alignment.TopEnd).padding(8.dp).background(SlColor.bg.copy(alpha = .8f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
                     style = MaterialTheme.typography.labelSmall, color = SlColor.textMuted, maxLines = 2)
