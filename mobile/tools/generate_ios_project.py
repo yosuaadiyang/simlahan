@@ -54,7 +54,7 @@ for target in ['project','app','test','ui']:
         if target=='project':
             settings.update({'SWIFT_OPTIMIZATION_LEVEL':'-Onone' if mode=='Debug' else '-O','SWIFT_ACTIVE_COMPILATION_CONDITIONS':'DEBUG' if mode=='Debug' else '', 'ENABLE_TESTABILITY':'YES' if mode=='Debug' else 'NO'})
         if target=='app':
-            settings.update({'PRODUCT_BUNDLE_IDENTIFIER':'id.web.ptijs.simlahan','PRODUCT_NAME':'SimLahan','INFOPLIST_FILE':'SimLahan/Info.plist','CODE_SIGN_STYLE':'Automatic','TARGETED_DEVICE_FAMILY':'1,2','ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon','SUPPORTS_MACCATALYST':'NO','LD_RUNPATH_SEARCH_PATHS':['$(inherited)','@executable_path/Frameworks']})
+            settings.update({'PRODUCT_BUNDLE_IDENTIFIER':'id.web.ptijs.simlahan','PRODUCT_NAME':'SimLahan','INFOPLIST_FILE':'SimLahan/Info.plist','CODE_SIGN_STYLE':'Automatic','TARGETED_DEVICE_FAMILY':'1,2','ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon','ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME':'AccentColor','SUPPORTS_MACCATALYST':'NO','LD_RUNPATH_SEARCH_PATHS':['$(inherited)','@executable_path/Frameworks']})
         if target=='test':
             settings.update({'PRODUCT_BUNDLE_IDENTIFIER':'id.web.ptijs.simlahan.tests','PRODUCT_NAME':'SimLahanTests','GENERATE_INFOPLIST_FILE':'YES','TEST_HOST':'$(BUILT_PRODUCTS_DIR)/SimLahan.app/SimLahan','BUNDLE_LOADER':'$(TEST_HOST)','TARGETED_DEVICE_FAMILY':'1,2'})
         if target=='ui':

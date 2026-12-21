@@ -3,7 +3,8 @@ package id.web.ptijs.simlahan
 
 import androidx.compose.ui.graphics.Color
 
-object SlColor {
+/** Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.kt. */
+object SlWeb {
     val brand50 = Color(0xFFEAF3FE)
     val brand100 = Color(0xFFD2E5FD)
     val brand200 = Color(0xFFACD0FB)

@@ -6,19 +6,19 @@ Sumber:
 - ikon garis: SVG 24x24 yang sama dengan pusat komando dan aplikasi utama;
 - logo: backend/utils/static/simlahan/logo-mark.svg;
 - pola persil: token --sl-parcels;
-- huruf: Plus Jakarta Sans (mobile/design/fonts, OFL), versi yang sama dengan web;
 - label ringkasan Pusat komando: mobile/contracts/summary-labels.json.
 
 Keluaran (jangan disunting tangan):
 - android/app/src/main/java/id/web/ptijs/simlahan/SlGenerated.kt
-- android/app/src/main/res/font/plus_jakarta_sans_w*.ttf
 - android/app/src/main/res/drawable/ic_launcher_foreground.xml + values/ic_launcher_background.xml
 - ios/SimLahan/SlGenerated.swift
-- ios/SimLahan/Fonts/PlusJakartaSans-W*.ttf
+
+Warna web keluar sebagai `SlWeb` (palet mentah). Aplikasi memakai `SlColor` yang ditulis
+tangan di SlTheme.kt / SlTheme.swift: warna sistem yang ikut mode terang/gelap, dengan biru
+dan kuning merek dari palet ini. Huruf memakai huruf sistem (SF Pro / Roboto), bukan huruf web.
 
 `--cek` hanya memeriksa bahwa keluaran Kotlin/Swift/ikon peluncur sudah sesuai sumber
-(dipakai CI agar tampilan aplikasi tidak menyimpang dari web).
-Huruf dibuat dengan fontTools (pip install fonttools) dan tidak ikut diperiksa.
+(dipakai CI agar aset aplikasi tidak menyimpang dari web).
 """
 from __future__ import annotations
 
@@ -36,9 +36,7 @@ LOGO = ROOT / "backend/utils/static/simlahan/logo-mark.svg"
 ANDROID_PKG = MOBILE / "android/app/src/main/java/id/web/ptijs/simlahan"
 ANDROID_RES = MOBILE / "android/app/src/main/res"
 IOS_APP = MOBILE / "ios/SimLahan"
-FONT_SOURCE = MOBILE / "design/fonts/PlusJakartaSans[wght].ttf"
 SUMMARY_LABELS = MOBILE / "contracts/summary-labels.json"
-FONT_WEIGHTS = [400, 500, 600, 650, 700, 750, 800]
 
 # Ikon garis 24x24 (stroke 1.8, ujung dan sambungan bulat), sama dengan web:
 # pusat komando (komando.html) dan bilah atas aplikasi utama (TopNavigation.tsx).
@@ -296,7 +294,7 @@ def quoted(text: str) -> str:
 
 def kotlin_source(tokens) -> str:
     lines = [f"// {HEADER}", "package id.web.ptijs.simlahan", "",
-             "import androidx.compose.ui.graphics.Color", "", "object SlColor {"]
+             "import androidx.compose.ui.graphics.Color", "", "/** Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.kt. */", "object SlWeb {"]
     for token in COLOR_TOKENS:
         lines.append(f"    val {camel(token)} = Color(0xFF{hex_argb(tokens[token])})")
     r, g, b, a = rgba(tokens["chrome-line"])
@@ -357,7 +355,7 @@ def swift_color(value: str) -> str:
 
 
 def swift_source(tokens) -> str:
-    lines = [f"// {HEADER}", "import SwiftUI", "", "enum SlColor {"]
+    lines = [f"// {HEADER}", "import SwiftUI", "", "/// Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.swift.", "enum SlWeb {"]
     for token in COLOR_TOKENS:
         lines.append(f"    static let {camel(token)} = {swift_color(tokens[token])}")
     r, g, b, a = rgba(tokens["chrome-line"])
@@ -467,33 +465,9 @@ def outputs() -> dict[Path, str]:
     }
 
 
-def build_fonts() -> None:
-    from fontTools.ttLib import TTFont
-    from fontTools.varLib import instancer
-
-    names = {400: "Regular", 500: "Medium", 600: "SemiBold", 650: "SemiBold650", 700: "Bold", 750: "Bold750", 800: "ExtraBold"}
-    (IOS_APP / "Fonts").mkdir(exist_ok=True)
-    (ANDROID_RES / "font").mkdir(exist_ok=True)
-    for weight in FONT_WEIGHTS:
-        font = TTFont(FONT_SOURCE)
-        static = instancer.instantiateVariableFont(font, {"wght": weight})
-        name = static["name"]
-        style = names[weight]
-        family = "Plus Jakarta Sans SL"
-        postscript = f"PlusJakartaSansSL-W{weight}"
-        for record_id, value in [(1, family), (2, "Regular"), (4, f"{family} W{weight}"), (6, postscript),
-                                 (16, family), (17, style), (3, f"{postscript};SimLahan")]:
-            name.setName(value, record_id, 3, 1, 0x409)
-            name.setName(value, record_id, 1, 0, 0)
-        static["OS/2"].usWeightClass = weight
-        static.save(IOS_APP / "Fonts" / f"PlusJakartaSans-W{weight}.ttf")
-        static.save(ANDROID_RES / "font" / f"plus_jakarta_sans_w{weight}.ttf")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cek", action="store_true", help="hanya periksa keluaran")
-    parser.add_argument("--huruf", action="store_true", help="buat ulang berkas huruf statis")
     args = parser.parse_args()
     stale = []
     for path, content in outputs().items():
@@ -502,8 +476,6 @@ def main() -> int:
                 stale.append(path.relative_to(ROOT))
         else:
             path.write_text(content, encoding="utf-8")
-    if args.huruf:
-        build_fonts()
     if stale:
         print("Aset desain native belum sesuai web. Jalankan: python3 mobile/tools/generate_design.py", file=sys.stderr)
         for path in stale:

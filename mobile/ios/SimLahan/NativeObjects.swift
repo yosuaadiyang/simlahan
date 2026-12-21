@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Isian berulang (daftar objek) sebagai baris-baris Form: ketuk untuk membuka, geser untuk menghapus.
 struct NativeObjects: View {
     let field: NativeField
     @Binding var value: JSONValue
@@ -8,52 +9,75 @@ struct NativeObjects: View {
     @State private var index = 0
     @State private var row: [String: JSONValue] = [:]
     private var fields: [NativeField] { field.raw["fields"].items.map { NativeField(raw: $0) } }
+    private var full: Bool { value.items.count >= max(1, field.raw["maximum"].integer) }
     private func open(_ selected: Int) {
         index = selected
         row = selected < value.items.count ? value.items[selected].dictionary : Dictionary(uniqueKeysWithValues: fields.map { ($0.id, $0.raw["value"]) })
         editing = true
     }
+    private func title(_ item: JSONValue) -> String {
+        ["nama", "deskripsi", "warga", "kategori"].map { item[$0].text }.first { !$0.isEmpty } ?? "Data"
+    }
+    /// Lembar penyunting dipasang pada satu baris saja agar tidak tampil ganda.
+    private func host<V: View>(_ view: V, _ active: Bool) -> some View {
+        view.sheet(isPresented: active ? $editing : .constant(false)) { editor }
+    }
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(field.title).font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
-            if value.items.isEmpty { Text("Belum ada isian.").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted) }
-            ForEach(Array(value.items.enumerated()), id: \.offset) { position, item in
-                HStack {
-                    Button("\(position + 1). " + (["nama", "deskripsi", "warga", "kategori"].map { item[$0].text }.first { !$0.isEmpty } ?? "Data")) { open(position) }
-                        .buttonStyle(SlLinkStyle()).frame(maxWidth: .infinity, alignment: .leading)
-                    if !readOnly { Button("Hapus") { var rows = value.items; rows.remove(at: position); value = .array(rows) }.buttonStyle(SlLinkStyle(color: SlColor.danger600)) }
+        if value.items.isEmpty && readOnly {
+            host(Text("Belum ada isian.").foregroundStyle(SlColor.textMuted), true)
+        }
+        ForEach(Array(value.items.enumerated()), id: \.offset) { position, item in
+            host(
+                Button { open(position) } label: {
+                    HStack {
+                        Text("\(position + 1). " + title(item)).foregroundStyle(SlColor.text).multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color(.tertiaryLabel))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    if !readOnly {
+                        Button(role: .destructive) { var rows = value.items; rows.remove(at: position); value = .array(rows) } label: { Label("Hapus", systemImage: "trash") }
+                    }
+                },
+                position == 0
+            )
+        }
+        if !readOnly {
+            host(
+                Button { open(value.items.count) } label: { Label("Tambah " + field.title.lowercased(), systemImage: "plus.circle.fill") }.disabled(full),
+                value.items.isEmpty
+            )
+        }
+    }
+
+    private var editor: some View {
+        NavigationStack {
+            Form {
+                ForEach(fields) { child in
+                    NativeFormField(field: child, value: Binding(get: { row[child.id] ?? .null }, set: { row[child.id] = $0 }), file: .constant(nil), path: "workflow/", lookupAllowed: false, readOnly: readOnly)
+                        .disabled(readOnly && child.kind != "geometry")
                 }
             }
-            if !readOnly {
-                Button { open(value.items.count) } label: { SlButtonLabel("Tambah " + field.title.lowercased(), icon: .plus) }
-                    .buttonStyle(SlLinkStyle()).disabled(value.items.count >= max(1, field.raw["maximum"].integer))
-            }
-        }
-        .slCard(padding: 14)
-        .fullScreenCover(isPresented: $editing) {
-            SlFullScreen(title: field.title, subtitle: "Isian \(index + 1)", close: { editing = false }) {
-                VStack(spacing: 0) {
-                    SlScroll(spacing: 14) {
-                        ForEach(fields) { child in
-                            NativeFormField(field: child, value: Binding(get: { row[child.id] ?? .null }, set: { row[child.id] = $0 }), file: .constant(nil), path: "workflow/", lookupAllowed: false, readOnly: readOnly)
-                                .disabled(readOnly && child.kind != "geometry")
-                        }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(field.title + " \(index + 1)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(readOnly ? "Tutup" : "Batal") { editing = false } }
+                if !readOnly {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Simpan") {
+                            var rows = value.items
+                            let built = NativePayload.build(fields: field.raw["fields"].items, values: row, normalizeGeometry: false)
+                            if index < rows.count { rows[index] = built } else { rows.append(built) }
+                            value = .array(rows); editing = false
+                        }.fontWeight(.semibold)
                     }
-                    HStack(spacing: 12) {
-                        Button("Tutup") { editing = false }.buttonStyle(SlButtonStyle(kind: .outline))
-                        if !readOnly {
-                            Button {
-                                var rows = value.items
-                                let built = NativePayload.build(fields: field.raw["fields"].items, values: row, normalizeGeometry: false)
-                                if index < rows.count { rows[index] = built } else { rows.append(built) }
-                                value = .array(rows); editing = false
-                            } label: { SlButtonLabel("Simpan ke laporan", icon: .check) }.buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
-                        }
-                    }
-                    .padding(16).background(SlColor.surface.ignoresSafeArea(edges: .bottom))
-                    .overlay(alignment: .top) { Rectangle().fill(SlColor.border).frame(height: 1) }
                 }
             }
+            .slSheetChrome()
         }
+        .interactiveDismissDisabled(!readOnly)
     }
 }

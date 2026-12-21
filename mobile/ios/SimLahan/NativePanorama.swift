@@ -107,11 +107,12 @@ struct NativePanoramaView: View {
     @State private var error = ""
     @State private var sharing = false
     var body: some View {
-        SlFullScreen(title: title.isEmpty ? "Foto 360°" : title, subtitle: "Geser untuk melihat sekeliling. Cubit untuk memperbesar.", close: { dismiss() }) {
-            VStack(alignment: .leading, spacing: 10) {
+        SlFullScreen(title: title.isEmpty ? "Foto 360°" : title, subtitle: "Geser untuk melihat sekeliling", close: { dismiss() }) {
+            ZStack(alignment: .bottom) {
                 PanoramaCanvas(file: file, yaw: yaw, pitch: pitch, fov: fov) { error = $0 }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
+                    .background(Color.black)
+                    .ignoresSafeArea(edges: .horizontal)
                     .gesture(DragGesture(minimumDistance: 1).onChanged { event in
                         if dragStart == nil { dragStart = SIMD2(yaw, pitch) }
                         yaw = (dragStart?.x ?? 0) - Float(event.translation.width) * 0.003
@@ -121,19 +122,31 @@ struct NativePanoramaView: View {
                         if zoomStart == nil { zoomStart = fov }
                         fov = min(100, max(25, (zoomStart ?? 65) / Float(scale)))
                     }.onEnded { _ in zoomStart = nil })
-                if !error.isEmpty { SlMessage(text: error, failure: true) }
-                HStack(spacing: 8) {
-                    Button("Kiri") { yaw -= 0.35 }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
-                    SlIconButton(icon: .plus, description: "Perbesar") { fov = max(25, fov * 0.8) }
-                    SlIconButton(icon: .refresh, description: "Atur ulang") { yaw = 0; pitch = 0; fov = 65 }
-                    SlIconButton(icon: .minus, description: "Perkecil") { fov = min(100, fov * 1.25) }
-                    Button("Kanan") { yaw += 0.35 }.buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true))
+                VStack(spacing: 8) {
+                    if !error.isEmpty { SlMessage(text: error, failure: true) }
+                    HStack(spacing: 4) {
+                        panoramaButton("chevron.left", "Putar ke kiri") { yaw -= 0.35 }
+                        panoramaButton("minus.magnifyingglass", "Perkecil") { fov = min(100, fov * 1.25) }
+                        panoramaButton("scope", "Atur ulang") { yaw = 0; pitch = 0; fov = 65 }
+                        panoramaButton("plus.magnifyingglass", "Perbesar") { fov = max(25, fov * 0.8) }
+                        panoramaButton("chevron.right", "Putar ke kanan") { yaw += 0.35 }
+                    }
+                    .padding(6)
+                    .background(.regularMaterial, in: Capsule())
                 }
-                Button { sharing = true } label: { SlButtonLabel("Berkas asli", icon: .download) }.buttonStyle(SlLinkStyle())
+                .padding(12)
             }
-            .padding(16)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }.accessibilityLabel("Bagikan berkas asli")
+                }
+            }
             .sheet(isPresented: $sharing) { FileShare(url: file) }
         }
+    }
+    private func panoramaButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 40) }
+            .foregroundStyle(SlColor.text).accessibilityLabel(label)
     }
 }
 
@@ -149,8 +162,8 @@ struct NativePanoramaButton: View {
                 guard !result["download"].text.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
                 file = SharedDocument(url: try await model.api.download(result["download"].text))
             } }
-        } label: { SlButtonLabel("Lihat foto 360°", icon: .panorama) }
-        .buttonStyle(SlButtonStyle(kind: .outline)).disabled(model.busy)
+        } label: { Label("Lihat foto 360°", systemImage: SlIconName.panorama.symbol) }
+        .disabled(model.busy)
         .fullScreenCover(item: $file) { item in NativePanoramaView(file: item.url, title: title) }
     }
 }

@@ -2,7 +2,8 @@ import SwiftUI
 
 struct NativeCharts: View {
     let data: JSONValue
-    var body: some View { ForEach(NativeChartData.charts(data)) { NativeChartView(chart:$0) } }
+    /// Satu bagian daftar bergrup per grafik.
+    var body: some View { ForEach(NativeChartData.charts(data)) { chart in Section { NativeChartView(chart: chart) } } }
 }
 /// Grafik digambar sendiri dengan ukuran yang sama persis dengan Android NativeChartView:
 /// tinggi 170, 5 garis bantu, satu titik di tengah, label tanggal sekali bila hanya satu tanggal.
@@ -47,7 +48,7 @@ struct NativeChartView: View {
                 }
             }
         }
-        .slCard()
+        .padding(.vertical, 6)
     }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
