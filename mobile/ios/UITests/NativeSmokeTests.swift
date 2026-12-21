@@ -118,6 +118,10 @@ final class NativeSmokeTests: XCTestCase {
         capture("14-pilihan\(suffix)", app: app)
         app.navigationBars["Status"].buttons["Tutup"].tap()
 
+        // Formulir menyembunyikan bilah tab; kembali ke daftar dengan tombol kembali sistem.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["records.add"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.buttons["Akun"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Akun"].tap()
         XCTAssertTrue(app.navigationBars["Akun"].waitForExistence(timeout: 10))
         assertDisclaimer(app)

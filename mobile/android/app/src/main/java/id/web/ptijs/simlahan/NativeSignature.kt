@@ -29,7 +29,7 @@ import java.io.ByteArrayOutputStream
 
 @Composable fun SignatureField(label: String, value: String, enabled: Boolean, change: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    SlOutlineButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth(), icon = "pen") { Text(if (value.isBlank()) "$label — gambar di sini" else "$label sudah diisi — gambar ulang") }
+    SlSelectBox(label, if (value.isBlank()) "" else "Tanda tangan sudah diisi", if (enabled) "Ketuk untuk menggambar" else "Belum diisi", onClick = { open = true }, enabled = enabled, icon = "pen")
     if (open) {
         val strokes = remember { mutableStateListOf<List<Offset>>() }
         var size by remember { mutableStateOf(IntSize(600,200)) }
@@ -37,12 +37,12 @@ import java.io.ByteArrayOutputStream
             Column {
                 Text("Gambar dengan jari pada kotak di bawah.")
                 Spacer(Modifier.height(10.dp))
-                Canvas(Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(6.dp)).background(Color.White).border(1.dp, SlColor.borderStrong, RoundedCornerShape(6.dp)).onSizeChanged { size = it }.pointerInput(Unit) {
+                Canvas(Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).onSizeChanged { size = it }.pointerInput(Unit) {
                     detectDragGestures(onDragStart = { strokes.add(listOf(it)) }, onDrag = { event, _ -> event.consume(); if (strokes.isNotEmpty()) strokes[strokes.lastIndex] = strokes.last() + event.position })
-                }) { strokes.forEach { points -> if (points.size>1) { val path = Path().apply { moveTo(points[0].x,points[0].y); points.drop(1).forEach { lineTo(it.x,it.y) } }; drawPath(path,SlColor.gray950,style=Stroke(3f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } } }
+                }) { strokes.forEach { points -> if (points.size>1) { val path = Path().apply { moveTo(points[0].x,points[0].y); points.drop(1).forEach { lineTo(it.x,it.y) } }; drawPath(path,Color(0xFF111318),style=Stroke(3f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } } }
                 SlTextButton(onClick = { strokes.clear() }, icon = "refresh") { Text("Bersihkan") }
             }
-        }, confirmButton = { SlButton(onClick = {
+        }, confirmButton = { TextButton(onClick = {
             val bitmap = Bitmap.createBitmap(600,200,Bitmap.Config.ARGB_8888)
             val canvas = AndroidCanvas(bitmap)
             canvas.scale(600f/size.width.coerceAtLeast(1),200f/size.height.coerceAtLeast(1))
@@ -50,6 +50,6 @@ import java.io.ByteArrayOutputStream
             strokes.forEach { points -> if(points.size>1) { val path=AndroidPath().apply{moveTo(points[0].x,points[0].y);points.drop(1).forEach{lineTo(it.x,it.y)}};canvas.drawPath(path,ink) } }
             val bytes=ByteArrayOutputStream().also{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}.toByteArray()
             bitmap.recycle();change("data:image/png;base64,"+Base64.encodeToString(bytes,Base64.NO_WRAP));open=false
-        }, enabled=strokes.any{it.size>1}) { Text("Gunakan tanda tangan") } }, dismissButton={SlTextButton(onClick={open=false}){Text("Batal")}})
+        }, enabled=strokes.any{it.size>1}) { Text("Gunakan") } }, dismissButton={TextButton(onClick={open=false}){Text("Batal")}})
     }
 }

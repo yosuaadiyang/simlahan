@@ -28,7 +28,9 @@ class ApiClient(context: Context, val store: SecureStore) {
     private val refreshLock = Mutex()
     private var cookies = CookieManager(null, CookiePolicy.ACCEPT_ORIGINAL_SERVER)
     private class Snapshot(val origin: String, val owner: String, val access: String?, val cookies: CookieManager)
-    val hasSession: Boolean get() = store.get("refresh") != null
+    /** Hanya untuk uji tangkapan layar (Robolectric tidak punya AndroidKeyStore). */
+    internal var previewSession = false
+    val hasSession: Boolean get() = previewSession || store.get("refresh") != null
     @Synchronized fun rememberTokens(json: JSONObject, expectedServer: String? = null, expectedRefresh: String? = null) {
         check(expectedServer == null || server == expectedServer) { "Server berubah. Masuk kembali." }
         check(expectedRefresh == null || store.get("refresh") == expectedRefresh) { "Sesi berubah. Buka ulang layar." }

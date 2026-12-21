@@ -2,7 +2,7 @@
 
 Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + SwiftUI** di iOS. Kontrol form, kamera, GPS, perekam suara, tanda tangan, berkas, dan peta memakai komponen native. Tidak ada WebView, WKWebView, Flutter, React Native, atau halaman web yang dijalankan di dalam aplikasi.
 
-Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.0.4` (build `12`). Android minimal 8.0/API 26; iOS minimal 17.
+Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.0.5` (build `13`). Android minimal 8.0/API 26; iOS minimal 17.
 
 **Status: siap diajukan ke Google Play dan App Store.** Langkah upload, secret, dan formulir store ada di [RILIS-STORE.md](RILIS-STORE.md). APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
@@ -20,6 +20,16 @@ Untuk mengunduh APK dan hasil iPhone dari GitHub, ikuti [DOWNLOADS.md](DOWNLOADS
 | `../backend/users/mobile_*.py` | API `/v1/mobile/` dan adapter aturan bisnis |
 | `../backend/users/tests/api/test_mobile.py` | Tes integrasi API native |
 | `../.github/workflows/mobile-native.yml` | CI Android, simulator iOS dan archive iOS unsigned; [hasil Actions](https://github.com/yosuaadiyang/simlahan/actions/workflows/mobile-native.yml) |
+
+## Tampilan
+
+Kedua aplikasi memakai komponen sistem asli, bukan tampilan kustom, sehingga mengikuti gaya, mode gelap, ukuran huruf, dan aksesibilitas perangkat:
+
+- **Android (Material 3):** `SlTheme.kt` berisi skema warna terang/gelap dan huruf sistem (Roboto); `SlComponents.kt` membungkus `Scaffold`, `LargeTopAppBar`, `NavigationBar`, `ListItem`, `OutlinedTextField`, `ModalBottomSheet`, `DatePickerDialog`, snackbar, dan tarik-untuk-memuat-ulang.
+- **iOS (SwiftUI):** `SlTheme.swift` memakai warna dinamis, SF Pro, dan SF Symbols; layar memakai `TabView`, `NavigationStack` dengan judul besar, `List`/`Form` bergrup, `searchable`, sheet, `confirmationDialog`, dan menu toolbar.
+- Warna merek dari web tersedia sebagai `SlWeb` (hasil `tools/generate_design.py`); layar memakai token `SlColor` yang menyesuaikan mode terang/gelap.
+- Strip "Bukan aplikasi resmi pemerintah · Sumber resmi" tetap tampil di bawah bilah judul setiap layar (syarat Google Play).
+- Mode contoh iOS untuk tangkapan layar: jalankan dengan argumen `-sl-ui-fixture` (data fiktif lokal, tanpa jaringan) dan `-sl-dark` untuk mode gelap.
 
 ## Menyiapkan backend
 
@@ -69,7 +79,7 @@ keyPassword=...
 Variabel lingkungan padanannya: `SIMLAHAN_UPLOAD_STORE_FILE`, `SIMLAHAN_UPLOAD_STORE_PASSWORD`, `SIMLAHAN_UPLOAD_KEY_ALIAS`, `SIMLAHAN_UPLOAD_KEY_PASSWORD`. Setiap unggahan ke Play Console wajib memakai versionCode lebih tinggi:
 
 ```bash
-./gradlew :app:bundleRelease -Psimlahan.versionCode=12 -Psimlahan.versionName=1.0.4
+./gradlew :app:bundleRelease -Psimlahan.versionCode=13 -Psimlahan.versionName=1.0.5
 ```
 
 Tanpa keystore, APK/AAB rilis tetap tidak bertanda tangan. CI memeriksa jalur penandatanganan dengan kunci sekali pakai (bukan untuk diunggah). Periksa hasil dengan `apksigner verify --verbose`.

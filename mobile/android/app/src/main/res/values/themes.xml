@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Latar jendela sama dengan latar aplikasi (sl-bg); bilah status navy seperti bilah atas. API 26 tak punya ikon navigasi gelap, jadi bilah navigasinya navy juga. -->
+    <!-- Latar jendela sama dengan latar aplikasi (Material surface). Bilah sistem dibuat transparan oleh enableEdgeToEdge();
+         warna di sini hanya terlihat sekejap sebelum Compose tampil. -->
     <style name="Theme.SimLahan" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/sl_bg</item>
-        <item name="android:statusBarColor">@color/sl_chrome</item>
-        <item name="android:navigationBarColor">@color/sl_chrome</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/sl_nav</item>
     </style>
-    <color name="sl_chrome">#0F2B46</color>
-    <color name="sl_bg">#F2F5F8</color>
-    <color name="sl_surface">#FFFFFF</color>
+    <color name="sl_bg">#F8F9FF</color>
+    <color name="sl_nav">#99000000</color>
 </resources>

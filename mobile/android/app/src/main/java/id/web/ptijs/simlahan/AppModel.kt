@@ -119,6 +119,27 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         if (api.server != normalized) { api.server = normalized; clearPrivateViews(); otpToken = ""; screen = "login" }
         notice = "Alamat server disimpan."
     }
+    /** Muat ulang menu tanpa berpindah layar (tarik untuk memuat ulang). */
+    fun refreshCatalog() = task { catalogNow() }
+    /** Halaman berikutnya ditambahkan ke daftar (gulir tanpa batas). */
+    var loadingMore by mutableStateOf(false); private set
+    fun loadMore() {
+        val resource = selected ?: return
+        if (busy || loadingMore || !records.optBoolean("has_next")) return
+        val text = query; val next = page + 1
+        viewModelScope.launch {
+            loadingMore = true
+            try {
+                val result = api.call("resources/${resource.key}/?q=${URLEncoder.encode(text, "UTF-8")}&page=$next")
+                if (selected?.key == resource.key && query == text) {
+                    records = result.copyObject().put("results", JSONArray(records.items("results") + result.items("results"))); page = next
+                }
+            } catch (_: java.io.IOException) { error = "Koneksi terputus. Tarik ke bawah untuk memuat ulang." }
+            catch (e: Exception) { error = e.message ?: "Data berikutnya belum dapat dimuat." }
+            finally { loadingMore = false }
+        }
+    }
+    fun refreshWorkflow() = task { workflowNow(workflowTarget) }
     fun open(resource: NativeResource) { if (busy) return; selected = resource; query = ""; page = 1; records = JSONObject(); screen = "records"; search("", 1) }
     fun search(text: String, nextPage: Int = 1) = task {
         query = text; page = nextPage
@@ -167,6 +188,19 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         if (back) screen = formReturnScreen
     }
     fun returnFromForm() { if (!busy) screen = formReturnScreen }
+    /** Konfirmasi meninggalkan formulir (simpan draf atau buang). */
+    var confirmLeave by mutableStateOf(false)
+    /** Tombol kembali sistem dan panah kembali di bilah aplikasi. */
+    fun goBack() {
+        if (busy) return
+        when (screen) {
+            "workflow", "workflow_form" -> workflowBack()
+            "form" -> if (schema.optBoolean("can_save")) confirmLeave = true else returnFromForm()
+            "command_result", "command_chat" -> screen = "command"
+            "records", "command" -> screen = if (api.hasSession) tab else "login"
+            else -> screen = if (api.hasSession) "home" else "login"
+        }
+    }
     private fun payload(): JSONObject = NativePayload.build(fields, values)
     fun save() = task {
         val result = api.call(formPath, "POST", payload(), attachments.toMap())

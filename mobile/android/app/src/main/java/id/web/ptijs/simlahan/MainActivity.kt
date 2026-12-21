@@ -1,7 +1,6 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package id.web.ptijs.simlahan
 
-import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,71 +9,104 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Bilah status di atas bilah navy memakai ikon terang; bilah navigasi di atas tab putih memakai ikon gelap.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
-        )
+        // Bilah status dan navigasi transparan; warna ikonnya mengikuti tema terang/gelap sistem.
+        enableEdgeToEdge()
         setContent { SlTheme { NativeApp(viewModel()) } }
     }
 }
 
-/** Keterangan di bawah judul bilah atas; sama dengan iOS. */
-fun screenSubtitle(model: AppModel): String = when (model.screen) {
-    "home" -> "Beranda"
-    "modules" -> "Data"
-    "field" -> "Lapangan"
-    "records", "form" -> model.selected?.label.orEmpty()
-    "account" -> "Akun & koneksi"
-    "workflow" -> model.workflowPage.text("title", "Layanan")
-    "workflow_form" -> model.workflowForm.text("title", "Isian")
-    "command" -> "Pusat komando lapangan"
-    "command_result" -> model.commandTitle
-    "command_chat" -> "Chat tim"
-    else -> "Lahan terkelola, kerja terarah"
-}
+/** Tab utama di bilah navigasi bawah (Material NavigationBar). */
+data class SlTabItem(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
-val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data", "grid"), SlTab("field", "Lapangan", "pin"), SlTab("account", "Akun", "user"))
+val MainTabs = listOf(
+    SlTabItem("home", "Beranda", Icons.Outlined.Home, Icons.Filled.Home),
+    SlTabItem("modules", "Data", Icons.Outlined.Folder, Icons.Filled.Folder),
+    SlTabItem("field", "Lapangan", Icons.Outlined.Place, Icons.Filled.Place),
+    SlTabItem("account", "Akun", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle),
+)
+
+/** Layar yang memakai seluruh tinggi layar tanpa bilah tab (isian dan chat). */
+private val FullHeightScreens = setOf("login", "form", "workflow_form", "command_chat")
 
 @Composable fun NativeApp(model: AppModel) {
     val context = LocalContext.current
@@ -91,44 +123,38 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
         }
         model.downloaded = null
     }
-    var leaving by remember { mutableStateOf(false) }
-    fun back() {
-        if (model.busy) return
-        if (model.screen in listOf("workflow", "workflow_form")) model.workflowBack()
-        else if (model.screen == "form") leaving = true
-        else if (model.screen in listOf("command_result", "command_chat")) model.screen = "command"
-        else if (model.screen == "records") model.screen = "home"
-        else model.screen = if (model.api.hasSession) "home" else "login"
-    }
-    BackHandler(model.busy || (model.screen != "home" && model.screen != "login")) { back() }
+    BackHandler(model.busy || (model.screen != "home" && model.screen != "login")) { model.goBack() }
+    val showTabs = model.api.hasSession && model.screen !in FullHeightScreens
     Scaffold(
         containerColor = SlColor.bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            SlTopBar("SimLahan", screenSubtitle(model), onBack = if (model.screen !in listOf("home", "login")) ({ back() }) else null) {
-                SlChromeButton(onClick = { model.screen = "account" }, icon = "user", contentDescription = "Akun dan pengaturan server", enabled = !model.busy)
+        bottomBar = {
+            AnimatedVisibility(showTabs, enter = expandVertically(expandFrom = Alignment.Top), exit = shrinkVertically(shrinkTowards = Alignment.Top)) {
+                NavigationBar {
+                    MainTabs.forEach { item ->
+                        val selected = model.tab == item.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { if (!model.busy) model.screen = item.route },
+                            icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                            label = { Text(item.label) },
+                        )
+                    }
+                }
             }
         },
-        bottomBar = {
-            if (model.api.hasSession && model.screen != "form") SlTabBar(MainTabs, model.tab, enabled = !model.busy) { model.screen = it }
-            else Spacer(Modifier.navigationBarsPadding())
-        },
-        floatingActionButton = {
-            if (model.screen == "records" && model.records.optBoolean("can_add")) FloatingActionButton(
-                onClick = { model.edit(null) }, containerColor = SlColor.primaryFill, contentColor = SlColor.primaryFg,
-                shape = RoundedCornerShape(SlSize.radiusLg.dp), elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
-            ) { SlIcon("plus", "Tambah data", size = 24.dp, stroke = 2.1f) }
-        },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            UnofficialBar { model.showUnofficialDialog = true }
-            if (model.busy) SlProgress()
-            if (model.error.isNotBlank()) Banner(model.error, true) { model.error = "" }
-            if (model.notice.isNotBlank()) Banner(model.notice, false) { model.notice = "" }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (model.screen) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            AnimatedContent(
+                targetState = model.screen,
+                transitionSpec = {
+                    (fadeIn(tween(210, delayMillis = 60)) + scaleIn(tween(210, delayMillis = 60), initialScale = .96f)) togetherWith fadeOut(tween(90))
+                },
+                label = "layar",
+            ) { screen ->
+                when (screen) {
                     "login" -> LoginScreen(model)
-                    "home", "modules", "field" -> ModulesScreen(model)
+                    "home", "modules", "field" -> ModulesScreen(model, screen)
                     "records" -> RecordsScreen(model)
                     "form" -> FormScreen(model)
                     "account" -> AccountScreen(model)
@@ -142,275 +168,428 @@ val MainTabs = listOf(SlTab("home", "Beranda", "home"), SlTab("modules", "Data",
         }
     }
     if (model.showUnofficialDialog) OfficialSourcesDialog(model) { model.acknowledgeUnofficial() }
-    if (leaving) SlDialog(onDismissRequest = { leaving = false }, title = "Tinggalkan formulir?", text = { Text("Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") },
-        confirmButton = { SlButton(onClick = { model.saveDraft(back = true); leaving = false }) { Text("Simpan draf & kembali") } },
-        dismissButton = { SlTextButton(onClick = { leaving = false; model.returnFromForm() }) { Text("Kembali tanpa draf") } })
+    if (model.confirmLeave) AlertDialog(
+        onDismissRequest = { model.confirmLeave = false },
+        title = { Text("Tinggalkan formulir?") },
+        text = { Text("Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") },
+        confirmButton = { SlDialogButton("Simpan draf", { model.confirmLeave = false; model.saveDraft(back = true) }) },
+        dismissButton = { SlDialogButton("Buang", { model.confirmLeave = false; model.returnFromForm() }, destructive = true) },
+    )
     model.panoramaFile?.let { file -> NativePanoramaDialog(file, model.panoramaTitle,
         close = { model.panoramaFile = null }, original = { model.panoramaFile = null; model.downloaded = file }) }
-    model.downloaded?.let { file -> SlDialog(onDismissRequest = { model.downloaded = null }, title = "Berkas siap", icon = "download", text = { Text("Pilih tempat menyimpan atau bagikan berkas.") },
-        confirmButton = { SlButton(onClick = { document.launch(file.name) }) { Text("Simpan ke perangkat") } },
-        dismissButton = { SlTextButton(onClick = {
+    model.downloaded?.let { file -> SlDialog(onDismissRequest = { model.downloaded = null }, title = "Berkas siap", icon = "download", text = { Text("Simpan berkas ke perangkat atau bagikan ke aplikasi lain.") },
+        confirmButton = { SlDialogButton("Simpan", { document.launch(file.name) }) },
+        dismissButton = { SlDialogButton("Bagikan", {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
             val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension) ?: "application/octet-stream"
             try { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = mime; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }, "Bagikan dokumen")); model.downloaded = null }
-            catch (_: Exception) { model.error = "Aplikasi berbagi belum tersedia. Gunakan Simpan ke perangkat." }
-        }) { Text("Bagikan") } }) }
+            catch (_: Exception) { model.error = "Aplikasi berbagi belum tersedia. Gunakan Simpan." }
+        }) }) }
 }
 
-@Composable fun Banner(text: String, failure: Boolean, dismiss: () -> Unit) {
-    SlMessage(text, failure, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), dismiss)
+/** Menyimpan status "sedang tarik-untuk-memuat-ulang" sampai proses model selesai. */
+@Composable private fun rememberRefreshing(model: AppModel): MutableState<Boolean> {
+    val refreshing = remember { mutableStateOf(false) }
+    LaunchedEffect(model.busy) { if (!model.busy) refreshing.value = false }
+    return refreshing
 }
 
-/** Halaman masuk seperti /komando/masuk/: latar navy bergambar persil, kartu putih bergaris tepi peta. */
+// ---------------------------------------------------------------- Masuk
 @Composable fun LoginScreen(model: AppModel) {
-    var username by remember { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var reveal by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     LaunchedEffect(model.otpToken) { if (model.otpToken.isNotBlank()) password = "" }
-    val canSubmit = !model.busy && (model.otpToken.isNotBlank() && code.isNotBlank() || username.isNotBlank() && password.isNotBlank())
-    LazyColumn(Modifier.fillMaxSize().background(SlColor.chrome).slParcelsLogin(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item {
-            val shape = RoundedCornerShape(SlSize.radiusLg.dp)
-            Column(Modifier.fillMaxWidth().clip(shape).background(SlColor.surface).border(1.dp, SlColor.border, shape)) {
-                SlNeatline(colors = SlNeatlineOnLightColors, height = 4.dp)
-                Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SlLogo(56.dp)
-                        Spacer(Modifier.width(14.dp))
-                        Column {
-                            Text("SimLahan", fontFamily = SlFont, fontWeight = FontWeight.W700, fontSize = 13.sp, color = SlColor.primaryStrong)
-                            Text("Selamat datang", fontFamily = SlFont, fontWeight = SlW750, fontSize = 22.sp, lineHeight = 27.sp, letterSpacing = (-0.02).em, color = SlColor.gray950)
-                            Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.", fontFamily = SlFont, fontSize = 13.sp, lineHeight = 18.sp, color = SlColor.textMuted, modifier = Modifier.padding(top = 2.dp))
-                        }
+    val canSubmit = !model.busy && (model.otpToken.isNotBlank() && code.isNotBlank() || model.otpToken.isBlank() && username.isNotBlank() && password.isNotBlank())
+    fun submit() { if (canSubmit) { focus.clearFocus(); model.login(username, password, code) } }
+    SlScreen(model, "Masuk", showTopBar = false) { padding ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = padding.calculateTopPadding() + 20.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SlLogo(52.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text("Selamat datang", style = MaterialTheme.typography.headlineSmall, color = SlColor.text, modifier = Modifier.semantics { heading() })
+                        Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.", style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted)
                     }
-                    Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SlIcon("server", null, tint = SlColor.textMuted, size = 16.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(model.api.server, style = SlTypography.labelSmall, color = SlColor.textMuted)
-                    }
-                    Spacer(Modifier.height(8.dp))
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (model.otpToken.isBlank()) {
-                        SlTextField(username, { username = it }, label = "Nama pengguna / surel", modifier = Modifier.padding(top = 6.dp))
-                        SlTextField(password, { password = it }, label = "Kata sandi", modifier = Modifier.padding(top = 14.dp),
+                        SlTextField(username, { username = it }, label = "Nama pengguna / surel",
+                            modifier = Modifier.semantics { contentType = ContentType.Username + ContentType.EmailAddress },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }))
+                        SlTextField(password, { password = it }, label = "Kata sandi",
+                            modifier = Modifier.semantics { contentType = ContentType.Password },
                             visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            trailing = { Text(if (reveal) "Sembunyikan" else "Lihat", Modifier.clickable(role = Role.Button) { reveal = !reveal }.padding(horizontal = 4.dp), fontFamily = SlFont, fontWeight = FontWeight.W600, fontSize = 13.sp, color = SlColor.link) })
-                    } else SlTextField(code, { code = it }, label = "Kode OTP dari surel", modifier = Modifier.padding(top = 6.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                    SlButton(onClick = { model.login(username, password, code) }, enabled = canSubmit, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 46.dp)) {
-                        Text(if (model.otpToken.isBlank()) "Masuk" else "Verifikasi & masuk", fontSize = 16.sp)
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                            keyboardActions = KeyboardActions(onGo = { submit() }),
+                            trailing = {
+                                IconButton(onClick = { reveal = !reveal }) {
+                                    Icon(if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, if (reveal) "Sembunyikan kata sandi" else "Tampilkan kata sandi")
+                                }
+                            })
+                    } else SlTextField(code, { code = it }, label = "Kode OTP dari surel",
+                        modifier = Modifier.semantics { contentType = ContentType.SmsOtpCode },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { submit() }),
+                        supporting = "Kode dikirim ke surel akun Anda.")
+                    Button(onClick = { submit() }, enabled = canSubmit, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 52.dp)) {
+                        Text(if (model.otpToken.isBlank()) "Masuk" else "Verifikasi & masuk", style = MaterialTheme.typography.titleMedium)
                     }
                     if (model.otpToken.isNotBlank()) {
-                        Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.", style = SlTypography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 14.dp))
+                        Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.", style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted)
                         SlTextButton(onClick = { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }, enabled = !model.busy) { Text("Ulangi login") }
+                    }
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Ubah server") { model.screen = "account" }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Dns, null, Modifier.size(16.dp), tint = SlColor.textMuted)
+                        Spacer(Modifier.width(8.dp))
+                        Text(model.api.server, style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            item { UnofficialNotice(model) }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SlButton(onClick = { model.openWorkflow("/portal/") }, kind = SlButtonKind.Accent, icon = "globe", modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") }
+                    SlOutlineButton(onClick = { model.screen = "account" }, icon = "server", modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") }
+                }
+            }
+            item {
+                SlGroup(title = "Portal") {
+                    listOf(
+                        Triple("Daftar akun pemohon", "/portal/daftar/", "user"),
+                        Triple("Daftar akun investor", "/portal/investasi/daftar/", "trend"),
+                        Triple("Lupa kata sandi portal", "/portal/lupa-sandi/", "lock"),
+                        Triple("Kebijakan privasi", "/portal/privasi/", "shield"),
+                    ).forEach { (label, path, icon) -> SlRow(label, onClick = { model.openWorkflow(path) }, icon = icon, enabled = !model.busy) }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Beranda, Data, Lapangan
+@Composable fun ModulesScreen(model: AppModel, screen: String = model.screen) {
+    var search by rememberSaveable(screen) { mutableStateOf("") }
+    var refreshing by rememberRefreshing(model)
+    val field = screen == "field"
+    val user = model.catalog.optJSONObject("user") ?: JSONObject()
+    val name = user.text("name")
+    val available = model.resources.filter { (!field || it.module in listOf("Pusat komando", "Aset lahan")) && (search.isBlank() || "${it.label} ${it.module}".contains(search, true)) }
+    val roles = user.optJSONArray("roles")?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty().filter { it.isNotBlank() }
+    val title = when (screen) { "field" -> "Lapangan"; "modules" -> "Data"; else -> "Beranda" }
+    SlScreen(model, title, large = true, actions = {
+        if (screen == "home" && model.api.hasSession) IconButton(onClick = { model.screen = "account" }, enabled = !model.busy) { SlAvatar(name, 32.dp) }
+    }) { padding ->
+        PullToRefreshBox(isRefreshing = refreshing && model.busy, onRefresh = { refreshing = true; model.refreshCatalog() },
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                if (screen == "home" && model.api.hasSession) item("profil") {
+                    SlCard(Modifier.fillMaxWidth()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SlAvatar(name)
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(if (name.isBlank()) "Halo" else "Halo, $name", style = MaterialTheme.typography.titleLarge, color = SlColor.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text("Pilih ruang kerja untuk mulai.", style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted)
+                            }
+                        }
+                        if (roles.isNotEmpty()) FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            roles.forEach { SlPill(it) }
+                        }
+                    }
+                }
+                if (field) item("pengantar") {
+                    Text("Catat temuan, kegiatan, dan kondisi lahan.", style = MaterialTheme.typography.bodyLarge, color = SlColor.textMuted, modifier = Modifier.padding(horizontal = 4.dp))
+                }
+                item("cari") { SlSearchField(search, { search = it }, placeholder = if (field) "Cari menu lapangan" else "Cari menu atau modul") }
+                if (model.catalog.optBoolean("has_command")) item("komando") {
+                    SlCard(Modifier.fillMaxWidth(), onClick = { model.openCommand() }, enabled = !model.busy, color = MaterialTheme.colorScheme.primaryContainer, contentPadding = PaddingValues(0.dp)) {
+                        SlRow("Pusat komando lapangan", supporting = "Laporan, peta, tugas, dan chat tim", icon = "command",
+                            iconContainer = MaterialTheme.colorScheme.primary, iconContent = MaterialTheme.colorScheme.onPrimary,
+                            headlineColor = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+                val workspaces = model.catalog.items("workspaces")
+                if (!field && workspaces.isNotEmpty() && search.isBlank()) item("layanan") {
+                    SlGroup(title = "Layanan & panduan") {
+                        workspaces.forEach { workspace -> SlRow(workspace.text("label"), onClick = { model.openWorkflow(workspace.getString("path")) }, icon = "layers", enabled = !model.busy) }
+                    }
+                }
+                for ((module, entries) in available.groupBy { it.module }) item("modul:$module") {
+                    SlGroup(title = module) {
+                        entries.forEach { entry -> SlRow(entry.label, onClick = { model.open(entry) }, icon = if (module == "Pusat komando") "command" else "folder", enabled = !model.busy) }
+                    }
+                }
+                if (available.isEmpty() && !model.busy) item("kosong") {
+                    if (search.isNotBlank()) SlEmptyState("search", "Tidak ditemukan", "Tidak ada menu yang cocok dengan \u201c$search\u201d.")
+                    else SlEmptyState("grid", "Belum ada menu", "Belum ada menu yang tersedia untuk akun ini. Hubungi administrator untuk memeriksa hak akses.") {
+                        SlButton(onClick = { model.loadCatalog() }, kind = SlButtonKind.Accent, icon = "refresh") { Text("Muat ulang menu") }
                     }
                 }
             }
         }
-        item { UnofficialNotice(model) }
-        item { SlButton(onClick = { model.screen = "account" }, kind = SlButtonKind.OnDark, icon = "server", modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") } }
-        item { SlButton(onClick = { model.openWorkflow("/portal/") }, kind = SlButtonKind.Accent, icon = "globe", modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") } }
-        item {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                listOf("Daftar akun pemohon" to "/portal/daftar/", "Daftar akun investor" to "/portal/investasi/daftar/", "Lupa kata sandi portal" to "/portal/lupa-sandi/", "Kebijakan privasi" to "/portal/privasi/").forEach { (label, path) ->
-                    SlTextButton(onClick = { model.openWorkflow(path) }, color = Color.White) { Text(label) }
-                }
-            }
-        }
     }
 }
 
-@Composable fun ModulesScreen(model: AppModel) {
-    var search by remember { mutableStateOf("") }
-    val user = model.catalog.optJSONObject("user") ?: JSONObject()
-    val available = model.resources.filter { (model.screen != "field" || it.module in listOf("Pusat komando", "Aset lahan")) && (search.isBlank() || "${it.label} ${it.module}".contains(search, true)) }
-    val roles = user.optJSONArray("roles")?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty().filter { it.isNotBlank() }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            SlHero(
-                if (model.screen == "field") "Kerja lapangan" else "Halo, ${user.text("name", "Pengguna")}",
-                if (model.screen == "field") "Catat temuan, kegiatan, dan kondisi lahan." else "Pilih ruang kerja untuk mulai.",
-                roles,
-            )
-        }
-        item { SlTextField(search, { search = it }, label = null, placeholder = "Cari menu atau modul", leadingIcon = "search", modifier = Modifier.padding(top = 4.dp)) }
-        if (model.catalog.optBoolean("has_command")) item { SlButton(onClick = { model.openCommand() }, icon = "command", modifier = Modifier.fillMaxWidth()) { Text("Pusat komando lapangan") } }
-        if (model.screen != "field" && model.catalog.items("workspaces").isNotEmpty()) item { SlSectionLabel("Layanan & panduan") }
-        if (model.screen != "field") items(model.catalog.items("workspaces")) { workspace -> SlListRow(workspace.text("label"), onClick = { model.openWorkflow(workspace.getString("path")) }, icon = "layers") }
-        if (available.isEmpty() && !model.busy) item {
-            SlCard(Modifier.fillMaxWidth()) {
-                Text("Belum ada menu yang tersedia untuk akun ini. Hubungi administrator untuk memeriksa hak akses.", style = SlTypography.bodyMedium, color = SlColor.textMuted)
-                SlTextButton(onClick = { model.loadCatalog() }, icon = "refresh") { Text("Muat ulang menu") }
-            }
-        }
-        for ((module, entries) in available.groupBy { it.module }) {
-            item { SlSectionLabel(module) }
-            items(entries, key = { it.key }) { entry -> SlListRow(entry.label, onClick = { model.open(entry) }, icon = if (module == "Pusat komando") "command" else "folder", subtitle = module) }
-        }
-        item { Spacer(Modifier.height(16.dp)) }
-    }
-}
-
+// ---------------------------------------------------------------- Daftar data
 @Composable fun RecordsScreen(model: AppModel) {
     var query by remember(model.selected?.key) { mutableStateOf(model.query) }
+    var refreshing by rememberRefreshing(model)
+    val list = rememberLazyListState()
     LaunchedEffect(query) { delay(450); snapshotFlow { model.busy }.first { !it }; if (query != model.query) model.search(query) }
-    // Ruang bawah untuk tombol + (56 dp + tepi 16 dp) agar tidak menutupi tombol halaman; sama dengan iOS.
-    val bottom = if (model.records.optBoolean("can_add")) 88.dp else 16.dp
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { SlScreenTitle(model.selected?.label.orEmpty(), model.selected?.module) }
-        item { SlTextField(query, { query = it }, enabled = !model.busy, label = null, placeholder = "Cari data", leadingIcon = "search", modifier = Modifier.padding(top = 4.dp)) }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("${model.records.optInt("count")} data", style = SlTypography.labelMedium, color = SlColor.textMuted)
-                SlTextButton(onClick = { model.search(query, model.page) }, enabled = !model.busy, icon = "refresh") { Text("Segarkan") }
-            }
-        }
-        items(model.records.items("results"), key = { it.getString("id") }) { record ->
-            val values = record.optJSONArray("values")
-            val summary = values?.let { array -> (0 until array.length()).map { i -> array.opt(i).let { value -> if (value is JSONObject && NativeGeo.isGeometry(value)) "Lokasi/batas bidang" else value.toString() } }.filter { it.isNotBlank() }.joinToString(" · ") }.orEmpty()
-            SlListRow(record.text("title"), onClick = { model.edit(record.getString("id")) }, subtitle = summary)
-        }
-        if (model.records.items("results").isEmpty() && !model.busy) item { SlCard(Modifier.fillMaxWidth()) { Text("Data belum tersedia. Gunakan pencarian lain atau tambahkan data jika Anda memiliki izin.", style = SlTypography.bodyMedium, color = SlColor.textMuted) } }
-        item {
-            // Sisakan ruang kanan untuk tombol + (56 dp + tepi 16 dp) agar "Berikutnya" tidak tertutup di posisi gulir mana pun.
-            Row(Modifier.fillMaxWidth().padding(end = if (model.records.optBoolean("can_add")) 72.dp else 0.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SlOutlineButton(onClick = { model.search(query, model.page - 1) }, enabled = model.page > 1 && !model.busy) { Text("Sebelumnya") }
-                Text("Hal. ${model.page}", style = SlTypography.labelMedium, color = SlColor.textMuted)
-                SlOutlineButton(onClick = { model.search(query, model.page + 1) }, enabled = model.records.optBoolean("has_next") && !model.busy) { Text("Berikutnya") }
-            }
-        }
-        item { Spacer(Modifier.height(72.dp)) }
+    val results = model.records.items("results")
+    LaunchedEffect(list, results.size) {
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .distinctUntilChanged()
+            .filter { it >= list.layoutInfo.totalItemsCount - 4 && results.isNotEmpty() }
+            .collect { model.loadMore() }
     }
-}
-
-@Composable fun FormScreen(model: AppModel) {
-    var deleteDialog by remember { mutableStateOf(false) }
-    var readonlyGeometry by remember { mutableStateOf<JSONObject?>(null) }
-    val writable = model.schema.optBoolean("can_save")
-    val readonly = model.schema.items("readonly")
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { SlScreenTitle(model.schema.text("title")) }
-        if (readonly.isNotEmpty()) item {
-            SlCard(Modifier.fillMaxWidth()) {
-                readonly.forEachIndexed { index, row ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(vertical = 10.dp), thickness = 1.dp, color = SlColor.border)
-                    val geometry = row.optJSONObject("value")
-                    if (NativeGeo.isGeometry(geometry)) {
-                        Text(row.text("label"), style = SlTypography.labelMedium, color = SlColor.textMuted)
-                        SlOutlineButton(onClick = { readonlyGeometry = geometry }, icon = "map", modifier = Modifier.padding(top = 6.dp)) { Text("Lihat di peta") }
-                    } else SlKeyValue(row.text("label"), row.text("value"))
+    val canAdd = model.records.optBoolean("can_add")
+    val expanded by remember { derivedStateOf { list.firstVisibleItemIndex == 0 } }
+    SlScreen(model, model.selected?.label.orEmpty(), large = true, onBack = { model.goBack() },
+        floatingActionButton = {
+            if (canAdd) ExtendedFloatingActionButton(onClick = { if (!model.busy) model.edit(null) }, expanded = expanded,
+                icon = { Icon(Icons.Outlined.Add, null) }, text = { Text("Tambah") })
+        }) { padding ->
+        PullToRefreshBox(isRefreshing = refreshing && model.busy, onRefresh = { refreshing = true; model.search(query, 1) },
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            LazyColumn(Modifier.fillMaxSize(), state = list,
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + if (canAdd) 96.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item("cari") { SlSearchField(query, { query = it }, placeholder = "Cari data", modifier = Modifier.padding(bottom = 12.dp)) }
+                item("jumlah") {
+                    val count = model.records.optInt("count")
+                    Text(if (model.records.has("count")) "$count data" + (model.selected?.module?.let { " · $it" } ?: "") else model.selected?.module.orEmpty(),
+                        style = MaterialTheme.typography.labelLarge, color = SlColor.textMuted, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                }
+                itemsIndexed(results, key = { _, record -> record.getString("id") }) { index, record ->
+                    val values = record.optJSONArray("values")
+                    val summary = values?.let { array -> (0 until array.length()).map { i -> array.opt(i).let { value -> if (value is JSONObject && NativeGeo.isGeometry(value)) "Lokasi/batas bidang" else value.toString() } }.filter { it.isNotBlank() && it != "null" }.joinToString(" · ") }.orEmpty()
+                    Surface(onClick = { if (!model.busy) model.edit(record.getString("id")) }, modifier = Modifier.fillMaxWidth().animateItem(),
+                        shape = slSegmentShape(index, results.size), color = SlColor.surface, contentColor = SlColor.text) {
+                        ListItem(
+                            headlineContent = { Text(record.text("title"), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                            supportingContent = summary.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent, supportingColor = SlColor.textMuted),
+                        )
+                    }
+                }
+                if (results.isEmpty() && !model.busy && model.records.has("results")) item("kosong") {
+                    SlEmptyState("folder", if (query.isBlank()) "Belum ada data" else "Tidak ditemukan",
+                        if (query.isBlank()) "Data belum tersedia. Tambahkan data jika Anda memiliki izin." else "Coba kata kunci lain.")
+                }
+                if (model.loadingMore) item("memuat") {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) }
+                } else if (model.records.optBoolean("has_next") && results.isNotEmpty()) item("lagi") {
+                    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                        SlTextButton(onClick = { model.loadMore() }, enabled = !model.busy) { Text("Muat lebih banyak") }
+                    }
                 }
             }
         }
-        items(model.fields.filter { it.text("type") != "hidden" }, key = { it.getString("name") }) { field -> NativeField(field, model, writable && !field.optBoolean("disabled")) }
-        items(model.inlines) { section -> if (writable && section.optBoolean("can_add")) SlOutlineButton(onClick = { model.addInline(section) }, icon = "plus", modifier = Modifier.fillMaxWidth()) { Text("Tambah ${section.text("label")}") } }
-        items(model.schema.items("actions")) { action -> SlOutlineButton(onClick = { model.openAction(action.getString("name")) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text(action.text("label")) } }
-        items(model.schema.items("workflows")) { workflow -> SlOutlineButton(onClick = { model.openWorkflow(workflow.getString("path")) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text(workflow.text("label")) } }
-        items(model.schema.items("downloads")) { file -> SlOutlineButton(onClick = { model.openDownload(file) }, enabled = !model.busy, icon = "download", modifier = Modifier.fillMaxWidth()) { Text(file.text("label")) } }
-        if ((model.schema.optJSONArray("errors")?.length() ?: 0) > 0) item { SlMessage(model.schema.optJSONArray("errors")?.let { e -> (0 until e.length()).joinToString("\n") { e.optString(it) } }.orEmpty(), true) }
-        if (writable) {
-            item { SlButton(onClick = { model.save() }, enabled = !model.busy, icon = "check", modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (model.actionName == null) "Simpan" else "Jalankan tindakan") } }
-            item { SlOutlineButton(onClick = { model.saveDraft() }, enabled = !model.busy, icon = "save", modifier = Modifier.fillMaxWidth()) { Text("Simpan draf di perangkat") } }
+    }
+}
+
+// ---------------------------------------------------------------- Formulir
+@Composable fun FormScreen(model: AppModel) {
+    var deleteDialog by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var readonlyGeometry by remember { mutableStateOf<JSONObject?>(null) }
+    val writable = model.schema.optBoolean("can_save")
+    val deletable = model.schema.optBoolean("can_delete")
+    val readonly = model.schema.items("readonly")
+    val extras = model.schema.items("actions").map { it to "action" } + model.schema.items("workflows").map { it to "workflow" } + model.schema.items("downloads").map { it to "download" }
+    SlScreen(model, model.selected?.label ?: "Data", onBack = { model.goBack() }, closeIcon = writable, actions = {
+        if (writable) TextButton(onClick = { model.save() }, enabled = !model.busy) { Text(if (model.actionName == null) "Simpan" else "Jalankan", style = MaterialTheme.typography.labelLarge) }
+        if (writable || deletable) Box {
+            IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Opsi lainnya") }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (writable) DropdownMenuItem(text = { Text("Simpan draf di perangkat") }, leadingIcon = { SlIcon("save", null) }, enabled = !model.busy,
+                    onClick = { menu = false; model.saveDraft() })
+                if (deletable) DropdownMenuItem(text = { Text("Hapus data", color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { SlIcon("trash", null, tint = MaterialTheme.colorScheme.error) }, enabled = !model.busy,
+                    onClick = { menu = false; deleteDialog = true })
+            }
         }
-        if (model.schema.optBoolean("can_delete")) item { SlButton(onClick = { deleteDialog = true }, kind = SlButtonKind.Danger, icon = "trash", modifier = Modifier.fillMaxWidth()) { Text("Hapus data") } }
-        item { Spacer(Modifier.height(24.dp)) }
+    }) { padding ->
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item("judul") { SlScreenTitle(model.schema.text("title"), if (model.recordId == null && writable && model.actionName == null) "Data baru" else null) }
+            if (readonly.isNotEmpty()) item("baca") {
+                SlGroup {
+                    readonly.forEach { row ->
+                        val geometry = row.optJSONObject("value")
+                        if (NativeGeo.isGeometry(geometry)) SlRow(row.text("label"), supporting = "Lokasi/batas bidang", icon = "map",
+                            trailing = { SlTextButton(onClick = { readonlyGeometry = geometry }) { Text("Lihat di peta") } })
+                        else SlRow(row.text("value").ifBlank { "–" }, overline = row.text("label"))
+                    }
+                }
+            }
+            items(model.fields.filter { it.text("type") != "hidden" }, key = { "field:" + it.getString("name") }) { field -> NativeField(field, model, writable && !field.optBoolean("disabled")) }
+            val addable = model.inlines.filter { writable && it.optBoolean("can_add") }
+            if (addable.isNotEmpty()) item("tambah") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    addable.forEach { section -> SlOutlineButton(onClick = { model.addInline(section) }, icon = "plus", modifier = Modifier.fillMaxWidth()) { Text("Tambah ${section.text("label")}") } }
+                }
+            }
+            if (extras.isNotEmpty()) item("tindakan") {
+                SlGroup(title = "Tindakan & dokumen") {
+                    extras.forEach { (entry, kind) ->
+                        SlRow(entry.text("label"), enabled = !model.busy, icon = when (kind) { "download" -> "download"; "workflow" -> "layers"; else -> "check" }, onClick = {
+                            when (kind) { "action" -> model.openAction(entry.getString("name")); "workflow" -> model.openWorkflow(entry.getString("path")); else -> model.openDownload(entry) }
+                        })
+                    }
+                }
+            }
+            val errors = model.schema.optJSONArray("errors")
+            if ((errors?.length() ?: 0) > 0) item("galat") { SlMessage((0 until errors!!.length()).joinToString("\n") { errors.optString(it) }, true) }
+        }
     }
     readonlyGeometry?.let { geometry -> NativeMapDialog(geometry.toString(), geometry.text("type"), { readonlyGeometry = null }, { readonlyGeometry = null }, readOnly = true) }
-    if (deleteDialog) SlDialog(onDismissRequest = { deleteDialog = false }, title = "Hapus data ini?", icon = "trash", text = { Text("Data terkait akan diperiksa oleh server. Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.") },
-        confirmButton = { SlButton(onClick = { deleteDialog = false; model.delete() }, enabled = !model.busy, kind = SlButtonKind.DangerFill) { Text("Hapus") } },
-        dismissButton = { SlTextButton(onClick = { deleteDialog = false }) { Text("Batal") } })
+    if (deleteDialog) SlDialog(onDismissRequest = { deleteDialog = false }, title = "Hapus data ini?", icon = "trash",
+        text = { Text("Data terkait akan diperiksa oleh server. Penghapusan yang berhasil tidak dapat dibatalkan dari aplikasi.") },
+        confirmButton = { SlDialogButton("Hapus", { deleteDialog = false; model.delete() }, enabled = !model.busy, destructive = true) },
+        dismissButton = { SlDialogButton("Batal", { deleteDialog = false }) })
 }
+
+private fun parseDate(value: String): LocalDate? = try { LocalDate.parse(value.take(10)) } catch (_: Exception) { null }
 
 @Composable fun NativeField(field: JSONObject, model: AppModel, writable: Boolean) {
     val enabled = writable && !model.busy
     val name = field.getString("name"); val type = field.text("type"); val value = model.values[name].orEmpty()
     val label = field.text("label") + if (field.optBoolean("required")) " *" else ""
     val errors = field.optJSONArray("errors")?.let { (0 until it.length()).joinToString("\n") { i -> it.optString(i) } }.orEmpty()
-    val context = LocalContext.current
+    val help = field.text("help")
     var choiceOpen by remember(name) { mutableStateOf(false) }
-    var choices by remember(name) { mutableStateOf(field.items("choices")) }
-    var lookup by remember(name) { mutableStateOf("") }
     var mapOpen by remember(name) { mutableStateOf(false) }
+    var dateOpen by remember(name) { mutableStateOf(false) }
+    var timeFor by remember(name) { mutableStateOf<LocalDate?>(null) }
+    val supportingShown = type in setOf("text", "multiline", "number", "password", "email", "url", "") || type !in setOf("signature", "boolean", "choice", "multiple", "objects", "file", "geometry", "date", "datetime")
     Column(Modifier.fillMaxWidth()) {
         when (type) {
-            "signature" -> SignatureField(label,value,enabled){model.values[name]=it}
-            "boolean" -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, Modifier.weight(1f), style = SlTypography.bodyMedium, fontWeight = FontWeight.W600, color = SlColor.gray800)
-                Switch(checked = value.equals("true", true) || value == "on", onCheckedChange = { model.values[name] = it.toString() }, enabled = enabled,
-                    colors = SwitchDefaults.colors(checkedTrackColor = SlColor.primary, checkedThumbColor = Color.White, uncheckedTrackColor = SlColor.gray200, uncheckedBorderColor = SlColor.borderStrong, uncheckedThumbColor = Color.White))
+            "signature" -> SignatureField(label, value, enabled) { model.values[name] = it }
+            "boolean" -> {
+                val checked = value.equals("true", true) || value == "on"
+                Surface(shape = RoundedCornerShape(16.dp), color = SlColor.surface, contentColor = SlColor.text, modifier = Modifier.fillMaxWidth()) {
+                    ListItem(
+                        headlineContent = { Text(slLabelText(label)) },
+                        supportingContent = help.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+                        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+                        modifier = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch) { model.values[name] = it.toString() },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent, supportingColor = SlColor.textMuted),
+                    )
+                }
             }
             "choice", "multiple" -> {
                 val selected = if (type == "multiple") try { JSONArray(value).let { a -> (0 until a.length()).map { a.optString(it) } } } catch (_: Exception) { emptyList() } else listOf(value)
-                val text = choices.filter { it.text("value") in selected }.joinToString(", ") { it.text("label") }
-                SlSelectBox(label, text.ifBlank { if (value.isNotBlank() && type == "choice") value else "" }, "Pilih…", onClick = { if (enabled) choiceOpen = true }, enabled = enabled)
-                if (choiceOpen) SlDialog(onDismissRequest = { choiceOpen = false }, title = field.text("label"), text = {
-                    Column {
-                        SlTextField(lookup, { lookup = it }, label = null, placeholder = "Cari pilihan", leadingIcon = "search")
-                        LaunchedEffect(lookup) {
-                            delay(350)
-                            if (field.text("lookup").isNotBlank() || (lookup.isNotBlank() && !name.contains('-') && model.screen != "workflow_form")) try {
-                                val route = field.text("lookup").takeIf { it.isNotBlank() }?.let { it + "&q=" } ?: (model.formPath + "choices/$name/?q=")
-                                val results = model.api.call(route + java.net.URLEncoder.encode(lookup, "UTF-8"))
-                                choices = (field.items("choices") + results.items("results")).distinctBy { it.text("value") }
-                            } catch (_: Exception) { /* Static choices are searched locally. */ }
-                        }
-                        LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 8.dp)) {
-                            if (!field.optBoolean("required")) item { SlTextButton(onClick = { model.values[name] = if (type == "multiple") "[]" else ""; if (type == "choice") choiceOpen = false }) { Text("Kosongkan pilihan") } }
-                            items(choices.filter { it.text("label").contains(lookup, true) }) { option ->
-                                val chosen = option.text("value") in selected
-                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(SlSize.radiusSm.dp)).background(if (chosen) SlColor.primarySoft else Color.Transparent).clickable {
-                                    val v = option.text("value")
-                                    model.values[name] = if (type == "multiple") JSONArray(if (v in selected) selected - v else selected + v).toString() else v
-                                    if (type == "choice") choiceOpen = false
-                                }.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (type == "multiple") Checkbox(checked = chosen, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = SlColor.primary, uncheckedColor = SlColor.borderStrong))
-                                    Text(option.text("label"), Modifier.weight(1f).padding(start = if (type == "multiple") 8.dp else 0.dp), style = SlTypography.bodyMedium, color = SlColor.text)
-                                    if (chosen && type == "choice") SlIcon("check", null, tint = SlColor.brand700, size = 18.dp)
-                                }
-                            }
-                        }
-                    }
-                }, confirmButton = { SlButton(onClick = { choiceOpen = false }) { Text("Selesai") } })
+                val known = remember(name) { mutableStateOf(field.items("choices")) }
+                val text = known.value.filter { it.text("value") in selected }.joinToString(", ") { it.text("label") }
+                SlSelectBox(label, text.ifBlank { if (value.isNotBlank() && type == "choice") value else "" }, "Pilih", onClick = { choiceOpen = true }, enabled = enabled, isError = errors.isNotBlank())
+                if (choiceOpen) ChoiceSheet(field, model, type == "multiple", selected, known, close = { choiceOpen = false })
             }
             "objects" -> ObjectListField(field, model, enabled)
             "file" -> {
-                AttachmentField(label, name, model, enabled, field.optBoolean("multiple_upload"), field.optInt("maximum_files", 5))
-                field.optJSONObject("download")?.let { download ->
-                    SlTextButton(onClick = { model.openDownload(download) }, icon = "download") { Text("Buka lampiran tersimpan") }
-                }
-                if (field.text("accept").contains("audio") || name.contains("voice") || name.contains("suara")) VoiceRecorderButton(name, model, enabled)
+                AttachmentField(label, name, model, enabled, field.optBoolean("multiple_upload"), field.optInt("maximum_files", 5),
+                    saved = field.optJSONObject("download"), voice = field.text("accept").contains("audio") || name.contains("voice") || name.contains("suara"))
             }
             "geometry" -> {
-                SlSelectBox(label, if (value.isNotBlank()) "Lokasi/batas bidang sudah diisi" else "", if (enabled) "Pilih di peta" else "Lihat peta", icon = "map", onClick = { mapOpen = true })
-                if (mapOpen) NativeMapDialog(value, field.text("geometry_type", "POINT"), { if(enabled) model.values[name] = it; mapOpen = false }, { mapOpen = false },readOnly=!enabled, canClear = !field.optBoolean("required"))
+                SlSelectBox(label, if (value.isNotBlank()) "Lokasi/batas bidang sudah diisi" else "", if (enabled) "Pilih di peta" else "Lihat peta", icon = "map", onClick = { mapOpen = true }, isError = errors.isNotBlank())
+                if (mapOpen) NativeMapDialog(value, field.text("geometry_type", "POINT"), { if (enabled) model.values[name] = it; mapOpen = false }, { mapOpen = false }, readOnly = !enabled, canClear = !field.optBoolean("required"))
             }
-            else -> {
-                if (type == "date" || type == "datetime") {
-                    // Tampil dd-mm-yyyy (HH:mm), disimpan ISO; sama dengan iOS dateLabel.
-                    SlSelectBox(label, if (value.isBlank()) "" else summaryValue(value), if (type == "date") "Pilih tanggal" else "Pilih tanggal dan waktu", icon = "calendar", enabled = enabled, onClick = {
-                        val cal = Calendar.getInstance()
-                        try { if (value.isNotBlank()) cal.timeInMillis = java.time.LocalDate.parse(value.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } catch (_: Exception) { }
-                        DatePickerDialog(context, { _, year, month, day ->
-                            val date = "%04d-%02d-%02d".format(year, month + 1, day)
-                            if (type == "date") model.values[name] = date
-                            else android.app.TimePickerDialog(context, { _, hour, minute ->
-                                model.values[name] = java.time.LocalDateTime.of(year, month + 1, day, hour, minute).atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime().toString()
-                            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
-                        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-                    })
-                    if (value.isBlank() && enabled) SlTextButton(onClick = {
-                        model.values[name] = if (type == "date") java.time.LocalDate.now().toString()
-                        else java.time.OffsetDateTime.now().withSecond(0).withNano(0).toString()
-                    }) { Text("Isi tanggal hari ini") }
-                    if (!field.optBoolean("required") && value.isNotBlank() && enabled) SlTextButton(onClick = { model.values[name] = "" }) { Text("Kosongkan tanggal") }
-                } else SlTextField(value, { model.values[name] = it }, label = label, enabled = enabled,
-                    minLines = if (type == "multiline") 4 else 1, singleLine = type != "multiline",
-                    isError = errors.isNotBlank(), visualTransformation = if (type == "password") PasswordVisualTransformation() else VisualTransformation.None,
-                    keyboardOptions = KeyboardOptions(keyboardType = when(type) { "number" -> KeyboardType.Decimal; "password" -> KeyboardType.Password; else -> KeyboardType.Text }))
+            "date", "datetime" -> {
+                // Tampil dd-mm-yyyy (HH:mm), disimpan ISO; sama dengan iOS.
+                SlSelectBox(label, if (value.isBlank()) "" else summaryValue(value), if (type == "date") "Pilih tanggal" else "Pilih tanggal dan waktu", icon = "calendar",
+                    enabled = enabled, onClick = { dateOpen = true }, isError = errors.isNotBlank())
+                if (!field.optBoolean("required") && value.isNotBlank() && enabled) SlTextButton(onClick = { model.values[name] = "" }) { Text("Kosongkan tanggal") }
+                if (dateOpen) {
+                    val state = rememberDatePickerState(initialSelectedDateMillis = (parseDate(value) ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+                    DatePickerDialog(onDismissRequest = { dateOpen = false },
+                        confirmButton = { TextButton(onClick = {
+                            val date = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                            dateOpen = false
+                            if (date != null) { if (type == "date") model.values[name] = date.toString() else timeFor = date }
+                        }, enabled = state.selectedDateMillis != null) { Text(if (type == "date") "Pilih" else "Lanjut") } },
+                        dismissButton = { TextButton(onClick = { dateOpen = false }) { Text("Batal") } }) { DatePicker(state) }
+                }
+                timeFor?.let { date ->
+                    val current = try { OffsetDateTime.parse(value).atZoneSameInstant(ZoneId.systemDefault()).toLocalTime() } catch (_: Exception) { java.time.LocalTime.now() }
+                    val state = rememberTimePickerState(current.hour, current.minute, is24Hour = true)
+                    AlertDialog(onDismissRequest = { timeFor = null }, title = { Text("Pilih waktu") }, text = { TimePicker(state) },
+                        confirmButton = { TextButton(onClick = {
+                            model.values[name] = LocalDateTime.of(date, java.time.LocalTime.of(state.hour, state.minute)).atZone(ZoneId.systemDefault()).toOffsetDateTime().toString()
+                            timeFor = null
+                        }) { Text("Pilih") } },
+                        dismissButton = { TextButton(onClick = { timeFor = null }) { Text("Batal") } })
+                }
             }
+            else -> SlTextField(value, { model.values[name] = it }, label = label, enabled = enabled,
+                minLines = if (type == "multiline") 4 else 1, singleLine = type != "multiline",
+                isError = errors.isNotBlank(), supporting = errors.ifBlank { help },
+                visualTransformation = if (type == "password") PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = when (type) { "number" -> KeyboardType.Decimal; "password" -> KeyboardType.Password; "email" -> KeyboardType.Email; "url" -> KeyboardType.Uri; else -> KeyboardType.Text },
+                    capitalization = if (type == "multiline" || type == "text" || type == "") androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
+                ))
         }
-        if (field.text("help").isNotBlank()) SlHelp(field.text("help"))
-        if (errors.isNotBlank()) SlFieldError(errors)
+        if (!supportingShown && type != "boolean" && help.isNotBlank()) SlHelp(help)
+        if (!supportingShown && errors.isNotBlank()) SlFieldError(errors)
+    }
+}
+
+/** Pemilih pilihan sebagai lembar bawah (bottom sheet) dengan pencarian; pilihan server dicari saat mengetik. */
+@Composable private fun ChoiceSheet(field: JSONObject, model: AppModel, multiple: Boolean, selected: List<String>, known: MutableState<List<JSONObject>>, close: () -> Unit) {
+    val name = field.getString("name")
+    var lookup by remember { mutableStateOf("") }
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = field.items("choices").size > 8 || field.text("lookup").isNotBlank())
+    LaunchedEffect(lookup) {
+        delay(350)
+        if (field.text("lookup").isNotBlank() || (lookup.isNotBlank() && !name.contains('-') && !name.startsWith("@") && model.screen != "workflow_form")) try {
+            val route = field.text("lookup").takeIf { it.isNotBlank() }?.let { it + "&q=" } ?: (model.formPath + "choices/$name/?q=")
+            val results = model.api.call(route + java.net.URLEncoder.encode(lookup, "UTF-8"))
+            known.value = (field.items("choices") + results.items("results")).distinctBy { it.text("value") }
+        } catch (_: Exception) { /* Pilihan statis dicari di perangkat. */ }
+    }
+    ModalBottomSheet(onDismissRequest = close, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(field.text("label"), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = SlColor.text)
+            if (multiple) TextButton(onClick = close) { Text("Selesai") }
+        }
+        SlSearchField(lookup, { lookup = it }, placeholder = "Cari pilihan", modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        val options = known.value.filter { it.text("label").contains(lookup, true) }
+        LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            if (!field.optBoolean("required") && selected.any { it.isNotBlank() }) item {
+                ListItem(headlineContent = { Text("Kosongkan pilihan", color = SlColor.primary) },
+                    leadingContent = { Icon(Icons.Outlined.Close, null, tint = SlColor.primary) },
+                    modifier = Modifier.clickable { model.values[name] = if (multiple) "[]" else ""; if (!multiple) close() },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
+            }
+            items(options, key = { it.text("value") }) { option ->
+                val v = option.text("value")
+                val chosen = v in selected
+                ListItem(
+                    headlineContent = { Text(option.text("label")) },
+                    leadingContent = { if (multiple) Checkbox(checked = chosen, onCheckedChange = null) else RadioButton(selected = chosen, onClick = null) },
+                    modifier = Modifier.clickable(role = if (multiple) Role.Checkbox else Role.RadioButton) {
+                        model.values[name] = if (multiple) JSONArray(if (chosen) selected - v else selected.filter { it.isNotBlank() } + v).toString() else v
+                        if (!multiple) close()
+                    },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                )
+            }
+            if (options.isEmpty()) item { Text("Tidak ada pilihan yang cocok.", Modifier.padding(24.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted) }
+        }
     }
 }
 
@@ -426,18 +605,21 @@ private fun importAttachment(context: Context, uri: Uri): File {
     val extension = originalExtension ?: android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "bin"
     val file = File(dir, "${UUID.randomUUID()}.$extension")
     try {
-    context.contentResolver.openInputStream(uri)!!.use { source -> file.outputStream().use { output ->
-        var count = 0L; val buffer = ByteArray(65536)
-        while (true) { val read = source.read(buffer); if (read < 0) break; count += read; require(count <= 25L*1024*1024) { "Berkas maksimal 25 MB." }; output.write(buffer, 0, read) }
-    } }
+        context.contentResolver.openInputStream(uri)!!.use { source -> file.outputStream().use { output ->
+            var count = 0L; val buffer = ByteArray(65536)
+            while (true) { val read = source.read(buffer); if (read < 0) break; count += read; require(count <= 25L * 1024 * 1024) { "Berkas maksimal 25 MB." }; output.write(buffer, 0, read) }
+        } }
     } catch (error: Exception) { file.delete(); throw error }
     return file
 }
 
-@Composable fun AttachmentField(label: String, name: String, model: AppModel, enabled: Boolean, multiple: Boolean = false, maximum: Int = 5) {
+private fun fileSize(bytes: Long): String = if (bytes >= 1024 * 1024) "%.1f MB".format(java.util.Locale("id", "ID"), bytes / 1048576.0) else "${(bytes / 1024).coerceAtLeast(1)} KB"
+
+@Composable fun AttachmentField(label: String, name: String, model: AppModel, enabled: Boolean, multiple: Boolean = false, maximum: Int = 5, saved: JSONObject? = null, voice: Boolean = false) {
     val context = LocalContext.current
     var photo by remember { mutableStateOf<File?>(null) }
     val chosen = model.attachments.filterKeys { it == name || it.startsWith(name + "\u001f") }
+    val room = !multiple || chosen.size < maximum
     fun add(file: File) {
         if (!multiple) { model.attachments[name] = file; return }
         if (chosen.size >= maximum) { model.error = "Maksimal $maximum berkas."; return }
@@ -455,76 +637,103 @@ private fun importAttachment(context: Context, uri: Uri): File {
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) photo?.let(::add) }
-    Text(label, style = SlTypography.labelMedium, fontSize = 14.sp, color = SlColor.gray800, modifier = Modifier.padding(bottom = 6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SlOutlineButton(onClick = { pick.launch("*/*") }, enabled = enabled && (!multiple || chosen.size < maximum), icon = "paperclip") { Text("Pilih berkas") }
-        SlOutlineButton(onClick = {
-            photo = File(File(context.cacheDir, "attachments").apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
-            try { camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", photo!!)) } catch (_: Exception) { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." }
-        }, enabled = enabled && (!multiple || chosen.size < maximum), icon = "camera") { Text("Kamera") }
-    }
-    chosen.forEach { (key, file) ->
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(SlSize.radiusSm.dp)).background(SlColor.surfaceMuted).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            SlIcon("paperclip", null, tint = SlColor.textMuted, size = 16.dp)
-            Text("${file.extension.uppercase()} · ${file.length()/1024} KB", Modifier.weight(1f).padding(start = 8.dp), style = SlTypography.bodySmall, color = SlColor.text)
-            if (enabled) SlTextButton(onClick = { model.attachments.remove(key) }, color = SlColor.danger600) { Text("Lepaskan") }
+    OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.outlinedCardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(slLabelText(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = SlColor.text)
+                if (multiple) Text("${chosen.size}/$maximum", Modifier.padding(end = 8.dp), style = MaterialTheme.typography.labelMedium, color = SlColor.textMuted)
+            }
+            if (chosen.isEmpty() && saved == null) Text(if (enabled) "Belum ada lampiran." else "Tidak ada lampiran.", style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 2.dp))
+            chosen.forEach { (key, file) ->
+                val image = file.extension.lowercase() in setOf("jpg", "jpeg", "png", "heic", "webp")
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (image) Icons.Outlined.Image else Icons.AutoMirrored.Outlined.InsertDriveFile, null, Modifier.size(20.dp), tint = SlColor.textMuted)
+                    Text("${file.extension.uppercase()} · ${fileSize(file.length())}", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.text)
+                    if (enabled) IconButton(onClick = { model.attachments.remove(key) }) { Icon(Icons.Outlined.Close, "Lepaskan lampiran") }
+                }
+            }
+            saved?.let { download -> SlTextButton(onClick = { model.openDownload(download) }, icon = "download", modifier = Modifier.offset(x = (-12).dp)) { Text("Buka lampiran tersimpan") } }
+            if (enabled) FlowRow(Modifier.padding(top = 8.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = { pick.launch("*/*") }, enabled = room, label = { Text("Pilih berkas") }, leadingIcon = { Icon(Icons.Outlined.AttachFile, null, Modifier.size(AssistChipDefaults.IconSize)) })
+                AssistChip(onClick = {
+                    photo = File(File(context.cacheDir, "attachments").apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
+                    try { camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", photo!!)) } catch (_: Exception) { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." }
+                }, enabled = room, label = { Text("Kamera") }, leadingIcon = { Icon(Icons.Outlined.PhotoCamera, null, Modifier.size(AssistChipDefaults.IconSize)) })
+                if (voice) VoiceRecorderButton(name, model, enabled)
+            }
         }
     }
 }
 
+// ---------------------------------------------------------------- Akun
 @Composable fun AccountScreen(model: AppModel) {
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var deletePassword by remember { mutableStateOf("") }; var deleteReason by remember { mutableStateOf("") }
     var server by remember { mutableStateOf(model.api.server) }
     var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { UnofficialNotice(model) }
-        item {
-            SlCard(Modifier.fillMaxWidth()) {
-                Text("Koneksi sistem", style = SlTypography.titleMedium, color = SlColor.gray950)
-                Text("Gunakan alamat HTTPS dari administrator sistem.", style = SlTypography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
-                SlTextField(server, { server = it }, label = "Alamat server", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-                SlButton(onClick = { model.changeServer(server) }, enabled = !model.busy, icon = "check", modifier = Modifier.padding(top = 12.dp)) { Text("Simpan alamat") }
-            }
-        }
-        if (model.api.hasSession) {
-            item {
-                SlCard(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val name = model.catalog.optJSONObject("user")?.text("name").orEmpty()
-                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(999.dp)).background(SlColor.accent500), contentAlignment = Alignment.Center) {
-                            Text(name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, fontFamily = SlFont, fontWeight = FontWeight.W700, fontSize = 14.sp, color = SlColor.chrome)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(name, style = SlTypography.titleMedium, color = SlColor.gray950)
-                    }
-                    HorizontalDivider(Modifier.padding(vertical = 14.dp), thickness = 1.dp, color = SlColor.border)
-                    Text("Ubah kata sandi", style = SlTypography.titleSmall, color = SlColor.gray950)
-                    SlTextField(old, { old = it }, label = "Kata sandi lama", visualTransformation = PasswordVisualTransformation(), modifier = Modifier.padding(top = 10.dp))
-                    SlTextField(new, { new = it }, label = "Kata sandi baru", visualTransformation = PasswordVisualTransformation(), modifier = Modifier.padding(top = 12.dp))
-                    SlTextField(confirm, { confirm = it }, label = "Ulangi kata sandi baru", visualTransformation = PasswordVisualTransformation(), modifier = Modifier.padding(top = 12.dp))
-                    SlOutlineButton(onClick = { model.password(old, new); old = ""; new = ""; confirm = "" }, enabled = !model.busy && old.isNotBlank() && new.isNotBlank() && new == confirm, icon = "lock", modifier = Modifier.padding(top = 12.dp)) { Text("Perbarui kata sandi") }
+    val session = model.api.hasSession
+    val user = model.catalog.optJSONObject("user") ?: JSONObject()
+    SlScreen(model, "Akun", large = true, onBack = if (session) null else ({ model.goBack() })) { padding ->
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            item("pemberitahuan") { UnofficialNotice(model) }
+            if (session) item("profil") {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    SlAvatar(user.text("name"), 72.dp)
+                    Text(user.text("name"), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleLarge, color = SlColor.text)
+                    val roles = user.optJSONArray("roles")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().filter { it.isNotBlank() }
+                    if (roles.isNotEmpty()) Text(roles.joinToString(" · "), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted)
                 }
             }
-            item { SlOutlineButton(onClick = { confirmLogout = true }, enabled = !model.busy, icon = "logout", modifier = Modifier.fillMaxWidth()) { Text("Keluar & hapus sesi perangkat") } }
-            item { SlButton(onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true }, enabled = !model.busy, kind = SlButtonKind.Danger, icon = "trash", modifier = Modifier.fillMaxWidth()) { Text("Hapus akun") } }
+            item("koneksi") {
+                SlGroup(title = "Koneksi", footer = "Gunakan alamat HTTPS dari administrator sistem.") {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SlTextField(server, { server = it }, label = "Alamat server", leadingIcon = "server", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done))
+                        SlButton(onClick = { model.changeServer(server) }, enabled = !model.busy && server.isNotBlank() && server != model.api.server, kind = SlButtonKind.Accent) { Text("Simpan alamat") }
+                    }
+                }
+            }
+            if (session) item("sandi") {
+                SlGroup(title = "Keamanan") {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SlTextField(old, { old = it }, label = "Kata sandi lama", visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                        SlTextField(new, { new = it }, label = "Kata sandi baru", visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                        SlTextField(confirm, { confirm = it }, label = "Ulangi kata sandi baru", visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            isError = confirm.isNotEmpty() && confirm != new, supporting = if (confirm.isNotEmpty() && confirm != new) "Kata sandi belum sama." else null)
+                        SlButton(onClick = { model.password(old, new); old = ""; new = ""; confirm = "" }, enabled = !model.busy && old.isNotBlank() && new.isNotBlank() && new == confirm, kind = SlButtonKind.Accent) { Text("Perbarui kata sandi") }
+                    }
+                }
+            }
+            if (session) item("sesi") {
+                SlGroup {
+                    SlRow("Keluar", supporting = "Hapus sesi dan data lokal pada perangkat ini", icon = "logout", enabled = !model.busy, onClick = { confirmLogout = true })
+                    SlRow("Hapus akun", supporting = "Kunci akun dan minta penghapusan data pribadi", icon = "trash", enabled = !model.busy,
+                        iconContainer = MaterialTheme.colorScheme.errorContainer, iconContent = MaterialTheme.colorScheme.onErrorContainer, headlineColor = MaterialTheme.colorScheme.error,
+                        onClick = { deletePassword = ""; deleteReason = ""; confirmDelete = true })
+                }
+            }
+            item("tentang") {
+                SlGroup(title = "Tentang") {
+                    SlRow("Kebijakan privasi", icon = "shield", enabled = !model.busy, onClick = { model.openWorkflow("/portal/privasi/") })
+                    SlRow("Versi aplikasi", supporting = "SimLahan ${BuildConfig.VERSION_NAME}", icon = "info")
+                }
+            }
         }
-        item { SlTextButton(onClick = { model.openWorkflow("/portal/privasi/") }, enabled = !model.busy, icon = "external") { Text("Kebijakan privasi") } }
-        item { Text("SimLahan ${BuildConfig.VERSION_NAME}", style = SlTypography.labelSmall, color = SlColor.textMuted) }
     }
     if (confirmDelete) SlDialog(
         onDismissRequest = { confirmDelete = false },
         title = "Hapus akun?",
         icon = "trash",
-        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Akun langsung dikunci dan tidak bisa dipakai masuk lagi. Petugas lalu menghapus akun beserta data pribadinya; arsip yang wajib disimpan menurut peraturan tetap disimpan. Data lokal di perangkat ini ikut dihapus.")
-            SlTextField(deletePassword, { deletePassword = it }, label = "Kata sandi", visualTransformation = PasswordVisualTransformation())
+            SlTextField(deletePassword, { deletePassword = it }, label = "Kata sandi", visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
             SlTextField(deleteReason, { deleteReason = it }, label = "Alasan (opsional)")
         } },
-        confirmButton = { SlButton(onClick = { confirmDelete = false; model.deleteAccount(deletePassword, deleteReason); deletePassword = "" }, enabled = deletePassword.isNotBlank(), kind = SlButtonKind.DangerFill) { Text("Kunci & hapus akun") } },
-        dismissButton = { SlTextButton(onClick = { confirmDelete = false; deletePassword = "" }) { Text("Batal") } })
-    if (confirmLogout) SlDialog(onDismissRequest = { confirmLogout = false }, title = "Keluar dari akun?", icon = "logout", text = { Text("Sesi, draf, dan ${model.outboxCount} laporan yang belum terkirim pada akun ini akan dihapus dari perangkat.") },
-        confirmButton = { SlButton(onClick = { confirmLogout = false; model.logout() }) { Text("Keluar & hapus data lokal") } },
-        dismissButton = { SlTextButton(onClick = { confirmLogout = false }) { Text("Batal") } })
+        confirmButton = { SlDialogButton("Kunci & hapus", { confirmDelete = false; model.deleteAccount(deletePassword, deleteReason); deletePassword = "" }, enabled = deletePassword.isNotBlank(), destructive = true) },
+        dismissButton = { SlDialogButton("Batal", { confirmDelete = false; deletePassword = "" }) })
+    if (confirmLogout) SlDialog(onDismissRequest = { confirmLogout = false }, title = "Keluar dari akun?", icon = "logout",
+        text = { Text("Sesi, draf, dan ${model.outboxCount} laporan yang belum terkirim pada akun ini akan dihapus dari perangkat.") },
+        confirmButton = { SlDialogButton("Keluar", { confirmLogout = false; model.logout() }, destructive = true) },
+        dismissButton = { SlDialogButton("Batal", { confirmLogout = false }) })
 }

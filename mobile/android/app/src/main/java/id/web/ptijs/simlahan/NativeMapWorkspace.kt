@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package id.web.ptijs.simlahan
 
 import android.graphics.Canvas
@@ -7,7 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material3.*
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,36 +100,60 @@ private class SwipeTiles(provider: MapTileProviderBasic, map: MapView, val side:
     } }
     LaunchedEffect(Unit) { if(!compare) refresh() }
     DisposableEffect(map) { map.onResume(); onDispose { providers.forEach { it.detach() }; map.onPause(); map.onDetach() } }
-    val radioColors = RadioButtonDefaults.colors(selectedColor = SlColor.primary, unselectedColor = SlColor.gray400)
-    val checkColors = CheckboxDefaults.colors(checkedColor = SlColor.primary, uncheckedColor = SlColor.gray400, checkmarkColor = androidx.compose.ui.graphics.Color.White)
-    @Composable fun LayerRow(label: String, toggle: () -> Unit, control: @Composable () -> Unit) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = toggle).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-            control(); Text(label, style = SlTypography.bodyMedium, color = SlColor.text)
+    var layersOpen by remember { mutableStateOf(false) }
+    val attribution = rasterSpec.joinToString(" · ") { android.text.Html.fromHtml(it.text("attribution", it.text("name")), 0).toString() }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        SlFullScreen(if (compare) "Bandingkan peta" else "Peta wilayah", if (compare) "Geser pembatas untuk membandingkan" else null, close, padded = false, actions = {
+            if (!compare) IconButton(onClick = { layersOpen = true }) { Icon(Icons.Outlined.Layers, "Peta dasar & lapisan") }
+        }) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                AndroidView(factory = { map }, modifier = Modifier.fillMaxSize(), update = { tiles.forEach { it.ratio = divider }; it.invalidate() })
+                if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+                if (attribution.isNotBlank()) Text(attribution, Modifier.align(Alignment.TopEnd).padding(8.dp).background(SlColor.bg.copy(alpha = .8f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall, color = SlColor.textMuted, maxLines = 2)
+                Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 6.dp, tonalElevation = 2.dp) {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                        if (compare) {
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(config.getJSONObject("left").text("name"), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = SlColor.text)
+                                Text(config.getJSONObject("right").text("name"), style = MaterialTheme.typography.labelLarge, color = SlColor.text)
+                            }
+                            Slider(divider, { divider = it })
+                        } else {
+                            Text(if (feedback.isNotBlank()) feedback else "${features.items("features").size} objek ditampilkan", style = MaterialTheme.typography.bodyMedium,
+                                color = if (feedback.isNotBlank()) MaterialTheme.colorScheme.error else SlColor.text)
+                            Text("Ketuk ikon lapisan untuk memilih peta dasar dan lapisan.", style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted)
+                        }
+                    }
+                }
+            }
+        }
+        if (layersOpen) ModalBottomSheet(onDismissRequest = { layersOpen = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Peta & lapisan", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = SlColor.text)
+                TextButton(onClick = { layersOpen = false; refresh() }, enabled = !loading) { Text("Muat lapisan") }
+            }
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                val transparent = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+                if (basemaps.isNotEmpty()) SlSectionLabel("Peta dasar", Modifier.padding(start = 8.dp, top = 8.dp))
+                basemaps.forEachIndexed { index, item ->
+                    ListItem(headlineContent = { Text(item.text("name")) }, leadingContent = { RadioButton(selected = base == index, onClick = null) }, colors = transparent,
+                        modifier = Modifier.clickable(role = Role.RadioButton) { base = index })
+                }
+                if (config.items("overlays").isNotEmpty() || config.items("layers").isNotEmpty()) SlSectionLabel("Lapisan", Modifier.padding(start = 8.dp, top = 8.dp))
+                config.items("overlays").forEachIndexed { index, item ->
+                    ListItem(headlineContent = { Text(item.text("name")) }, trailingContent = { Switch(checked = rasters[index] == true, onCheckedChange = null) }, colors = transparent,
+                        modifier = Modifier.clickable(role = Role.Switch) { rasters[index] = rasters[index] != true })
+                }
+                config.items("layers").forEach { item ->
+                    val key = item.text("url")
+                    ListItem(headlineContent = { Text(item.text("name")) }, trailingContent = { Switch(checked = selected[key] == true, onCheckedChange = null) }, colors = transparent,
+                        modifier = Modifier.clickable(role = Role.Switch) { selected[key] = selected[key] != true })
+                }
+                Text("Ubin memerlukan jaringan dan akses penyedia. Area kosong berarti ubin belum tersedia.", Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted)
+            }
         }
     }
-    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)) { Surface(Modifier.fillMaxSize(), color = SlColor.bg) { Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        SlTopBar(if(compare) "Bandingkan peta" else "Peta wilayah", if(compare) "Geser untuk membandingkan" else "Pilih peta dasar dan lapisan", onBack=close) {
-            if(!compare) SlChromeButton(onClick={refresh()}, icon="refresh", contentDescription="Muat lapisan", label="Muat", enabled=!loading)
-        }
-        UnofficialStrip()
-        if(compare) Column(Modifier.background(SlColor.surface).padding(horizontal=16.dp, vertical=8.dp)) {
-            Text("Kiri: ${config.getJSONObject("left").text("name")} · Kanan: ${config.getJSONObject("right").text("name")}", style=SlTypography.labelMedium, color=SlColor.gray800)
-            Slider(divider,{divider=it},colors=SliderDefaults.colors(thumbColor=SlColor.primaryFill, activeTrackColor=SlColor.primary, inactiveTrackColor=SlColor.gray200))
-        }
-        else Column(Modifier.fillMaxWidth().background(SlColor.surface).heightIn(max=200.dp).verticalScroll(rememberScrollState()).padding(horizontal=12.dp, vertical=6.dp)) {
-            if(basemaps.isNotEmpty()) SlSectionLabel("Peta dasar", Modifier.padding(start=4.dp, top=4.dp))
-            basemaps.forEachIndexed { index,item -> LayerRow(item.text("name"), {base=index}) { RadioButton(selected=base==index,onClick={base=index},colors=radioColors) } }
-            if(config.items("overlays").isNotEmpty() || config.items("layers").isNotEmpty()) SlSectionLabel("Lapisan", Modifier.padding(start=4.dp, top=6.dp))
-            config.items("overlays").forEachIndexed { index,item -> LayerRow(item.text("name"), {rasters[index]=rasters[index]!=true}) { Checkbox(rasters[index]==true,{rasters[index]=it},colors=checkColors) } }
-            config.items("layers").forEach { item -> LayerRow(item.text("name"), {selected[item.text("url")]=selected[item.text("url")]!=true}) { Checkbox(selected[item.text("url")]==true,{selected[item.text("url")]=it},colors=checkColors) } }
-        }
-        HorizontalDivider(color=SlColor.border)
-        if(loading) SlProgress()
-        if(feedback.isNotBlank()) SlMessage(feedback, failure=true, modifier=Modifier.padding(12.dp))
-        AndroidView(factory={map},modifier=Modifier.weight(1f).fillMaxWidth(),update={ tiles.forEach { it.ratio=divider }; it.invalidate() })
-        Column(Modifier.fillMaxWidth().background(SlColor.surface).padding(horizontal=12.dp, vertical=6.dp)) {
-            Text(rasterSpec.joinToString(" · ") { android.text.Html.fromHtml(it.text("attribution",it.text("name")),0).toString() },style=SlTypography.labelSmall,color=SlColor.textMuted)
-            Text("Ubin memerlukan jaringan dan akses penyedia. Area kosong berarti ubin belum tersedia.",style=SlTypography.labelSmall,color=SlColor.textMuted)
-        }
-    } } }
 }

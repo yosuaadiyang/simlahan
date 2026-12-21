@@ -22,38 +22,28 @@ import org.json.JSONObject
         children.forEach { child -> model.values["@$name:${child.getString("name")}"] = row?.text(child.getString("name")) ?: child.text("value") }
         editing = index
     }
-    SlCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(field.text("label"), style = SlTypography.titleSmall, color = SlColor.gray950)
-            if (rows.isEmpty()) Text("Belum ada isian.", style = SlTypography.bodySmall, color = SlColor.textMuted)
-            rows.forEachIndexed { index, row ->
-                Row(Modifier.fillMaxWidth()) {
-                    SlTextButton(onClick = { open(index) }, modifier = Modifier.weight(1f)) {
-                        Text("${index + 1}. " + listOf("nama", "deskripsi", "warga", "kategori").firstNotNullOfOrNull { row.text(it).takeIf(String::isNotBlank) }.orEmpty())
-                    }
-                    if (enabled) SlTextButton(onClick = { model.values[name] = JSONArray(rows.filterIndexed { i, _ -> i != index }).toString() }, color = SlColor.danger600) { Text("Hapus") }
-                }
-            }
-            if (enabled) SlTextButton(onClick = { open(rows.size) }, enabled = rows.size < field.optInt("maximum", 50), icon = "plus") { Text("Tambah ${field.text("label").lowercase()}") }
+    fun store(index: Int) {
+        val data = NativePayload.build(children, children.associate { child -> child.getString("name") to model.values["@$name:${child.getString("name")}"].orEmpty() }, normalizeGeometry = false)
+        val updated = rows.toMutableList()
+        if (index < updated.size) updated[index] = data else updated.add(data)
+        model.values[name] = JSONArray(updated).toString(); editing = null
+    }
+    SlGroup(title = field.text("label")) {
+        if (rows.isEmpty()) Text("Belum ada isian.", Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted)
+        rows.forEachIndexed { index, row ->
+            val headline = listOf("nama", "deskripsi", "warga", "kategori").firstNotNullOfOrNull { row.text(it).takeIf(String::isNotBlank) } ?: "Isian ${index + 1}"
+            SlRow(headline, overline = "Isian ${index + 1}", onClick = { open(index) },
+                trailing = if (enabled) ({ IconButton(onClick = { model.values[name] = JSONArray(rows.filterIndexed { i, _ -> i != index }).toString() }) { SlIcon("trash", "Hapus isian ${index + 1}", tint = MaterialTheme.colorScheme.error) } }) else null)
         }
+        if (enabled) SlRow("Tambah ${field.text("label").lowercase()}", icon = "plus", headlineColor = SlColor.primary, enabled = rows.size < field.optInt("maximum", 50), onClick = { open(rows.size) })
     }
     editing?.let { index ->
-        Dialog(onDismissRequest = { editing = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            SlFullScreen(field.text("label"), "Isian ${index + 1}", close = { editing = null }) {
-                Column {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Spacer(Modifier.height(8.dp))
-                        children.forEach { child -> NativeField(child.copyObject().put("name", "@$name:${child.getString("name")}"), model, enabled) }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SlOutlineButton(onClick = { editing = null }) { Text("Tutup") }
-                        if (enabled) SlButton(onClick = {
-                            val data = NativePayload.build(children, children.associate { child -> child.getString("name") to model.values["@$name:${child.getString("name")}"].orEmpty() }, normalizeGeometry = false)
-                            val updated = rows.toMutableList()
-                            if (index < updated.size) updated[index] = data else updated.add(data)
-                            model.values[name] = JSONArray(updated).toString(); editing = null
-                        }, icon = "check") { Text("Simpan ke laporan") }
-                    }
+        Dialog(onDismissRequest = { editing = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            SlFullScreen(field.text("label"), "Isian ${index + 1}", close = { editing = null }, padded = false, actions = {
+                if (enabled) TextButton(onClick = { store(index) }) { Text("Simpan") }
+            }) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    children.forEach { child -> NativeField(child.copyObject().put("name", "@$name:${child.getString("name")}"), model, enabled) }
                 }
             }
         }

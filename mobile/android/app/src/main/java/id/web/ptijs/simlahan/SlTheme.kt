@@ -1,89 +1,153 @@
 package id.web.ptijs.simlahan
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 
 /*
- * Tema SimLahan "bingkai peta", sama dengan web (backend/utils/static/simlahan/tokens.css):
- * bilah navy dengan garis tepi peta kuning-putih, huruf Plus Jakarta Sans, biru #1d82f5,
- * tombol isi #1570dc, kartu putih bergaris #e0e7ee. Nilai warna ada di SlGenerated.kt.
+ * Tema native Android: Material 3 dengan huruf sistem (Roboto), skema terang/gelap dari
+ * warna merek #1d82f5, permukaan tonal tanpa garis tepi. Palet web mentah ada di SlWeb
+ * (SlGenerated.kt); SlColor di bawah adalah warna layar yang mengikuti mode gelap.
+ * Padanan iOS: SlTheme.swift.
  */
 
-val SlW650 = FontWeight(650)
-val SlW750 = FontWeight(750)
+/** Huruf sistem. Nama lama tetap ada agar pemanggil lama tidak berubah. */
+val SlFont: FontFamily = FontFamily.Default
+val SlW650 = FontWeight.SemiBold
+val SlW750 = FontWeight.Bold
 
-val SlFont = FontFamily(
-    Font(R.font.plus_jakarta_sans_w400, FontWeight.W400),
-    Font(R.font.plus_jakarta_sans_w500, FontWeight.W500),
-    Font(R.font.plus_jakarta_sans_w600, FontWeight.W600),
-    Font(R.font.plus_jakarta_sans_w650, SlW650),
-    Font(R.font.plus_jakarta_sans_w700, FontWeight.W700),
-    Font(R.font.plus_jakarta_sans_w750, SlW750),
-    Font(R.font.plus_jakarta_sans_w800, FontWeight.W800),
+/** Skala huruf Material 3 bawaan. */
+val SlTypography = Typography()
+
+private val Light = lightColorScheme(
+    primary = Color(0xFF1570DC), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD6E3FF), onPrimaryContainer = Color(0xFF00468C),
+    inversePrimary = Color(0xFFA9C7FF),
+    secondary = Color(0xFF545F71), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD8E3F8), onSecondaryContainer = Color(0xFF3C4758),
+    tertiary = Color(0xFF6B5D00), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF8E287), onTertiaryContainer = Color(0xFF504500),
+    background = Color(0xFFF8F9FF), onBackground = Color(0xFF191C20),
+    surface = Color(0xFFF8F9FF), onSurface = Color(0xFF191C20),
+    surfaceVariant = Color(0xFFDFE2EB), onSurfaceVariant = Color(0xFF43474E),
+    surfaceTint = Color(0xFF1570DC),
+    inverseSurface = Color(0xFF2E3035), inverseOnSurface = Color(0xFFEFF0F7),
+    error = Color(0xFFBA1A1A), onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF93000A),
+    outline = Color(0xFF73777F), outlineVariant = Color(0xFFC3C6CF),
+    scrim = Color.Black,
+    surfaceBright = Color(0xFFF8F9FF), surfaceDim = Color(0xFFD8DAE0),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF2F3FA),
+    surfaceContainer = Color(0xFFECEEF4), surfaceContainerHigh = Color(0xFFE6E8EE),
+    surfaceContainerHighest = Color(0xFFE1E2E8),
 )
 
-private fun style(size: Int, weight: FontWeight, line: Float, tracking: TextUnit = 0.sp, color: Color = Color.Unspecified) =
-    TextStyle(fontFamily = SlFont, fontWeight = weight, fontSize = size.sp, lineHeight = (size * line).sp, letterSpacing = tracking, color = color)
-
-/** Skala huruf web: h1 750/-0.03em, h2 700/-0.02em, h3 650/-0.01em, isi 15–16 px. */
-val SlTypography = Typography(
-    displaySmall = style(30, SlW750, 1.2f, (-0.03).em),
-    headlineLarge = style(26, SlW750, 1.22f, (-0.03).em),
-    headlineMedium = style(24, SlW750, 1.25f, (-0.02).em),
-    headlineSmall = style(22, SlW750, 1.25f, (-0.02).em),
-    titleLarge = style(19, FontWeight.W700, 1.3f, (-0.02).em),
-    titleMedium = style(17, SlW650, 1.3f, (-0.01).em),
-    titleSmall = style(15, SlW650, 1.35f, (-0.01).em),
-    bodyLarge = style(16, FontWeight.W400, 1.5f),
-    bodyMedium = style(15, FontWeight.W400, 1.5f),
-    bodySmall = style(13, FontWeight.W400, 1.45f),
-    labelLarge = style(15, FontWeight.W600, 1.3f),
-    labelMedium = style(13, FontWeight.W600, 1.35f),
-    labelSmall = style(12, FontWeight.W500, 1.35f),
+private val Dark = darkColorScheme(
+    primary = Color(0xFFA9C7FF), onPrimary = Color(0xFF003063),
+    primaryContainer = Color(0xFF00468C), onPrimaryContainer = Color(0xFFD6E3FF),
+    inversePrimary = Color(0xFF1570DC),
+    secondary = Color(0xFFBCC7DB), onSecondary = Color(0xFF263141),
+    secondaryContainer = Color(0xFF3C4758), onSecondaryContainer = Color(0xFFD8E3F8),
+    tertiary = Color(0xFFDBC66E), onTertiary = Color(0xFF383000),
+    tertiaryContainer = Color(0xFF504500), onTertiaryContainer = Color(0xFFF8E287),
+    background = Color(0xFF111318), onBackground = Color(0xFFE1E2E8),
+    surface = Color(0xFF111318), onSurface = Color(0xFFE1E2E8),
+    surfaceVariant = Color(0xFF43474E), onSurfaceVariant = Color(0xFFC3C6CF),
+    surfaceTint = Color(0xFFA9C7FF),
+    inverseSurface = Color(0xFFE1E2E8), inverseOnSurface = Color(0xFF2E3035),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+    outline = Color(0xFF8D9199), outlineVariant = Color(0xFF43474E),
+    scrim = Color.Black,
+    surfaceBright = Color(0xFF37393E), surfaceDim = Color(0xFF111318),
+    surfaceContainerLowest = Color(0xFF0C0E13), surfaceContainerLow = Color(0xFF191C20),
+    surfaceContainer = Color(0xFF1D2024), surfaceContainerHigh = Color(0xFF282A2F),
+    surfaceContainerHighest = Color(0xFF33353A),
 )
 
-val SlColorScheme = lightColorScheme(
-    primary = SlColor.primary, onPrimary = SlColor.primaryFg,
-    primaryContainer = SlColor.primarySoft, onPrimaryContainer = SlColor.brand800,
-    secondary = SlColor.chrome, onSecondary = SlColor.chromeFg,
-    secondaryContainer = SlColor.primarySoft, onSecondaryContainer = SlColor.brand800,
-    tertiary = SlColor.accent500, onTertiary = SlColor.chrome,
-    tertiaryContainer = SlColor.accent100, onTertiaryContainer = SlColor.warning700,
-    background = SlColor.bg, onBackground = SlColor.text,
-    surface = SlColor.surface, onSurface = SlColor.text,
-    surfaceVariant = SlColor.surfaceMuted, onSurfaceVariant = SlColor.textMuted,
-    surfaceTint = Color.Transparent,
-    surfaceContainerLowest = SlColor.surface, surfaceContainerLow = SlColor.surface, surfaceContainer = SlColor.surface,
-    surfaceContainerHigh = SlColor.surface, surfaceContainerHighest = SlColor.gray100,
-    surfaceBright = SlColor.surface, surfaceDim = SlColor.gray100,
-    inverseSurface = SlColor.chrome, inverseOnSurface = SlColor.chromeFg, inversePrimary = SlColor.brand200,
-    outline = SlColor.borderStrong, outlineVariant = SlColor.border,
-    error = SlColor.danger600, onError = Color.White,
-    errorContainer = SlColor.danger50, onErrorContainer = SlColor.danger700,
-    scrim = SlColor.gray950,
-)
+/**
+ * Warna layar yang mengikuti mode gelap sistem. Nilai `dark` diatur MainActivity sebelum
+ * setContent (pergantian mode membuat ulang activity), jadi warna dibaca langsung tanpa state.
+ */
+object SlColor {
+    @Volatile var dark = false
+    private fun pick(light: Long, night: Long) = Color(if (dark) night else light)
+    val scheme get() = if (dark) Dark else Light
+
+    // Merek & aksi
+    val primary get() = scheme.primary
+    val primaryFill get() = scheme.primary
+    val primaryHover get() = pick(0xFF0B5FCC, 0xFFD6E3FF)
+    val primaryStrong get() = pick(0xFF0A4EA8, 0xFFD6E3FF)
+    val primaryFg get() = scheme.onPrimary
+    val primarySoft get() = scheme.primaryContainer
+    val link get() = pick(0xFF0B5FCC, 0xFFA9C7FF)
+    val brand100 get() = pick(0xFFD2E5FD, 0xFF00468C)
+    val brand200 get() = pick(0xFFACD0FB, 0xFF1F5FA8)
+    val brand700 get() = pick(0xFF0B5FCC, 0xFFA9C7FF)
+    val brand800 get() = scheme.onPrimaryContainer
+    val accent100 get() = scheme.tertiaryContainer
+    val accent500 get() = pick(0xFFF5B700, 0xFFF5C842)
+
+    // Hero / bilah gelap merek (kartu sambutan, peta)
+    val chrome get() = pick(0xFF0F2B46, 0xFF15334F)
+    val chromeRaised get() = pick(0xFF173A5C, 0xFF1E4266)
+    val chromeFg get() = Color.White
+    val chromeMuted get() = Color(0xFFA9BFD4)
+    val chromeLine get() = Color(255, 255, 255, 36)
+
+    // Teks & permukaan
+    val text get() = scheme.onSurface
+    val textMuted get() = scheme.onSurfaceVariant
+    val textSubtle get() = scheme.outline
+    val bg get() = scheme.surface
+    val surface get() = scheme.surfaceContainer
+    val surfaceMuted get() = scheme.surfaceContainerHigh
+    val border get() = scheme.outlineVariant
+    val borderStrong get() = scheme.outline
+
+    // Abu (dipetakan ke peran Material agar terbaca di mode gelap)
+    val gray50 get() = scheme.surfaceContainerLow
+    val gray100 get() = scheme.surfaceContainerHigh
+    val gray200 get() = scheme.surfaceContainerHighest
+    val gray400 get() = scheme.outline
+    val gray500 get() = scheme.outline
+    val gray700 get() = scheme.onSurfaceVariant
+    val gray800 get() = scheme.onSurface
+    val gray900 get() = scheme.onSurface
+    val gray950 get() = scheme.onSurface
+
+    // Status
+    val success600 get() = pick(0xFF1E7B4F, 0xFF7DD8A6)
+    val success700 get() = pick(0xFF165C3B, 0xFF9CE6BC)
+    val warning50 get() = pick(0xFFFFF4D6, 0xFF3A3000)
+    val warning100 get() = pick(0xFFFDE9A8, 0xFF504500)
+    val warning700 get() = pick(0xFF7A5000, 0xFFF3D66F)
+    val danger50 get() = scheme.errorContainer
+    val danger100 get() = pick(0xFFFADCD9, 0xFF93000A)
+    val danger600 get() = scheme.error
+    val danger700 get() = pick(0xFF9F1D16, 0xFFFFDAD6)
+}
 
 val SlShapes = Shapes(
-    extraSmall = RoundedCornerShape(SlSize.radiusXs.dp),
-    small = RoundedCornerShape(SlSize.radiusSm.dp),
-    medium = RoundedCornerShape(SlSize.radius.dp),
-    large = RoundedCornerShape(SlSize.radiusLg.dp),
-    extraLarge = RoundedCornerShape(SlSize.radiusXl.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
-@Composable fun SlTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = SlColorScheme, typography = SlTypography, shapes = SlShapes, content = content)
+/** Tema aplikasi. `dark` bawaan mengikuti sistem; SlColor diselaraskan bila berbeda. */
+@Composable fun SlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    SlColor.dark = dark
+    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = SlTypography, shapes = SlShapes, content = content)
 }
