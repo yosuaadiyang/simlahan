@@ -2,54 +2,39 @@ import SwiftUI
 import UIKit
 
 /*
- * Komponen SimLahan "bingkai peta", sama dengan web (backend/utils/static/simlahan/tokens.css)
- * dan Android (SlComponents.kt): bilah navy + garis tepi peta, huruf Plus Jakarta Sans,
- * kartu putih bergaris, tombol radius 6, isian berlabel di atas. Ubah keduanya bersamaan.
+ * Komponen native iOS bersama: SF Symbols, tombol gaya sistem (bordered/borderedProminent),
+ * kartu dan sel seperti daftar bergrup, isian berlatar sel, pesan melayang, dan bingkai
+ * layar penuh dengan NavigationStack. Padanan Android ada di SlComponents.kt.
  */
-
-// MARK: - Huruf
-
-extension Font {
-    /// Plus Jakarta Sans (instans statis 400–800 dari huruf variabel web).
-    static func sl(_ size: CGFloat, _ weight: Int = 400, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("PlusJakartaSansSL-W\(weight)", size: size, relativeTo: style)
-    }
-}
-
-/// Skala huruf web, sama dengan SlTypography di Android.
-enum SlType {
-    static let headline = Font.sl(22, 750, relativeTo: .title2)
-    static let titleLarge = Font.sl(19, 700, relativeTo: .title3)
-    static let titleMedium = Font.sl(17, 650, relativeTo: .headline)
-    static let titleSmall = Font.sl(15, 650, relativeTo: .headline)
-    static let bodyLarge = Font.sl(16, 400, relativeTo: .body)
-    static let body = Font.sl(15, 400, relativeTo: .body)
-    static let bodySmall = Font.sl(13, 400, relativeTo: .footnote)
-    static let label = Font.sl(15, 600, relativeTo: .body)
-    static let labelMedium = Font.sl(13, 600, relativeTo: .footnote)
-    static let labelSmall = Font.sl(12, 500, relativeTo: .caption)
-}
 
 // MARK: - Ikon & gambar
 
-/// Ikon garis web (24×24, garis 1,8, ujung bulat). Warna mengikuti foregroundStyle.
+/// Ikon SF Symbol. Ukuran = kotak ikon; tebal mengikuti `stroke` lama (>= 2 = tebal).
 struct SlIcon: View {
     let name: SlIconName
     var size: CGFloat = 20
     var stroke: CGFloat = 1.8
     init(_ name: SlIconName, size: CGFloat = 20, stroke: CGFloat = 1.8) { self.name = name; self.size = size; self.stroke = stroke }
     var body: some View {
-        Canvas { context, canvas in
-            let scale = canvas.width / 24
-            let transform = CGAffineTransform(scaleX: scale, y: scale)
-            for (path, filled) in name.parts {
-                let scaled = path.applying(transform)
-                if filled { context.fill(scaled, with: .foreground) }
-                else { context.stroke(scaled, with: .foreground, style: StrokeStyle(lineWidth: stroke * scale, lineCap: .round, lineJoin: .round)) }
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        Image(systemName: name.symbol)
+            .font(.system(size: size * 0.82, weight: stroke >= 2 ? .semibold : .regular))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Ikon putih di ubin berwarna, seperti daftar aplikasi Pengaturan.
+struct SlIconTile: View {
+    let icon: SlIconName
+    var color: Color?
+    var size: CGFloat = 30
+    var body: some View {
+        Image(systemName: icon.symbol)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background((color ?? icon.tileColor).gradient, in: RoundedRectangle(cornerRadius: SlRadius.tile, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -74,39 +59,9 @@ struct SlLogo: View {
     }
 }
 
-/// Garis tepi peta: segmen 28 pt kuning/putih (--sl-neatline) atau kuning/navy di atas putih.
-struct SlNeatline: View {
-    var colors: [Color] = slNeatlineColors
-    var height: CGFloat = 3
-    var body: some View {
-        Canvas { context, canvas in
-            var x: CGFloat = 0, index = 0
-            while x < canvas.width {
-                context.fill(Path(CGRect(x: x, y: 0, width: min(SlSize.neatlineSegment, canvas.width - x), height: canvas.height)), with: .color(colors[index % colors.count]))
-                x += SlSize.neatlineSegment; index += 1
-            }
-        }
-        .frame(height: height).frame(maxWidth: .infinity).accessibilityHidden(true)
-    }
-}
-
-/// Pola persil (--sl-parcels) halaman masuk: kanan -120, bawah -40, lebar min(1100, 140%).
-struct SlParcelsLogin: View {
-    var body: some View {
-        Canvas { context, canvas in
-            let width = min(1100, canvas.width * 1.4)
-            let scale = width / slParcelsSize.width
-            let height = slParcelsSize.height * scale
-            context.translateBy(x: canvas.width + 120 - width, y: canvas.height + 40 - height)
-            drawLayers(slParcelLayers, in: &context, scale: scale)
-        }
-        .allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
-/// Pola persil kartu navy (portal di HP: posisi 40% 100%, tinggi 120%, opasitas .35).
+/// Pola persil (--sl-parcels) samar di kartu sambutan.
 struct SlParcelsHero: View {
-    var alpha: Double = 0.35
+    var alpha: Double = 0.3
     var body: some View {
         Canvas { context, canvas in
             let height = canvas.height * 1.2
@@ -119,178 +74,107 @@ struct SlParcelsHero: View {
     }
 }
 
-// MARK: - Bilah atas & tab
-
-/// Bilah atas navy + garis tepi peta, seperti .topbar pusat komando.
-struct SlTopBar<Actions: View>: View {
-    let title: String
-    let subtitle: String
-    var back: (() -> Void)?
-    @ViewBuilder var actions: () -> Actions
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                if let back {
-                    Button(action: back) { SlIcon(.back, size: 22).frame(width: 40, height: 44).contentShape(Rectangle()) }
-                        .buttonStyle(.plain).foregroundStyle(SlColor.chromeFg).accessibilityLabel("Kembali").accessibilityIdentifier("chrome.back")
-                }
-                SlLogo(size: 34)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.sl(16, 750)).tracking(-0.16).foregroundStyle(SlColor.chromeFg).lineLimit(1)
-                    if !subtitle.isEmpty { Text(subtitle).font(.sl(12)).foregroundStyle(SlColor.chromeMuted).lineLimit(1) }
-                }
-                Spacer(minLength: 0)
-                actions()
-            }
-            .padding(.leading, back == nil ? 14 : 2).padding(.trailing, 10).padding(.vertical, 6)
-            .frame(minHeight: 58)
-            SlNeatline()
-        }
-        .background(SlColor.chrome.ignoresSafeArea(edges: .top))
-    }
-}
-
-/// Tombol kecil di bilah navy (.topbar .btn-small).
-struct SlChromeButton: View {
-    let icon: SlIconName
-    let description: String
-    var label: String?
-    let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                SlIcon(icon, size: 18)
-                if let label { Text(label).font(.sl(13, 600)) }
-            }
-            .foregroundStyle(SlColor.chromeFg.opacity(enabled ? 1 : 0.5))
-            .padding(.horizontal, 9).padding(.vertical, 6).frame(minWidth: 40, minHeight: 40)
-            .overlay(RoundedRectangle(cornerRadius: SlSize.radius).stroke(SlColor.chromeLine, lineWidth: 1))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).accessibilityLabel(description)
-    }
-}
+// MARK: - Tab
 
 enum SlTab: String, CaseIterable, Identifiable {
     case home, modules, field, account
     var id: String { rawValue }
     var label: String { switch self { case .home: "Beranda"; case .modules: "Data"; case .field: "Lapangan"; case .account: "Akun" } }
     var icon: SlIconName { switch self { case .home: .home; case .modules: .grid; case .field: .pin; case .account: .user } }
-    /// Keterangan di bawah judul bilah atas; sama dengan Android screenSubtitle.
-    var subtitle: String { switch self { case .home: "Beranda"; case .modules: "Data"; case .field: "Lapangan"; case .account: "Akun & koneksi" } }
-}
-
-/// Bilah tab bawah (.tabbar): tab aktif bergaris kuning di atas, latar abu muda, ikon lebih tebal.
-struct SlTabBar: View {
-    @Binding var selected: SlTab
-    var body: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(SlColor.border).frame(height: 1)
-            HStack(spacing: 0) {
-                ForEach(SlTab.allCases) { tab in
-                    let active = tab == selected
-                    Button { selected = tab } label: {
-                        VStack(spacing: 3) {
-                            SlIcon(tab.icon, size: 22, stroke: active ? 2.1 : 1.8)
-                            Text(tab.label).font(.sl(11, active ? 750 : 500)).lineLimit(1)
-                        }
-                        .foregroundStyle(active ? SlColor.chrome : SlColor.textMuted)
-                        .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(active ? SlColor.gray50 : Color.clear)
-                        .overlay(alignment: .top) { if active { Rectangle().fill(SlColor.accent500).frame(height: 3) } }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(active ? [.isSelected] : [])
-                    .accessibilityIdentifier("tab." + tab.rawValue)
-                }
-            }
-        }
-        .background(SlColor.surface.ignoresSafeArea(edges: .bottom))
-    }
+    /// Judul layar akar tab; sama dengan Android screenTitle.
+    var title: String { switch self { case .home: "Beranda"; case .modules: "Data"; case .field: "Lapangan"; case .account: "Akun" } }
 }
 
 // MARK: - Kartu & teks
 
-/// Kartu putih bergaris (.card): radius 12, garis #e0e7ee, bayangan xs.
+/// Kartu seperti sel daftar bergrup: latar sel sistem, sudut 12 berkesinambungan, tanpa garis.
 struct SlCardModifier: ViewModifier {
     var padding: CGFloat = 16
     var color: Color = SlColor.surface
-    var border: Color = SlColor.border
-    var radius: CGFloat = SlSize.radiusLg
+    var border: Color?
+    var radius: CGFloat = SlRadius.card
     func body(content: Content) -> some View {
         content.padding(padding).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: radius).fill(color).shadow(color: SlColor.chrome.opacity(0.05), radius: 0, x: 0, y: 1))
-            .overlay(RoundedRectangle(cornerRadius: radius).stroke(border, lineWidth: 1))
+            .background(color, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay { if let border { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(border, lineWidth: 1) } }
     }
 }
 
 extension View {
-    func slCard(padding: CGFloat = 16, color: Color = SlColor.surface, border: Color = SlColor.border, radius: CGFloat = SlSize.radiusLg) -> some View {
+    func slCard(padding: CGFloat = 16, color: Color = SlColor.surface, border: Color? = nil, radius: CGFloat = SlRadius.card) -> some View {
         modifier(SlCardModifier(padding: padding, color: color, border: border, radius: radius))
     }
 }
 
-/// Isi baris daftar (.list li): ikon dalam kotak biru muda, judul, keterangan, panah.
+/// Isi baris untuk List: ubin ikon, judul, keterangan. Panah ditambahkan sistem oleh NavigationLink.
+struct SlRowLabel: View {
+    let title: String
+    var subtitle: String = ""
+    var icon: SlIconName?
+    var tint: Color?
+    var body: some View {
+        HStack(spacing: 14) {
+            if let icon { SlIconTile(icon: icon, color: tint) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body).foregroundStyle(SlColor.text).multilineTextAlignment(.leading)
+                if !subtitle.isEmpty { Text(subtitle).font(.footnote).foregroundStyle(SlColor.textMuted).multilineTextAlignment(.leading).lineLimit(3) }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// Baris berbentuk sel tersendiri (di luar List): ubin ikon, judul, keterangan, panah.
 struct SlListRow: View {
     let title: String
     var subtitle: String = ""
     var icon: SlIconName?
     var body: some View {
         HStack(spacing: 12) {
-            if let icon {
-                SlIcon(icon, size: 20).foregroundStyle(SlColor.brand700)
-                    .frame(width: 36, height: 36).background(RoundedRectangle(cornerRadius: SlSize.radius).fill(SlColor.primarySoft))
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.sl(15, 600)).foregroundStyle(SlColor.text).multilineTextAlignment(.leading)
-                if !subtitle.isEmpty { Text(subtitle).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted).multilineTextAlignment(.leading) }
-            }
+            SlRowLabel(title: title, subtitle: subtitle, icon: icon)
             Spacer(minLength: 0)
-            SlIcon(.chevronRight, size: 18).foregroundStyle(SlColor.gray400)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color(.tertiaryLabel))
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
+        .padding(.horizontal, 16).padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(SlColor.surface).shadow(color: SlColor.chrome.opacity(0.05), radius: 0, x: 0, y: 1))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(SlColor.border, lineWidth: 1))
+        .background(SlColor.surface, in: RoundedRectangle(cornerRadius: SlRadius.card, style: .continuous))
         .contentShape(Rectangle())
     }
 }
 
-/// Judul layar dengan keterangan abu.
+/// Judul besar di dalam isi layar.
 struct SlScreenTitle: View {
     let title: String
     var subtitle: String = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(SlType.headline).tracking(-0.44).foregroundStyle(SlColor.gray950)
-            if !subtitle.isEmpty { Text(subtitle).font(SlType.body).foregroundStyle(SlColor.textMuted) }
+            Text(title).font(SlType.headline).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader)
+            if !subtitle.isEmpty { Text(subtitle).font(.subheadline).foregroundStyle(SlColor.textMuted) }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Judul kelompok (tanpa huruf kapital semua).
+/// Judul kelompok seperti judul bagian daftar bergrup (huruf biasa, bukan kapital semua).
 struct SlSectionLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.sl(13, 700)).foregroundStyle(SlColor.textMuted).padding(.top, 10)
+        Text(text).font(.footnote).foregroundStyle(SlColor.textMuted).padding(.top, 12).padding(.leading, 16)
             .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Label kecil membulat (.pill).
+/// Label kecil membulat (peran, status).
 struct SlPill: View {
     let text: String
-    var background: Color = SlColor.gray100
+    var background: Color = Color(.tertiarySystemFill)
     var foreground: Color = SlColor.text
     var border: Color?
     var body: some View {
-        Text(text).font(.sl(12, 600)).foregroundStyle(foreground).lineLimit(1)
-            .padding(.horizontal, 9).padding(.vertical, 3)
-            .background(Capsule().fill(background))
-            .overlay { if let border { Capsule().stroke(border, lineWidth: 1) } }
+        Text(text).font(.caption.weight(.medium)).foregroundStyle(foreground).lineLimit(1)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(background, in: Capsule())
+            .overlay { if let border { Capsule().strokeBorder(border, lineWidth: 1) } }
     }
 }
 
@@ -330,36 +214,43 @@ struct SlFlow: Layout {
     }
 }
 
-/// Kartu navy dengan pola persil (hero portal).
+/// Kartu sambutan berwarna merek dengan pola persil samar.
 struct SlHero: View {
     let title: String
     var subtitle: String = ""
     var chips: [String] = []
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(SlType.headline).tracking(-0.44).foregroundStyle(SlColor.chromeFg)
-            if !subtitle.isEmpty { Text(subtitle).font(SlType.body).foregroundStyle(SlColor.chromeMuted).padding(.top, 6) }
+            Text(title).font(.title2.weight(.bold)).foregroundStyle(.white)
+            if !subtitle.isEmpty { Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
             if !chips.isEmpty {
-                SlFlow { ForEach(chips, id: \.self) { SlPill(text: $0, background: SlColor.chromeRaised, foreground: SlColor.chromeFg, border: SlColor.chromeLine) } }
-                    .padding(.top, 14)
+                SlFlow { ForEach(chips, id: \.self) { SlPill(text: $0, background: .white.opacity(0.18), foreground: .white) } }
+                    .padding(.top, 12)
             }
         }
-        .padding(.horizontal, 20).padding(.vertical, 22)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { ZStack { SlColor.chrome; SlParcelsHero() } }
-        .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
+        .background {
+            ZStack {
+                LinearGradient(colors: [SlColor.chrome, SlColor.chromeRaised], startPoint: .topLeading, endPoint: .bottomTrailing)
+                SlParcelsHero()
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
-/// Baris label–nilai (tabel kv web).
+/// Baris label–nilai.
 struct SlKeyValue: View {
     let label: String
     let value: String
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(SlType.labelMedium).foregroundStyle(SlColor.textMuted)
-            Text(value).font(SlType.body).foregroundStyle(SlColor.text).textSelection(.enabled)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+            Text(label).font(.footnote).foregroundStyle(SlColor.textMuted)
+            Text(value.isEmpty ? "–" : value).font(.body).foregroundStyle(SlColor.text).textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -367,85 +258,63 @@ struct SlKeyValue: View {
 
 enum SlButtonKind { case primary, outline, accent, danger, dangerFill, onDark }
 
-/// Tombol web (.btn): radius 6, tinggi min 44, 15/600; nonaktif opasitas .5.
-struct SlButtonStyle: ButtonStyle {
+/// Tombol sistem iOS: borderedProminent (utama), bordered (sekunder), warna merah untuk hapus.
+struct SlButtonStyle: PrimitiveButtonStyle {
     var kind: SlButtonKind = .primary
     var fullWidth = false
     var minHeight: CGFloat = 44
     var fontSize: CGFloat = 15
-    @Environment(\.isEnabled) private var enabled
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        let (container, foreground, line): (Color, Color, Color) = {
-            switch kind {
-            case .primary: return (pressed ? SlColor.primaryHover : SlColor.primaryFill, SlColor.primaryFg, pressed ? SlColor.primaryHover : SlColor.primaryFill)
-            case .outline: return (pressed ? SlColor.gray50 : SlColor.surface, SlColor.gray900, SlColor.borderStrong)
-            case .accent: return (pressed ? SlColor.accent600 : SlColor.accent500, SlColor.chrome, pressed ? SlColor.accent600 : SlColor.accent500)
-            case .danger: return (pressed ? SlColor.danger50 : SlColor.surface, SlColor.danger600, Color(red: 252/255, green: 165/255, blue: 165/255))
-            case .dangerFill: return (pressed ? SlColor.danger700 : SlColor.danger600, .white, pressed ? SlColor.danger700 : SlColor.danger600)
-            case .onDark: return (pressed ? Color.white.opacity(0.08) : .clear, .white, Color.white.opacity(0.4))
-            }
-        }()
-        return configuration.label
-            .font(.sl(fontSize, kind == .accent ? 700 : 600))
-            .foregroundStyle(foreground)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 18).padding(.vertical, 9)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
-            .background(RoundedRectangle(cornerRadius: SlSize.radiusSm).fill(container))
-            .overlay(RoundedRectangle(cornerRadius: SlSize.radiusSm).stroke(line, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: SlSize.radiusSm))
-            .opacity(enabled ? 1 : 0.5)
+    @ViewBuilder func makeBody(configuration: Configuration) -> some View {
+        let label = configuration.label.frame(maxWidth: fullWidth ? .infinity : nil)
+        let button = Button(role: configuration.role, action: configuration.trigger) { label }
+            .controlSize(fullWidth || minHeight > 46 ? .large : .regular)
+        switch kind {
+        case .primary: button.buttonStyle(.borderedProminent).tint(SlColor.primary)
+        case .dangerFill: button.buttonStyle(.borderedProminent).tint(SlColor.danger600)
+        case .accent: button.buttonStyle(.borderedProminent).tint(SlColor.accent500).foregroundStyle(Color.black)
+        case .outline: button.buttonStyle(.bordered).tint(SlColor.primary)
+        case .danger: button.buttonStyle(.bordered).tint(SlColor.danger600)
+        case .onDark: button.buttonStyle(.bordered).tint(.white)
+        }
     }
 }
 
-/// Isi tombol: ikon 18 + teks.
+/// Isi tombol: SF Symbol + teks.
 struct SlButtonLabel: View {
     let text: String
     var icon: SlIconName?
     init(_ text: String, icon: SlIconName? = nil) { self.text = text; self.icon = icon }
     var body: some View {
-        HStack(spacing: 8) {
-            if let icon { SlIcon(icon, size: 18) }
-            Text(text)
-        }
+        if let icon { Label(text, systemImage: icon.symbol) } else { Text(text) }
     }
 }
 
-/// Tautan aksi (biru #0b5fcc, tebal 600).
-struct SlLinkStyle: ButtonStyle {
+/// Tombol teks tanpa bingkai (gaya tautan sistem).
+struct SlLinkStyle: PrimitiveButtonStyle {
     var color: Color = SlColor.link
-    var font: Font = SlType.label
-    @Environment(\.isEnabled) private var enabled
+    var font: Font = .body
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(font).foregroundStyle(color)
-            .padding(.horizontal, 8).padding(.vertical, 6).frame(minHeight: 36)
-            .contentShape(Rectangle())
-            .opacity(enabled ? (configuration.isPressed ? 0.6 : 1) : 0.5)
+        Button(role: configuration.role, action: configuration.trigger) { configuration.label }
+            .buttonStyle(.borderless).tint(color).font(font)
+            .frame(minHeight: 36)
     }
 }
 
-/// Tombol ikon persegi bergaris (alat peta web: 44×44, radius 6).
+/// Tombol ikon bundar (alat peta, panorama).
 struct SlIconButton: View {
     let icon: SlIconName
     let description: String
     let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
     var body: some View {
-        Button(action: action) {
-            SlIcon(icon, size: 20).foregroundStyle(SlColor.gray900)
-                .frame(width: 44, height: 44)
-                .background(RoundedRectangle(cornerRadius: SlSize.radiusSm).fill(SlColor.surface))
-                .overlay(RoundedRectangle(cornerRadius: SlSize.radiusSm).stroke(SlColor.borderStrong, lineWidth: 1))
-                .opacity(enabled ? 1 : 0.5)
-        }
-        .buttonStyle(.plain).accessibilityLabel(description)
+        Button(action: action) { Image(systemName: icon.symbol).font(.body.weight(.semibold)).frame(width: 24, height: 24) }
+            .buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.large).tint(SlColor.primary)
+            .accessibilityLabel(description)
     }
 }
 
 // MARK: - Isian
 
-/// Label isian 14/600; tanda bintang wajib merah.
+/// Label isian di atas kotak; tanda bintang wajib merah.
 struct SlFieldLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
@@ -454,24 +323,26 @@ struct SlFieldLabel: View {
             if text.hasSuffix(" *") { Text(String(text.dropLast(2))) + Text(" *").foregroundColor(SlColor.danger600) }
             else { Text(text) }
         }
-        .font(.sl(14, 600)).foregroundStyle(SlColor.gray800).padding(.bottom, 6)
+        .font(.footnote.weight(.medium)).foregroundStyle(SlColor.textMuted).padding(.bottom, 6).padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Kotak isian web: putih, garis #cbd5df radius 6, cincin fokus biru 3 pt.
+/// Kotak isian: latar sel sistem, sudut 10, garis tint saat fokus dan merah saat galat.
 struct SlFieldBox: ViewModifier {
     var focused = false
     var error = false
     var enabled = true
     func body(content: Content) -> some View {
-        let line = error ? SlColor.danger600 : focused ? SlColor.primary : SlColor.borderStrong
+        let shape = RoundedRectangle(cornerRadius: SlRadius.field, style: .continuous)
         return content
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: SlSize.radiusSm).fill(enabled ? SlColor.surface : SlColor.gray50))
-            .overlay(RoundedRectangle(cornerRadius: SlSize.radiusSm).stroke(line, lineWidth: 1))
-            .background(RoundedRectangle(cornerRadius: SlSize.radiusSm + 3).fill(focused ? SlColor.primary.opacity(0.35) : .clear).padding(-3))
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+            .background(enabled ? SlColor.surface : Color(.tertiarySystemFill), in: shape)
+            .overlay {
+                if error { shape.strokeBorder(SlColor.danger600, lineWidth: 1.5) }
+                else if focused { shape.strokeBorder(SlColor.primary, lineWidth: 1.5) }
+            }
     }
 }
 
@@ -497,22 +368,22 @@ struct SlTextField: View {
             HStack(alignment: multiline ? .top : .center, spacing: 10) {
                 if let icon { SlIcon(icon, size: 18).foregroundStyle(SlColor.textMuted) }
                 field
-                    .font(SlType.bodyLarge).foregroundStyle(enabled ? SlColor.text : SlColor.textMuted).tint(SlColor.primary)
+                    .font(.body).foregroundStyle(enabled ? SlColor.text : SlColor.textMuted)
                     .focused($focused)
                     .keyboardType(keyboard).textContentType(content)
                     .textInputAutocapitalization(autocapitalize ? .sentences : .never).autocorrectionDisabled(!autocapitalize)
                     .accessibilityLabel(label ?? placeholder)
                     .modifier(OptionalIdentifier(identifier: identifier))
                 if secure {
-                    Button(reveal ? "Sembunyikan" : "Lihat") { reveal.toggle() }
-                        .font(.sl(13, 600)).foregroundStyle(SlColor.link).buttonStyle(.plain)
+                    Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(SlColor.textMuted) }
+                        .buttonStyle(.borderless).accessibilityLabel(reveal ? "Sembunyikan kata sandi" : "Lihat kata sandi")
                 }
             }
             .modifier(SlFieldBox(focused: focused, error: error, enabled: enabled))
         }
     }
     @ViewBuilder private var field: some View {
-        let prompt = Text(placeholder).foregroundColor(SlColor.textSubtle)
+        let prompt = Text(placeholder)
         if secure && !reveal { SecureField("", text: $text, prompt: prompt) }
         else if multiline { TextField("", text: $text, prompt: prompt, axis: .vertical).lineLimit(4...10) }
         else { TextField("", text: $text, prompt: prompt) }
@@ -526,7 +397,7 @@ struct OptionalIdentifier: ViewModifier {
     }
 }
 
-/// Kotak pilihan (select web): tampak seperti isian, diketuk untuk memilih.
+/// Kotak pilihan: tampak seperti isian, diketuk untuk memilih.
 struct SlSelectBox: View {
     let label: String?
     let value: String
@@ -539,11 +410,11 @@ struct SlSelectBox: View {
             if let label { SlFieldLabel(label) }
             Button(action: action) {
                 HStack(spacing: 10) {
-                    Text(value.isEmpty ? placeholder : value).font(SlType.bodyLarge)
+                    Text(value.isEmpty ? placeholder : value).font(.body)
                         .foregroundStyle(value.isEmpty ? SlColor.textSubtle : enabled ? SlColor.text : SlColor.textMuted)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
-                    SlIcon(icon, size: 18).foregroundStyle(SlColor.textMuted)
+                    Image(systemName: icon == .chevronDown ? "chevron.up.chevron.down" : icon.symbol).font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted)
                 }
                 .modifier(SlFieldBox(enabled: enabled)).contentShape(Rectangle())
             }
@@ -555,131 +426,102 @@ struct SlSelectBox: View {
 struct SlHelp: View {
     let text: String
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted).padding(.top, 5).frame(maxWidth: .infinity, alignment: .leading) }
+    var body: some View { Text(text).font(.footnote).foregroundStyle(SlColor.textMuted).padding(.top, 6).padding(.horizontal, 4).frame(maxWidth: .infinity, alignment: .leading) }
 }
 
 struct SlFieldError: View {
     let text: String
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(.sl(13, 500)).foregroundStyle(SlColor.danger700).padding(.top, 5).frame(maxWidth: .infinity, alignment: .leading) }
+    var body: some View {
+        Label(text, systemImage: "exclamationmark.circle.fill").font(.footnote).foregroundStyle(SlColor.danger600)
+            .padding(.top, 6).padding(.horizontal, 4).frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
 
-/// Saklar dengan warna biru web.
+/// Saklar sistem.
 struct SlToggle: View {
     let label: String
     @Binding var isOn: Bool
     var body: some View {
-        Toggle(isOn: $isOn) { Text(label).font(.sl(14, 600)).foregroundStyle(SlColor.gray800) }.tint(SlColor.primary)
+        Toggle(isOn: $isOn) { Text(label).font(.body).foregroundStyle(SlColor.text) }.tint(SlColor.primary)
     }
 }
 
-// MARK: - Pesan & dialog
+// MARK: - Pesan
 
-/// Pesan (.galat / .info halaman masuk): kotak radius 6 bergaris tipis.
+/// Pesan melayang: galat (merah) atau info (centang hijau) dengan latar material.
 struct SlMessage: View {
     let text: String
     let failure: Bool
     var dismiss: (() -> Void)?
     var body: some View {
-        let background = failure ? SlColor.danger50 : SlColor.primarySoft
-        let line = failure ? SlColor.danger100 : SlColor.brand100
-        let ink = failure ? SlColor.danger700 : SlColor.brand800
-        HStack(spacing: 4) {
-            Text(text).font(.sl(14)).foregroundStyle(ink).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6)
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: failure ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                .font(.body).foregroundStyle(failure ? SlColor.danger600 : SlColor.success600)
+            Text(text).font(.subheadline).foregroundStyle(SlColor.text).frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             if let dismiss {
-                Button(action: dismiss) { SlIcon(.close, size: 18).frame(width: 40, height: 40).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).foregroundStyle(ink).accessibilityLabel("Tutup pesan")
+                Button(action: dismiss) { Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted).frame(width: 28, height: 28) }
+                    .buttonStyle(.borderless).accessibilityLabel("Tutup pesan")
             }
         }
-        .padding(.leading, 12).padding(.vertical, 4).padding(.trailing, 4)
-        .background(RoundedRectangle(cornerRadius: SlSize.radiusSm).fill(background))
-        .overlay(RoundedRectangle(cornerRadius: SlSize.radiusSm).stroke(line, lineWidth: 1))
+        .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(failure ? SlColor.danger600.opacity(0.35) : SlColor.border, lineWidth: 0.5) }
+        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+        .accessibilityElement(children: .contain)
     }
 }
 
-/// Dialog putih radius 12 di tengah layar dengan judul 19/700 (sama dengan dialog Android).
-struct SlDialog<Content: View, Actions: View>: View {
-    let title: String
-    var icon: SlIconName?
-    var identifier: String?
-    let dismiss: () -> Void
-    @ViewBuilder var content: () -> Content
-    @ViewBuilder var actions: () -> Actions
-    var body: some View {
-        ZStack {
-            SlColor.gray950.opacity(0.45).ignoresSafeArea().onTapGesture(perform: dismiss).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                if let icon { SlIcon(icon, size: 26).foregroundStyle(SlColor.chrome).frame(maxWidth: .infinity).padding(.bottom, 16) }
-                Text(title).font(SlType.titleLarge).tracking(-0.38).foregroundStyle(SlColor.gray950)
-                    .frame(maxWidth: .infinity, alignment: icon == nil ? .leading : .center).multilineTextAlignment(icon == nil ? .leading : .center)
-                    .padding(.bottom, 16).accessibilityAddTraits(.isHeader)
-                ViewThatFits(in: .vertical) {
-                    dialogContent(content)
-                    ScrollView { dialogContent(content) }.scrollBounceBehavior(.basedOnSize)
-                }
-                HStack(spacing: 8) { Spacer(minLength: 0); actions() }.padding(.top, 20)
-            }
-            .padding(24)
-            .frame(maxWidth: 420)
-            .background(RoundedRectangle(cornerRadius: SlSize.radiusLg).fill(SlColor.surface))
-            .padding(.horizontal, 24).padding(.vertical, 48)
-            // Wadah dulu, baru pengenal: tanpa urutan ini pengenal dialog menimpa pengenal tombol di dalamnya.
-            .accessibilityElement(children: .contain)
-            .modifier(OptionalIdentifier(identifier: identifier))
-            .accessibilityAddTraits(.isModal)
-        }
-        .transition(.opacity)
-    }
-    private func dialogContent(_ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) { content() }
-            .font(SlType.body).foregroundStyle(SlColor.gray700).frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Indikator proses tipis biru di bawah bilah atas.
+/// Indikator proses tipis di bawah bilah atas (peta, lapisan).
 struct SlProgress: View {
     var body: some View {
         TimelineView(.animation) { timeline in
             GeometryReader { geometry in
                 let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.4) / 1.4
                 let width = geometry.size.width * 0.35
-                Rectangle().fill(SlColor.primarySoft)
-                    .overlay(alignment: .leading) { Rectangle().fill(SlColor.primary).frame(width: width).offset(x: -width + (geometry.size.width + width) * phase) }
+                Rectangle().fill(SlColor.primary.opacity(0.15))
+                    .overlay(alignment: .leading) { Capsule().fill(SlColor.primary).frame(width: width).offset(x: -width + (geometry.size.width + width) * phase) }
                     .clipped()
             }
         }
-        .frame(height: 3).accessibilityLabel("Memproses")
+        .frame(height: 2).accessibilityLabel("Memproses")
     }
 }
 
-/// Bingkai layar penuh (peta, panorama, pilihan): bilah atas navy + isi pada latar abu.
+// MARK: - Bingkai layar
+
+/// Layar penuh (peta, panorama, tanda tangan) dengan bilah navigasi sistem, tombol Tutup, dan strip penyangkalan.
 struct SlFullScreen<Content: View>: View {
     let title: String
     var subtitle = ""
     let close: () -> Void
     @ViewBuilder var content: () -> Content
-    @AppStorage(unofficialAckKey) private var acknowledged = false
-    @State private var sources = false
-    @State private var sourcesPage = false
     var body: some View {
-        VStack(spacing: 0) {
-            SlTopBar(title: title, subtitle: subtitle, back: close) { EmptyView() }
-            // Strip penyangkalan juga tampil di layar penuh (peta, panorama, isian), sama dengan Android.
-            UnofficialBar { sources = true }
-            content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        NavigationStack {
+            content()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .background(SlColor.bg.ignoresSafeArea())
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 0) {
+                            Text(title).font(.headline).lineLimit(1)
+                            if !subtitle.isEmpty { Text(subtitle).font(.caption2).foregroundStyle(SlColor.textMuted).lineLimit(1) }
+                        }
+                        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                    }
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: close) { Image(systemName: "xmark") }
+                            .accessibilityLabel("Tutup").accessibilityIdentifier("chrome.back")
+                    }
+                }
+                .slSheetChrome()
         }
-        .background(SlColor.bg.ignoresSafeArea())
-        .overlay {
-            if sources {
-                UnofficialSourcesDialog(acknowledge: { acknowledged = true; sources = false }, dismiss: { sources = false },
-                                        allSources: { acknowledged = true; sources = false; sourcesPage = true })
-            }
-        }
-        .fullScreenCover(isPresented: $sourcesPage) { NavigationStack { WorkflowView(path: officialSourcesPath) } }
     }
 }
 
-/// Isi layar bergulir dengan jarak antarbaris 10 dan tepi 16, seperti LazyColumn Android.
+/// Isi layar bergulir dengan jarak antarbaris dan tepi 16 di atas latar bergrup sistem.
 struct SlScroll<Content: View>: View {
     var spacing: CGFloat = 10
     @ViewBuilder var content: () -> Content
@@ -690,15 +532,61 @@ struct SlScroll<Content: View>: View {
     }
 }
 
-// MARK: - Navigasi
+// MARK: - Bilah navigasi, pesan, dan penyangkalan per layar
 
-/// Sembunyikan bilah navigasi sistem tetapi tetap izinkan geser-kembali dari tepi kiri.
-extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
-    override open func viewDidLoad() {
-        super.viewDidLoad()
-        interactivePopGestureRecognizer?.delegate = self
+/// Bilah navigasi sistem (judul besar untuk akar tab), indikator proses, pesan melayang,
+/// dan strip penyangkalan di bawah layar. Dipakai semua layar dalam NavigationStack.
+struct SlChrome: ViewModifier {
+    @EnvironmentObject private var model: AppModel
+    let title: String
+    let large: Bool
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(large ? .large : .inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if model.busy { ProgressView().accessibilityLabel("Memproses") }
+                }
+            }
+            .overlay(alignment: .bottom) { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) }
+            .slDisclaimer()
     }
-    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        viewControllers.count > 1
+}
+
+/// Pesan galat/info aktif. Info hilang sendiri setelah 4 detik; galat ditutup pengguna.
+struct SlMessages: View {
+    @EnvironmentObject private var model: AppModel
+    var body: some View {
+        VStack(spacing: 8) {
+            if !model.error.isEmpty {
+                SlMessage(text: model.error, failure: true) { withAnimation { model.error = "" } }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            if !model.notice.isEmpty {
+                SlMessage(text: model.notice, failure: false) { withAnimation { model.notice = "" } }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .task(id: model.notice) {
+                        let shown = model.notice
+                        try? await Task.sleep(for: .seconds(4))
+                        if !Task.isCancelled && model.notice == shown { withAnimation { model.notice = "" } }
+                    }
+            }
+        }
+        .animation(.snappy, value: model.error)
+        .animation(.snappy, value: model.notice)
+    }
+}
+
+extension View {
+    /// Layar dengan bilah navigasi sistem. `large` = judul besar (akar tab).
+    func slChrome(_ title: String, large: Bool = false) -> some View {
+        modifier(SlChrome(title: title, large: large))
+    }
+    /// Strip "Bukan aplikasi resmi pemerintah" tetap di bawah layar, dengan lembar sumber resmi.
+    func slDisclaimer() -> some View { modifier(SlDisclaimer()) }
+    /// Lembar/layar penuh di atas layar lain: pesan melayang dan strip penyangkalan sendiri.
+    func slSheetChrome() -> some View {
+        overlay(alignment: .bottom) { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) }.slDisclaimer()
     }
 }

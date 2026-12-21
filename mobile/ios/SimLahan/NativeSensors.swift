@@ -45,9 +45,11 @@ struct VoiceRecorderControl: View {
     @Binding var file: URL?
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Button { if recorder.recording { recorder.finish() } else { recorder.begin() } } label: { SlButtonLabel(recorder.recording ? "Selesai rekam" : "Rekam suara", icon: recorder.recording ? .check : .mic) }
-                .buttonStyle(SlButtonStyle(kind: recorder.recording ? .dangerFill : .outline))
-            if !recorder.message.isEmpty { Text(recorder.message).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted) }
+            Button { if recorder.recording { recorder.finish() } else { recorder.begin() } } label: {
+                Label(recorder.recording ? "Selesai rekam" : "Rekam suara", systemImage: recorder.recording ? "stop.circle.fill" : "mic")
+            }
+            .foregroundStyle(recorder.recording ? SlColor.danger600 : SlColor.link)
+            if !recorder.message.isEmpty { Text(recorder.message).font(.footnote).foregroundStyle(SlColor.textMuted) }
         }
         .onReceive(recorder.$completed) { if let url = $0 { file = url } }
         .onChange(of: phase) { _, value in if value != .active { recorder.finish() } }
@@ -71,18 +73,18 @@ struct LivePositionControl: View {
         pending = Task { await previous?.value; guard model.store.owner == owner else { return }; var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: path)]; _ = try? await model.api.call("rpc/?" + (c.percentEncodedQuery ?? ""), method: "POST", body: .object(["stop": .string("1")])) }
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                SlIcon(.locate, size: 22).foregroundStyle(SlColor.chrome)
-                Toggle(isOn: Binding(get: { sharing }, set: { value in if value { sharing = true; location.startTracking() } else { stop() } })) {
-                    Text("Bagikan posisi Live").font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
-                }.tint(SlColor.primary)
+        let status = message.isEmpty ? location.message : message
+        Toggle(isOn: Binding(get: { sharing }, set: { value in if value { sharing = true; location.startTracking() } else { stop() } })) {
+            HStack(spacing: 14) {
+                SlIconTile(icon: .locate, color: sharing ? SlColor.success600 : nil)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bagikan posisi Live").foregroundStyle(SlColor.text)
+                    Text(status.isEmpty ? "Aktif selama layar ini terbuka" : status).font(.footnote)
+                        .foregroundStyle(sharing ? SlColor.success700 : SlColor.textMuted)
+                }
             }
-            Text("Aktif selama layar pusat komando ini terbuka. Berhenti ketika aplikasi ditutup atau layar ditinggalkan.").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted)
-            let status = message.isEmpty ? location.message : message
-            if !status.isEmpty { Text(status).font(SlType.labelMedium).foregroundStyle(sharing ? SlColor.success700 : SlColor.gray700) }
         }
-        .slCard()
+        .tint(SlColor.success600)
         .onReceive(location.$position) { point in
             guard sharing, phase == .active, let point, Date().timeIntervalSince(lastSent) >= 15 else { return }
             lastSent = Date()

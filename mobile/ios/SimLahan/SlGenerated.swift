@@ -1,7 +1,8 @@
 // Dibuat oleh mobile/tools/generate_design.py dari token dan ikon web. Jangan disunting tangan.
 import SwiftUI
 
-enum SlColor {
+/// Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.swift.
+enum SlWeb {
     static let brand50 = Color(red: 234/255, green: 243/255, blue: 254/255)
     static let brand100 = Color(red: 210/255, green: 229/255, blue: 253/255)
     static let brand200 = Color(red: 172/255, green: 208/255, blue: 251/255)

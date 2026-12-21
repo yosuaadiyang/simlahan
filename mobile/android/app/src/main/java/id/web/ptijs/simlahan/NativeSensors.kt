@@ -12,6 +12,7 @@ import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,8 +50,11 @@ import java.util.UUID
         } catch (_: Exception) { audio.release(); file.delete(); model.error = "Mikrofon belum dapat dipakai. Periksa izin atau gunakan berkas suara yang sudah ada." }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed -> if (allowed) start() else model.error = "Izin mikrofon ditolak. Anda tetap dapat memilih berkas suara." }
-    SlButton(onClick = { if (recorder != null) stop(true) else permission.launch(Manifest.permission.RECORD_AUDIO) }, enabled = enabled, kind = if (recorder != null) SlButtonKind.DangerFill else SlButtonKind.Outline, icon = if (recorder != null) "check" else "mic") { Text(if (recorder != null) "Selesai rekam" else "Rekam suara") }
-    if (recorder != null) Text("Sedang merekam · maksimal 3 menit", style = SlTypography.labelSmall, color = SlColor.danger700)
+    val recording = recorder != null
+    AssistChip(onClick = { if (recording) stop(true) else permission.launch(Manifest.permission.RECORD_AUDIO) }, enabled = enabled,
+        label = { Text(if (recording) "Selesai rekam · maks. 3 menit" else "Rekam suara") },
+        leadingIcon = { SlIcon(if (recording) "check" else "mic", null, size = AssistChipDefaults.IconSize) },
+        colors = if (recording) AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.errorContainer, labelColor = MaterialTheme.colorScheme.onErrorContainer, leadingIconContentColor = MaterialTheme.colorScheme.onErrorContainer) else AssistChipDefaults.assistChipColors())
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) stop(true) }
         lifecycle.lifecycle.addObserver(observer)
@@ -82,15 +86,17 @@ import java.util.UUID
         } catch (_: Exception) { sharing = false; message = "Lokasi belum tersedia. Periksa GPS dan izin lokasi." }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results -> if (results.values.any { it }) start() else message = "Izin lokasi ditolak." }
-    SlCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SlIcon("locate", null, tint = SlColor.chrome, size = 22.dp)
-            Text("Bagikan posisi Live", Modifier.weight(1f).padding(start = 10.dp), style = SlTypography.titleSmall, color = SlColor.gray950)
-            Switch(checked = sharing, onCheckedChange = { if (!it) stop() else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
-                colors = SwitchDefaults.colors(checkedTrackColor = SlColor.primary, checkedThumbColor = androidx.compose.ui.graphics.Color.White, uncheckedTrackColor = SlColor.gray200, uncheckedThumbColor = SlColor.gray500, uncheckedBorderColor = SlColor.borderStrong))
-        }
-        Text("Aktif selama layar pusat komando ini terbuka. Berhenti ketika aplikasi ditutup atau layar ditinggalkan.", style = SlTypography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 6.dp))
-        if (message.isNotBlank()) Text(message, style = SlTypography.labelMedium, color = if (sharing) SlColor.success700 else SlColor.gray700, modifier = Modifier.padding(top = 6.dp))
+    SlGroup(footer = "Aktif selama layar pusat komando ini terbuka. Berhenti ketika aplikasi ditutup atau layar ditinggalkan.") {
+        ListItem(
+            headlineContent = { Text("Bagikan posisi Live") },
+            supportingContent = { Text(message.ifBlank { if (sharing) "Posisi sedang dibagikan." else "Koordinator melihat posisi Anda di peta." }, color = if (sharing) SlColor.success700 else SlColor.textMuted) },
+            leadingContent = { SlIconBadge("locate", if (sharing) SlColor.success600 else SlColor.primarySoft, if (sharing) androidx.compose.ui.graphics.Color.White else SlColor.brand800) },
+            trailingContent = { Switch(checked = sharing, onCheckedChange = null) },
+            modifier = Modifier.toggleable(sharing, role = androidx.compose.ui.semantics.Role.Switch) {
+                if (!it) stop() else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        )
     }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP && sharing) stop() }

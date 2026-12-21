@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mode gelap: latar jendela dan ikon bilah sistem terang. -->
+    <color name="sl_bg">#111318</color>
+    <bool name="sl_light_bars">false</bool>
+</resources>

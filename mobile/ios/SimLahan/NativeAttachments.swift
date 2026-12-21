@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
+/// Lampiran ganda sebagai satu bagian Form: daftar berkas (geser untuk melepas) dan menu tambah lampiran.
 struct NativeAttachments: View {
     @EnvironmentObject private var model: AppModel
     let field: NativeField
@@ -24,35 +25,43 @@ struct NativeAttachments: View {
         if copy { target = try await NativeFileImport.copy(url) } else { target = url }
         files[key] = target
     }
+    private var errors: String { field.raw["errors"].items.map(\.text).joined(separator: "\n") }
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SlFieldLabel(field.label)
-            HStack(spacing: 8) {
-                Button { importing = true } label: { SlButtonLabel("Pilih berkas", icon: .paperclip) }.buttonStyle(SlButtonStyle(kind: .outline))
-                Button {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true }
-                    else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." }
-                } label: { SlButtonLabel("Kamera", icon: .camera) }.buttonStyle(SlButtonStyle(kind: .outline))
-            }.disabled(readOnly || selected.count >= maximum)
-            Text("\(selected.count)/\(maximum) berkas dipilih").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted).padding(.top, 6)
+        Section {
             ForEach(selected, id: \.self) { key in
-                HStack {
-                    SlIcon(.paperclip, size: 16).foregroundStyle(SlColor.textMuted)
-                    Text(files[key]?.pathExtension.uppercased() ?? "Berkas").font(SlType.bodySmall).foregroundStyle(SlColor.text)
-                    Spacer()
-                    if !readOnly { Button("Lepaskan") { files.removeValue(forKey: key) }.buttonStyle(SlLinkStyle(color: SlColor.danger600, font: .sl(13, 600))) }
-                }.padding(.top, 4)
+                Label(files[key].map { $0.pathExtension.uppercased() + " · " + $0.lastPathComponent } ?? "Berkas", systemImage: "doc.fill")
+                    .lineLimit(1).truncationMode(.middle)
+                    .swipeActions { if !readOnly { Button(role: .destructive) { files.removeValue(forKey: key) } label: { Label("Lepaskan", systemImage: "trash") } } }
             }
-            if !field.raw["help"].text.isEmpty { SlHelp(field.raw["help"].text) }
-            if !field.raw["errors"].items.isEmpty { SlFieldError(field.raw["errors"].items.map(\.text).joined(separator: "\n")) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-            switch result {
-            case .success(let urls): Task { await model.perform { for url in urls.prefix(maximum - selected.count) { try await add(url, copy: true) } } }
-            case .failure(let error): model.error = error.localizedDescription
+            HStack {
+                Menu {
+                    Button { importing = true } label: { Label("Pilih berkas", systemImage: "folder") }
+                    Button {
+                        if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true }
+                        else { model.error = "Kamera tidak tersedia. Gunakan pilihan berkas." }
+                    } label: { Label("Ambil foto", systemImage: "camera") }
+                } label: { Label("Tambahkan lampiran", systemImage: "paperclip") }
+                    .disabled(readOnly || selected.count >= maximum)
+                Spacer()
+                Text("\(selected.count)/\(maximum)").font(.subheadline).foregroundStyle(SlColor.textMuted).monospacedDigit()
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+                switch result {
+                case .success(let urls): Task { await model.perform { for url in urls.prefix(maximum - selected.count) { try await add(url, copy: true) } } }
+                case .failure(let error): model.error = error.localizedDescription
+                }
+            }
+            .sheet(isPresented: $camera) { CameraCapture { url in Task { await model.perform { try await add(url, copy: false); camera = false } } }.ignoresSafeArea() }
+        } header: {
+            slFieldHeader(field.label)
+        } footer: {
+            if !field.raw["help"].text.isEmpty || !errors.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !errors.isEmpty { Label(errors, systemImage: "exclamationmark.circle.fill").foregroundStyle(SlColor.danger600) }
+                    if !field.raw["help"].text.isEmpty { Text(field.raw["help"].text) }
+                }
             }
         }
-        .sheet(isPresented: $camera) { CameraCapture { url in Task { await model.perform { try await add(url, copy: false); camera = false } } } }
+        .textCase(nil)
     }
 }

@@ -4,7 +4,6 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONArray
@@ -19,7 +18,7 @@ import java.io.File
 
 /**
  * Gambar layar untuk pemeriksaan visual di CI (folder build/sl-screens): bukan uji
- * perbandingan piksel, hanya bukti bahwa layar tampil dengan desain "bingkai peta".
+ * perbandingan piksel, hanya bukti bahwa layar Material 3 tampil benar dalam mode terang dan gelap.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -48,10 +47,11 @@ class NativeScreenshotTest {
     private fun signedIn(): AppModel {
         val model = model()
         model.acknowledgeUnofficial()
+        model.api.previewSession = true
         model.catalog = JSONObject()
             .put("user", JSONObject().put("name", "Contoh Petugas Aset").put("roles", JSONArray().put("Petugas Aset Lahan")))
             .put("has_command", true)
-            .put("workspaces", JSONArray())
+            .put("workspaces", JSONArray().put(JSONObject().put("label", "Layanan portal publik").put("path", "/portal/")))
         model.resources = listOf(
             NativeResource("asetlahan.landasset", "Aset lahan (bank tanah)", "Aset lahan", true),
             NativeResource("asetlahan.fieldreport", "Laporan lapangan", "Aset lahan", true),
@@ -60,36 +60,64 @@ class NativeScreenshotTest {
         return model
     }
 
-    @Test fun firstLaunch() {
-        compose.setContent { MaterialTheme { NativeApp(model()) } }
-        save("01-penyangkalan")
+    private fun show(model: AppModel, dark: Boolean = false, screen: String? = null) {
+        compose.setContent { SlTheme(dark = dark) { NativeApp(model) } }
+        if (screen != null) compose.runOnIdle { model.screen = screen }
     }
+
+    private fun records(model: AppModel) {
+        model.selected = model.resources.first()
+        model.records = JSONObject().put("count", 3).put("can_add", true).put("has_next", false).put("results", JSONArray()
+            .put(JSONObject().put("id", "1").put("title", "Bidang contoh 01").put("values", JSONArray().put("Kampung Contoh").put("1.250 m²")))
+            .put(JSONObject().put("id", "2").put("title", "Bidang contoh 02").put("values", JSONArray().put("Kampung Contoh").put("830 m²")))
+            .put(JSONObject().put("id", "3").put("title", "Bidang contoh 03").put("values", JSONArray().put("Pulau Contoh").put("2.400 m²"))))
+    }
+
+    private fun form(model: AppModel) {
+        model.selected = model.resources[1]
+        model.schema = JSONObject().put("title", "Laporan lapangan baru").put("can_save", true).put("can_delete", false).put("readonly", JSONArray())
+        val fields = listOf(
+            JSONObject().put("name", "judul").put("label", "Judul laporan").put("type", "text").put("required", true),
+            JSONObject().put("name", "kategori").put("label", "Kategori").put("type", "choice")
+                .put("choices", JSONArray().put(JSONObject().put("value", "patok").put("label", "Patok batas")).put(JSONObject().put("value", "lain").put("label", "Lainnya"))),
+            JSONObject().put("name", "tanggal").put("label", "Tanggal kunjungan").put("type", "date"),
+            JSONObject().put("name", "lokasi").put("label", "Lokasi temuan").put("type", "geometry").put("geometry_type", "POINT"),
+            JSONObject().put("name", "selesai").put("label", "Tindak lanjut selesai").put("type", "boolean"),
+            JSONObject().put("name", "catatan").put("label", "Catatan").put("type", "multiline").put("help", "Tulis kondisi lahan secara singkat."),
+        )
+        model.fields = fields
+        model.values["judul"] = "Patok batas bergeser"; model.values["kategori"] = "patok"; model.values["tanggal"] = "2030-01-15"
+    }
+
+    private fun command(model: AppModel) {
+        model.commandConfig = JSONObject()
+            .put("perms", JSONObject().put("live", true).put("chat", true))
+            .put("forms", JSONArray().put(JSONObject().put("title", "SOS darurat").put("emergency", true)).put(JSONObject().put("title", "Laporan kejadian")))
+            .put("reads", JSONArray().put(JSONObject().put("label", "Tugas saya")).put(JSONObject().put("label", "Kegiatan wilayah")))
+            .put("maps", JSONArray().put(JSONObject().put("label", "Peta taktis")))
+    }
+
+    @Test fun firstLaunch() { show(model()); save("01-penyangkalan") }
 
     @Test fun login() {
         val model = model()
         model.acknowledgeUnofficial()
-        compose.setContent { MaterialTheme { NativeApp(model) } }
+        show(model)
         save("02-masuk")
     }
 
-    @Test fun home() {
-        val model = signedIn()
-        compose.setContent { MaterialTheme { NativeApp(model) } }
-        compose.runOnIdle { model.screen = "home" }
-        save("03-beranda")
-    }
+    @Test fun home() { show(signedIn(), screen = "home"); save("03-beranda") }
+    @Test fun modules() { show(signedIn(), screen = "modules"); save("04-modul") }
+    @Test fun account() { show(signedIn(), screen = "account"); save("05-akun") }
+    @Test fun recordList() { val model = signedIn(); records(model); show(model, screen = "records"); save("06-data") }
+    @Test fun formEntry() { val model = signedIn(); form(model); show(model, screen = "form"); save("07-formulir") }
+    @Test fun commandCenter() { val model = signedIn(); command(model); show(model, screen = "command"); save("08-komando") }
 
-    @Test fun modules() {
-        val model = signedIn()
-        compose.setContent { MaterialTheme { NativeApp(model) } }
-        compose.runOnIdle { model.screen = "modules" }
-        save("04-modul")
-    }
+    @Test fun loginDark() { val model = model(); model.acknowledgeUnofficial(); show(model, dark = true); save("12-masuk-gelap") }
+    @Test fun homeDark() { show(signedIn(), dark = true, screen = "home"); save("13-beranda-gelap") }
+    @Test fun recordListDark() { val model = signedIn(); records(model); show(model, dark = true, screen = "records"); save("16-data-gelap") }
+    @Test fun formEntryDark() { val model = signedIn(); form(model); show(model, dark = true, screen = "form"); save("17-formulir-gelap") }
+    @Test fun commandCenterDark() { val model = signedIn(); command(model); show(model, dark = true, screen = "command"); save("18-komando-gelap") }
 
-    @Test fun account() {
-        val model = signedIn()
-        compose.setContent { MaterialTheme { NativeApp(model) } }
-        compose.runOnIdle { model.screen = "account" }
-        save("05-akun")
-    }
+    @org.junit.After fun light() { SlColor.dark = false }
 }

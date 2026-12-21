@@ -1,27 +1,30 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package id.web.ptijs.simlahan
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -34,9 +37,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,22 +50,70 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 
 /*
- * Komponen bersama aplikasi native, mengikuti komponen web:
- * bilah atas pusat komando (.topbar + garis tepi peta), kartu (.card), tombol (.btn),
- * isian (.field input), bilah tab (.tabbar), pesan (.galat/.info), dan penyangkalan (.official-disclaimer).
- * Padanannya di iOS ada di SlComponents.swift; ubah keduanya bersamaan.
+ * Komponen native Android (Material 3): bilah aplikasi sistem, daftar bergrup tonal,
+ * isian bergaris (OutlinedTextField), tombol Material, snackbar, dan dialog sistem.
+ * Padanan iOS ada di SlComponents.swift; ubah keduanya bersamaan.
  */
 
 // ---------------------------------------------------------------- Ikon & gambar
 private val iconCache = HashMap<String, ImageVector>()
 private val pathCache = HashMap<String, Path>()
 
-/** Ikon garis web (24x24, stroke 1.8, ujung bulat). */
-fun slIcon(name: String, stroke: Float = 1.8f): ImageVector = iconCache.getOrPut("$name@$stroke") {
+/** Ikon Material Symbols untuk nama ikon bersama (sama dengan SF Symbol di iOS). */
+fun slMaterialIcon(name: String): ImageVector? = when (name) {
+    "map" -> Icons.Outlined.Map
+    "clock" -> Icons.Outlined.Schedule
+    "clipboard" -> Icons.Outlined.Assignment
+    "users" -> Icons.Outlined.Group
+    "task" -> Icons.Outlined.TaskAlt
+    "trend" -> Icons.AutoMirrored.Outlined.ShowChart
+    "chat" -> Icons.Outlined.Forum
+    "menu" -> Icons.Outlined.Menu
+    "plus" -> Icons.Outlined.Add
+    "minus" -> Icons.Outlined.Remove
+    "locate" -> Icons.Outlined.MyLocation
+    "layers" -> Icons.Outlined.Layers
+    "search" -> Icons.Outlined.Search
+    "mic" -> Icons.Outlined.Mic
+    "print" -> Icons.Outlined.Print
+    "command" -> Icons.Outlined.GpsFixed
+    "admin" -> Icons.Outlined.Tune
+    "globe" -> Icons.Outlined.Public
+    "logout" -> Icons.AutoMirrored.Outlined.Logout
+    "chevron_down" -> Icons.Outlined.ExpandMore
+    "home" -> Icons.Outlined.Home
+    "grid" -> Icons.Outlined.GridView
+    "pin" -> Icons.Outlined.Place
+    "user" -> Icons.Outlined.AccountCircle
+    "back" -> Icons.AutoMirrored.Outlined.ArrowBack
+    "chevron_right" -> Icons.AutoMirrored.Outlined.KeyboardArrowRight
+    "close" -> Icons.Outlined.Close
+    "folder" -> Icons.Outlined.Folder
+    "info" -> Icons.Outlined.Info
+    "external" -> Icons.AutoMirrored.Outlined.OpenInNew
+    "paperclip" -> Icons.Outlined.AttachFile
+    "camera" -> Icons.Outlined.PhotoCamera
+    "check" -> Icons.Outlined.Check
+    "save" -> Icons.Outlined.Save
+    "download" -> Icons.Outlined.Download
+    "trash" -> Icons.Outlined.Delete
+    "refresh" -> Icons.Outlined.Refresh
+    "calendar" -> Icons.Outlined.CalendarMonth
+    "send" -> Icons.AutoMirrored.Outlined.Send
+    "pen" -> Icons.Outlined.Draw
+    "sos" -> Icons.Outlined.Sos
+    "image" -> Icons.Outlined.Image
+    "panorama" -> Icons.Outlined.Panorama
+    "lock" -> Icons.Outlined.Lock
+    "shield" -> Icons.Outlined.Shield
+    "server" -> Icons.Outlined.Dns
+    else -> null
+}
+
+/** Ikon garis web (24x24) sebagai cadangan bila tidak ada padanan Material. */
+fun slIcon(name: String, stroke: Float = 1.8f): ImageVector = slMaterialIcon(name) ?: iconCache.getOrPut("$name@$stroke") {
     val builder = ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
     for ((data, filled) in SlIconPaths[name] ?: error("Ikon tidak dikenal: $name")) {
         builder.addPath(
@@ -76,7 +128,7 @@ fun slIcon(name: String, stroke: Float = 1.8f): ImageVector = iconCache.getOrPut
     builder.build()
 }
 
-@Composable fun SlIcon(name: String, contentDescription: String? = null, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current, size: Dp = 20.dp, stroke: Float = 1.8f) {
+@Composable fun SlIcon(name: String, contentDescription: String? = null, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current, size: Dp = 24.dp, stroke: Float = 1.8f) {
     Icon(slIcon(name, stroke), contentDescription, modifier.size(size), tint = tint)
 }
 
@@ -102,30 +154,7 @@ private fun DrawScope.drawLayers(layers: List<SlVectorLayer>, alpha: Float = 1f)
     }
 }
 
-/** Garis tepi peta: segmen kuning/putih 28dp (--sl-neatline). */
-@Composable fun SlNeatline(modifier: Modifier = Modifier, colors: List<Color> = SlNeatlineColors, height: Dp = 3.dp) {
-    Canvas(modifier.fillMaxWidth().height(height)) {
-        val segment = SlSize.neatlineSegment.dp.toPx()
-        var x = 0f
-        var index = 0
-        while (x < size.width) {
-            drawRect(colors[index % colors.size], Offset(x, 0f), Size(minOf(segment, size.width - x), size.height))
-            x += segment; index++
-        }
-    }
-}
-
-/** Pola persil (--sl-parcels) seperti halaman masuk: kanan -120, bawah -40, lebar min(1100, 140%). */
-fun Modifier.slParcelsLogin(): Modifier = drawBehind {
-    val width = minOf(1100.dp.toPx(), size.width * 1.4f)
-    val scale = width / SlParcelsWidth
-    val height = SlParcelsHeight * scale
-    translate(size.width + 120.dp.toPx() - width, size.height + 40.dp.toPx() - height) {
-        withTransform({ scale(scale, scale, pivot = Offset.Zero) }) { drawLayers(SlParcelLayers) }
-    }
-}
-
-/** Pola persil pada kartu/hero navy (portal di layar HP: posisi 40% 100%, tinggi 120%, opasitas .35). */
+/** Pola persil samar pada kartu merek gelap. */
 fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
     val height = size.height * 1.2f
     val scale = height / SlParcelsHeight
@@ -135,163 +164,246 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
     }
 }
 
-// ---------------------------------------------------------------- Bilah atas & tab
-/** Bilah atas navy + garis tepi peta, seperti .topbar pusat komando. */
-@Composable fun SlTopBar(title: String, subtitle: String?, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    Column(Modifier.fillMaxWidth().background(SlColor.chrome)) {
-        Row(
-            Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 58.dp)
-                .padding(start = if (onBack != null) 2.dp else 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) IconButton(onClick = onBack) { SlIcon("back", "Kembali", tint = SlColor.chromeFg, size = 22.dp) }
-            SlLogo(34.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = SlColor.chromeFg, fontFamily = SlFont, fontWeight = SlW750, fontSize = 16.sp, letterSpacing = (-0.01).em, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, color = SlColor.chromeMuted, fontFamily = SlFont, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+/** Ikon dalam lingkaran tonal (daftar Material). */
+@Composable fun SlIconBadge(icon: String, container: Color = SlColor.primarySoft, content: Color = SlColor.brand800, size: Dp = 40.dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(container), contentAlignment = Alignment.Center) {
+        SlIcon(icon, null, tint = content, size = size * 0.55f)
+    }
+}
+
+/** Avatar inisial. */
+@Composable fun SlAvatar(name: String, size: Dp = 48.dp) {
+    val initials = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
+    Box(Modifier.size(size).clip(CircleShape).background(SlColor.primary), contentAlignment = Alignment.Center) {
+        Text(initials, style = if (size >= 48.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, color = SlColor.primaryFg)
+    }
+}
+
+// ---------------------------------------------------------------- Bilah aplikasi & layar
+/**
+ * Kerangka layar native: bilah aplikasi Material (besar dan menyusut saat digulir untuk akar tab),
+ * strip penyangkalan tepat di bawahnya, indikator proses, snackbar untuk pesan, dan FAB/bilah bawah opsional.
+ */
+@Composable fun SlScreen(
+    model: AppModel,
+    title: String,
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    onBack: (() -> Unit)? = null,
+    closeIcon: Boolean = false,
+    showTopBar: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    titleContent: (@Composable () -> Unit)? = null,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val snackbar = remember { SnackbarHostState() }
+    SlMessages(model, snackbar)
+    val behavior = if (large) TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+        else TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+    val colors = TopAppBarDefaults.topAppBarColors(containerColor = SlColor.bg, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer)
+    Scaffold(
+        modifier = modifier.nestedScroll(behavior.nestedScrollConnection),
+        containerColor = SlColor.bg,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
+            Column {
+                if (showTopBar) {
+                    val heading: @Composable () -> Unit = titleContent ?: { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) }
+                    val navigation: @Composable () -> Unit = {
+                        if (onBack != null) IconButton(onClick = onBack) {
+                            if (closeIcon) Icon(Icons.Outlined.Close, "Tutup") else Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Kembali")
+                        }
+                    }
+                    if (large) LargeTopAppBar(title = heading, navigationIcon = navigation, actions = actions, colors = colors, scrollBehavior = behavior)
+                    else TopAppBar(title = heading, navigationIcon = navigation, actions = actions, colors = colors, scrollBehavior = behavior)
+                } else Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                UnofficialBar { model.showUnofficialDialog = true }
+                Box(Modifier.fillMaxWidth().height(3.dp)) { if (model.busy) LinearProgressIndicator(Modifier.fillMaxSize()) }
             }
-            actions()
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = floatingActionButton,
+        bottomBar = bottomBar,
+        content = content,
+    )
+}
+
+/** Menampilkan model.notice (singkat) dan model.error (tetap sampai ditutup) sebagai snackbar. */
+@Composable fun SlMessages(model: AppModel, host: SnackbarHostState) {
+    LaunchedEffect(model.error) {
+        val shown = model.error
+        if (shown.isNotBlank()) {
+            host.showSnackbar(shown, withDismissAction = true, duration = SnackbarDuration.Indefinite)
+            if (model.error == shown) model.error = ""
         }
-        SlNeatline()
     }
-}
-
-/** Tombol kecil di bilah navy (.topbar .btn-small): garis tipis putih, ikon/teks putih. */
-@Composable fun SlChromeButton(onClick: () -> Unit, icon: String, contentDescription: String, label: String? = null, enabled: Boolean = true) {
-    val shape = RoundedCornerShape(SlSize.radius.dp)
-    val description = contentDescription
-    Row(
-        Modifier.heightIn(min = 40.dp).widthIn(min = 40.dp).clip(shape).border(1.dp, SlColor.chromeLine, shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { this.contentDescription = description }
-            .padding(horizontal = 9.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        SlIcon(icon, null, tint = SlColor.chromeFg.copy(alpha = if (enabled) 1f else .5f), size = 18.dp)
-        if (label != null) { Spacer(Modifier.width(6.dp)); Text(label, color = SlColor.chromeFg, fontFamily = SlFont, fontWeight = FontWeight.W600, fontSize = 13.sp) }
-    }
-}
-
-data class SlTab(val route: String, val label: String, val icon: String)
-
-/** Bilah tab bawah (.tabbar): tab aktif bergaris kuning di atas, latar abu muda, ikon lebih tebal. */
-@Composable fun SlTabBar(tabs: List<SlTab>, selected: String, enabled: Boolean, onSelect: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(SlColor.surface)) {
-        HorizontalDivider(thickness = 1.dp, color = SlColor.border)
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().height(58.dp)) {
-            tabs.forEach { tab ->
-                val active = tab.route == selected
-                Column(
-                    Modifier.weight(1f).fillMaxHeight()
-                        .background(if (active) SlColor.gray50 else Color.Transparent)
-                        .drawBehind { if (active) drawRect(SlColor.accent500, size = Size(size.width, 3.dp.toPx())) }
-                        .selectable(selected = active, enabled = enabled, role = Role.Tab, onClick = { onSelect(tab.route) }),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    SlIcon(tab.icon, null, tint = if (active) SlColor.chrome else SlColor.textMuted, size = 22.dp, stroke = if (active) 2.1f else 1.8f)
-                    Spacer(Modifier.height(3.dp))
-                    Text(tab.label, fontFamily = SlFont, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (active) SlW750 else FontWeight.W500,
-                        color = if (active) SlColor.chrome else SlColor.textMuted, maxLines = 1)
-                }
-            }
+    LaunchedEffect(model.notice) {
+        val shown = model.notice
+        if (shown.isNotBlank()) {
+            host.showSnackbar(shown, duration = SnackbarDuration.Short)
+            if (model.notice == shown) model.notice = ""
         }
     }
 }
 
-// ---------------------------------------------------------------- Kartu & teks
-private fun Modifier.slShadowXs(radius: Dp) = drawBehind {
-    drawRoundRect(SlColor.chrome.copy(alpha = 0.05f), topLeft = Offset(0f, 1.dp.toPx()), size = size, cornerRadius = CornerRadius(radius.toPx()))
+/** Layar penuh (peta, tanda tangan, panorama, isian bertingkat): bilah aplikasi dengan tombol tutup + strip. */
+@Composable fun SlFullScreen(
+    title: String,
+    subtitle: String? = null,
+    close: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    padded: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(Modifier.fillMaxSize(), color = SlColor.bg) {
+        Column(Modifier.fillMaxSize()) {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                        if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                navigationIcon = { IconButton(onClick = close) { Icon(Icons.Outlined.Close, "Tutup") } },
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SlColor.bg),
+            )
+            UnofficialStrip()
+            Column(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().imePadding().then(if (padded) Modifier.padding(16.dp) else Modifier), content = content)
+        }
+    }
 }
 
-/** Kartu putih bergaris (.card): radius 12, garis #e0e7ee, bayangan xs. */
+// ---------------------------------------------------------------- Daftar & kartu
+/** Kelompok daftar Material: judul berwarna primer, wadah tonal membulat, keterangan opsional. */
+@Composable fun SlGroup(modifier: Modifier = Modifier, title: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth()) {
+        if (!title.isNullOrBlank()) Text(title, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleSmall, color = SlColor.primary)
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = SlColor.surface, contentColor = SlColor.text) {
+            Column(Modifier.padding(vertical = 4.dp), content = content)
+        }
+        if (!footer.isNullOrBlank()) Text(footer, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted)
+    }
+}
+
+/** Baris daftar Material (ListItem) di dalam SlGroup. */
+@Composable fun SlRow(
+    headline: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    supporting: String? = null,
+    overline: String? = null,
+    icon: String? = null,
+    iconContainer: Color = SlColor.primarySoft,
+    iconContent: Color = SlColor.brand800,
+    headlineColor: Color = SlColor.text,
+    enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    ListItem(
+        headlineContent = { Text(headline, color = if (enabled) headlineColor else headlineColor.copy(alpha = .5f)) },
+        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier),
+        overlineContent = overline?.let { { Text(it) } },
+        supportingContent = supporting?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis) } },
+        leadingContent = leading ?: icon?.let { { SlIconBadge(it, iconContainer, iconContent) } },
+        trailingContent = trailing,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent, supportingColor = SlColor.textMuted, overlineColor = SlColor.textMuted),
+    )
+}
+
+/** Bentuk baris daftar bersegmen (Material 3): sudut besar di ujung kelompok, sudut kecil di antaranya. */
+fun slSegmentShape(index: Int, count: Int): RoundedCornerShape {
+    val top = if (index == 0) 20.dp else 4.dp
+    val bottom = if (index == count - 1) 20.dp else 4.dp
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+/** Baris berdiri sendiri (kartu tonal) untuk daftar di luar SlGroup. */
+@Composable fun SlListRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String? = null, subtitle: String? = null, enabled: Boolean = true) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = SlColor.surface, contentColor = SlColor.text) {
+        SlRow(title, onClick = onClick, supporting = subtitle, icon = icon, enabled = enabled)
+    }
+}
+
+/** Kartu tonal Material (tanpa garis tepi kecuali diminta). */
 @Composable fun SlCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     color: Color = SlColor.surface,
-    borderColor: Color = SlColor.border,
-    radius: Dp = SlSize.radiusLg.dp,
+    borderColor: Color? = null,
+    radius: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
-    val outer = modifier.slShadowXs(radius)
-    if (onClick != null) Surface(onClick = onClick, enabled = enabled, modifier = outer, shape = shape, color = color, contentColor = SlColor.text, border = BorderStroke(1.dp, borderColor)) {
+    val border = borderColor?.let { BorderStroke(1.dp, it) }
+    if (onClick != null) Surface(onClick = onClick, enabled = enabled, modifier = modifier, shape = shape, color = color, contentColor = SlColor.text, border = border) {
         Column(Modifier.padding(contentPadding), content = content)
-    } else Surface(outer, shape = shape, color = color, contentColor = SlColor.text, border = BorderStroke(1.dp, borderColor)) {
+    } else Surface(modifier, shape = shape, color = color, contentColor = SlColor.text, border = border) {
         Column(Modifier.padding(contentPadding), content = content)
     }
 }
 
-/** Baris daftar (.list li): ikon dalam kotak biru muda, judul, keterangan, panah. */
-@Composable fun SlListRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String? = null, subtitle: String? = null, enabled: Boolean = true) {
-    SlCard(modifier.fillMaxWidth(), onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), radius = 10.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Box(Modifier.size(36.dp).clip(RoundedCornerShape(SlSize.radius.dp)).background(SlColor.primarySoft), contentAlignment = Alignment.Center) {
-                    SlIcon(icon, null, tint = SlColor.brand700, size = 20.dp)
-                }
-                Spacer(Modifier.width(12.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = SlTypography.bodyMedium, fontWeight = FontWeight.W600, color = SlColor.text)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, style = SlTypography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 2.dp))
-            }
-            SlIcon("chevron_right", null, tint = SlColor.gray400, size = 18.dp)
-        }
-    }
-}
-
-/** Judul layar (h1/h2 web) dengan keterangan abu. */
+/** Judul di dalam isi layar. */
 @Composable fun SlScreenTitle(title: String, subtitle: String? = null) {
     Column {
-        Text(title, style = SlTypography.headlineSmall, color = SlColor.gray950)
-        if (!subtitle.isNullOrBlank()) Text(subtitle, style = SlTypography.bodyMedium, color = SlColor.textMuted, modifier = Modifier.padding(top = 4.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = SlColor.text, modifier = Modifier.semantics { heading() })
+        if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
-/** Judul kelompok (tanpa huruf kapital semua, seperti judul kolom web). */
+/** Judul kelompok (subjudul daftar Material). */
 @Composable fun SlSectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(top = 10.dp), fontFamily = SlFont, fontWeight = FontWeight.W700, fontSize = 13.sp, lineHeight = 18.sp, color = SlColor.textMuted)
+    Text(text, modifier.padding(start = 16.dp, top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = SlColor.primary)
 }
 
-/** Label kecil membulat (.pill). */
-@Composable fun SlPill(text: String, background: Color = SlColor.gray100, foreground: Color = SlColor.text, border: Color? = null) {
-    val shape = RoundedCornerShape(999.dp)
-    Text(text, Modifier.clip(shape).background(background).then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier).padding(horizontal = 9.dp, vertical = 3.dp),
-        fontFamily = SlFont, fontWeight = FontWeight.W600, fontSize = 12.sp, lineHeight = 16.sp, color = foreground, maxLines = 1)
+/** Label kecil membulat (peran, status). */
+@Composable fun SlPill(text: String, background: Color = SlColor.primarySoft, foreground: Color = SlColor.brand800, border: Color? = null) {
+    Surface(shape = RoundedCornerShape(8.dp), color = background, contentColor = foreground, border = border?.let { BorderStroke(1.dp, it) }) {
+        Text(text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    }
 }
 
-/** Kartu navy dengan pola persil (hero portal / ajakan investor). */
+/** Kartu merek gelap dengan pola persil (kartu sambutan). */
 @Composable fun SlHero(title: String, subtitle: String?, chips: List<String> = emptyList(), modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(SlSize.radiusLg.dp)).background(SlColor.chrome).slParcelsHero()) {
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SlColor.chrome).slParcelsHero()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
-            Text(title, style = SlTypography.headlineSmall, color = SlColor.chromeFg)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, style = SlTypography.bodyMedium, color = SlColor.chromeMuted, modifier = Modifier.padding(top = 6.dp))
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = SlColor.chromeFg)
+            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = SlColor.chromeMuted, modifier = Modifier.padding(top = 6.dp))
             if (chips.isNotEmpty()) FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                chips.forEach { SlPill(it, SlColor.chromeRaised, SlColor.chromeFg, SlColor.chromeLine) }
+                chips.forEach { SlPill(it, Color.White.copy(alpha = .16f), SlColor.chromeFg) }
             }
         }
     }
 }
 
-/** Baris label–nilai (tabel kv web). */
+/** Baris label–nilai. */
 @Composable fun SlKeyValue(label: String, value: String) {
     Column(Modifier.fillMaxWidth()) {
-        Text(label, style = SlTypography.labelMedium, color = SlColor.textMuted)
-        Text(value, style = SlTypography.bodyMedium, color = SlColor.text, modifier = Modifier.padding(top = 2.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = SlColor.textMuted)
+        Text(value.ifBlank { "–" }, style = MaterialTheme.typography.bodyLarge, color = SlColor.text, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** Keadaan kosong: ikon besar, judul, keterangan. */
+@Composable fun SlEmptyState(icon: String, title: String, message: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        SlIconBadge(icon, MaterialTheme.colorScheme.surfaceContainerHighest, SlColor.textMuted, 72.dp)
+        Text(title, Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium, color = SlColor.text)
+        Text(message, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (action != null) Box(Modifier.padding(top = 16.dp)) { action() }
     }
 }
 
 // ---------------------------------------------------------------- Tombol
 enum class SlButtonKind { Primary, Outline, Accent, Danger, DangerFill, OnDark }
 
-private val DangerBorder = Color(0xFFFCA5A5)
-
-/** Tombol web (.btn): radius 6, tinggi min 44, huruf 15/600; nonaktif = opasitas .5. */
+/** Tombol Material 3: isi (utama), tonal (aksen), garis (sekunder), merah untuk hapus. */
 @Composable fun SlButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -300,86 +412,54 @@ private val DangerBorder = Color(0xFFFCA5A5)
     icon: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val (container, foreground, line) = when (kind) {
-        SlButtonKind.Primary -> Triple(SlColor.primaryFill, SlColor.primaryFg, SlColor.primaryFill)
-        SlButtonKind.Outline -> Triple(SlColor.surface, SlColor.gray900, SlColor.borderStrong)
-        SlButtonKind.Accent -> Triple(SlColor.accent500, SlColor.chrome, SlColor.accent500)
-        SlButtonKind.Danger -> Triple(SlColor.surface, SlColor.danger600, DangerBorder)
-        SlButtonKind.DangerFill -> Triple(SlColor.danger600, Color.White, SlColor.danger600)
-        SlButtonKind.OnDark -> Triple(Color.Transparent, Color.White, Color.White.copy(alpha = .4f))
+    val padding = if (icon != null) ButtonDefaults.ButtonWithIconContentPadding else ButtonDefaults.ContentPadding
+    val inner: @Composable RowScope.() -> Unit = {
+        if (icon != null) { SlIcon(icon, null, size = ButtonDefaults.IconSize); Spacer(Modifier.width(ButtonDefaults.IconSpacing)) }
+        content()
     }
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
-        enabled = enabled,
-        shape = RoundedCornerShape(SlSize.radiusSm.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = foreground,
-            disabledContainerColor = container.copy(alpha = container.alpha * .5f), disabledContentColor = foreground.copy(alpha = .5f)),
-        elevation = null,
-        border = BorderStroke(1.dp, if (enabled) line else line.copy(alpha = line.alpha * .5f)),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 9.dp),
-    ) {
-        ProvideTextStyle(SlTypography.labelLarge.copy(fontWeight = if (kind == SlButtonKind.Accent) FontWeight.W700 else FontWeight.W600)) {
-            if (icon != null) { SlIcon(icon, null, size = 18.dp); Spacer(Modifier.width(8.dp)) }
-            content()
-        }
+    val sized = modifier.heightIn(min = 44.dp)
+    when (kind) {
+        SlButtonKind.Primary -> Button(onClick, sized, enabled, contentPadding = padding, content = inner)
+        SlButtonKind.DangerFill -> Button(onClick, sized, enabled, contentPadding = padding, content = inner,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError))
+        SlButtonKind.Accent -> FilledTonalButton(onClick, sized, enabled, contentPadding = padding, content = inner)
+        SlButtonKind.Outline -> OutlinedButton(onClick, sized, enabled, contentPadding = padding, content = inner)
+        SlButtonKind.Danger -> OutlinedButton(onClick, sized, enabled, contentPadding = padding, content = inner,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = if (enabled) .6f else .3f)))
+        SlButtonKind.OnDark -> OutlinedButton(onClick, sized, enabled, contentPadding = padding, content = inner,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), border = BorderStroke(1.dp, Color.White.copy(alpha = .5f)))
     }
 }
 
 @Composable fun SlOutlineButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: String? = null, content: @Composable RowScope.() -> Unit) =
     SlButton(onClick, modifier, enabled, SlButtonKind.Outline, icon, content)
 
-/** Tombol ikon persegi bergaris (alat peta web: 44×44, radius 6). */
+/** Tombol ikon tonal bundar (alat peta, panorama). */
 @Composable fun SlIconButton(onClick: () -> Unit, icon: String, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val description = contentDescription
-    Surface(onClick = onClick, enabled = enabled, modifier = modifier.size(44.dp).semantics { this.contentDescription = description; role = Role.Button },
-        shape = RoundedCornerShape(SlSize.radiusSm.dp), color = SlColor.surface, contentColor = SlColor.gray900,
-        border = BorderStroke(1.dp, SlColor.borderStrong)) {
-        Box(contentAlignment = Alignment.Center) { SlIcon(icon, null, size = 20.dp, tint = if (enabled) SlColor.gray900 else SlColor.gray900.copy(alpha = .5f)) }
-    }
+    FilledTonalIconButton(onClick = onClick, modifier = modifier.size(48.dp), enabled = enabled) { SlIcon(icon, contentDescription) }
 }
 
-/** Tautan aksi (biru #0b5fcc, tebal 600). */
-@Composable fun SlTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = SlColor.link, icon: String? = null, content: @Composable RowScope.() -> Unit) {
-    TextButton(
-        onClick = onClick, modifier = modifier, enabled = enabled, shape = RoundedCornerShape(SlSize.radiusSm.dp),
-        colors = ButtonDefaults.textButtonColors(contentColor = color, disabledContentColor = color.copy(alpha = .5f)),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-    ) {
-        ProvideTextStyle(SlTypography.labelLarge) {
-            if (icon != null) { SlIcon(icon, null, size = 18.dp); Spacer(Modifier.width(6.dp)) }
-            content()
-        }
+/** Tombol teks Material. */
+@Composable fun SlTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = SlColor.primary, icon: String? = null, content: @Composable RowScope.() -> Unit) {
+    TextButton(onClick = onClick, modifier = modifier, enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = color),
+        contentPadding = if (icon != null) ButtonDefaults.TextButtonWithIconContentPadding else ButtonDefaults.TextButtonContentPadding) {
+        if (icon != null) { SlIcon(icon, null, size = ButtonDefaults.IconSize); Spacer(Modifier.width(ButtonDefaults.IconSpacing)) }
+        content()
     }
 }
 
 // ---------------------------------------------------------------- Isian
-private fun labelText(label: String) = buildAnnotatedString {
+/** Label isian; tanda bintang wajib merah. */
+fun slLabelText(label: String) = buildAnnotatedString {
     if (label.endsWith(" *")) {
         append(label.removeSuffix(" *"))
         withStyle(SpanStyle(color = SlColor.danger600)) { append(" *") }
     } else append(label)
 }
 
-@Composable private fun SlFieldLabel(label: String) {
-    Text(labelText(label), Modifier.padding(bottom = 6.dp), fontFamily = SlFont, fontWeight = FontWeight.W600, fontSize = 14.sp, lineHeight = 19.sp, color = SlColor.gray800)
-}
-
-private fun Modifier.slFieldBox(focused: Boolean, error: Boolean, enabled: Boolean): Modifier {
-    val shape = RoundedCornerShape(SlSize.radiusSm.dp)
-    val line = when { error -> SlColor.danger600; focused -> SlColor.primary; else -> SlColor.borderStrong }
-    return this
-        .drawBehind {
-            if (focused) {
-                val ring = 3.dp.toPx()
-                drawRoundRect(SlColor.primary.copy(alpha = .35f), topLeft = Offset(-ring, -ring), size = Size(size.width + ring * 2, size.height + ring * 2), cornerRadius = CornerRadius(SlSize.radiusSm.dp.toPx() + ring))
-            }
-        }
-        .background(if (enabled) SlColor.surface else SlColor.gray50, shape)
-        .border(1.dp, line, shape)
-}
-
-/** Isian teks web: label di atas (14/600), kotak putih garis #cbd5df radius 6, cincin fokus biru. */
+/** Isian teks Material bergaris dengan label mengambang. */
 @Composable fun SlTextField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -394,73 +474,94 @@ private fun Modifier.slFieldBox(focused: Boolean, error: Boolean, enabled: Boole
     isError: Boolean = false,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    supporting: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    BasicTextField(
+    OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
-        textStyle = SlTypography.bodyLarge.copy(color = if (enabled) SlColor.text else SlColor.textMuted),
+        label = label?.let { { Text(slLabelText(it)) } },
+        placeholder = placeholder?.let { { Text(it) } },
+        leadingIcon = leadingIcon?.let { { SlIcon(it, null) } },
+        trailingIcon = trailing,
+        supportingText = supporting?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        isError = isError,
+        visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         singleLine = singleLine,
         minLines = minLines,
         maxLines = maxLines,
-        visualTransformation = visualTransformation,
-        interactionSource = interaction,
-        cursorBrush = SolidColor(SlColor.primary),
-        decorationBox = { inner ->
-            Column {
-                if (label != null) SlFieldLabel(label)
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp).slFieldBox(focused, isError, enabled).padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
-                ) {
-                    if (leadingIcon != null) { SlIcon(leadingIcon, null, tint = SlColor.textMuted, size = 18.dp); Spacer(Modifier.width(10.dp)) }
-                    Box(Modifier.weight(1f)) {
-                        if (value.isEmpty() && placeholder != null) Text(placeholder, style = SlTypography.bodyLarge, color = SlColor.textSubtle, maxLines = 1)
-                        inner()
-                    }
-                    if (trailing != null) trailing()
-                }
-            }
-        },
+        shape = RoundedCornerShape(12.dp),
     )
 }
 
-/** Kotak pilihan (select web): tampak seperti isian, diketuk untuk memilih. */
-@Composable fun SlSelectBox(label: String?, value: String, placeholder: String, onClick: () -> Unit, enabled: Boolean = true, icon: String = "chevron_down", modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
-        if (label != null) SlFieldLabel(label)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(SlSize.radiusSm.dp)).slFieldBox(false, false, enabled)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(value.ifBlank { placeholder }, Modifier.weight(1f), style = SlTypography.bodyLarge, color = if (value.isBlank()) SlColor.textSubtle else if (enabled) SlColor.text else SlColor.textMuted)
-            SlIcon(icon, null, tint = SlColor.textMuted, size = 18.dp)
+/** Kolom cari berbentuk pil (seperti aplikasi Google). */
+@Composable fun SlSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(Icons.Outlined.Search, null) },
+        trailingIcon = if (value.isNotEmpty()) ({ IconButton(onClick = { onValueChange("") }) { Icon(Icons.Outlined.Close, "Hapus pencarian") } }) else null,
+        singleLine = true,
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
+        ),
+    )
+}
+
+/** Kotak pilihan: isian bergaris hanya-baca yang membuka pemilih saat diketuk. */
+@Composable fun SlSelectBox(label: String?, value: String, placeholder: String, onClick: () -> Unit, enabled: Boolean = true, icon: String = "chevron_down", modifier: Modifier = Modifier, isError: Boolean = false) {
+    val description = listOfNotNull(label?.removeSuffix(" *"), value.ifBlank { placeholder }).joinToString(", ")
+    Box(modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            readOnly = true,
+            enabled = enabled,
+            label = label?.let { { Text(slLabelText(it)) } },
+            placeholder = { Text(placeholder) },
+            trailingIcon = { SlIcon(icon, null) },
+            isError = isError,
+            singleLine = false,
+            maxLines = 3,
+            shape = RoundedCornerShape(12.dp),
+        )
+        Box(Modifier.matchParentSize().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description })
+    }
+}
+
+/** Keterangan isian dan galat isian (teks pendukung Material). */
+@Composable fun SlHelp(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp))
+@Composable fun SlFieldError(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = SlColor.danger600, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp))
+
+// ---------------------------------------------------------------- Pesan & dialog
+/** Pesan di dalam isi layar: wadah tonal merah (galat) atau biru (info). */
+@Composable fun SlMessage(text: String, failure: Boolean, modifier: Modifier = Modifier, dismiss: (() -> Unit)? = null) {
+    val container = if (failure) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val ink = if (failure) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = container, contentColor = ink) {
+        Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (failure) Icons.Outlined.ErrorOutline else Icons.Outlined.Info, null, Modifier.size(20.dp))
+            Text(text, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium)
+            if (dismiss != null) IconButton(onClick = dismiss) { Icon(Icons.Outlined.Close, "Tutup pesan") }
         }
     }
 }
 
-/** Keterangan isian dan galat isian. */
-@Composable fun SlHelp(text: String) = Text(text, style = SlTypography.bodySmall, color = SlColor.textMuted, modifier = Modifier.padding(top = 5.dp))
-@Composable fun SlFieldError(text: String) = Text(text, style = SlTypography.bodySmall, fontWeight = FontWeight.W500, color = SlColor.danger700, modifier = Modifier.padding(top = 5.dp))
-
-// ---------------------------------------------------------------- Pesan & dialog
-/** Pesan (.galat / .info halaman masuk): kotak radius 6 bergaris tipis. */
-@Composable fun SlMessage(text: String, failure: Boolean, modifier: Modifier = Modifier, dismiss: (() -> Unit)? = null) {
-    val shape = RoundedCornerShape(SlSize.radiusSm.dp)
-    val (background, line, ink) = if (failure) Triple(SlColor.danger50, SlColor.danger100, SlColor.danger700) else Triple(SlColor.primarySoft, SlColor.brand100, SlColor.brand800)
-    Row(modifier.fillMaxWidth().background(background, shape).border(1.dp, line, shape).padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f).padding(vertical = 6.dp), style = SlTypography.bodyMedium, fontSize = 14.sp, color = ink)
-        if (dismiss != null) IconButton(onClick = dismiss) { SlIcon("close", "Tutup pesan", tint = ink, size = 18.dp) }
-    }
-}
-
-/** Dialog putih radius 12 dengan judul 19/700. */
+/** Dialog sistem Material 3. */
 @Composable fun SlDialog(
     onDismissRequest: () -> Unit,
     title: String,
@@ -475,30 +576,19 @@ private fun Modifier.slFieldBox(focused: Boolean, error: Boolean, enabled: Boole
         confirmButton = confirmButton,
         modifier = modifier,
         dismissButton = dismissButton,
-        icon = icon?.let { name -> { SlIcon(name, null, tint = SlColor.chrome, size = 26.dp) } },
-        title = { Text(title, style = SlTypography.titleLarge, color = SlColor.gray950) },
-        text = { ProvideTextStyle(SlTypography.bodyMedium.copy(color = SlColor.gray700)) { text() } },
-        shape = RoundedCornerShape(SlSize.radiusLg.dp),
-        containerColor = SlColor.surface,
-        iconContentColor = SlColor.chrome,
-        titleContentColor = SlColor.gray950,
-        textContentColor = SlColor.gray700,
-        tonalElevation = 0.dp,
+        icon = icon?.let { name -> { SlIcon(name, null) } },
+        title = { Text(title) },
+        text = text,
     )
 }
 
-/** Indikator proses tipis biru di bawah bilah atas. */
-@Composable fun SlProgress() {
-    LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp), color = SlColor.primary, trackColor = SlColor.primarySoft)
-}
-
-/** Bingkai layar penuh (peta, tanda tangan, panorama): bilah atas navy + isi. */
-@Composable fun SlFullScreen(title: String, subtitle: String? = null, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = SlColor.bg) {
-        Column(Modifier.fillMaxSize()) {
-            SlTopBar(title, subtitle, onBack = close)
-            UnofficialStrip()
-            Column(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp), content = content)
-        }
+/** Tombol dialog: utama = teks tebal, hapus = merah. */
+@Composable fun SlDialogButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, destructive: Boolean = false) {
+    TextButton(onClick = onClick, modifier = modifier, enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)) {
+        Text(text, fontWeight = FontWeight.SemiBold)
     }
 }
+
+/** Indikator proses tipis. */
+@Composable fun SlProgress() { LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp)) }

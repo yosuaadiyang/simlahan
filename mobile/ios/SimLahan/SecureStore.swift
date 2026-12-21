@@ -4,7 +4,18 @@ import CryptoKit
 
 final class SecureStore: NativeTokenStore, @unchecked Sendable {
     private let service = "id.web.ptijs.simlahan.session"
+    #if DEBUG
+    /// Mode contoh (uji UI): simulator tanpa penandatanganan tidak punya Keychain, jadi simpan di memori.
+    private static let lock = NSLock()
+    private static var memory: [String: String] = [:]
+    private var inMemory: Bool { SlFixture.enabled }
+    #else
+    private var inMemory: Bool { false }
+    #endif
     private func rawGet(_ name: String) -> String? {
+        #if DEBUG
+        if inMemory { Self.lock.lock(); defer { Self.lock.unlock() }; return Self.memory[name] }
+        #endif
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service, kSecAttrAccount as String: name,
             kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
@@ -14,6 +25,9 @@ final class SecureStore: NativeTokenStore, @unchecked Sendable {
         return String(data: data, encoding: .utf8)
     }
     private func rawPut(_ name: String, _ value: String) throws {
+        #if DEBUG
+        if inMemory { Self.lock.lock(); Self.memory[name] = value; Self.lock.unlock(); return }
+        #endif
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service, kSecAttrAccount as String: name]
         let data = Data(value.utf8)
@@ -27,6 +41,9 @@ final class SecureStore: NativeTokenStore, @unchecked Sendable {
         } else if status != errSecSuccess { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
     }
     private func rawRemove(_ name: String) {
+        #if DEBUG
+        if inMemory { Self.lock.lock(); Self.memory[name] = nil; Self.lock.unlock(); return }
+        #endif
         SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: name] as CFDictionary)
     }
     private func digest(_ value: String) -> String { SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined() }
@@ -45,6 +62,9 @@ final class SecureStore: NativeTokenStore, @unchecked Sendable {
     func clearCredentials() { try? rawPut("connection", JSONValue.object(["owner": connection["owner"]]).text) }
     func clear() {
         let prefix = namespace
+        #if DEBUG
+        if inMemory { Self.lock.lock(); Self.memory = Self.memory.filter { !$0.key.hasPrefix(prefix) && $0.key != "connection" }; Self.lock.unlock(); return }
+        #endif
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecReturnAttributes as String: true, kSecMatchLimit as String: kSecMatchLimitAll]
         var result: CFTypeRef?
         if SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let entries = result as? [[String: Any]] {

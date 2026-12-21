@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Halaman layanan (alur portal) sebagai daftar bergrup native.
 struct WorkflowView: View {
     @EnvironmentObject private var model: AppModel
     let path: String
@@ -9,7 +10,7 @@ struct WorkflowView: View {
     @State private var mapOpen=false
     private func load() async {
         if initial != .null && page == .null { page = initial; return }
-        await model.perform {
+        await model.performWhenIdle {
             var target = path
             for _ in 0..<6 {
                 var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: target)]
@@ -24,57 +25,77 @@ struct WorkflowView: View {
     }
     private var title: String { page["title"].text.isEmpty ? "SimLahan" : page["title"].text }
     var body: some View {
-        SlScroll(spacing: 12) {
-            SlScreenTitle(title: title)
-            if page["map"] != .null {
-                Button { mapOpen = true } label: { SlButtonLabel(page["map"]["left"] == .null ? "Buka peta & lapisan" : "Buka pembanding citra", icon: .map) }
-                    .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
-            }
-            ForEach(Array(page["paragraphs"].items.enumerated()), id: \.offset) { _, paragraph in
-                Text(paragraph.text).font(SlType.body).foregroundStyle(SlColor.text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+        List {
+            Section {
+                Text(title).font(.title3.weight(.semibold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader)
+                if page["map"] != .null {
+                    Button { mapOpen = true } label: { Label(page["map"]["left"] == .null ? "Buka peta & lapisan" : "Buka pembanding citra", systemImage: "map") }
+                }
+                ForEach(Array(page["paragraphs"].items.enumerated()), id: \.offset) { _, paragraph in
+                    Text(paragraph.text).foregroundStyle(SlColor.text).textSelection(.enabled)
+                }
+                if !page["detail"].text.isEmpty { Text(page["detail"].text).foregroundStyle(SlColor.text).textSelection(.enabled) }
             }
             ForEach(Array(page["tables"].items.enumerated()), id: \.offset) { _, table in
-                ScrollView(.horizontal) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(table.items.enumerated()), id: \.offset) { index, row in
-                            HStack(alignment: .top, spacing: 0) {
-                                ForEach(Array(row.items.enumerated()), id: \.offset) { _, cell in
-                                    Text(cell.text).font(index == 0 ? SlType.labelMedium : SlType.bodySmall).foregroundStyle(index == 0 ? SlColor.gray700 : SlColor.text)
-                                        .frame(minWidth: 100, maxWidth: 220, alignment: .leading).padding(.horizontal, 8)
+                Section {
+                    ScrollView(.horizontal) {
+                        Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 0) {
+                            ForEach(Array(table.items.enumerated()), id: \.offset) { index, row in
+                                GridRow {
+                                    ForEach(Array(row.items.enumerated()), id: \.offset) { _, cell in
+                                        Text(cell.text).font(index == 0 ? .footnote.weight(.semibold) : .subheadline)
+                                            .foregroundStyle(index == 0 ? SlColor.textMuted : SlColor.text)
+                                            .frame(minWidth: 90, maxWidth: 220, alignment: .leading)
+                                            .textSelection(.enabled)
+                                    }
                                 }
+                                .padding(.vertical, 9)
+                                if index < table.items.count - 1 { Divider() }
                             }
-                            .padding(.vertical, 10).padding(.horizontal, 6)
-                            .background(index == 0 ? SlColor.gray50 : SlColor.surface)
-                            if index < table.items.count - 1 { Rectangle().fill(SlColor.border).frame(height: 1) }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                    .scrollIndicators(.visible)
+                }
+            }
+            if !page["forms"].items.isEmpty {
+                Section {
+                    ForEach(Array(page["forms"].items.enumerated()), id: \.offset) { _, form in
+                        NavigationLink { WorkflowFormView(form: form) } label: { Label(form["title"].text.isEmpty ? "Lanjutkan" : form["title"].text, systemImage: "square.and.pencil") }
+                    }
+                }
+            }
+            if !page["links"].items.isEmpty {
+                Section {
+                    ForEach(Array(page["links"].items.enumerated()), id: \.offset) { _, link in
+                        NavigationLink { WorkflowView(path: link["path"].text) } label: { Text(link["label"].text).foregroundStyle(SlColor.text) }
+                    }
+                }
+            }
+            let external = page["external_links"].items.filter { $0["url"].text.hasPrefix("https://") && URL(string: $0["url"].text) != nil }
+            if !external.isEmpty {
+                Section("Sumber resmi terkait") {
+                    ForEach(Array(external.enumerated()), id: \.offset) { _, link in
+                        Link(destination: URL(string: link["url"].text)!) {
+                            HStack { Text(link["label"].text).foregroundStyle(SlColor.link); Spacer(); Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted) }
                         }
                     }
                 }
-                .background(SlColor.surface)
-                .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
-                .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
+                .textCase(nil)
             }
-            ForEach(Array(page["forms"].items.enumerated()), id: \.offset) { _, form in
-                NavigationLink(form["title"].text.isEmpty ? "Lanjutkan" : form["title"].text) { WorkflowFormView(form: form) }
-                    .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
-            }
-            ForEach(Array(page["links"].items.enumerated()), id: \.offset) { _, link in
-                NavigationLink { WorkflowView(path: link["path"].text) } label: { SlListRow(title: link["label"].text) }.buttonStyle(.plain)
-            }
-            ForEach(Array(page["external_links"].items.enumerated()), id: \.offset) { _, link in
-                if link["url"].text.hasPrefix("https://"), let url = URL(string: link["url"].text) {
-                    Link(destination: url) { SlButtonLabel(link["label"].text, icon: .external).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(SlLinkStyle())
-                }
-            }
-            if !page["detail"].text.isEmpty { Text(page["detail"].text).font(SlType.body).foregroundStyle(SlColor.text).frame(maxWidth: .infinity, alignment: .leading) }
-            Button { Task { await load() } } label: { SlButtonLabel("Segarkan halaman", icon: .refresh) }.buttonStyle(SlLinkStyle()).disabled(model.busy)
         }
+        .listStyle(.insetGrouped)
+        .overlay { if page == .null && document == nil && !model.busy && !model.error.isEmpty { ContentUnavailableView("Halaman belum dapat dimuat", systemImage: "wifi.exclamationmark", description: Text("Tarik ke bawah untuk mencoba lagi.")) } }
+        .overlay { if page == .null && model.busy { ProgressView() } }
         .slChrome(page["title"].text.isEmpty ? "Layanan" : page["title"].text)
         .task { await load() }
-        .refreshable { await load() }.sheet(item: $document) { FileShare(url: $0.url) }
+        .refreshable { await load() }
+        .sheet(item: $document) { FileShare(url: $0.url) }
         .fullScreenCover(isPresented: $mapOpen) { NativeMapWorkspace(config: page["map"]) }
     }
 }
 
+/// Isian alur layanan/komando: Form sistem dengan tombol kirim tetap di bawah.
 struct WorkflowFormView: View {
     @EnvironmentObject private var model: AppModel
     let form: JSONValue
@@ -117,9 +138,10 @@ struct WorkflowFormView: View {
             else { resultPath = result["redirect"].text.isEmpty ? target : result["redirect"].text; finished = true }
         }
     }
+    private var emergency: Bool { form["emergency"].flag }
+    private var submitTitle: String { form["title"].text.isEmpty ? "Kirim" : form["title"].text }
     var body: some View {
-        SlScroll(spacing: 14) {
-            SlScreenTitle(title: form["title"].text.isEmpty ? "Lengkapi isian" : form["title"].text)
+        Form {
             ForEach(fields.filter { $0.kind != "hidden" && NativePayload.visible($0.raw, values: values) }) { field in
                 if field.kind == "file" && field.raw["multiple_upload"].flag {
                     NativeAttachments(field: field, files: $attachments, readOnly: field.raw["disabled"].flag)
@@ -128,8 +150,16 @@ struct WorkflowFormView: View {
                         .disabled(field.raw["disabled"].flag)
                 }
             }
-            Button { Task { await submit() } } label: { SlButtonLabel(form["title"].text.isEmpty ? "Kirim" : form["title"].text, icon: form["emergency"].flag ? .sos : .send) }
-                .buttonStyle(SlButtonStyle(kind: form["emergency"].flag ? .dangerFill : .primary, fullWidth: true, minHeight: 48)).disabled(model.busy)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button { Task { await submit() } } label: {
+                Label(submitTitle, systemImage: emergency ? "sos" : "paperplane.fill").font(.headline).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent).controlSize(.large).tint(emergency ? SlColor.danger600 : SlColor.primary)
+            .disabled(model.busy).accessibilityIdentifier("workflow.submit")
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background(.bar)
         }
         .slChrome(form["title"].text.isEmpty ? "Isian" : form["title"].text)
         .task {

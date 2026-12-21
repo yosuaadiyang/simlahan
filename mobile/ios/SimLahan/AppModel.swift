@@ -13,29 +13,53 @@ import SwiftUI
     @Published var notice = ""
     @Published var otpToken = ""
     @Published var outboxCount = 0
-    /// Tab aktif, dialog penyangkalan, bilah tab disembunyikan saat formulir, layar koneksi saat belum masuk.
+    /// Tab aktif, lembar penyangkalan, layar koneksi saat belum masuk.
     @Published var tab: SlTab = .home
     @Published var showUnofficial = false
-    @Published var hideTabs = false
     @Published var showConnection = false
     @Published var showSourcesPage = false
     func openAccount() { if authenticated { tab = .account } else { showConnection = true } }
     init() {
         let storage = SecureStore()
         store = storage
-        let server = UserDefaults.standard.string(forKey: "server") ?? "https://rempang.ptijs.web.id"
-        self.server = server; api = NativeAPI(store: storage, server: server)
-        authenticated = storage.get("refresh") != nil
-        if let cached = storage.get("catalog") { catalog = .parse(cached); resources = catalog["resources"].items.map(Resource.init) }
+        var server = UserDefaults.standard.string(forKey: "server") ?? "https://rempang.ptijs.web.id"
+        var configuration = URLSessionConfiguration.ephemeral
+        var fixture = false
+        #if DEBUG
+        // Mode contoh untuk uji UI (gambar layar CI): data fiktif lokal, tanpa jaringan.
+        if SlFixture.enabled { fixture = true; server = SlFixture.server; configuration = SlFixture.configuration(); UserDefaults.standard.set(true, forKey: unofficialAckKey) }
+        #endif
+        self.server = server; api = NativeAPI(store: storage, server: server, configuration: configuration)
+        authenticated = fixture || storage.get("refresh") != nil
+        if !fixture, let cached = storage.get("catalog") { catalog = .parse(cached); resources = catalog["resources"].items.map(Resource.init) }
     }
-    func perform(_ action: () async throws -> Void) async {
+    /// Inisial nama pengguna untuk avatar (maksimal dua huruf).
+    var initials: String {
+        let words = catalog["user"]["name"].text.split(separator: " ").prefix(2)
+        let letters = words.compactMap(\.first).map(String.init).joined()
+        return letters.isEmpty ? "?" : letters.uppercased()
+    }
+    /// Pesan galat yang dipahami pengguna.
+    func describe(_ failure: Error) -> String {
+        if let e = failure as? APIError { return e.localizedDescription }
+        if let e = failure as? URLError { return e.code == .secureConnectionFailed ? "Server harus memakai HTTPS yang valid." : "Koneksi terputus. Periksa jaringan dan coba kembali. Isian tidak dikirim ulang otomatis." }
+        return failure.localizedDescription
+    }
+    func perform(keepNotice: Bool = false, _ action: () async throws -> Void) async {
         guard !busy else { return }
-        busy = true; error = ""; notice = ""
+        busy = true; error = ""
+        if !keepNotice { notice = "" }
         defer { busy = false }
         do { try await action() }
-        catch let e as APIError { error = e.localizedDescription; if e.status == 401 && store.get("refresh") == nil { authenticated = false; resources = []; catalog = .null } }
-        catch let e as URLError { error = e.code == .secureConnectionFailed ? "Server harus memakai HTTPS yang valid." : "Koneksi terputus. Periksa jaringan dan coba kembali. Isian tidak dikirim ulang otomatis." }
-        catch { self.error = error.localizedDescription }
+        catch let e as APIError { error = describe(e); if e.status == 401 && store.get("refresh") == nil { authenticated = false; resources = []; catalog = .null } }
+        catch { self.error = describe(error) }
+    }
+    /// Untuk pemuatan layar: tunggu proses lain selesai dulu agar layar baru tidak kosong.
+    func performWhenIdle(_ action: () async throws -> Void) async {
+        while busy && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(120)) }
+        guard !Task.isCancelled else { return }
+        // Info "berhasil disimpan" dari layar sebelumnya tetap tampil saat layar ini memuat.
+        await perform(keepNotice: true, action)
     }
     func loadCatalog() async throws {
         catalog = try await api.call("catalog/")

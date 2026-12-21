@@ -3,177 +3,142 @@ import SwiftUI
 @main @MainActor struct SimLahanApp: App {
     @StateObject private var model = AppModel()
     var body: some Scene {
-        WindowGroup { RootView().environmentObject(model).tint(SlColor.primary).task { await model.restore() } }
+        WindowGroup {
+            RootView().environmentObject(model).tint(SlColor.primary)
+                .task { await model.restore() }
+                #if DEBUG
+                .preferredColorScheme(SlFixture.dark ? .dark : nil)
+                #endif
+        }
     }
 }
 
-/// Bilah atas navy, strip penyangkalan, indikator proses, dan pesan; sama urutannya dengan Android NativeApp.
-struct SlChrome: ViewModifier {
-    @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(unofficialAckKey) private var acknowledged = false
-    @State private var sources = false
-    @State private var sourcesPage = false
-    let subtitle: String
-    var back: (() -> Void)?
-    var useDismiss: Bool
-    private var backAction: (() -> Void)? {
-        if let back { return back }
-        if useDismiss { return { dismiss() } }
-        return nil
-    }
-    func body(content: Content) -> some View {
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(SlColor.bg.ignoresSafeArea())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SlTopBar(title: "SimLahan", subtitle: subtitle, back: backAction) {
-                        SlChromeButton(icon: .user, description: "Akun dan pengaturan server") { model.openAccount() }
-                            .disabled(model.busy).accessibilityIdentifier("chrome.account")
-                    }
-                    UnofficialBar { sources = true }
-                    if model.busy { SlProgress() }
-                    if !model.error.isEmpty { SlMessage(text: model.error, failure: true) { model.error = "" }.padding(.horizontal, 16).padding(.top, 10) }
-                    if !model.notice.isEmpty { SlMessage(text: model.notice, failure: false) { model.notice = "" }.padding(.horizontal, 16).padding(.top, 10) }
-                }
-                .background(SlColor.bg)
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .overlay {
-                // Dialog tampil di layar yang sedang terbuka, termasuk di atas lembar peta atau formulir.
-                if sources {
-                    UnofficialSourcesDialog(acknowledge: { acknowledged = true; sources = false }, dismiss: { sources = false },
-                                            allSources: { acknowledged = true; sources = false; sourcesPage = true })
-                }
-            }
-            .fullScreenCover(isPresented: $sourcesPage) { NavigationStack { WorkflowView(path: officialSourcesPath) } }
-    }
-}
-
-extension View {
-    /// Layar dengan bingkai SimLahan. Tanpa `back`, tombol kembali menutup layar ini bila didorong.
-    func slChrome(_ subtitle: String, back: (() -> Void)? = nil, pushed: Bool = true) -> some View {
-        modifier(SlChrome(subtitle: subtitle, back: back, useDismiss: pushed))
-    }
-}
-
+/// Akar aplikasi: TabView sistem (Beranda, Data, Lapangan, Akun) setelah masuk; NavigationStack masuk sebelum itu.
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage(unofficialAckKey) private var acknowledged = false
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                if model.authenticated {
-                    ZStack {
-                        ForEach(SlTab.allCases) { tab in
-                            NavigationStack { TabRoot(tab: tab) }
-                                .opacity(model.tab == tab ? 1 : 0)
-                                .allowsHitTesting(model.tab == tab)
-                                .accessibilityHidden(model.tab != tab)
-                        }
+        Group {
+            if model.authenticated {
+                TabView(selection: $model.tab) {
+                    ForEach(SlTab.allCases) { tab in
+                        NavigationStack { TabRoot(tab: tab) }
+                            .tabItem { Label(tab.label, systemImage: tab.icon.symbol) }
+                            .tag(tab)
+                            .accessibilityIdentifier("tab." + tab.rawValue)
                     }
-                    if !model.hideTabs { SlTabBar(selected: $model.tab) }
-                } else {
-                    NavigationStack { LoginView() }
                 }
-            }
-            .disabled(model.busy)
-            if model.showUnofficial {
-                UnofficialSourcesDialog(
-                    acknowledge: { acknowledged = true; model.showUnofficial = false },
-                    dismiss: { if acknowledged { model.showUnofficial = false } },
-                    allSources: { acknowledged = true; model.showUnofficial = false; model.showSourcesPage = true })
+            } else {
+                NavigationStack { LoginView() }
             }
         }
-        .background(SlColor.bg.ignoresSafeArea())
-        .font(SlType.body)
-        .foregroundStyle(SlColor.text)
         .onAppear { if !acknowledged { model.showUnofficial = true } }
-        .fullScreenCover(isPresented: $model.showSourcesPage) { NavigationStack { WorkflowView(path: officialSourcesPath) } }
+        .sheet(isPresented: $model.showUnofficial) {
+            UnofficialSourcesSheet(
+                acknowledge: { acknowledged = true; model.showUnofficial = false },
+                allSources: { acknowledged = true; model.showUnofficial = false; model.showSourcesPage = true })
+                .interactiveDismissDisabled(!acknowledged)
+        }
+        .fullScreenCover(isPresented: $model.showSourcesPage) { OfficialSourcesPage { model.showSourcesPage = false } }
     }
 }
 
 private struct TabRoot: View {
-    @EnvironmentObject private var model: AppModel
     let tab: SlTab
     var body: some View {
         switch tab {
-        case .home: ModuleList(tab: .home)
-        case .modules: ModuleList(tab: .modules)
-        case .field: ModuleList(tab: .field)
-        case .account: AccountView().slChrome(SlTab.account.subtitle, back: { model.tab = .home }, pushed: false)
+        case .home, .modules, .field: ModuleList(tab: tab)
+        case .account: AccountView().slChrome(SlTab.account.title, large: true)
         }
     }
 }
 
-/// Halaman masuk seperti /komando/masuk/: latar navy bergambar persil, kartu putih bergaris tepi peta.
+/// Halaman masuk: ikon aplikasi, isian dalam daftar bergrup, tombol utama besar.
 struct LoginView: View {
     @EnvironmentObject private var model: AppModel
     @State private var username = ""
     @State private var password = ""
     @State private var code = ""
+    @State private var reveal = false
     private var canSubmit: Bool { !model.busy && (model.otpToken.isEmpty ? !username.isEmpty && !password.isEmpty : !code.isEmpty) }
+    private var serverHost: String { URL(string: model.server)?.host ?? model.server }
+    private func submit() {
+        guard canSubmit else { return }
+        Task { await model.login(username: username, password: password, code: code); if model.authenticated || !model.otpToken.isEmpty { password = "" } }
+    }
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 0) {
-                    SlNeatline(colors: slNeatlineOnLightColors, height: 4)
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 14) {
-                            SlLogo(size: 56)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text("SimLahan").font(.sl(13, 700)).foregroundStyle(SlColor.primaryStrong)
-                                Text("Selamat datang").font(.sl(22, 750)).tracking(-0.44).foregroundStyle(SlColor.gray950)
-                                Text("Masuk untuk mengelola lahan dan pekerjaan sesuai peran Anda.").font(.sl(13)).foregroundStyle(SlColor.textMuted).padding(.top, 2)
-                            }
-                        }
-                        HStack(spacing: 6) {
-                            SlIcon(.server, size: 16)
-                            Text(model.server).font(SlType.labelSmall)
-                        }.foregroundStyle(SlColor.textMuted).padding(.top, 16).padding(.bottom, 8)
-                        if model.otpToken.isEmpty {
-                            SlTextField(label: "Nama pengguna / surel", text: $username, identifier: "login.username", content: .username, autocapitalize: false).padding(.top, 6)
-                            SlTextField(label: "Kata sandi", text: $password, secure: true, identifier: "login.password", content: .password, autocapitalize: false).padding(.top, 14)
-                        } else {
-                            SlTextField(label: "Kode OTP dari surel", text: $code, identifier: "login.code", keyboard: .numberPad, content: .oneTimeCode, autocapitalize: false).padding(.top, 6)
-                        }
-                        Button {
-                            Task { await model.login(username: username, password: password, code: code); if model.authenticated || !model.otpToken.isEmpty { password = "" } }
-                        } label: { Text(model.otpToken.isEmpty ? "Masuk" : "Verifikasi & masuk") }
-                            .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true, minHeight: 46, fontSize: 16))
-                            .disabled(!canSubmit).accessibilityIdentifier("login.submit").padding(.top, 20)
-                        if !model.otpToken.isEmpty {
-                            Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.").font(SlType.bodySmall).foregroundStyle(SlColor.textMuted).padding(.top, 14)
-                            Button("Ulangi login") { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }.buttonStyle(SlLinkStyle())
-                        }
-                    }
-                    .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 28)
+        List {
+            Section {
+                VStack(spacing: 10) {
+                    SlLogo(size: 76).shadow(color: .black.opacity(0.15), radius: 8, y: 4).padding(.bottom, 6)
+                    Text("Masuk ke SimLahan").font(.title.weight(.bold)).multilineTextAlignment(.center)
+                    Text("Kelola lahan dan pekerjaan sesuai peran Anda.").font(.subheadline).foregroundStyle(SlColor.textMuted).multilineTextAlignment(.center)
+                    Label(serverHost, systemImage: "server.rack").font(.footnote).foregroundStyle(SlColor.textMuted).padding(.top, 2)
                 }
-                .background(RoundedRectangle(cornerRadius: SlSize.radiusLg).fill(SlColor.surface))
-                .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusLg))
-                .overlay(RoundedRectangle(cornerRadius: SlSize.radiusLg).stroke(SlColor.border, lineWidth: 1))
-                UnofficialNotice()
-                NavigationLink { AccountView().slChrome(SlTab.account.subtitle) } label: { SlButtonLabel("Pengaturan koneksi", icon: .server) }
-                    .buttonStyle(SlButtonStyle(kind: .onDark, fullWidth: true)).accessibilityIdentifier("login.connection")
-                NavigationLink { WorkflowView(path: "/portal/") } label: { SlButtonLabel("Lihat lahan & layanan publik", icon: .globe) }
-                    .buttonStyle(SlButtonStyle(kind: .accent, fullWidth: true))
-                SlFlow(spacing: 0, alignment: .center) {
-                    ForEach([("Daftar akun pemohon", "/portal/daftar/"), ("Daftar akun investor", "/portal/investasi/daftar/"), ("Lupa kata sandi portal", "/portal/lupa-sandi/"), ("Kebijakan privasi", "/portal/privasi/")], id: \.1) { item in
-                        NavigationLink(item.0) { WorkflowView(path: item.1) }.buttonStyle(SlLinkStyle(color: .white))
+                .frame(maxWidth: .infinity).padding(.vertical, 8)
+            }
+            .listRowBackground(Color.clear)
+            Section {
+                if model.otpToken.isEmpty {
+                    TextField("Nama pengguna atau surel", text: $username)
+                        .textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .submitLabel(.next).accessibilityLabel("Nama pengguna / surel").accessibilityIdentifier("login.username")
+                    HStack {
+                        Group {
+                            if reveal { TextField("Kata sandi", text: $password) } else { SecureField("Kata sandi", text: $password) }
+                        }
+                        .textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .submitLabel(.go).onSubmit(submit).accessibilityLabel("Kata sandi").accessibilityIdentifier("login.password")
+                        Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(SlColor.textMuted) }
+                            .buttonStyle(.borderless).accessibilityLabel(reveal ? "Sembunyikan kata sandi" : "Lihat kata sandi")
                     }
+                } else {
+                    TextField("Kode OTP dari surel", text: $code)
+                        .keyboardType(.numberPad).textContentType(.oneTimeCode)
+                        .accessibilityLabel("Kode OTP dari surel").accessibilityIdentifier("login.code")
+                }
+            } footer: {
+                if !model.otpToken.isEmpty { Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.") }
+            }
+            Section {
+                Button(action: submit) {
+                    ZStack {
+                        Text(model.otpToken.isEmpty ? "Masuk" : "Verifikasi & masuk").opacity(model.busy ? 0 : 1)
+                        if model.busy { ProgressView().tint(.white) }
+                    }
+                    .font(.headline).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).tint(SlColor.primary)
+                .disabled(!canSubmit).accessibilityIdentifier("login.submit")
+                if !model.otpToken.isEmpty {
+                    Button("Ulangi login") { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }
+                        .buttonStyle(.borderless).frame(maxWidth: .infinity).padding(.top, 6)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 20)
-            .frame(maxWidth: 560).frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            Section {
+                NavigationLink { WorkflowView(path: "/portal/") } label: { SlRowLabel(title: "Lihat lahan & layanan publik", icon: .globe) }
+                NavigationLink { AccountView().slChrome("Koneksi") } label: { SlRowLabel(title: "Pengaturan koneksi", icon: .server) }
+                    .accessibilityIdentifier("login.connection")
+            }
+            Section("Akun portal") {
+                ForEach([("Daftar akun pemohon", "/portal/daftar/", "person.badge.plus"), ("Daftar akun investor", "/portal/investasi/daftar/", "briefcase"),
+                         ("Lupa kata sandi portal", "/portal/lupa-sandi/", "key"), ("Kebijakan privasi", "/portal/privasi/", "hand.raised")], id: \.1) { item in
+                    NavigationLink { WorkflowView(path: item.1) } label: { Label(item.0, systemImage: item.2) }
+                }
+            }
+            .textCase(nil)
+            UnofficialNoticeSection()
         }
+        .listStyle(.insetGrouped)
         .scrollDismissesKeyboard(.interactively)
-        .background { ZStack { SlColor.chrome; SlParcelsLogin() }.ignoresSafeArea() }
-        .slChrome("Lahan terkelola, kerja terarah", pushed: false)
-        .navigationDestination(isPresented: $model.showConnection) { AccountView().slChrome(SlTab.account.subtitle) }
+        .slChrome("Masuk")
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $model.showConnection) { AccountView().slChrome("Koneksi") }
     }
 }
 
+/// Akar tab Beranda/Data/Lapangan: daftar bergrup sistem dengan pencarian di bilah navigasi.
 struct ModuleList: View {
     @EnvironmentObject private var model: AppModel
     let tab: SlTab
@@ -186,188 +151,276 @@ struct ModuleList: View {
         var seen = Set<String>()
         return visible.map(\.module).filter { seen.insert($0).inserted }
     }
+    private var name: String { model.catalog["user"]["name"].text.isEmpty ? "Pengguna" : model.catalog["user"]["name"].text }
     var body: some View {
-        SlScroll {
-            SlHero(title: fieldOnly ? "Kerja lapangan" : "Halo, " + (model.catalog["user"]["name"].text.isEmpty ? "Pengguna" : model.catalog["user"]["name"].text),
-                   subtitle: fieldOnly ? "Catat temuan, kegiatan, dan kondisi lahan." : "Pilih ruang kerja untuk mulai.",
-                   chips: model.catalog["user"]["roles"].items.map(\.text).filter { !$0.isEmpty })
-            SlTextField(label: nil, text: $query, placeholder: "Cari menu atau modul", icon: .search, identifier: "modules.search").padding(.top, 4)
-            if model.catalog["has_command"].flag {
-                NavigationLink { NativeCommandView() } label: { SlButtonLabel("Pusat komando lapangan", icon: .command) }
-                    .buttonStyle(SlButtonStyle(kind: .primary, fullWidth: true))
+        List {
+            if query.isEmpty {
+                Section {
+                    if tab == .home { ProfileHeader(greeting: "Halo, " + name) }
+                    else {
+                        Text(fieldOnly ? "Catat temuan, kegiatan, dan kondisi lahan." : "Semua data yang dapat Anda buka sesuai peran.")
+                            .font(.subheadline).foregroundStyle(SlColor.textMuted)
+                    }
+                }
+                .listRowBackground(tab == .home ? SlColor.surface : Color.clear)
+                .listRowInsets(tab == .home ? nil : EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
-            if !fieldOnly && !model.catalog["workspaces"].items.isEmpty {
-                SlSectionLabel("Layanan & panduan")
-                ForEach(Array(model.catalog["workspaces"].items.enumerated()), id: \.offset) { _, workspace in
-                    NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlListRow(title: workspace["label"].text, icon: .layers) }.buttonStyle(.plain)
+            if model.catalog["has_command"].flag {
+                Section {
+                    NavigationLink { NativeCommandView() } label: {
+                        SlRowLabel(title: "Pusat komando lapangan", subtitle: "Laporan, koordinasi, dan peta wilayah", icon: .command)
+                    }
+                    .accessibilityIdentifier("modules.command")
                 }
             }
-            if visible.isEmpty && !model.busy {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Belum ada menu yang tersedia untuk akun ini. Hubungi administrator untuk memeriksa hak akses.").font(SlType.body).foregroundStyle(SlColor.textMuted)
-                    Button { Task { await model.perform { try await model.loadCatalog() } } } label: { SlButtonLabel("Muat ulang menu", icon: .refresh) }.buttonStyle(SlLinkStyle())
-                }.slCard()
+            if !fieldOnly && query.isEmpty && !model.catalog["workspaces"].items.isEmpty {
+                Section("Layanan & panduan") {
+                    ForEach(Array(model.catalog["workspaces"].items.enumerated()), id: \.offset) { _, workspace in
+                        NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlRowLabel(title: workspace["label"].text, icon: .layers) }
+                    }
+                }
             }
             ForEach(modules, id: \.self) { module in
-                SlSectionLabel(module)
-                ForEach(visible.filter { $0.module == module }) { resource in
-                    NavigationLink(value: resource) { SlListRow(title: resource.label, subtitle: module, icon: module == "Pusat komando" ? .command : .folder) }.buttonStyle(.plain)
+                Section(module) {
+                    ForEach(visible.filter { $0.module == module }) { resource in
+                        NavigationLink(value: resource) { SlRowLabel(title: resource.label, icon: module == "Pusat komando" ? .command : .folder) }
+                    }
                 }
             }
         }
-        .refreshable { await model.perform { try await model.loadCatalog() } }
-        .slChrome(tab.subtitle, back: tab == .home ? nil : { model.tab = .home }, pushed: false)
+        .listStyle(.insetGrouped)
+        .textCase(nil)
+        .overlay {
+            if visible.isEmpty && !model.busy {
+                if query.isEmpty {
+                    ContentUnavailableView {
+                        Label("Belum ada menu", systemImage: "square.grid.2x2")
+                    } description: {
+                        Text("Hubungi administrator untuk memeriksa hak akses akun ini.")
+                    } actions: {
+                        Button("Muat ulang menu") { Task { await model.perform { try await model.loadCatalog() } } }.buttonStyle(.bordered)
+                    }
+                } else { ContentUnavailableView.search(text: query) }
+            }
+        }
+        .searchable(text: $query, prompt: "Cari menu atau modul")
+        .refreshable { await model.performWhenIdle { try await model.loadCatalog() } }
+        .slChrome(tab.title, large: true)
         .navigationDestination(for: Resource.self) { ResourceList(resource: $0) }
         .navigationDestination(for: RecordRoute.self) { NativeFormView(route: $0) }
     }
 }
 
+/// Kartu profil di Beranda: inisial dalam lingkaran, sapaan, dan peran.
+private struct ProfileHeader: View {
+    @EnvironmentObject private var model: AppModel
+    let greeting: String
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(model.initials).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                .frame(width: 56, height: 56).background(SlColor.primary.gradient, in: Circle())
+            VStack(alignment: .leading, spacing: 6) {
+                Text(greeting).font(.title3.weight(.semibold)).foregroundStyle(SlColor.text)
+                let roles = model.catalog["user"]["roles"].items.map(\.text).filter { !$0.isEmpty }
+                if !roles.isEmpty { SlFlow(spacing: 6) { ForEach(roles, id: \.self) { SlPill(text: $0, background: SlColor.primarySoft, foreground: SlColor.brand800) } } }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Daftar data satu sumber: pencarian, tarik untuk memuat ulang, gulir tanpa batas, tombol + di bilah navigasi.
 struct ResourceList: View {
     @EnvironmentObject private var model: AppModel
     let resource: Resource
-    @State private var result: JSONValue = .null
-    @State private var query = ""
+    @State private var rows: [JSONValue] = []
+    @State private var count = 0
+    @State private var hasNext = false
     @State private var page = 1
+    @State private var query = ""
+    @State private var loaded = false
+    @State private var loadingMore = false
+    private func route(_ page: Int) -> String {
+        var c = URLComponents(); c.queryItems = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "page", value: String(page))]
+        return "resources/\(resource.key)/?" + (c.percentEncodedQuery ?? "")
+    }
     private func load() async {
-        await model.perform {
-            var c = URLComponents(); c.queryItems = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "page", value: String(page))]
-            result = try await model.api.call("resources/\(resource.key)/?" + (c.percentEncodedQuery ?? ""))
+        await model.performWhenIdle {
+            let result = try await model.api.call(route(1))
+            rows = result["results"].items; count = result["count"].integer; hasNext = result["has_next"].flag; page = 1; loaded = true
         }
     }
+    private func loadMore() async {
+        guard hasNext, !loadingMore else { return }
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let result = try await model.api.call(route(page + 1))
+            rows += result["results"].items; count = result["count"].integer; hasNext = result["has_next"].flag; page += 1
+        } catch { model.error = model.describe(error) }
+    }
+    private func summary(_ record: JSONValue) -> String {
+        record["values"].items.map { NativeGeo.isGeometry($0) ? "Lokasi/batas bidang" : $0.text }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
     var body: some View {
-        SlScroll {
-            SlScreenTitle(title: resource.label, subtitle: resource.module)
-            SlTextField(label: nil, text: $query, placeholder: "Cari data", icon: .search, identifier: "records.search").padding(.top, 4)
-            HStack {
-                Text("\(result["count"].integer) data").font(SlType.labelMedium).foregroundStyle(SlColor.textMuted)
-                Spacer()
-                Button { Task { await load() } } label: { SlButtonLabel("Segarkan", icon: .refresh) }.buttonStyle(SlLinkStyle())
-            }
-            ForEach(Array(result["results"].items.enumerated()), id: \.offset) { _, record in
-                NavigationLink(value: RecordRoute(resource: resource, id: record["id"].text)) {
-                    SlListRow(title: record["title"].text, subtitle: record["values"].items.map { NativeGeo.isGeometry($0) ? "Lokasi/batas bidang" : $0.text }.filter { !$0.isEmpty }.joined(separator: " · "))
-                }.buttonStyle(.plain)
-            }
-            if result["results"].items.isEmpty && !model.busy {
-                Text("Data belum tersedia. Gunakan pencarian lain atau tambahkan data jika Anda memiliki izin.").font(SlType.body).foregroundStyle(SlColor.textMuted).slCard()
-            }
-            HStack {
-                Button("Sebelumnya") { page -= 1; Task { await load() } }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(page <= 1 || model.busy)
-                Spacer(); Text("Hal. \(page)").font(SlType.labelMedium).foregroundStyle(SlColor.textMuted); Spacer()
-                Button("Berikutnya") { page += 1; Task { await load() } }.buttonStyle(SlButtonStyle(kind: .outline)).disabled(!result["has_next"].flag || model.busy)
-            }
-            // Ruang kanan untuk tombol + (56 + tepi 16) agar "Berikutnya" tidak tertutup; sama dengan Android.
-            .padding(.trailing, resource.canAdd ? 72 : 0)
-            Spacer().frame(height: 56)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            if resource.canAdd {
-                NavigationLink(value: RecordRoute(resource: resource, id: nil)) {
-                    SlIcon(.plus, size: 24, stroke: 2.1).foregroundStyle(SlColor.primaryFg).frame(width: 56, height: 56)
-                        .background(RoundedRectangle(cornerRadius: SlSize.radiusLg).fill(SlColor.primaryFill).shadow(color: SlColor.chrome.opacity(0.2), radius: 3, y: 2))
+        List {
+            if !rows.isEmpty {
+                Section {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, record in
+                        NavigationLink(value: RecordRoute(resource: resource, id: record["id"].text)) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(record["title"].text).font(.body.weight(.medium)).foregroundStyle(SlColor.text)
+                                let detail = summary(record)
+                                if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(SlColor.textMuted).lineLimit(2) }
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                } header: {
+                    Text("\(count) data")
+                } footer: {
+                    if hasNext {
+                        HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 8)
+                            .task(id: rows.count) { await loadMore() }
+                    }
                 }
-                .buttonStyle(.plain).accessibilityLabel("Tambah data").padding(16)
             }
         }
-        .slChrome(resource.label)
-        .task(id: query) { try? await Task.sleep(for: .milliseconds(400)); if !Task.isCancelled { page = 1; await load() } }
+        .listStyle(.insetGrouped)
+        .textCase(nil)
+        .overlay {
+            if rows.isEmpty && loaded && !model.busy {
+                if query.isEmpty {
+                    ContentUnavailableView("Belum ada data", systemImage: "tray",
+                                           description: Text(resource.canAdd ? "Ketuk + untuk menambahkan data pertama." : "Data akan tampil di sini setelah tersedia."))
+                } else { ContentUnavailableView.search(text: query) }
+            } else if rows.isEmpty && !loaded {
+                ProgressView()
+            }
+        }
+        .searchable(text: $query, prompt: "Cari data")
+        .toolbar {
+            if resource.canAdd {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink(value: RecordRoute(resource: resource, id: nil)) { Image(systemName: "plus") }
+                        .accessibilityLabel("Tambah data").accessibilityIdentifier("records.add")
+                }
+            }
+        }
+        .slChrome(resource.label, large: true)
+        .task(id: query) {
+            if loaded { try? await Task.sleep(for: .milliseconds(350)) }
+            if !Task.isCancelled { await load() }
+        }
+        .onAppear { if loaded { Task { await load() } } } // data terbaru setelah kembali dari formulir
         .refreshable { await load() }
     }
 }
 
+/// Akun & koneksi: formulir sistem bergrup, konfirmasi memakai peringatan sistem.
 struct AccountView: View {
+    @EnvironmentObject private var model: AppModel
     @State private var confirmLogout = false
     @State private var confirmDelete = false
     @State private var deletePassword = ""
     @State private var deleteReason = ""
-    private var version: String { (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "" }
-    @EnvironmentObject private var model: AppModel
     @State private var server = ""
     @State private var old = ""
     @State private var new = ""
     @State private var confirmation = ""
-    private var initials: String {
-        let words = model.catalog["user"]["name"].text.split(separator: " ").prefix(2)
-        let letters = words.compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "?" : letters.uppercased()
+    private var version: String {
+        let short = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
+        let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? ""
+        return build.isEmpty ? short : "\(short) (\(build))"
     }
     var body: some View {
-        SlScroll(spacing: 14) {
-            UnofficialNotice()
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Koneksi sistem").font(SlType.titleSmall).foregroundStyle(SlColor.gray950).padding(.bottom, 12)
-                SlTextField(label: "Alamat HTTPS server", text: $server, identifier: "connection.server", keyboard: .URL, content: .URL, autocapitalize: false)
-                SlHelp("Mengganti server akan mengeluarkan akun dari perangkat ini.")
-                Button { Task { await model.changeServer(server) } } label: { SlButtonLabel("Simpan alamat", icon: .save) }
-                    .buttonStyle(SlButtonStyle(kind: .primary)).disabled(model.busy).accessibilityIdentifier("connection.save").padding(.top, 12)
-            }.slCard()
+        Form {
             if model.authenticated {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 12) {
-                        Text(initials).font(.sl(15, 750)).foregroundStyle(SlColor.chrome).frame(width: 44, height: 44).background(Circle().fill(SlColor.accent500))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(model.catalog["user"]["name"].text).font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
-                            Text(model.catalog["user"]["email"].text).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted)
+                Section {
+                    HStack(spacing: 14) {
+                        Text(model.initials).font(.title2.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 60, height: 60).background(SlColor.primary.gradient, in: Circle())
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(model.catalog["user"]["name"].text).font(.title3.weight(.semibold))
+                            if !model.catalog["user"]["email"].text.isEmpty { Text(model.catalog["user"]["email"].text).font(.subheadline).foregroundStyle(SlColor.textMuted) }
+                            let roles = model.catalog["user"]["roles"].items.map(\.text).filter { !$0.isEmpty }
+                            if !roles.isEmpty { SlFlow { ForEach(roles, id: \.self) { SlPill(text: $0) } }.padding(.top, 4) }
                         }
                     }
-                    let roles = model.catalog["user"]["roles"].items.map(\.text).filter { !$0.isEmpty }
-                    if !roles.isEmpty { SlFlow { ForEach(roles, id: \.self) { SlPill(text: $0) } }.padding(.top, 12) }
-                    Rectangle().fill(SlColor.border).frame(height: 1).padding(.vertical, 16)
-                    Text("Ubah kata sandi").font(SlType.titleSmall).foregroundStyle(SlColor.gray950).padding(.bottom, 12)
-                    SlTextField(label: "Kata sandi lama", text: $old, secure: true, content: .password, autocapitalize: false)
-                    SlTextField(label: "Kata sandi baru", text: $new, secure: true, content: .newPassword, autocapitalize: false).padding(.top, 14)
-                    SlTextField(label: "Ulangi kata sandi baru", text: $confirmation, secure: true, error: !confirmation.isEmpty && new != confirmation, content: .newPassword, autocapitalize: false).padding(.top, 14)
-                    if !confirmation.isEmpty && new != confirmation { SlFieldError("Kata sandi baru belum sama.") }
+                    .padding(.vertical, 4)
+                }
+            }
+            UnofficialNoticeSection()
+            Section {
+                TextField("https://alamat-server", text: $server)
+                    .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityLabel("Alamat HTTPS server").accessibilityIdentifier("connection.server")
+                Button { Task { await model.changeServer(server) } } label: { Label("Simpan alamat", systemImage: "checkmark.circle") }
+                    .disabled(model.busy || server.isEmpty).accessibilityIdentifier("connection.save")
+            } header: {
+                Text("Koneksi sistem")
+            } footer: {
+                Text("Gunakan alamat HTTPS dari administrator sistem. Mengganti server akan mengeluarkan akun dari perangkat ini.")
+            }
+            if model.authenticated {
+                Section {
+                    SecureField("Kata sandi lama", text: $old).textContentType(.password)
+                    SecureField("Kata sandi baru", text: $new).textContentType(.newPassword)
+                    SecureField("Ulangi kata sandi baru", text: $confirmation).textContentType(.newPassword)
                     Button {
                         Task { await model.perform {
                             let result = try await model.api.call("auth/password/", method: "POST", body: .object(["old_password": .string(old), "new_password": .string(new)]))
                             try await model.api.remember(result); old = ""; new = ""; confirmation = ""; model.notice = "Kata sandi diperbarui. Sesi lama telah dicabut."
                         } }
-                    } label: { SlButtonLabel("Perbarui kata sandi", icon: .lock) }
-                        .buttonStyle(SlButtonStyle(kind: .primary)).disabled(model.busy || old.isEmpty || new.isEmpty || new != confirmation).padding(.top, 16)
-                }.slCard()
-                Button { confirmLogout = true } label: { SlButtonLabel("Keluar & hapus sesi perangkat", icon: .logout) }
-                    .buttonStyle(SlButtonStyle(kind: .outline, fullWidth: true)).disabled(model.busy)
-                VStack(alignment: .leading, spacing: 6) {
-                    Button { deletePassword = ""; deleteReason = ""; confirmDelete = true } label: { SlButtonLabel("Hapus akun", icon: .trash) }
-                        .buttonStyle(SlButtonStyle(kind: .danger, fullWidth: true)).disabled(model.busy).accessibilityIdentifier("account.delete")
-                    SlHelp("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.")
+                    } label: { Label("Perbarui kata sandi", systemImage: "lock.rotation") }
+                        .disabled(model.busy || old.isEmpty || new.isEmpty || new != confirmation)
+                } header: {
+                    Text("Ubah kata sandi")
+                } footer: {
+                    if !confirmation.isEmpty && new != confirmation { Text("Kata sandi baru belum sama.").foregroundStyle(SlColor.danger600) }
+                }
+                Section {
+                    Button(role: .destructive) { confirmLogout = true } label: { Label("Keluar & hapus sesi perangkat", systemImage: "rectangle.portrait.and.arrow.right") }
+                        .disabled(model.busy)
+                }
+                Section {
+                    Button(role: .destructive) { deletePassword = ""; deleteReason = ""; confirmDelete = true } label: { Label("Hapus akun", systemImage: "person.crop.circle.badge.xmark") }
+                        .disabled(model.busy).accessibilityIdentifier("account.delete")
+                } footer: {
+                    Text("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.")
                 }
             }
-            HStack {
-                NavigationLink("Kebijakan privasi") { WorkflowView(path: "/portal/privasi/") }.buttonStyle(SlLinkStyle()).accessibilityIdentifier("account.privacy")
-                Spacer()
-                Text("SimLahan " + version).font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
+            Section {
+                NavigationLink { WorkflowView(path: "/portal/privasi/") } label: { Label("Kebijakan privasi", systemImage: "hand.raised") }
+                    .accessibilityIdentifier("account.privacy")
+                LabeledContent("Versi aplikasi", value: version)
             }
         }
+        .textCase(nil)
         .task { server = model.server }
-        .overlay {
-            if confirmDelete {
-                SlDialog(title: "Hapus akun?", icon: .trash, dismiss: { confirmDelete = false; deletePassword = "" }) {
-                    Text("Akun langsung dikunci dan tidak bisa dipakai masuk lagi. Petugas lalu menghapus akun beserta data pribadinya; arsip yang wajib disimpan menurut peraturan tetap disimpan. Data lokal di perangkat ini ikut dihapus.")
-                    SlTextField(label: "Kata sandi", text: $deletePassword, secure: true, content: .password, autocapitalize: false)
-                    SlTextField(label: "Alasan (opsional)", text: $deleteReason)
-                } actions: {
-                    Button("Batal") { confirmDelete = false; deletePassword = "" }.buttonStyle(SlLinkStyle())
-                    Button("Kunci & hapus akun") {
-                        let password = deletePassword, reason = deleteReason
-                        deletePassword = ""; confirmDelete = false
-                        Task { await model.deleteAccount(password: password, reason: reason) }
-                    }.buttonStyle(SlButtonStyle(kind: .dangerFill)).disabled(deletePassword.isEmpty)
-                }
+        .alert("Keluar dari perangkat ini?", isPresented: $confirmLogout) {
+            Button("Batal", role: .cancel) {}
+            Button("Keluar & hapus data lokal", role: .destructive) { Task { await model.logout() } }
+        } message: {
+            Text("Sesi, draf, serta \(model.outboxCount) laporan belum terkirim pada akun ini akan dihapus dari perangkat.")
+        }
+        .alert("Hapus akun?", isPresented: $confirmDelete) {
+            SecureField("Kata sandi", text: $deletePassword)
+            TextField("Alasan (opsional)", text: $deleteReason)
+            Button("Batal", role: .cancel) { deletePassword = "" }
+            Button("Kunci & hapus akun", role: .destructive) {
+                let password = deletePassword, reason = deleteReason
+                deletePassword = ""
+                Task { await model.deleteAccount(password: password, reason: reason) }
             }
-            if confirmLogout {
-                SlDialog(title: "Keluar dari perangkat ini?", icon: .logout, dismiss: { confirmLogout = false }) {
-                    Text("Sesi, draf, serta \(model.outboxCount) laporan belum terkirim pada akun ini akan dihapus dari perangkat.")
-                } actions: {
-                    Button("Batal") { confirmLogout = false }.buttonStyle(SlLinkStyle())
-                    Button("Keluar & hapus data lokal") { confirmLogout = false; Task { await model.logout() } }.buttonStyle(SlButtonStyle(kind: .dangerFill))
-                }
-            }
+        } message: {
+            Text("Akun langsung dikunci dan tidak bisa dipakai masuk lagi. Petugas lalu menghapus akun beserta data pribadinya; arsip yang wajib disimpan menurut peraturan tetap disimpan. Data lokal di perangkat ini ikut dihapus.")
         }
     }
 }
 
+// MARK: - Penyangkalan (wajib toko aplikasi)
 
 /// Wajib toko aplikasi: SimLahan bukan aplikasi pemerintah (Google Play "Klaim Menyesatkan", App Store 5.1.1).
 let unofficialNotice = "SimLahan dikelola oleh pihak swasta dan bukan aplikasi resmi pemerintah. SimLahan tidak mewakili, tidak berafiliasi dengan, dan tidak disahkan oleh instansi pemerintah mana pun. Informasi peraturan dan tata ruang di aplikasi ini hanya rujukan; periksa sumber resminya."
@@ -389,32 +442,39 @@ let officialLinks: [OfficialLink] = [
 let unofficialBarText = "Bukan aplikasi resmi pemerintah · Sumber resmi ↗"
 let unofficialAckKey = "unofficial_ack_v1"
 
-/// Garis kiri navy 4 pt seperti .official-disclaimer di portal.
-private struct DisclaimerEdge: ViewModifier {
+/// Strip di bawah setiap layar (di atas bilah tab), dengan lembar sumber resmi saat diketuk.
+struct SlDisclaimer: ViewModifier {
+    @AppStorage(unofficialAckKey) private var acknowledged = false
+    @State private var sources = false
+    @State private var sourcesPage = false
     func body(content: Content) -> some View {
-        content.overlay(alignment: .leading) { Rectangle().fill(SlColor.chrome).frame(width: 4) }
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) { UnofficialBar { sources = true } }
+            .sheet(isPresented: $sources) {
+                UnofficialSourcesSheet(acknowledge: { acknowledged = true; sources = false },
+                                       allSources: { acknowledged = true; sources = false; sourcesPage = true })
+            }
+            .fullScreenCover(isPresented: $sourcesPage) { OfficialSourcesPage { sourcesPage = false } }
     }
 }
 
-/// Strip tetap di bawah bilah atas pada setiap layar, sebelum maupun sesudah masuk.
+/// Strip tetap pada setiap layar, sebelum maupun sesudah masuk.
 struct UnofficialBar: View {
     let open: () -> Void
     var body: some View {
         let split = unofficialBarText.firstIndex(of: "·")!
-        let lead = String(unofficialBarText[...split])
-        let link = String(unofficialBarText[unofficialBarText.index(after: split)...])
+        let lead = String(unofficialBarText[..<split])
         Button(action: open) {
-            HStack(spacing: 8) {
-                SlIcon(.info, size: 16).foregroundStyle(SlColor.chrome)
-                (Text(lead).foregroundColor(SlColor.gray700) + Text(link).font(.sl(13, 600)).foregroundColor(SlColor.link))
-                    .font(.sl(13)).multilineTextAlignment(.leading)
+            HStack(spacing: 6) {
+                Image(systemName: "info.circle").font(.footnote).foregroundStyle(SlColor.textMuted)
+                (Text(lead).foregroundColor(SlColor.textMuted) + Text("· ").foregroundColor(SlColor.textMuted) + Text("Sumber resmi ↗").foregroundColor(SlColor.link).fontWeight(.semibold))
+                    .font(.footnote).lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .padding(.leading, 16).padding(.trailing, 12).padding(.top, 8).padding(.bottom, 9)
-            .frame(maxWidth: .infinity)
-            .background(SlColor.surface)
-            .overlay(alignment: .bottom) { Rectangle().fill(SlColor.border).frame(height: 1) }
-            .modifier(DisclaimerEdge())
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(.bar)
+            .overlay(alignment: .top) { Divider() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -423,56 +483,86 @@ struct UnofficialBar: View {
     }
 }
 
-private struct OfficialLinkList: View {
+/// Baris tautan sumber resmi (label + alamat).
+private struct OfficialLinkRow: View {
+    let item: OfficialLink
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Sumber resmi").font(SlType.labelMedium).foregroundStyle(SlColor.gray800).padding(.top, 10).padding(.bottom, 2)
-            ForEach(officialLinks) { item in
-                Link(destination: item.url) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(item.label + " ↗").font(.sl(15, 600)).foregroundStyle(SlColor.link)
-                        Text(item.url.absoluteString).font(SlType.bodySmall).foregroundStyle(SlColor.textMuted)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 8).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        Link(destination: item.url) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.label).font(.body).foregroundStyle(SlColor.link)
+                    Text(item.url.absoluteString).font(.footnote).foregroundStyle(SlColor.textMuted)
                 }
-                .accessibilityIdentifier("unofficial.link")
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted)
             }
+            .contentShape(Rectangle())
         }
+        .accessibilityIdentifier("unofficial.link")
     }
 }
 
-/// Dialog penyangkalan: tampil otomatis saat aplikasi pertama dibuka dan setiap kali strip diketuk.
-struct UnofficialSourcesDialog: View {
+/// Lembar penyangkalan: tampil otomatis saat aplikasi pertama dibuka dan setiap kali strip diketuk.
+struct UnofficialSourcesSheet: View {
     let acknowledge: () -> Void
-    let dismiss: () -> Void
     let allSources: () -> Void
     var body: some View {
-        SlDialog(title: "Bukan aplikasi pemerintah", icon: .info, identifier: "unofficial.dialog", dismiss: dismiss) {
-            Text(unofficialNotice).accessibilityIdentifier("unofficial.sheet.notice")
-            OfficialLinkList()
-        } actions: {
-            Button("Semua sumber", action: allSources).buttonStyle(SlLinkStyle())
-            Button("Saya mengerti", action: acknowledge).buttonStyle(SlButtonStyle(kind: .primary)).accessibilityIdentifier("unofficial.ack")
+        NavigationStack {
+            List {
+                Section {
+                    VStack(spacing: 12) {
+                        Image(systemName: "info.circle.fill").font(.system(size: 44)).foregroundStyle(SlColor.primary)
+                        Text("Bukan aplikasi pemerintah").font(.title2.weight(.bold)).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                        Text(unofficialNotice).font(.body).foregroundStyle(SlColor.textMuted).multilineTextAlignment(.center)
+                            .accessibilityIdentifier("unofficial.sheet.notice")
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                }
+                .listRowBackground(Color.clear)
+                Section("Sumber resmi") { ForEach(officialLinks) { OfficialLinkRow(item: $0) } }
+            }
+            .listStyle(.insetGrouped)
+            .textCase(nil)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 4) {
+                    Button(action: acknowledge) { Text("Saya mengerti").font(.headline).frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).controlSize(.large).tint(SlColor.primary).accessibilityIdentifier("unofficial.ack")
+                    Button("Semua sumber informasi", action: allSources).buttonStyle(.borderless).frame(minHeight: 40)
+                }
+                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
+                .background(.bar)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .accessibilityIdentifier("unofficial.dialog")
+        .presentationDragIndicator(.visible)
+    }
+}
+
+/// Halaman sumber informasi resmi dari server, dibuka layar penuh dengan tombol Tutup.
+struct OfficialSourcesPage: View {
+    let close: () -> Void
+    var body: some View {
+        NavigationStack {
+            WorkflowView(path: officialSourcesPath)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Tutup", action: close) } }
         }
     }
 }
 
-/// Kartu penyangkalan di halaman masuk dan Akun (.official-disclaimer portal).
-struct UnofficialNotice: View {
+/// Bagian penyangkalan di halaman masuk dan Akun.
+struct UnofficialNoticeSection: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Bukan aplikasi pemerintah").font(SlType.titleSmall).foregroundStyle(SlColor.gray950)
-            Text(unofficialNotice).font(SlType.bodySmall).foregroundStyle(SlColor.gray700).padding(.top, 4).accessibilityIdentifier("unofficial.notice")
-            OfficialLinkList()
-            NavigationLink { WorkflowView(path: officialSourcesPath) } label: { SlButtonLabel("Sumber informasi resmi", icon: .external) }
-                .buttonStyle(SlLinkStyle()).accessibilityIdentifier("unofficial.sources")
+        Section {
+            Text(unofficialNotice).font(.subheadline).foregroundStyle(SlColor.textMuted).padding(.vertical, 2)
+                .accessibilityIdentifier("unofficial.notice")
+            ForEach(officialLinks) { OfficialLinkRow(item: $0) }
+            NavigationLink { WorkflowView(path: officialSourcesPath) } label: { Label("Sumber informasi resmi", systemImage: "books.vertical") }
+                .accessibilityIdentifier("unofficial.sources")
+        } header: {
+            Label("Bukan aplikasi pemerintah", systemImage: "info.circle")
         }
-        .padding(.leading, 18).padding(.trailing, 14).padding(.top, 14).padding(.bottom, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SlColor.surface)
-        .modifier(DisclaimerEdge())
-        .clipShape(RoundedRectangle(cornerRadius: SlSize.radiusSm))
-        .overlay(RoundedRectangle(cornerRadius: SlSize.radiusSm).stroke(SlColor.border, lineWidth: 1))
+        .textCase(nil)
     }
 }
