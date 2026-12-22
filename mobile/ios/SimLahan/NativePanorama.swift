@@ -145,7 +145,7 @@ struct NativePanoramaView: View {
         }
     }
     private func panoramaButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 40) }
+        Button(action: action) { Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 44) }
             .foregroundStyle(SlColor.text).accessibilityLabel(label)
     }
 }

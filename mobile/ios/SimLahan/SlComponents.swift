@@ -14,11 +14,13 @@ struct SlIcon: View {
     let name: SlIconName
     var size: CGFloat = 20
     var stroke: CGFloat = 1.8
+    /// Ikut Dynamic Type: ikon membesar bersama teks di sebelahnya.
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     init(_ name: SlIconName, size: CGFloat = 20, stroke: CGFloat = 1.8) { self.name = name; self.size = size; self.stroke = stroke }
     var body: some View {
         Image(systemName: name.symbol)
-            .font(.system(size: size * 0.82, weight: stroke >= 2 ? .semibold : .regular))
-            .frame(width: size, height: size)
+            .font(.system(size: size * scale * 0.82, weight: stroke >= 2 ? .semibold : .regular))
+            .frame(width: size * scale, height: size * scale)
             .accessibilityHidden(true)
     }
 }
@@ -28,11 +30,14 @@ struct SlIconTile: View {
     let icon: SlIconName
     var color: Color?
     var size: CGFloat = 30
+    init(icon: SlIconName, color: Color? = nil, size: CGFloat = 30) { self.icon = icon; self.color = color; self.size = size }
+    /// Ikut Dynamic Type, seperti ubin ikon di Pengaturan.
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     var body: some View {
         Image(systemName: icon.symbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
+            .font(.system(size: size * scale * 0.5, weight: .semibold))
             .foregroundStyle(.white)
-            .frame(width: size, height: size)
+            .frame(width: size * scale, height: size * scale)
             .background((color ?? icon.tileColor).gradient, in: RoundedRectangle(cornerRadius: SlRadius.tile, style: .continuous))
             .accessibilityHidden(true)
     }
@@ -461,7 +466,9 @@ struct SlMessage: View {
             Text(text).font(.subheadline).foregroundStyle(SlColor.text).frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             if let dismiss {
-                Button(action: dismiss) { Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted).frame(width: 28, height: 28) }
+                Button(action: dismiss) { Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(SlColor.textMuted).frame(width: 28, height: 28)
+                    // Area ketuk 44×44 pt (HIG) tanpa mengubah tata letak pesan.
+                    .padding(8).contentShape(Rectangle()).padding(-8) }
                     .buttonStyle(.borderless).accessibilityLabel("Tutup pesan")
             }
         }

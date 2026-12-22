@@ -14,10 +14,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
@@ -57,8 +59,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
@@ -125,12 +129,14 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
     }
     BackHandler(model.busy || (model.screen != "home" && model.screen != "login")) { model.goBack() }
     val showTabs = model.api.hasSession && model.screen !in FullHeightScreens
+    // Material 3 adaptif: bilah navigasi bawah di jendela ringkas, rel navigasi di samping mulai lebar 600dp (tablet, lipat, lanskap).
+    val rail = LocalConfiguration.current.screenWidthDp >= 600
     Scaffold(
         containerColor = SlColor.bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            AnimatedVisibility(showTabs, enter = expandVertically(expandFrom = Alignment.Top), exit = shrinkVertically(shrinkTowards = Alignment.Top)) {
-                NavigationBar {
+            AnimatedVisibility(showTabs && !rail, enter = expandVertically(expandFrom = Alignment.Top), exit = shrinkVertically(shrinkTowards = Alignment.Top)) {
+                NavigationBar(Modifier.testTag("nav.bar")) {
                     MainTabs.forEach { item ->
                         val selected = model.tab == item.route
                         NavigationBarItem(
@@ -144,25 +150,43 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-            AnimatedContent(
-                targetState = model.screen,
-                transitionSpec = {
-                    (fadeIn(tween(210, delayMillis = 60)) + scaleIn(tween(210, delayMillis = 60), initialScale = .96f)) togetherWith fadeOut(tween(90))
-                },
-                label = "layar",
-            ) { screen ->
-                when (screen) {
-                    "login" -> LoginScreen(model)
-                    "home", "modules", "field" -> ModulesScreen(model, screen)
-                    "records" -> RecordsScreen(model)
-                    "form" -> FormScreen(model)
-                    "account" -> AccountScreen(model)
-                    "workflow" -> WorkflowScreen(model)
-                    "workflow_form" -> WorkflowFormScreen(model)
-                    "command" -> CommandScreen(model)
-                    "command_result" -> CommandResultScreen(model)
-                    "command_chat" -> CommandChatScreen(model)
+        Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            AnimatedVisibility(showTabs && rail, enter = expandHorizontally(expandFrom = Alignment.Start), exit = shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                NavigationRail(Modifier.testTag("nav.rail"), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    Spacer(Modifier.weight(1f))
+                    MainTabs.forEach { item ->
+                        val selected = model.tab == item.route
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { if (!model.busy) model.screen = item.route },
+                            icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                            label = { Text(item.label) },
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                AnimatedContent(
+                    targetState = model.screen,
+                    transitionSpec = {
+                        (fadeIn(tween(210, delayMillis = 60)) + scaleIn(tween(210, delayMillis = 60), initialScale = .96f)) togetherWith fadeOut(tween(90))
+                    },
+                    label = "layar",
+                ) { screen ->
+                    when (screen) {
+                        "login" -> LoginScreen(model)
+                        "home", "modules", "field" -> ModulesScreen(model, screen)
+                        "records" -> RecordsScreen(model)
+                        "form" -> FormScreen(model)
+                        "account" -> AccountScreen(model)
+                        "workflow" -> WorkflowScreen(model)
+                        "workflow_form" -> WorkflowFormScreen(model)
+                        "command" -> CommandScreen(model)
+                        "command_result" -> CommandResultScreen(model)
+                        "command_chat" -> CommandChatScreen(model)
+                    }
                 }
             }
         }
@@ -249,7 +273,7 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
                         Text("Kode kedaluwarsa atau ingin memakai akun lain? Ulangi login untuk meminta kode baru.", style = MaterialTheme.typography.bodySmall, color = SlColor.textMuted)
                         SlTextButton(onClick = { model.otpToken = ""; code = ""; password = ""; model.error = ""; model.notice = "" }, enabled = !model.busy) { Text("Ulangi login") }
                     }
-                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Ubah server") { model.screen = "account" }.padding(vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Ubah server") { model.screen = "account" }.heightIn(min = 48.dp).padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Dns, null, Modifier.size(16.dp), tint = SlColor.textMuted)
                         Spacer(Modifier.width(8.dp))
@@ -572,7 +596,7 @@ private fun parseDate(value: String): LocalDate? = try { LocalDate.parse(value.t
             if (!field.optBoolean("required") && selected.any { it.isNotBlank() }) item {
                 ListItem(headlineContent = { Text("Kosongkan pilihan", color = SlColor.primary) },
                     leadingContent = { Icon(Icons.Outlined.Close, null, tint = SlColor.primary) },
-                    modifier = Modifier.clickable { model.values[name] = if (multiple) "[]" else ""; if (!multiple) close() },
+                    modifier = Modifier.clickable(role = Role.Button) { model.values[name] = if (multiple) "[]" else ""; if (!multiple) close() },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
             }
             items(options, key = { it.text("value") }) { option ->

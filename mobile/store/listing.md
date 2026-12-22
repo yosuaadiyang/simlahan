@@ -72,7 +72,21 @@ Pemerintah daerah: Pemerintah Kota Batam https://batam.go.id/
 Di aplikasi, penyangkalan dan tautan ini muncul saat aplikasi pertama dibuka, pada strip "Bukan aplikasi resmi pemerintah" di bagian atas setiap layar, di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.5** (maks. 500 karakter; teks per store, karena App Store menolak metadata yang menyebut platform lain):
+**Catatan rilis versi 1.0.6** (maks. 500 karakter; teks per store):
+
+Google Play:
+
+```
+Lebih nyaman di tablet dan untuk semua pengguna: menu navigasi di samping layar pada tablet dan dukungan gerakan kembali prediktif. Ikon dan teks ikut ukuran huruf sistem, area ketuk tombol lebih lega, dan strip penyangkalan bukan aplikasi pemerintah tetap tampil di setiap layar.
+```
+
+App Store (What's New):
+
+```
+Lebih nyaman untuk semua pengguna: ikon dan teks ikut ukuran huruf sistem (Dynamic Type), area ketuk tombol lebih lega sesuai standar, dan strip penyangkalan bukan aplikasi pemerintah tetap tampil di setiap layar.
+```
+
+Catatan rilis 1.0.5 (maks. 500 karakter; teks per store, karena App Store menolak metadata yang menyebut platform lain):
 
 Google Play:
 

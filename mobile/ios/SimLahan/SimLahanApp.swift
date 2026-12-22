@@ -472,7 +472,7 @@ struct UnofficialBar: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 36)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(.bar)
             .overlay(alignment: .top) { Divider() }
             .contentShape(Rectangle())

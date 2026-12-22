@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
 import org.junit.Test
@@ -168,5 +169,39 @@ class NativeUiTest {
         compose.onNode(hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(0f,0f..1f,0))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(1f) }
         compose.onNodeWithText("Mendukung: 30,0 %").assertIsDisplayed()
         compose.onNodeWithText("Mendukung: 20,0 %").assertDoesNotExist()
+    }
+
+    private fun signedIn(): AppModel {
+        val model = model()
+        model.acknowledgeUnofficial()
+        model.api.previewSession = true
+        model.catalog = JSONObject().put("user", JSONObject().put("name", "Contoh Petugas")).put("workspaces", JSONArray())
+        model.resources = listOf(NativeResource("asetlahan.landasset", "Aset lahan (bank tanah)", "Aset lahan", true))
+        return model
+    }
+
+    @Test fun phoneUsesBottomNavigationBar() {
+        val model = signedIn()
+        compose.setContent { MaterialTheme { NativeApp(model) } }
+        compose.runOnIdle { model.screen = "home" }
+        compose.onNodeWithTag("nav.bar").assertIsDisplayed()
+        compose.onNodeWithTag("nav.rail").assertDoesNotExist()
+    }
+
+    @Config(qualifiers = "w800dp-h1280dp")
+    @Test fun tabletUsesNavigationRail() {
+        val model = signedIn()
+        compose.setContent { MaterialTheme { NativeApp(model) } }
+        compose.runOnIdle { model.screen = "home" }
+        compose.onNodeWithTag("nav.rail").assertIsDisplayed()
+        compose.onNodeWithTag("nav.bar").assertDoesNotExist()
+        compose.onNode(hasText("Data") and hasAnyAncestor(hasTestTag("nav.rail"))).performClick()
+        compose.runOnIdle { org.junit.Assert.assertEquals("modules", model.screen) }
+        compose.onNodeWithTag("unofficial.bar").assertIsDisplayed()
+    }
+
+    @Test fun disclaimerStripMeetsMinimumTouchTarget() {
+        compose.setContent { MaterialTheme { UnofficialBar {} } }
+        compose.onNodeWithTag("unofficial.bar").assertHeightIsAtLeast(48.dp)
     }
 }

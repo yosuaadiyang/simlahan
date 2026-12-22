@@ -27,6 +27,7 @@ Kedua aplikasi memakai komponen sistem asli, bukan tampilan kustom, sehingga men
 
 - **Android (Material 3):** `SlTheme.kt` berisi skema warna terang/gelap dan huruf sistem (Roboto); `SlComponents.kt` membungkus `Scaffold`, `LargeTopAppBar`, `NavigationBar`, `ListItem`, `OutlinedTextField`, `ModalBottomSheet`, `DatePickerDialog`, snackbar, dan tarik-untuk-memuat-ulang.
 - **iOS (SwiftUI):** `SlTheme.swift` memakai warna dinamis, SF Pro, dan SF Symbols; layar memakai `TabView`, `NavigationStack` dengan judul besar, `List`/`Form` bergrup, `searchable`, sheet, `confirmationDialog`, dan menu toolbar.
+- **Adaptif & aksesibel:** Android memakai `NavigationBar` di ponsel dan `NavigationRail` mulai lebar 600dp (tablet, lanskap), gerakan kembali prediktif (`enableOnBackInvokedCallback`), dan target sentuh minimal 48dp. iOS memakai target sentuh minimal 44pt dan ikon yang ikut Dynamic Type (`@ScaledMetric`).
 - Warna merek dari web tersedia sebagai `SlWeb` (hasil `tools/generate_design.py`); layar memakai token `SlColor` yang menyesuaikan mode terang/gelap.
 - Strip "Bukan aplikasi resmi pemerintah · Sumber resmi" tetap tampil di bawah bilah judul setiap layar (syarat Google Play).
 - Mode contoh iOS untuk tangkapan layar: jalankan dengan argumen `-sl-ui-fixture` (data fiktif lokal, tanpa jaringan) dan `-sl-dark` untuk mode gelap.

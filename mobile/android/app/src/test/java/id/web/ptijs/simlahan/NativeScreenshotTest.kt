@@ -118,6 +118,10 @@ class NativeScreenshotTest {
     @Test fun recordListDark() { val model = signedIn(); records(model); show(model, dark = true, screen = "records"); save("16-data-gelap") }
     @Test fun formEntryDark() { val model = signedIn(); form(model); show(model, dark = true, screen = "form"); save("17-formulir-gelap") }
     @Test fun commandCenterDark() { val model = signedIn(); command(model); show(model, dark = true, screen = "command"); save("18-komando-gelap") }
+    @Config(qualifiers = "w800dp-h1280dp-xhdpi")
+    @Test fun tabletRecordList() { val model = signedIn(); records(model); show(model, screen = "records"); save("21-tablet-data") }
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    @Test fun tabletLandscapeHome() { show(signedIn(), screen = "home"); save("22-tablet-lanskap-beranda") }
 
     @org.junit.After fun light() { SlColor.dark = false }
 }
