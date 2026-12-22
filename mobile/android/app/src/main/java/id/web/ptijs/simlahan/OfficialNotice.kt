@@ -79,7 +79,7 @@ val OFFICIAL_LINKS = listOf(
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClickLabel = "Lihat penyangkalan dan sumber resmi", role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp).testTag("unofficial.bar"),
+            .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("unofficial.bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Info, null, Modifier.size(16.dp), tint = SlColor.textMuted)
