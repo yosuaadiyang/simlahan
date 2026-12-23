@@ -179,6 +179,7 @@ struct ModuleList: View {
                         NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlRowLabel(title: workspace["label"].text, icon: workspace["path"].text.hasSuffix("/kawasan/peta/") ? .map : .layers) }
                     }
                 }
+                .textCase(nil)
             }
             ForEach(modules, id: \.self) { module in
                 Section(module) {
@@ -186,10 +187,10 @@ struct ModuleList: View {
                         NavigationLink(value: resource) { SlRowLabel(title: resource.label, icon: module == "Pusat komando" ? .command : .folder) }
                     }
                 }
+                .textCase(nil)
             }
         }
         .listStyle(.insetGrouped)
-        .textCase(nil)
         .overlay {
             if visible.isEmpty && !model.busy {
                 if query.isEmpty {
@@ -285,10 +286,10 @@ struct ResourceList: View {
                             .task(id: rows.count) { await loadMore() }
                     }
                 }
+                .textCase(nil)
             }
         }
         .listStyle(.insetGrouped)
-        .textCase(nil)
         .overlay {
             if rows.isEmpty && loaded && !model.busy {
                 if query.isEmpty {
@@ -363,6 +364,7 @@ struct AccountView: View {
             } footer: {
                 Text("Gunakan alamat HTTPS dari administrator sistem. Mengganti server akan mengeluarkan akun dari perangkat ini.")
             }
+            .textCase(nil)
             if model.authenticated {
                 Section {
                     SecureField("Kata sandi lama", text: $old).textContentType(.password)
@@ -380,6 +382,7 @@ struct AccountView: View {
                 } footer: {
                     if !confirmation.isEmpty && new != confirmation { Text("Kata sandi baru belum sama.").foregroundStyle(SlColor.danger600) }
                 }
+                .textCase(nil)
                 Section {
                     Button(role: .destructive) { confirmLogout = true } label: { Label("Keluar & hapus sesi perangkat", systemImage: "rectangle.portrait.and.arrow.right") }
                         .disabled(model.busy)
@@ -397,7 +400,6 @@ struct AccountView: View {
                 LabeledContent("Versi aplikasi", value: version)
             }
         }
-        .textCase(nil)
         .task { server = model.server }
         .alert("Keluar dari perangkat ini?", isPresented: $confirmLogout) {
             Button("Batal", role: .cancel) {}
@@ -521,10 +523,9 @@ struct UnofficialSourcesSheet: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .listRowBackground(Color.clear)
-                Section("Sumber resmi") { ForEach(officialLinks) { OfficialLinkRow(item: $0) } }
+                Section("Sumber resmi") { ForEach(officialLinks) { OfficialLinkRow(item: $0) } }.textCase(nil)
             }
             .listStyle(.insetGrouped)
-            .textCase(nil)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 4) {
                     Button(action: acknowledge) { Text("Saya mengerti").font(.headline).frame(maxWidth: .infinity) }

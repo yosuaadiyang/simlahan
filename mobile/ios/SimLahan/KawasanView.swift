@@ -289,12 +289,14 @@ private struct KawasanLayerSheet: View {
                         .accessibilityAddTraits(view.basemap == index ? .isSelected : [])
                     }
                 }
+                .textCase(nil)
                 Section("Lapisan") {
                     ForEach(data.outlines) { item in Toggle(item.label, isOn: member(item.key, \.hiddenOutlines, on: !item.visible)) }
                     ForEach(data.layers, id: \.url) { item in Toggle(item.name, isOn: member(item.url, \.layers, on: true)) }
                 }
+                .textCase(nil)
             }
-            .tint(SlColor.primary).textCase(nil)
+            .tint(SlColor.primary)
             .navigationTitle("Peta dasar dan lapisan").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Selesai", action: close).fontWeight(.semibold) } }
         }

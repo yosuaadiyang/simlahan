@@ -437,7 +437,7 @@ struct SlListIntro<Content: View>: View {
             content.frame(maxWidth: .infinity, alignment: .leading)
                 .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
         }
-        .textCase(nil) // harus pada bagiannya; pada isinya saja iOS 18 tetap memakai huruf kapital
+        .textCase(nil) // tiap bagian sendiri-sendiri: bila List-nya juga diberi, iOS 18 kembali memakai huruf kapital
     }
 }
 

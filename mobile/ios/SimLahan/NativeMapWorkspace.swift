@@ -87,6 +87,7 @@ struct NativeMapWorkspace: View {
                             .accessibilityAddTraits(base == index ? [.isSelected] : [])
                         }
                     }
+                    .textCase(nil)
                 }
                 if !config["overlays"].items.isEmpty || !config["layers"].items.isEmpty {
                     Section {
@@ -100,10 +101,10 @@ struct NativeMapWorkspace: View {
                     } header: { Text("Lapisan") } footer: {
                         Text("Ubin memerlukan jaringan dan akses penyedia. Area kosong berarti ubin belum tersedia.")
                     }
+                    .textCase(nil)
                 }
             }
             .tint(SlColor.primary)
-            .textCase(nil)
             .navigationTitle("Lapisan peta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Selesai") { choosingLayers = false }.fontWeight(.semibold) } }
