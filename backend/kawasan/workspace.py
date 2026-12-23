@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 
 from alokasi.models import InvestmentRequest
 from asetlahan.enums import OverlayKind
-from kawasan import enums, impor_lot, services, spatial
+from kawasan import enums, impor_lot, native, services, spatial
 from kawasan.forms import LotEditForm, TaskForm
 from kawasan.models import (
     CompanyRegister,
@@ -39,11 +39,13 @@ from kawasan.models import (
 from kawasan.views import (
     IMPORT_SOURCE,
     LIVE_TOPICS,
+    _done,
     _lot_detail,
     _lot_queryset,
     _map_center,
     officer_view,
 )
+from utils.native import is_native
 
 MAX_IMPORT_BYTES = 50 * 1024 * 1024
 # Tugas selesai yang masih ditampilkan di papan tugas (hari).
@@ -125,6 +127,8 @@ def permissions(user) -> dict:
 def map_page(request):
     """Ruang kerja satu layar. Isinya dimuat lewat JSON (data peta di
     ``kawasan-map-data``, panel lain di ``kawasan-work``)."""
+    if is_native(request):
+        return native.staff_page(request)
     user = request.user
     number = "NOMOR"
     urls = {
@@ -631,6 +635,13 @@ def lot_edit(request, pk):
         raise PermissionDenied
     lot = get_object_or_404(Lot.objects.select_related("plot"), pk=pk)
     form = LotEditForm(request.POST or None, instance=lot)
+    if is_native(request):
+        if request.method != "POST" or not form.is_valid():
+            return native.lot_page(
+                request, lot.code, edit_form=form if form.is_bound else None
+            )
+        form.save()
+        return _done(request, _("Lot diperbarui."), native.manage_url(lot))
     if request.method != "POST":
         return JsonResponse({"title": lot.code, "html": _form_html(request, form)})
     if not form.is_valid():

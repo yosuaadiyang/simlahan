@@ -106,6 +106,7 @@ def _module_workspaces(user):
         ]
     if kawasan_services.can_view(user):
         pages += [
+            {"label": "Ruang kerja kawasan", "path": "/admin/kawasan/peta/"},
             {"label": "Papan permohonan kawasan", "path": "/admin/kawasan/papan/"},
             {"label": "Tugas tim kawasan", "path": "/admin/kawasan/tugas-tim/"},
             {"label": "Rekap kawasan", "path": "/admin/kawasan/rekap/"},
@@ -770,6 +771,7 @@ class Catalog(NativeView):
                 )
         workspaces = [
             {"label": "Portal publik", "path": "/portal/"},
+            {"label": "Peta kawasan", "path": "/portal/kawasan/peta/"},
             {"label": "Peluang investasi", "path": "/portal/investasi/"},
         ]
         if hasattr(request.user, "pemohon"):

@@ -1,0 +1,44 @@
+{% extends "kawasan/native/dasar.html" %}
+{% block isi %}
+<table>
+  <tr><th>Luas</th><td>{{ area }}</td></tr>
+  {% for label, value in rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+</table>
+{% url 'kawasan-lot-action' lot.pk as aksi %}
+{% if d.can_edit %}
+{% if d.loi_open %}<form method="post" action="{{ aksi }}">{% csrf_token %}<input type="hidden" name="aksi" value="tutup"><button type="submit">Tutup untuk LoI</button></form>
+{% elif d.can_open %}<form method="post" action="{{ aksi }}">{% csrf_token %}<input type="hidden" name="aksi" value="buka"><button type="submit">Buka untuk LoI</button></form>{% endif %}
+{% endif %}
+{% if d.can_stage %}
+<form method="post" action="{{ aksi }}">{% csrf_token %}
+  <input type="hidden" name="aksi" value="tahap">
+  <label for="tahap">Tahap kerja sama</label>
+  <select id="tahap" name="tahap"><option value="-1"{% if not lot.stage_id %} selected{% endif %}>Belum diisi</option>{% for s in stages %}<option value="{{ s.order }}"{% if s.pk == lot.stage_id %} selected{% endif %}>{{ s.order }}. {{ s.name }}</option>{% endfor %}</select>
+  <label for="tahap-catatan">Catatan</label><textarea id="tahap-catatan" name="catatan"></textarea>
+  <button type="submit">Ubah tahap kerja sama</button>
+</form>
+{% for t in tracks %}<form method="post" action="{{ aksi }}">{% csrf_token %}
+  <input type="hidden" name="aksi" value="{{ t.key }}">
+  <label for="langkah-{{ t.key }}">Langkah {{ t.label }}</label>
+  <select id="langkah-{{ t.key }}" name="langkah">{% for s in t.steps %}<option value="{{ s.value }}"{% if s.selected %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+  <label for="catatan-{{ t.key }}">Catatan</label><textarea id="catatan-{{ t.key }}" name="catatan"></textarea>
+  <button type="submit">Ubah {{ t.label }} ({{ t.current }})</button>
+</form>{% endfor %}
+{% endif %}
+{% if letter_form %}<form method="post" action="{{ aksi }}" enctype="multipart/form-data">{% csrf_token %}
+  <input type="hidden" name="aksi" value="surat">{{ letter_form.as_div }}
+  <button type="submit">Catat surat</button>
+</form>{% endif %}
+{% if edit_form %}<form method="post" action="{% url 'kawasan-lot-edit' lot.pk %}">{% csrf_token %}
+  {{ edit_form.as_div }}
+  <button type="submit">Ubah data lot</button>
+</form>{% endif %}
+{% if d.timeline %}<h2>Riwayat tahap</h2>
+<table><tr><th>Tahap</th><th>Tanggal</th></tr>{% for s in d.timeline %}{% if s.done %}<tr><td>{{ s.name }}</td><td>{{ s.date|default:"-" }}</td></tr>{% endif %}{% endfor %}</table>{% endif %}
+{% if d.letters %}<h2>Surat</h2>
+<table><tr><th>Tanggal</th><th>Nomor</th><th>Perihal</th></tr>{% for l in d.letters %}<tr><td>{{ l.date }}</td><td>{{ l.number|default:"-" }}</td><td>{{ l.subject }}</td></tr>{% endfor %}</table>
+{% for l in d.letters %}{% if l.file %}<a href="{{ l.file }}">Unduh surat {{ l.number|default:l.subject }}</a>{% endif %}{% endfor %}{% endif %}
+<a href="{% url 'kawasan-lot-kml' lot.code %}">Unduh batas lot (KML)</a>
+{% if d.portal_url %}<a href="{{ d.portal_url }}">Lihat di portal</a>{% endif %}
+<a href="{% url 'kawasan-map' %}">Ruang kerja kawasan</a>
+{% endblock %}

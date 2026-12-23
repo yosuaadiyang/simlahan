@@ -1,0 +1,14 @@
+<p>{{ summary }}. Buka peta, lalu ketuk titik lot untuk melihat ringkasannya. Pakai saringan untuk mempersempit lot di peta dan di daftar.</p>
+{% if mode.items %}<table>
+  <tr><th>{{ mode.label }}</th><th>Lot</th><th>Luas</th></tr>
+  {% for item in mode.items %}<tr><td>{{ item.label }}</td><td>{{ item.count }}</td><td>{{ item.area }}</td></tr>{% endfor %}
+</table>{% endif %}
+<form method="get">
+  <label for="q">Kode, nama, zona, atau perusahaan</label><input id="q" type="search" name="q" value="{{ q }}">
+  {% for f in filters %}{% if f.options %}<label for="s-{{ f.name }}">{{ f.label }}</label>
+  <select id="s-{{ f.name }}" name="{{ f.name }}"><option value="">Semua</option>{% for o in f.options %}<option value="{{ o.key }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>{% endif %}{% endfor %}
+  <button type="submit">Cari dan saring lot</button>
+</form>
+{% for card in cards %}<a href="?lot={{ card.code|urlencode }}">{{ card.code }}, {{ card.area }}, {{ card.badge.label }}</a>
+{% empty %}<p>Tidak ada lot yang cocok. Ubah saringannya.</p>{% endfor %}
+{% if more %}<p>{{ more }} lot lain tidak ditampilkan. Persempit dengan saringan.</p>{% endif %}

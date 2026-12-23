@@ -1,0 +1,10 @@
+{% extends "kawasan/native/dasar.html" %}
+{% block isi %}
+{% if lot %}{% include "kawasan/native/_lot.html" %}
+<a href="{% url 'kawasan-map' %}">Semua lot di ruang kerja</a>
+{% else %}{% include "kawasan/native/_daftar.html" %}{% endif %}
+<a href="{% url 'kawasan-board' %}">Papan permohonan</a>
+<a href="{% url 'kawasan-tasks' %}">Tugas tim</a>
+<a href="{% url 'kawasan-registers' %}">Register perusahaan</a>
+<a href="{% url 'kawasan-recap' %}">Rekap status kawasan</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "kawasan/native/dasar.html" %}
+{% block isi %}
+{% if lot %}{% include "kawasan/native/_lot.html" %}
+<a href="{% url 'kawasan-public-map' %}">Semua lot di peta kawasan</a>
+{% else %}{% include "kawasan/native/_daftar.html" %}
+<a href="{% url 'kawasan-track' %}">Lacak permintaan LoI</a>
+<a href="{% url 'kawasan-zones-kml' %}">Unduh batas semua zona (KML)</a>
+{% endif %}
+<p>{{ official_disclaimer }}</p>
+<a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a>
+{% endblock %}

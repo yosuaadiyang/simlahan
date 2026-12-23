@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>{{ title }}</title></head>
+<body>
+<main>
+  <h1>{{ title }}</h1>
+  {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+  {% block isi %}{% endblock %}
+</main>
+{% if map_config %}{{ map_config|json_script:"map-config" }}{% endif %}
+{% if native_screen %}{{ native_screen|json_script:"native-screen" }}{% endif %}
+</body>
+</html>

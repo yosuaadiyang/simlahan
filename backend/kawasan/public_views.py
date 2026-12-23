@@ -21,9 +21,11 @@ from django.views.decorators.http import require_POST
 from alokasi import enums as alokasi_enums
 from alokasi.models import InvestmentRequest, LandPlot
 from asetlahan.geo import display_feature
-from kawasan import enums, loi, services, spatial
+from kawasan import enums, loi, native, services, spatial
 from kawasan.models import KawasanSettings, LandUse, Lot, Region, Stage, Zone
 from kawasan.templatetags.kawasan_tags import kawasan_progress
+from utils.native import is_native
+from utils.official_sources import disclaimer_text
 
 MAX_KML_LOTS = 50
 CODE_SPLIT = re.compile(r"[\s,;]+")
@@ -428,6 +430,8 @@ def public_map_data(request):
 def public_map(request):
     """Peta kawasan layar penuh: ketersediaan lot, kapasitas, estimasi IPL,
     unduh batas, dan pengajuan LoI. Terbuka tanpa akun."""
+    if is_native(request):
+        return native.public_page(request)
     return render(
         request,
         "kawasan/portal/peta.html",
@@ -533,24 +537,28 @@ def map_attachment(request):
 
     area_size = area_m2(area) if area is not None else None
     total = sum((p.area_m2 or 0 for p in plots), 0)
+    context = {
+        "plots": plots,
+        "total": total,
+        "area_size": area_size,
+        "company": (data.get("perusahaan") or data.get("akun-name") or "")[:255],
+        "project": (data.get("project_name") or "")[:255],
+        "manager": KawasanSettings.load().display_manager,
+        "printed_at": timezone.localtime(),
+    }
+    if is_native(request):
+        return _map_attachment_pdf(plots, area, context)
     features = []
     for plot in plots:
         if plot.geometry is not None:
             features.append({"code": plot.code, "geometry": plot.geometry.geojson})
-    config = KawasanSettings.load()
     return render(
         request,
         "kawasan/portal/map_attachment.html",
         {
-            "plots": plots,
-            "total": total,
+            **context,
             "area": area.geojson if area is not None else "",
-            "area_size": area_size,
             "features": features,
-            "company": (data.get("perusahaan") or data.get("akun-name") or "")[:255],
-            "project": (data.get("project_name") or "")[:255],
-            "manager": config.display_manager,
-            "printed_at": timezone.localtime(),
             "map_center": [
                 settings.MAP_CENTER_LAT,
                 settings.MAP_CENTER_LNG,
@@ -558,6 +566,27 @@ def map_attachment(request):
             ],
         },
     )
+
+
+def _map_attachment_pdf(plots, area, context):
+    """Lampiran peta sebagai PDF: aplikasi tidak menjalankan peta halaman, dan
+    berkas inilah yang diunggah lagi pada isian "Peta area"."""
+    from alokasi.documents import PdfError, area_sketch, render_pdf
+
+    shapes = [
+        (plot.geometry, plot.code, (11, 95, 204), (221, 236, 253)) for plot in plots
+    ]
+    if area is not None:
+        shapes.append((area, _("Area diminta"), (184, 80, 20), (253, 232, 217)))
+    context["sketch"] = area_sketch(shapes)
+    context["official_disclaimer"] = disclaimer_text()
+    try:
+        pdf = render_pdf("kawasan/pdf/map_attachment.html", context)
+    except PdfError:
+        return HttpResponse(_("Lampiran peta gagal dibuat."), status=500)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = 'attachment; filename="lampiran-peta-loi.pdf"'
+    return response
 
 
 # --------------------------------------------------------------------------
