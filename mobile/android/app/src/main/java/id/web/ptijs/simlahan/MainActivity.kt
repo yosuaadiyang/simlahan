@@ -521,7 +521,8 @@ private fun parseDate(value: String): LocalDate? = try { LocalDate.parse(value.t
             "choice", "multiple" -> {
                 val selected = if (type == "multiple") try { JSONArray(value).let { a -> (0 until a.length()).map { a.optString(it) } } } catch (_: Exception) { emptyList() } else listOf(value)
                 val known = remember(name) { mutableStateOf(field.items("choices")) }
-                val text = known.value.filter { it.text("value") in selected }.joinToString(", ") { it.text("label") }
+                val labels = known.value.filter { it.text("value") in selected }.map { it.text("label") }
+                val text = labels.joinToString(if (labels.any { "," in it }) "\n" else ", ")
                 SlSelectBox(label, text.ifBlank { if (value.isNotBlank() && type == "choice") value else "" }, "Pilih", onClick = { choiceOpen = true }, enabled = enabled, isError = errors.isNotBlank())
                 if (choiceOpen) ChoiceSheet(field, model, type == "multiple", selected, known, close = { choiceOpen = false })
             }

@@ -428,6 +428,18 @@ struct SlSelectBox: View {
     }
 }
 
+/// Teks pembuka di atas daftar bergrup. Dipasang sebagai kepala bagian, karena isi baris dipotong
+/// mengikuti sudut membulat kelompoknya sehingga huruf di tepinya bisa hilang.
+struct SlListIntro<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        Section {} header: {
+            content.frame(maxWidth: .infinity, alignment: .leading).textCase(nil)
+                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+        }
+    }
+}
+
 struct SlHelp: View {
     let text: String
     init(_ text: String) { self.text = text }

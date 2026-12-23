@@ -64,6 +64,12 @@ final class KawasanTests: XCTestCase {
         let empty = KawasanShape(.null)
         XCTAssertTrue(empty.isEmpty); XCTAssertFalse(empty.contains(longitude: 0, latitude: 0))
     }
+    func testPanelSitsBesideTheMapOnWideScreensAndSmallPhonesOnTheirSide() {
+        XCTAssertTrue(kawasanIsWide(width: 744, lyingDown: false))
+        XCTAssertTrue(kawasanIsWide(width: 667, lyingDown: true))
+        XCTAssertFalse(kawasanIsWide(width: 667, lyingDown: false))
+        XCTAssertFalse(kawasanIsWide(width: 393, lyingDown: false))
+    }
 }
 
 /// Kontrak bersama Android/iOS dari mobile/contracts (sumber daya bundel uji, atau folder lewat variabel lingkungan).

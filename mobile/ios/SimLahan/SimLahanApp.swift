@@ -157,15 +157,13 @@ struct ModuleList: View {
     var body: some View {
         List {
             if query.isEmpty {
-                Section {
-                    if tab == .home { ProfileHeader(greeting: "Halo, " + name) }
-                    else {
+                if tab == .home { Section { ProfileHeader(greeting: "Halo, " + name) }.listRowBackground(SlColor.surface) }
+                else {
+                    SlListIntro {
                         Text(fieldOnly ? "Catat temuan, kegiatan, dan kondisi lahan." : "Semua data yang dapat Anda buka sesuai peran.")
                             .font(.subheadline).foregroundStyle(SlColor.textMuted)
                     }
                 }
-                .listRowBackground(tab == .home ? SlColor.surface : Color.clear)
-                .listRowInsets(tab == .home ? nil : EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             if model.catalog["has_command"].flag {
                 Section {

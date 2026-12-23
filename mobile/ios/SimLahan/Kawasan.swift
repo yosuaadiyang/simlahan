@@ -7,8 +7,8 @@ import Foundation
  */
 
 let kawasanPath = "/portal/kawasan/peta/"
-/// Batas lebar layar untuk panel di samping peta, sama dengan Android (700 dp).
-let kawasanWideWidth = 700.0
+/// Panel di samping peta mulai lebar 700, atau pada ponsel kecil yang direbahkan; sama dengan Android.
+func kawasanIsWide(width: Double, lyingDown: Bool) -> Bool { width >= 700 || lyingDown && width >= 560 }
 private let indonesian = Locale(identifier: "id_ID")
 
 struct KawasanItem: Identifiable, Equatable {

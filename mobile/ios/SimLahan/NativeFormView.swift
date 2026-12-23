@@ -201,9 +201,10 @@ struct NativeFormField: View {
     @State private var search = ""
     private var text: Binding<String> { Binding(get: { value.text }, set: { value = .string($0) }) }
     private var selectedLabels: String {
-        choices.filter { option in
+        let labels = choices.filter { option in
             field.kind == "multiple" ? value.items.map(\.text).contains(option["value"].text) : value.text == option["value"].text
-        }.map { $0["label"].text }.joined(separator: ", ")
+        }.map { $0["label"].text }
+        return labels.joined(separator: labels.contains { $0.contains(",") } ? "\n" : ", ")
     }
     private var date: Binding<Date> {
         Binding(get: { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return iso.date(from: value.text) ?? ISO8601DateFormatter().date(from: value.text) ?? f.date(from: value.text) ?? Date() }, set: {

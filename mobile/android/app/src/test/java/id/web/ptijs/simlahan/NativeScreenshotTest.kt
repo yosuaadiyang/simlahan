@@ -148,6 +148,16 @@ class NativeScreenshotTest {
     }
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     @Test fun kawasanTablet() { kawasan(signedIn(), "public", "CONTOH-RMP-10"); save("35-tablet-peta") }
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun kawasanSmallPhone() { kawasan(guest(), "public", "CONTOH-RMP-10"); save("39-ponsel-kecil-peta") }
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    @Test fun kawasanHugeText() { kawasan(guest(), "public", "CONTOH-RMP-10"); save("42-huruf-besar-peta") }
+    @Config(qualifiers = "w393dp-h852dp-xhdpi", fontScale = 1.3f)
+    @Test fun kawasanLargeText() { kawasan(guest(), "public", "CONTOH-RMP-10"); save("43-huruf-sedang-peta") }
+    @Config(qualifiers = "w640dp-h360dp-xhdpi")
+    @Test fun kawasanSmallPhoneLandscape() { kawasan(guest(), "public", "CONTOH-RMP-10"); save("40-ponsel-kecil-lanskap") }
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun loiSmallPhone() { loi(guest(), 0); save("41-ponsel-kecil-loi") }
     @Test fun loiFirstStep() { loi(guest(), 0); save("36-loi-lokasi") }
     @Test fun loiLetterStep() { loi(guest(), 3); save("37-loi-surat") }
     @Test fun loiReviewDark() { loi(guest(), 4, dark = true); save("38-loi-periksa-gelap") }

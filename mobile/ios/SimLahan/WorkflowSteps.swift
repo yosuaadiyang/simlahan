@@ -53,7 +53,7 @@ struct WorkflowStepsView: View {
     }
 
     private var header: some View {
-        Section {
+        SlListIntro {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
                     ForEach(form.steps.indices, id: \.self) { index in Capsule().fill(index <= form.step ? SlColor.primary : Color(.systemGray4)).frame(height: 4) }
@@ -65,7 +65,6 @@ struct WorkflowStepsView: View {
                 if !step["intro"].text.isEmpty { Text(step["intro"].text).font(.subheadline).foregroundStyle(SlColor.textMuted) }
             }
         }
-        .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 0, trailing: 4))
     }
     private func inputs(_ fields: [JSONValue]) -> some View {
         ForEach(fields.map { NativeField(raw: $0) }) { field in

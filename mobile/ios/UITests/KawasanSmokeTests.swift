@@ -5,9 +5,10 @@ final class KawasanSmokeTests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
     override func tearDown() async throws { await MainActor.run { XCUIDevice.shared.orientation = .portrait } }
 
-    @MainActor private func launch(dark: Bool = false) -> XCUIApplication {
+    @MainActor private func launch(dark: Bool = false, largeText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-sl-ui-fixture"] + (dark ? ["-sl-dark"] : [])
+            + (largeText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] : [])
         // Simulator dapat membaca berkas komputer, jadi kontrak dipakai langsung dari repositori.
         app.launchEnvironment["SIMLAHAN_CONTRACTS_DIR"] = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("contracts").path
@@ -86,6 +87,18 @@ final class KawasanSmokeTests: XCTestCase {
         // Belum ada isian yang diubah, jadi menutup formulir langsung kembali ke lot yang sama.
         app.buttons["steps.close"].tap()
         XCTAssertTrue(app.buttons["kawasan.main"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor func testLargeTextKeepsLabelsReadable() {
+        let app = launch(largeText: true)
+        _ = openMap(app, "Peta kawasan")
+        choose(app, "CONTOH-RMP-10")
+        assertDisclaimer(app)
+        capture("27-peta-lot-huruf-besar", app: app)
+        app.buttons["kawasan.main"].tap()
+        XCTAssertTrue(app.staticTexts["steps.position"].waitForExistence(timeout: 10))
+        assertDisclaimer(app)
+        capture("28-loi-huruf-besar", app: app)
     }
 
     @MainActor func testStaffMapInDarkModeAndLandscape() {

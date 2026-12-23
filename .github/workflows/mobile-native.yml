@@ -4,6 +4,7 @@ on:
   pull_request:
     paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
   push:
+    branches: [main]
     paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
 permissions:
   contents: read
