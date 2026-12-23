@@ -49,18 +49,22 @@ STAGES = [
     (12, "Implementasi & Operasional", "Pembangunan dan operasional.", "operation"),
 ]
 
+# Tarif IPL awal yang tampil di simulasi publik (indikatif, bisa diubah petugas
+# per peruntukan maupun per lot).
+IPL_RATE = 9000
+
 # nama, warna, KDB %, KLB, KDH %, maks lantai, tinggi/lantai m, GSB m,
 # lebar & panjang massa 3D, tarif IPL Rp/m²/th, dapat LoI
 LAND_USES = [
-    ("Industri", "#8E5CC8", 60, 1.8, 10, 4, 6, 10, 80, 50, 0, True),
-    ("Komersial", "#E5742A", 60, 3.0, 10, 8, 4, 6, 40, 30, 0, True),
-    ("Pariwisata", "#1FA3A3", 40, 1.2, 30, 4, 4, 10, 40, 25, 0, True),
-    ("Permukiman", "#E8B21C", 50, 1.5, 20, 3, 4, 5, 15, 12, 0, True),
-    ("Pelabuhan & Logistik", "#3A78D6", 60, 1.2, 10, 3, 8, 10, 100, 60, 0, True),
-    ("Energi (PLTS)", "#F2C230", 70, 0.7, 10, 1, 4, 10, 120, 80, 0, True),
-    ("Campuran", "#C2557A", 60, 3.5, 15, 10, 4, 6, 35, 30, 0, True),
+    ("Industri", "#8E5CC8", 60, 1.8, 10, 4, 6, 10, 80, 50, IPL_RATE, True),
+    ("Komersial", "#E5742A", 60, 3.0, 10, 8, 4, 6, 40, 30, IPL_RATE, True),
+    ("Pariwisata", "#1FA3A3", 40, 1.2, 30, 4, 4, 10, 40, 25, IPL_RATE, True),
+    ("Permukiman", "#E8B21C", 50, 1.5, 20, 3, 4, 5, 15, 12, IPL_RATE, True),
+    ("Pelabuhan & Logistik", "#3A78D6", 60, 1.2, 10, 3, 8, 10, 100, 60, IPL_RATE, True),
+    ("Energi (PLTS)", "#F2C230", 70, 0.7, 10, 1, 4, 10, 120, 80, IPL_RATE, True),
+    ("Campuran", "#C2557A", 60, 3.5, 15, 10, 4, 6, 35, 30, IPL_RATE, True),
     ("Fasilitas Umum", "#6E7781", 40, 1.2, 30, 4, 4, 6, 30, 20, 0, False),
-    ("Agrikultur", "#56A04A", 10, 0.1, 70, 1, 4, 10, 30, 15, 0, True),
+    ("Agrikultur", "#56A04A", 10, 0.1, 70, 1, 4, 10, 30, 15, IPL_RATE, True),
     ("RTH / Konservasi", "#2E7D32", 0, 0, 90, 1, 4, 0, 10, 10, 0, False),
 ]
 

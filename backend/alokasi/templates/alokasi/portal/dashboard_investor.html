@@ -1,19 +1,13 @@
-{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags kawasan_tags %}
+{% extends "alokasi/portal/akun_base.html" %}{% load static alokasi_tags kawasan_tags %}
 {% block title %}Dasbor Investor{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
-{% block content %}
+{% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}"><link rel="stylesheet" href="{% static 'alokasi/beranda.css' %}">{% endblock %}
+{% block akun %}
 <div class="actions-row investor-head" style="justify-content:space-between">
   <div>
-    <span class="eyebrow-label">Dasbor investor</span>
     <h1 style="margin-bottom:0">{{ applicant.name }}</h1>
-    <p class="muted" style="margin:4px 0 0">{{ applicant.get_capital_origin_display }}{% if applicant.origin_country %} · {{ applicant.origin_country }}{% endif %}{% if applicant.nib %} · NIB {{ applicant.nib }}{% endif %} · {{ request.user.email }}</p>
-    {% if interest_sectors %}<div class="chips" style="margin-top:8px">{% for s in interest_sectors %}<span class="chip chip-sector" style="--c:{{ s.color }}">{{ s.icon }} {{ s.name }}</span>{% endfor %}</div>{% endif %}
+    <p class="muted" style="margin:4px 0 0">{{ applicant.get_capital_origin_display }}{% if applicant.origin_country %}, {{ applicant.origin_country }}{% endif %}{% if applicant.nib %}, NIB {{ applicant.nib }}{% endif %}</p>
   </div>
-  <div class="actions-row">
-    <a class="btn btn-outline" href="{% url 'portal:profile' %}">Ubah profil</a>
-    <a class="btn btn-outline" href="{% url 'portal:investment_map' %}">Jelajahi peta</a>
-    <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}">Ajukan minat investasi</a>
-  </div>
+  <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}">Ajukan Letter of Intent</a>
 </div>
 
 {% include "alokasi/portal/dashboard/_offers.html" %}
@@ -23,31 +17,39 @@
 {% include "alokasi/portal/dashboard/_alerts.html" %}
 {% include "alokasi/portal/dashboard/_dokumen_alerts.html" %}
 
-<div class="grid grid-4 investor-kpis">
-  <a class="card kpi-link" href="{% url 'portal:investment_requests' %}"><div class="stat">{{ active_investments }}</div><div class="muted">Permintaan aktif</div></a>
-  <a class="card kpi-link" href="{% if pending_offers %}{% url 'portal:investment_request' pending_offers.0.number %}#penawaran{% else %}{% url 'portal:investment_requests' %}{% endif %}"><div class="stat">{{ pending_offers|length }}</div><div class="muted">Penawaran menunggu jawaban</div></a>
-  <a class="card kpi-link" href="{% if upcoming_meetings %}{% url 'portal:investment_request' upcoming_meetings.0.number %}{% else %}{% url 'portal:investment_requests' %}{% endif %}"><div class="stat">{{ upcoming_meetings|length }}</div><div class="muted">Konsultasi terjadwal</div></a>
-  <a class="card kpi-link" href="{% url 'portal:investment_saved' %}"><div class="stat">{{ saved_plots|length }}</div><div class="muted">Lahan tersimpan</div></a>
+<div class="stat-strip investor-kpis">
+  <a class="kpi-link" href="{% url 'portal:investment_requests' %}"><span class="stat">{{ active_investments }}</span><span class="muted">Permintaan aktif</span></a>
+  <a class="kpi-link" href="{% if pending_offers %}{% url 'portal:investment_request' pending_offers.0.number %}#penawaran{% else %}{% url 'portal:investment_requests' %}{% endif %}"><span class="stat">{{ pending_offers|length }}</span><span class="muted">Penawaran menunggu jawaban</span></a>
+  <a class="kpi-link" href="{% if upcoming_meetings %}{% url 'portal:investment_request' upcoming_meetings.0.number %}{% else %}{% url 'portal:investment_requests' %}{% endif %}"><span class="stat">{{ upcoming_meetings|length }}</span><span class="muted">Konsultasi terjadwal</span></a>
+  <a class="kpi-link" href="{% url 'portal:investment_saved' %}"><span class="stat">{{ saved_plots|length }}</span><span class="muted">Lahan tersimpan</span></a>
 </div>
 
-{% if investment_requests %}
-<section class="card" style="margin-top:16px">
-  <h2>Progres kerja sama</h2>
-  <div class="table-wrap"><table class="data">
-    <thead><tr><th>Permintaan</th><th>Lot</th><th>Status</th><th>Tahap kerja sama</th></tr></thead>
-    <tbody>{% for r in investment_requests %}{% if not r.is_final %}
-      <tr>
-        <td><a href="{% url 'portal:investment_request' r.number %}">{{ r.number }}</a><br><span class="small muted">{{ r.project_name }}</span></td>
-        <td>{% for p in r.plots.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
-        <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
-        <td>{% kawasan_progress r as prog %}{% if prog %}{% include "kawasan/portal/_progress.html" with prog=prog compact=1 %}{% else %}<span class="muted small">Bukan lot kawasan</span>{% endif %}</td>
-      </tr>{% endif %}{% endfor %}
-    </tbody>
-  </table></div>
-</section>
-{% endif %}
-
-{% include "alokasi/portal/dashboard/_investments.html" with investor=True %}
+<div class="dasbor-utama{% if own_codes %} berpeta{% endif %}">
+  <section aria-labelledby="judul-berjalan">
+    <div class="section-head"><h2 id="judul-berjalan">Permintaan berjalan</h2><a href="{% url 'portal:investment_requests' %}">Semua riwayat</a></div>
+    {% for r in running_requests %}
+    <article class="berjalan">
+      <header>
+        <div><h3><a href="{% url 'portal:investment_request' r.number %}">{{ r.project_name }}</a></h3>
+        <p class="small muted">{{ r.number }}, {{ r.get_scheme_display|lower }}, {% for p in r.plots.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}{% if r.requested_area_m2 %}{{ r.requested_area_m2|hektare }}{% else %}usulan lokasi{% endif %}{% endfor %}</p></div>
+        <span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>
+      </header>
+      {% include "alokasi/portal/investasi/_status_track.html" %}
+      {% kawasan_progress r as prog %}{% if prog %}{% include "kawasan/portal/_progress.html" with prog=prog compact=1 %}{% endif %}
+      <p class="langkah-berikut"><strong>Berikutnya:</strong> {% include "alokasi/portal/dashboard/_next_step.html" %}</p>
+    </article>
+    {% empty %}
+    <div class="card"><p style="margin-top:0">Belum ada permintaan yang berjalan. Pilih lahan di peta, lalu kirim Letter of Intent pertama Anda.</p><a class="btn" href="{% url 'kawasan-public-map' %}">Buka peta kawasan</a></div>
+    {% endfor %}
+  </section>
+  {% if own_codes %}
+  <section aria-labelledby="judul-peta">
+    <div class="section-head"><h2 id="judul-peta">Lot Anda di kawasan</h2><a href="{% url 'kawasan-public-map' %}">Peta lengkap</a></div>
+    {% include "kawasan/portal/_lembar.html" with own=own_codes label="Buka lot Anda di peta kawasan" %}
+    {{ area_lots|json_script:"lot-data" }}
+  </section>
+  {% endif %}
+</div>
 
 {% if saved_plots %}
 <div class="section-head">
@@ -60,31 +62,33 @@
 <div class="grid grid-3 grid-fill">
   {% for item in saved_plots|slice:":6" %}{% with plot=item.plot %}{% include "alokasi/portal/investasi/_plot_tile.html" %}{% endwith %}{% endfor %}
 </div>
-{% if saved_plots|length > 6 %}<p class="small"><a href="{% url 'portal:investment_saved' %}">Semua lahan tersimpan ›</a></p>{% endif %}
+{% if saved_plots|length > 6 %}<p class="small"><a href="{% url 'portal:investment_saved' %}">Semua lahan tersimpan</a></p>{% endif %}
 {% endif %}
 
 <div class="section-head">
-  <div><h2>{% if interest_sectors %}Lahan sesuai minat Anda{% else %}Lahan pilihan{% endif %}</h2><p>{% if interest_sectors %}Lahan tersedia di sektor yang Anda pilih pada profil.{% else %}Pilih sektor usaha di <a href="{% url 'portal:profile' %}">profil</a> agar rekomendasi lebih tepat.{% endif %}</p></div>
-  <a href="{% url 'portal:investment_map' %}">Semua di peta ›</a>
+  <div><h2>{% if interest_sectors %}Lahan sesuai minat Anda{% else %}Lahan pilihan{% endif %}</h2>
+  {% if interest_sectors %}<div class="chips" style="margin-top:6px">{% for s in interest_sectors %}<span class="chip chip-sector" style="--c:{{ s.color }}">{{ s.icon }} {{ s.name }}</span>{% endfor %}</div>{% else %}<p>Pilih sektor usaha di <a href="{% url 'portal:profile' %}">pengaturan akun</a> agar rekomendasi lebih tepat.</p>{% endif %}</div>
+  <a href="{% url 'portal:investment_map' %}">Semua di peta peluang</a>
 </div>
 {% if recommended %}
 <div class="grid grid-3 grid-fill">
   {% for plot in recommended %}{% include "alokasi/portal/investasi/_plot_tile.html" %}{% endfor %}
 </div>
 {% else %}
-<div class="card"><p class="muted" style="margin:0">Belum ada lahan baru yang cocok. Lihat semua peluang di <a href="{% url 'portal:investment_map' %}">peta investasi</a> atau minta saran petugas lewat formulir minat investasi.</p></div>
+<div class="card"><p class="muted" style="margin:0">Belum ada lahan baru yang cocok. Lihat semua peluang di <a href="{% url 'portal:investment_map' %}">peta investasi</a> atau minta saran petugas lewat formulir LoI.</p></div>
 {% endif %}
 
+<div class="dasbor-lain">
 {% include "alokasi/portal/dashboard/_dokumen.html" %}
 {% include "alokasi/portal/dashboard/_invoices.html" %}
 {% if allocations %}{% include "alokasi/portal/dashboard/_allocations.html" %}{% endif %}
 {% if applications %}{% include "alokasi/portal/dashboard/_applications.html" %}{% endif %}
 {% include "alokasi/portal/dashboard/_transfers.html" %}
-
 <section class="card">
-  <h2 style="margin-top:0">Layanan pertanahan lain</h2>
-  <p class="small muted" style="margin:0">Permohonan alokasi langsung dari daftar lahan, peralihan hak, perpanjangan, dan layanan lain tetap tersedia: <a href="{% url 'portal:plot_list' %}">Peta lahan</a> · <a href="{% url 'portal:services' %}">Layanan &amp; persyaratan</a> · <a href="{% url 'portal:uwt_calculator' %}">Kalkulator UWT</a></p>
+  <h2>Layanan pertanahan lain</h2>
+  <p class="small muted" style="margin:0">Permohonan alokasi langsung, peralihan hak, dan perpanjangan tetap tersedia: <a href="{% url 'portal:plot_list' %}">Daftar lahan</a>, <a href="{% url 'portal:services' %}">Layanan dan persyaratan</a>, <a href="{% url 'portal:uwt_calculator' %}">Kalkulator UWT</a>.</p>
 </section>
+</div>
 {% include "alokasi/portal/investasi/_compare_bar.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'alokasi/investasi.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'alokasi/investasi.js' %}"></script>{% if own_codes %}<script src="{% static 'alokasi/beranda.js' %}"></script>{% endif %}{% endblock %}

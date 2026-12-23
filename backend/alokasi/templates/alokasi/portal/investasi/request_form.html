@@ -1,111 +1,158 @@
 {% extends "alokasi/portal/base.html" %}{% load static l10n alokasi_tags %}
-{% block title %}Ajukan Minat Investasi{% endblock %}
-{% block head %}{% include "alokasi/portal/_leaflet.html" %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
+{% block title %}Ajukan Letter of Intent{% endblock %}
+{% block head %}{% include "alokasi/portal/_leaflet.html" %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}"><link rel="stylesheet" href="{% static 'alokasi/loi.css' %}">{% endblock %}
 {% block content %}
-<p class="small"><a href="{% url 'portal:investment_home' %}">‹ Portal investasi</a></p>
-<h1>Ajukan minat investasi & penggunaan lahan</h1>
-<p class="muted">Isi rencana usaha Anda. Pilih lahan yang tersedia, gambar usulan lokasi di peta, atau cukup sebutkan kebutuhan luas. Petugas akan meninjau dan menghubungi Anda lewat portal.</p>
-{% if form.errors %}<div class="alert alert-danger" role="alert">Periksa kembali isian yang ditandai.{% for e in form.non_field_errors %}<br>{{ e }}{% endfor %}</div>{% endif %}
-<form method="post" enctype="multipart/form-data" class="form-steps" novalidate>{% csrf_token %}
+<div class="loi-kepala">
+  <div>
+    <h1>Ajukan Letter of Intent</h1>
+    <p class="muted">Pilih lahan yang diminati, ceritakan rencana usahanya, lalu kirim. {% if account %}Anda tidak perlu punya akun: nomor dan PIN pelacakan langsung diberikan setelah terkirim.{% else %}Petugas meninjau dan menghubungi Anda lewat portal.{% endif %}</p>
+  </div>
+  {% if account %}<p class="loi-akun">Sudah punya akun? <a href="{% url 'portal:login' %}?next={{ request.get_full_path|urlencode:'' }}">Masuk agar data perusahaan terisi</a></p>{% endif %}
+</div>
+{% if form.errors or account.errors %}<div class="alert alert-danger" role="alert" id="loi-galat">Belum terkirim. Periksa kembali isian yang ditandai.{% for e in form.non_field_errors %}<br>{{ e }}{% endfor %}{% if account %}{% for e in account.non_field_errors %}<br>{{ e }}{% endfor %}{% endif %} Berkas yang tadi dipilih perlu dipilih ulang.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="loi" id="loi" data-langkah="1" data-wajib-surat="{% if loi_files_required %}1{% else %}0{% endif %}" novalidate>{% csrf_token %}
   {{ form.requested_area_geojson }}
-  <section class="form-section">
-    <h2>Skema & sektor</h2>
-    <div class="field required scheme-options">
-      <label>{{ form.scheme.label }}</label>
-      {{ form.scheme }}
-      {{ form.scheme.errors }}
-    </div>
-    <div class="form-grid">
-      {% include "alokasi/portal/investasi/_field.html" with field=form.sector %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.zone %}
-    </div>
-  </section>
+  <ol class="loi-langkah" id="loi-langkah">
+    <li><a href="#langkah-1">Lokasi</a></li>
+    <li><a href="#langkah-2">Rencana usaha</a></li>
+    <li><a href="#langkah-3">Perusahaan</a></li>
+    <li><a href="#langkah-4">Surat minat</a></li>
+    <li><a href="#langkah-5">Periksa dan kirim</a></li>
+  </ol>
 
-  <section class="form-section">
-    <h2>Rencana usaha</h2>
-    <div class="form-grid">
-      {% include "alokasi/portal/investasi/_field.html" with field=form.project_name wide=1 %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.activity wide=1 %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.investment_value %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.workforce %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.capital_origin %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.origin_country %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.target_start %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.term_years %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.power_kva %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.water_m3_day %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.waste_management wide=1 %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.website %}
+  <aside class="loi-peta" aria-label="Peta lahan">
+    <div class="loi-bingkai">
+      <div class="map draw-map" data-map="draw" data-input="{{ form.requested_area_geojson.id_for_label }}" data-url="{% url 'portal:investment_data' %}" data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_zoom|unlocalize }}" role="region" aria-label="Peta untuk memilih lahan atau menggambar usulan lokasi"></div>
     </div>
-  </section>
+    <div class="draw-toolbar">
+      <button type="button" class="btn btn-small btn-outline" data-draw="start">Gambar lokasi sendiri</button>
+      <button type="button" class="btn btn-small btn-outline" data-draw="undo" disabled>Batalkan titik</button>
+      <button type="button" class="btn btn-small" data-draw="finish" disabled>Selesai</button>
+      <button type="button" class="btn btn-small btn-danger" data-draw="clear" disabled>Hapus gambar</button>
+    </div>
+    <p class="draw-status" data-draw="status" aria-live="polite">Klik lahan berwarna di peta untuk memilihnya.</p>
+    <dl class="loi-ringkas" id="loi-ringkas" aria-live="polite">
+      <div><dt>Lahan dipilih</dt><dd data-r="lahan">Belum ada</dd></div>
+      <div><dt>Luas</dt><dd data-r="luas">–</dd></div>
+      <div><dt>Perkiraan IPL per tahun</dt><dd data-r="ipl">–</dd></div>
+    </dl>
+  </aside>
 
-  <section class="form-section">
-    <h2>Lokasi yang diminati</h2>
-    <div class="field" id="field-plots">
-      <label>{{ form.plots.label }} <span class="small muted">(<span data-selected-count>0</span> dipilih)</span></label>
-      {% if plot_options %}
-      <div class="plot-picker">
-        <input type="search" placeholder="Cari kode, nama, atau sektor lahan…" aria-label="Cari lahan">
-        <div>
-        {% for option in plot_options %}
-          <label class="plot-option">
-            <input type="checkbox" name="plots" value="{{ option.pk }}" data-code="{{ option.code }}"{% if option.selected %} checked{% endif %}>
-            <span class="po-main"><span class="po-name">{{ option.code }} · {{ option.name }}</span><br><span class="po-meta">{{ option.area_m2|hektare }}{% if option.sector %} · {{ option.sector }}{% endif %}{% if option.schemes %} · {{ option.schemes|join:", " }}{% endif %}</span></span>
-          </label>
-        {% endfor %}
+  <div class="loi-isi">
+    <section class="form-section" id="langkah-1" tabindex="-1">
+      <h2>Di mana lokasinya?</h2>
+      <p class="muted loi-pengantar">Pilih dari daftar atau klik langsung di peta. Belum ada yang cocok? Gambar sendiri usulan lokasinya, atau isi luas yang dibutuhkan.</p>
+      <div class="field" id="field-plots">
+        <label>{{ form.plots.label }} <span class="small muted">(<span data-selected-count>0</span> dipilih)</span></label>
+        {% if plot_options %}
+        <div class="plot-picker">
+          <input type="search" placeholder="Cari kode, nama, atau sektor lahan" aria-label="Cari lahan">
+          <div>
+          {% for option in plot_options %}
+            <label class="plot-option">
+              <input type="checkbox" name="plots" value="{{ option.pk }}" data-code="{{ option.code }}" data-luas="{{ option.area_m2|default:0|unlocalize }}" data-tarif="{{ option.ipl_rate|unlocalize }}"{% if option.is_lot %} data-lot{% endif %}{% if option.selected %} checked{% endif %}>
+              <span class="po-main"><span class="po-name">{{ option.code }}</span> {{ option.name }}<br><span class="po-meta">{{ option.area_m2|hektare }}{% if option.sector %}, {{ option.sector }}{% endif %}{% if option.schemes %}, {{ option.schemes|join:", " }}{% endif %}</span></span>
+            </label>
+          {% endfor %}
+          </div>
         </div>
+        {% else %}<p class="muted small">Belum ada lahan tersedia di daftar. Gambar usulan lokasi atau isi kebutuhan luas.</p>{% endif %}
+        {% if form.plots.help_text %}<span class="helptext">{{ form.plots.help_text }}</span>{% endif %}
+        {{ form.plots.errors }}{{ form.requested_area_geojson.errors }}
       </div>
-      {% else %}<p class="muted small">Belum ada lahan tersedia di daftar. Gambar usulan lokasi atau isi kebutuhan luas.</p>{% endif %}
-      {% if form.plots.help_text %}<span class="helptext">{{ form.plots.help_text }}</span>{% endif %}
-      {{ form.plots.errors }}
-    </div>
-    <div class="field">
-      <label>{{ form.requested_area_geojson.label }} <span class="small muted">(opsional)</span></label>
-      <div class="draw-toolbar">
-        <button type="button" class="btn btn-small" data-draw="start">Mulai gambar</button>
-        <button type="button" class="btn btn-small btn-outline" data-draw="undo" disabled>Batalkan titik</button>
-        <button type="button" class="btn btn-small btn-accent" data-draw="finish" disabled>Selesai</button>
-        <button type="button" class="btn btn-small btn-danger" data-draw="clear" disabled>Hapus gambar</button>
+      <div class="form-grid">
+        {% include "alokasi/portal/investasi/_field.html" with field=form.requested_area_m2 %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.zone %}
       </div>
-      <div class="map draw-map" data-map="draw" data-input="{{ form.requested_area_geojson.id_for_label }}" data-url="{% url 'portal:investment_data' %}" data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_zoom|unlocalize }}" role="region" aria-label="Peta untuk menggambar usulan lokasi"></div>
-      <p class="draw-status" data-draw="status" aria-live="polite">Belum ada usulan lokasi yang digambar. Klik lahan berwarna di peta untuk memilihnya.</p>
-      {{ form.requested_area_geojson.errors }}
-    </div>
-    {% include "alokasi/portal/investasi/_field.html" with field=form.area_file %}
-    <div class="form-grid">
-      {% include "alokasi/portal/investasi/_field.html" with field=form.requested_area_m2 %}
-    </div>
-  </section>
+      <details class="loi-lain"{% if form.area_file.errors %} open{% endif %}>
+        <summary>Punya berkas batas lokasi (GeoJSON, KML, KMZ)?</summary>
+        {% include "alokasi/portal/investasi/_field.html" with field=form.area_file %}
+      </details>
+    </section>
 
-  <section class="form-section">
-    <h2>Surat minat (LoI)</h2>
-    <p class="small muted">Untuk lot kawasan, LoI bertanda tangan dan peta area wajib dilampirkan. Isi data di atas lalu unduh draf LoI dan lampiran peta, tanda tangani, kemudian unggah di sini.</p>
-    <div class="form-grid">
-      {% include "alokasi/portal/investasi/_field.html" with field=form.signer_name %}
-      {% include "alokasi/portal/investasi/_field.html" with field=form.signer_position %}
-    </div>
-    <div class="actions-row" style="margin:8px 0 16px">
-      <button class="btn btn-outline btn-small" type="submit" formaction="{% url 'kawasan-loi-draft' %}" formtarget="_blank" formnovalidate>⬇ Unduh draf LoI (PDF)</button>
-      <button class="btn btn-outline btn-small" type="submit" formaction="{% url 'kawasan-map-attachment' %}" formtarget="_blank" formnovalidate>🗺 Lampiran peta (cetak)</button>
-    </div>
-    <input type="hidden" name="perusahaan" value="{{ portal_applicant.name }}">
-    {% include "alokasi/portal/investasi/_field.html" with field=form.signed_loi %}
-    {% include "alokasi/portal/investasi/_field.html" with field=form.area_map %}
-  </section>
+    <section class="form-section" id="langkah-2" tabindex="-1">
+      <h2>Apa rencana usahanya?</h2>
+      <div class="field required scheme-options">
+        <label>{{ form.scheme.label }}</label>
+        {{ form.scheme }}
+        {{ form.scheme.errors }}
+      </div>
+      <div class="form-grid">
+        {% include "alokasi/portal/investasi/_field.html" with field=form.sector %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.project_name %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.activity wide=1 %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.investment_value %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.workforce %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.capital_origin %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.origin_country %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.target_start %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.term_years %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.power_kva %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.water_m3_day %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.waste_management wide=1 %}
+      </div>
+    </section>
 
-  <section class="form-section">
-    <h2>Lampiran & pernyataan</h2>
-    {% include "alokasi/portal/investasi/_field.html" with field=form.attachment %}
-    {% include "alokasi/portal/investasi/_field.html" with field=form.investor_note %}
-    {% include "alokasi/portal/investasi/_field.html" with field=form.agree %}
-    {% if loi_address %}<p class="small muted">Setelah terkirim, kirim surat LoI asli bertanda tangan ke: <strong>{{ loi_address|linebreaksbr }}</strong></p>{% endif %}
-  </section>
+    <section class="form-section" id="langkah-3" tabindex="-1">
+      <h2>Siapa yang mengajukan?</h2>
+      {% if account %}
+      <p class="muted loi-pengantar">Data ini dipakai di surat minat dan menjadi akun Anda. Akun aktif setelah tautan di surel dibuka; LoI tetap diproses sejak sekarang.</p>
+      <div class="form-grid">
+        {% for field in account %}{% if field.name != "address" and field.name != "password1" and field.name != "password2" %}{% include "alokasi/portal/investasi/_field.html" %}{% elif field.name == "address" %}{% include "alokasi/portal/investasi/_field.html" with wide=1 %}{% endif %}{% endfor %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.website %}
+      </div>
+      <h3>Kata sandi akun</h3>
+      <div class="form-grid">
+        {% include "alokasi/portal/investasi/_field.html" with field=account.password1 %}
+        {% include "alokasi/portal/investasi/_field.html" with field=account.password2 %}
+      </div>
+      {% else %}
+      <dl class="props loi-profil">
+        <dt>Perusahaan</dt><dd>{{ portal_applicant.name }}</dd>
+        {% if portal_applicant.nib %}<dt>NIB</dt><dd>{{ portal_applicant.nib }}</dd>{% endif %}
+        <dt>Alamat</dt><dd>{{ portal_applicant.address|default:"–" }}{% if portal_applicant.city %}, {{ portal_applicant.city }}{% endif %}</dd>
+        <dt>Penanggung jawab</dt><dd>{{ portal_applicant.pic_name|default:"–" }}{% if portal_applicant.phone %}, {{ portal_applicant.phone }}{% endif %}</dd>
+        <dt>Surel</dt><dd>{{ request.user.email }}</dd>
+      </dl>
+      <p class="small"><a href="{% url 'portal:profile' %}">Ubah data perusahaan di profil</a></p>
+      <input type="hidden" name="perusahaan" value="{{ portal_applicant.name }}">
+      <div class="form-grid">{% include "alokasi/portal/investasi/_field.html" with field=form.website %}</div>
+      {% endif %}
+    </section>
 
-  <div class="form-actions">
-    <button class="btn btn-accent" type="submit">Kirim permintaan</button>
-    <a class="btn btn-outline" href="{% url 'portal:investment_map' %}">Batal</a>
-    <span class="small muted">Investor: {{ portal_applicant.name }}</span>
+    <section class="form-section" id="langkah-4" tabindex="-1">
+      <h2>Surat minat dan lampiran</h2>
+      <p class="muted loi-pengantar">Surat disusun otomatis dari isian Anda. Unduh, tanda tangani, lalu unggah kembali di sini. Untuk lot kawasan, surat bertanda tangan dan peta area perlu dilampirkan.</p>
+      <div class="form-grid">
+        {% include "alokasi/portal/investasi/_field.html" with field=form.signer_name %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.signer_position %}
+      </div>
+      <div class="loi-unduh">
+        <button class="btn btn-outline" type="submit" formaction="{% url 'kawasan-loi-draft' %}" formtarget="_blank" formnovalidate>Unduh surat LoI (PDF)</button>
+        <button class="btn btn-outline" type="submit" formaction="{% url 'kawasan-map-attachment' %}" formtarget="_blank" formnovalidate>Buka peta area siap cetak</button>
+      </div>
+      <div class="form-grid">
+        {% include "alokasi/portal/investasi/_field.html" with field=form.signed_loi %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.area_map %}
+        {% include "alokasi/portal/investasi/_field.html" with field=form.attachment wide=1 %}
+      </div>
+    </section>
+
+    <section class="form-section" id="langkah-5" tabindex="-1">
+      <h2>Periksa sebelum mengirim</h2>
+      <dl class="props loi-periksa" id="loi-periksa"></dl>
+      {% include "alokasi/portal/investasi/_field.html" with field=form.investor_note %}
+      {% include "alokasi/portal/investasi/_field.html" with field=form.agree %}
+      {% if loi_address %}<p class="small muted">Setelah terkirim, kirim surat LoI asli bertanda tangan ke: <strong>{{ loi_address|linebreaksbr }}</strong></p>{% endif %}
+    </section>
+
+    <div class="loi-aksi">
+      <button class="btn btn-outline" type="button" id="loi-kembali" hidden>Kembali</button>
+      <button class="btn" type="button" id="loi-lanjut" hidden>Lanjut</button>
+      <button class="btn btn-accent" type="submit" id="loi-kirim">Kirim Letter of Intent</button>
+      <span class="small muted" id="loi-draf" role="status"></span>
+    </div>
   </div>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{% static 'alokasi/investasi.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'alokasi/investasi.js' %}"></script><script src="{% static 'alokasi/loi.js' %}"></script>{% endblock %}

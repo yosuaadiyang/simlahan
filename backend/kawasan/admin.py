@@ -11,6 +11,7 @@ from django.db import transaction
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
+from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
@@ -89,8 +90,15 @@ class KawasanSettingsAdmin(admin.ModelAdmin):
             {"fields": ("manager_name", "loi_original_address", "require_loi_files")},
         ),
         (
-            _("Status publik & muat ulang"),
-            {"fields": ("public_activity_from", "refresh_seconds")},
+            _("Peta publik & muat ulang"),
+            {
+                "fields": (
+                    "public_show_all",
+                    "public_activity_from",
+                    "boundary_overlay",
+                    "refresh_seconds",
+                )
+            },
         ),
         (
             _("Perhitungan hutan & Clean & Clear"),
@@ -381,9 +389,10 @@ class LotAdmin(admin.ModelAdmin):
     @admin.display(description=_("Peta"))
     def map_link(self, obj):
         return format_html(
-            '<a class="button" href="{}">{}</a>',
+            '<a class="button" href="{}?{}">{}</a>',
             reverse("kawasan-map"),
-            _("Buka peta kawasan"),
+            urlencode({"lot": obj.code}),
+            _("Buka di peta kawasan"),
         )
 
     def _classes(self, values):

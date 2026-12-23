@@ -74,12 +74,13 @@ class Command(BaseCommand):
         result = impor_lot.apply(rows)
         self.stdout.write(
             self.style.SUCCESS(
-                "Lot kawasan: {created} baru, {updated} diperbarui, "
-                "{assigned} diberi wilayah/zona.".format(**result)
+                "Lot kawasan: {created} baru, {updated} diperbarui. "
+                "Wilayah baru {regions}, zona baru {zones}, "
+                "{assigned} lot diberi wilayah/zona dari batasnya.".format(**result)
             )
         )
         if result["created"]:
             self.stdout.write(
                 "Lot baru tertutup & tidak tampil di portal. Buka untuk LoI dari "
-                "Peta kawasan atau aksi admin."
+                "peta kawasan atau aksi admin."
             )

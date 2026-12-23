@@ -648,6 +648,24 @@ def loi_open(lot: Lot, status: str) -> bool:
     )
 
 
+def public_lots(config=None):
+    """Lot yang boleh terlihat di peta publik.
+
+    Lot "Tampil di portal: Tidak" tidak pernah ikut. Lot yang belum dibuka
+    (lahannya belum terbit) ikut hanya bila pengaturannya mengizinkan, dan
+    halaman publik hanya menampilkan data dasarnya."""
+    config = config or KawasanSettings.load()
+    queryset = (
+        Lot.objects.exclude(public_visibility=enums.PublicVisibility.HIDE)
+        .exclude(plot__geometry__isnull=True)
+        .select_related("plot", "region", "zone__region", "land_use", "stage")
+        .order_by("plot__code")
+    )
+    if not config.public_show_all:
+        queryset = queryset.filter(plot__is_published=True)
+    return queryset
+
+
 def stage_dates(lot: Lot) -> dict[int, datetime.date]:
     """Tanggal tiap tahap: surat paling awal untuk tahap itu, atau saat tahap
     pertama kali dicapai."""

@@ -433,7 +433,13 @@ def test_import_lots_groups_and_is_idempotent(kawasan):
     lot.plot.status = alokasi_enums.PlotStatus.AVAILABLE
     lot.plot.save()
     result = impor_lot.apply(impor_lot.group_features(features))
-    assert result == {"created": 0, "updated": 4, "assigned": 0}
+    assert result == {
+        "created": 0,
+        "updated": 4,
+        "regions": 0,
+        "zones": 0,
+        "assigned": 0,
+    }
     lot.plot.refresh_from_db()
     # Impor ulang tidak mengubah status yang diatur petugas.
     assert lot.plot.status == alokasi_enums.PlotStatus.AVAILABLE

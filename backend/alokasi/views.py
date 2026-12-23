@@ -67,6 +67,7 @@ from alokasi.models import (
 from alokasi.monitoring import report_deadline
 from file_operations.errors import FileScanError, FileScanPendingError, FileUnsafeError
 from utils import ratelimit
+from utils.app_links import officer_home
 from utils.client_ip import client_ip
 
 User = get_user_model()
@@ -183,7 +184,17 @@ def _form_errors(error: ValidationError) -> list[str]:
 # --------------------------------------------------------------------------
 
 
+def _light_lots(area: dict) -> list[dict]:
+    """Data lot untuk skrip halaman (label, simulasi IPL), tanpa bentuk bidang."""
+    return [
+        {key: value for key, value in lot.items() if key != "d"} for lot in area["lots"]
+    ]
+
+
 def home(request):
+    from kawasan.public_views import home_data
+
+    area = home_data()
     plots = LandPlot.objects.filter(is_published=True)
     available = plots.filter(status=enums.PlotStatus.AVAILABLE)
     stats = available.aggregate(total=Count("pk"), area=Sum("area_m2"))
@@ -208,6 +219,8 @@ def home(request):
             is_published=True, category=enums.InfoCategory.TUTORIAL
         )[:3],
         "latest_plots": available.order_by("-created_at")[:6],
+        "area": area,
+        "area_lots": _light_lots(area),
     }
     return render(request, "alokasi/portal/home.html", context)
 
@@ -601,36 +614,37 @@ def uwt_calculator(request):
 
 
 def track_application(request):
-    """Lacak permohonan publik: nomor + PIN, tanpa login."""
-    form = TrackApplicationForm(request.POST or None)
-    application = None
-    public_events = []
+    """Lacak permohonan alokasi atau LoI: nomor + PIN, tanpa login."""
+    from kawasan.public_views import find_tracked_investment, tracked_context
+
+    form = TrackApplicationForm(
+        request.POST or None, initial={"number": request.GET.get("nomor", "")[:32]}
+    )
+    context = {"form": form, "application": None, "investment": None}
     if request.method == "POST" and form.is_valid():
         if _throttled(request, "lacak", limit=10, window=60):
             return _too_many(request)
+        number = form.cleaned_data["number"].strip()
+        pin = form.cleaned_data["pin"].strip()
         application = (
-            Application.objects.filter(
-                number__iexact=form.cleaned_data["number"].strip(),
-                tracking_pin__iexact=form.cleaned_data["pin"].strip(),
-            )
+            Application.objects.filter(number__iexact=number, tracking_pin__iexact=pin)
+            .exclude(tracking_pin="")
             .select_related("plot", "source_allocation__plot")
             .first()
         )
-        if application is None:
-            form.add_error(None, _("Nomor atau PIN pelacakan tidak ditemukan."))
-        else:
-            # Rincian hanya nomor, layanan, status, dan riwayat — tanpa data
+        investment = None if application else find_tracked_investment(number, pin)
+        if application is not None:
+            # Rincian hanya nomor, layanan, status, dan riwayat, tanpa data
             # pribadi pemohon.
-            public_events = list(application.events.order_by("created_at", "pk"))
-    return render(
-        request,
-        "alokasi/portal/track.html",
-        {
-            "form": form,
-            "application": application,
-            "public_events": public_events,
-        },
-    )
+            context["application"] = application
+            context["public_events"] = list(
+                application.events.order_by("created_at", "pk")
+            )
+        elif investment is not None:
+            context.update(tracked_context(investment))
+        else:
+            form.add_error(None, _("Nomor atau PIN pelacakan tidak cocok."))
+    return render(request, "alokasi/portal/track.html", context)
 
 
 def official_sources_page(request):
@@ -784,6 +798,27 @@ def _send_activation(request, user) -> None:
     )
 
 
+@transaction.atomic
+def create_account(form, *, investor: bool = False):
+    """Akun pemohon nonaktif dari formulir pendaftaran yang sudah valid; aktif
+    setelah tautan di surel dibuka."""
+    email = form.cleaned_data["email"]
+    user = User(
+        username=email,
+        email=email,
+        first_name=form.cleaned_data["pic_name"][:150],
+        is_active=False,
+    )
+    user.set_password(form.cleaned_data["password1"])
+    user.save()
+    applicant = form.save(commit=False)
+    applicant.user = user
+    applicant.is_investor = investor
+    applicant.save()
+    form.save_m2m()
+    return applicant
+
+
 def register(request, investor=False):
     if request.user.is_authenticated and hasattr(request.user, "pemohon"):
         return redirect("portal:dashboard")
@@ -792,21 +827,7 @@ def register(request, investor=False):
         if _throttled(request, "register", limit=5, window=300):
             return _too_many(request)
         if form.is_valid():
-            with transaction.atomic():
-                email = form.cleaned_data["email"]
-                user = User(
-                    username=email,
-                    email=email,
-                    first_name=form.cleaned_data["pic_name"][:150],
-                    is_active=False,
-                )
-                user.set_password(form.cleaned_data["password1"])
-                user.save()
-                applicant = form.save(commit=False)
-                applicant.user = user
-                applicant.is_investor = investor
-                applicant.save()
-                form.save_m2m()
+            user = create_account(form, investor=investor).user
             _send_activation(request, user)
             return render(
                 request, "alokasi/portal/register_done.html", {"email": user.email}
@@ -867,13 +888,29 @@ class PortalLoginView(auth_views.LoginView):
     authentication_form = PortalLoginForm
     redirect_authenticated_user = False
 
+    def get(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and (
+            hasattr(user, "pemohon") or officer_home(user) is not None
+        ):
+            return redirect(self.get_success_url())
+        return super().get(request, *args, **kwargs)
+
     def post(self, request, *args, **kwargs):
         if _throttled(request, "login", limit=10, window=60):
             return _too_many(request)
         return super().post(request, *args, **kwargs)
 
-    def get_default_redirect_url(self):
-        return reverse("portal:dashboard")
+    def get_success_url(self):
+        """Pemohon ke halaman yang diminta atau dasbornya; petugas ke aplikasi
+        petugas (halaman pemohon di portal bukan untuk petugas)."""
+        target = self.get_redirect_url()
+        user = self.request.user
+        if hasattr(user, "pemohon"):
+            return target or reverse("portal:dashboard")
+        if target and not target.startswith(reverse("portal:home")):
+            return target
+        return officer_home(user) or reverse("portal:home")
 
 
 def logout_view(request):
@@ -954,6 +991,18 @@ def _report_due(allocation: Allocation, config: AllocationSettings) -> bool:
     return timezone.localdate() >= report_deadline(last, config.report_interval_months)
 
 
+def _own_lots(requests) -> dict:
+    """Lembar peta kawasan dengan lot permintaan berjalan ditonjolkan."""
+    from kawasan.public_views import home_data
+
+    codes = {plot.code for r in requests for plot in r.plots.all()}
+    area = home_data() if codes else {"lots": []}
+    own = codes & {lot["code"] for lot in area["lots"]}
+    if not own:
+        return {}
+    return {"area": area, "area_lots": _light_lots(area), "own_codes": own}
+
+
 @applicant_required
 def dashboard(request):
     from alokasi.investment_views import investment_summary, recommended_plots
@@ -986,6 +1035,10 @@ def dashboard(request):
     if applicant.is_investor:
         context["recommended"] = recommended_plots(applicant, context["saved_codes"])
         context["interest_sectors"] = applicant.interest_sectors.filter(is_active=True)
+        context["running_requests"] = running = [
+            r for r in context["investment_requests"] if not r.is_final
+        ]
+        context.update(_own_lots(running))
         return render(request, "alokasi/portal/dashboard_investor.html", context)
     return render(request, "alokasi/portal/dashboard.html", context)
 

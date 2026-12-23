@@ -1,84 +1,137 @@
-{% extends "alokasi/portal/base.html" %}{% load alokasi_tags %}
+{% extends "alokasi/portal/base.html" %}{% load static l10n alokasi_tags %}
 {% block title %}Beranda{% endblock %}
-{% block head %}{% load static %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'alokasi/beranda.css' %}">{% endblock %}
 {% block hero %}
-<section class="hero">
+{% include "kawasan/_ikon.html" %}
+<section class="hero bd-hero{% if not area.lots %} tanpa-lembar{% endif %}">
   <div class="container">
-    <h1>Layanan Alokasi Lahan Daring</h1>
-    <p>Cari lahan yang tersedia, ajukan permohonan alokasi tanah, pantau prosesnya, bayar tagihan, dan unduh Keputusan Pengalokasian Tanah (KPT) serta Perjanjian Pemanfaatan Tanah (PPT) dalam satu portal.</p>
-    <div class="actions">
-      <a class="btn btn-accent" href="{% url 'portal:plot_list' %}">Lihat ketersediaan lahan</a>
-      <a class="btn btn-outline" href="{% url 'portal:investment_home' %}">Peluang investasi & sewa</a>
-      {% if portal_applicant %}<a class="btn btn-outline" href="{% url 'portal:dashboard' %}">Akun saya</a>{% else %}<a class="btn btn-outline" href="{% url 'portal:register' %}">Daftar akun pemohon</a>{% endif %}
+    <div class="bd-ajakan">
+      <h1>Pilih lahannya di peta, ajukan dari sini</h1>
+      <p>Lihat lahan yang masih tersedia, hitung perkiraan biayanya, lalu kirim Letter of Intent atau permohonan alokasi. Setiap langkahnya bisa Anda lacak.</p>
+      <div class="actions">
+        <a class="btn btn-accent" href="{% if area.lots %}{% url 'kawasan-public-map' %}{% else %}{% url 'portal:plot_list' %}{% endif %}">{% if area.lots %}Buka peta kawasan{% else %}Lihat ketersediaan lahan{% endif %}</a>
+        <a class="btn btn-outline" href="{% url 'portal:investment_request_create' %}">Ajukan Letter of Intent</a>
+      </div>
+      <p class="bd-catatan" role="note">{{ official_disclaimer }} <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a></p>
     </div>
+    {% if area.lots %}
+    {% include "kawasan/portal/_lembar.html" with label="Buka peta kawasan" %}
+    {% endif %}
   </div>
 </section>
 {% endblock %}
+{% block disclaimer %}{% endblock %}
 {% block content %}
+<section aria-labelledby="judul-layanan">
+  <h2 id="judul-layanan" class="bd-judul-awal">Mau mengurus apa hari ini?</h2>
+  <div class="bd-layanan">
+    <a href="{% url 'kawasan-public-map' %}"><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg><span><strong>Cek ketersediaan tanah</strong><small>Status, peruntukan, luas, dan kapasitas bangunan setiap lot di peta 3D.</small></span></a>
+    <a href="{% url 'portal:investment_request_create' %}"><svg class="ik" aria-hidden="true"><use href="#ik-surat"></use></svg><span><strong>Ajukan Letter of Intent</strong><small>Isi rencana usaha sambil memilih lot, lalu terima nomor dan PIN.</small></span></a>
+    <a href="{% url 'portal:plot_list' %}"><svg class="ik" aria-hidden="true"><use href="#ik-berkas"></use></svg><span><strong>Mohon alokasi tanah</strong><small>{% if stats.total %}{{ stats.total }} lahan ({{ stats.area|default:0|hektare }}) terbuka untuk dimohonkan.{% else %}Daftar lahan yang terbuka untuk dimohonkan.{% endif %}</small></span></a>
+    <a href="{% url 'portal:track' %}"><svg class="ik" aria-hidden="true"><use href="#ik-lacak"></use></svg><span><strong>Lacak permohonan</strong><small>Cukup nomor dan PIN, tanpa masuk akun.</small></span></a>
+    {% if portal_applicant %}<a href="{% url 'portal:dashboard' %}"><svg class="ik" aria-hidden="true"><use href="#ik-grafik"></use></svg><span><strong>Buka dasbor saya</strong><small>Permohonan, pesan, penawaran, tagihan, dan dokumen Anda.</small></span></a>
+    {% elif user.is_authenticated and app_links.0.key != "portal" %}<a href="{{ app_links.0.url }}"><svg class="ik" aria-hidden="true"><use href="#ik-papan"></use></svg><span><strong>Buka aplikasi petugas</strong><small>Ruang kerja, disposisi, tugas, dan rekap pengelola.</small></span></a>
+    {% else %}<a href="{% url 'portal:login' %}"><svg class="ik" aria-hidden="true"><use href="#ik-orang"></use></svg><span><strong>Masuk ke dasbor</strong><small>Satu pintu untuk investor, pemohon, dan petugas pengelola.</small></span></a>{% endif %}
+    <a href="{% url 'portal:investment_home' %}"><svg class="ik" aria-hidden="true"><use href="#ik-gedung"></use></svg><span><strong>Bandingkan peluang investasi</strong><small>Sektor, kawasan, skema sewa, dan simulasi biaya berdampingan.</small></span></a>
+    <a href="{% url 'portal:uwt_calculator' %}"><svg class="ik" aria-hidden="true"><use href="#ik-kalkulator"></use></svg><span><strong>Hitung biaya UWT</strong><small>Perkiraan uang wajib tahunan untuk lahan yang Anda pilih.</small></span></a>
+    <a href="{% url 'portal:verify' %}"><svg class="ik" aria-hidden="true"><use href="#ik-centang"></use></svg><span><strong>Cek keaslian dokumen</strong><small>Pindai kode QR atau masukkan nomor dokumen terbitan portal.</small></span></a>
+    <a href="{% url 'portal:info_index' %}"><svg class="ik" aria-hidden="true"><use href="#ik-buku"></use></svg><span><strong>Baca informasi dan panduan</strong><small>Pengumuman, regulasi, formulir, dan tutorial.</small></span></a>
+  </div>
+</section>
+
 {% if pinned %}
-<div class="pinned-list">
+<div class="pinned-list bd-jarak">
   {% for item in pinned %}
   <a class="pinned card" href="{% url 'portal:info_detail' item.slug %}">
     {% if item.image %}<img src="{% url 'portal:info_image' item.slug %}" alt="" loading="lazy">{% endif %}
-    <span><span class="small muted">{{ item.get_category_display }} · {{ item.published_at|tanggal }}</span><br><strong>{{ item.title }}</strong>{% if item.summary %}<br><span class="small">{{ item.summary }}</span>{% endif %}<br><span class="small">Selengkapnya ›</span></span>
+    <span><span class="small muted">{{ item.get_category_display }}, {{ item.published_at|tanggal }}</span><br><strong>{{ item.title }}</strong>{% if item.summary %}<br><span class="small">{{ item.summary }}</span>{% endif %}</span>
   </a>
   {% endfor %}
 </div>
 {% endif %}
-<div class="stat-strip">
-  <div><div class="stat">{{ stats.total|default:0 }}</div><div class="muted">Lahan tersedia</div></div>
-  <div><div class="stat">{{ stats.area|default:0|hektare|patah }}</div><div class="muted">Total luas tersedia</div></div>
-  <div><div class="stat">{{ allocated_count }}</div><div class="muted">Lahan sudah dialokasikan</div></div>
-  <div><div class="stat">100%</div><div class="muted">Layanan daring</div></div>
-</div>
 
-<section class="cta-band" style="margin-top:24px">
-  <div>
-    <h2>Investor & pelaku usaha</h2>
-    <p>Jelajahi peta peluang investasi, bandingkan lahan, simulasikan biaya sewa atau UWT, lalu ajukan minat investasi dan terima penawaran langsung di portal.</p>
+{% if area.lots and area.uses %}
+<section class="bd-simulasi" id="simulasi" aria-labelledby="judul-simulasi" data-peta="{% url 'kawasan-public-map' %}">
+  <form id="simulasi-form">
+    <h2 id="judul-simulasi">Berapa iuran lahannya per tahun?</h2>
+    <p class="muted">Pilih peruntukan dan luas yang Anda butuhkan. Kami hitung perkiraan IPL dan carikan lot yang luasnya paling mendekati.</p>
+    <div class="field">
+      <label for="sim-guna">Peruntukan</label>
+      <select id="sim-guna">{% for u in area.uses %}<option value="{{ u.name }}" data-tarif="{{ u.rate|unlocalize }}">{{ u.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="sim-luas">Luas yang dibutuhkan</label>
+      <div class="bd-luas">
+        <input id="sim-luas" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="sim-galat">
+        <div class="bd-satuan" role="group" aria-label="Satuan luas"><button type="button" data-satuan="ha" aria-pressed="true">ha</button><button type="button" data-satuan="m2" aria-pressed="false">m²</button></div>
+      </div>
+      <input id="sim-geser" type="range" min="0" max="100" value="50" aria-label="Geser untuk mengubah luas">
+      <span class="helptext" id="sim-galat" role="alert"></span>
+    </div>
+  </form>
+  <div class="bd-hasil" aria-live="polite">
+    <p>Perkiraan IPL per tahun</p>
+    <output id="sim-hasil" for="sim-guna sim-luas"></output>
+    <p id="sim-rinci" class="bd-rinci"></p>
+    <h3>Lot dengan luas terdekat</h3>
+    <ul id="sim-lot"></ul>
+    <p class="bd-rinci">Angka indikatif, belum termasuk pajak. Nilai akhir ditetapkan dalam perjanjian.</p>
   </div>
-  <div class="actions-row">
-    <a class="btn btn-accent" href="{% url 'portal:investment_map' %}">Buka peta investasi</a>
-    <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" href="{% url 'portal:investment_home' %}">Pelajari skema</a>
+</section>
+{{ area_lots|json_script:"lot-data" }}
+{% endif %}
+
+<section class="bd-jarak" aria-labelledby="judul-tahap">
+  <div class="bd-kepala">
+    <h2 id="judul-tahap">Tahapannya, dari memilih sampai membangun</h2>
+    <div class="bd-ruas" id="ruas-tahap" role="group" aria-label="Pilih jalur" hidden>
+      <button type="button" data-buka="tahap-loi" aria-pressed="true">Letter of Intent</button><button type="button" data-buka="tahap-alokasi" aria-pressed="false">Alokasi tanah</button>
+    </div>
+  </div>
+  <div id="tahap-loi">
+    <h3 class="bd-jalur">Letter of Intent</h3>
+    <ol class="steps">
+      <li><strong>Pilih lot</strong><br><span class="small muted">Saring peta menurut status, peruntukan, dan luas. Beberapa lot bisa digabung.</span></li>
+      <li><strong>Isi rencana usaha</strong><br><span class="small muted">Nilai investasi, tenaga kerja, serta kebutuhan air dan listrik.</span></li>
+      <li><strong>Kirim LoI</strong><br><span class="small muted">Surat minat disusun otomatis. Anda menerima nomor dan PIN pelacakan.</span></li>
+      <li><strong>Penelaahan</strong><br><span class="small muted">Berkas berjalan antarunit; posisinya terlihat di dasbor Anda.</span></li>
+      <li><strong>Penawaran</strong><br><span class="small muted">Tinjau syarat dan harga, lalu setujui atau ajukan pertanyaan.</span></li>
+      <li><strong>Perjanjian</strong><br><span class="small muted">Tanda tangan, serah terima lahan, dan mulai membangun.</span></li>
+    </ol>
+  </div>
+  <div id="tahap-alokasi">
+    <h3 class="bd-jalur">Alokasi tanah</h3>
+    <ol class="steps">
+      <li><strong>Daftar akun</strong><br><span class="small muted">Isi data pemohon dan aktifkan akun lewat surel.</span></li>
+      <li><strong>Pilih lahan</strong><br><span class="small muted">Telusuri peta dan informasi lahan yang tersedia.</span></li>
+      <li><strong>Unggah dokumen</strong><br><span class="small muted">Lengkapi rencana usaha dan dokumen persyaratan.</span></li>
+      <li><strong>Verifikasi teknis</strong><br><span class="small muted">Tim lintas unit menilai permohonan secara terukur.</span></li>
+      <li><strong>Bayar tagihan</strong><br><span class="small muted">UWT dan biaya administrasi; unggah bukti bayar.</span></li>
+      <li><strong>KPT dan PPT terbit</strong><br><span class="small muted">Dokumen elektronik ber-QR terbit otomatis.</span></li>
+      <li><strong>Lapor progres</strong><br><span class="small muted">Laporkan perizinan dan pembangunan secara berkala.</span></li>
+    </ol>
+    <div class="bd-jenis">
+      {% for value, label, count in allocation_types %}
+      <a href="{% url 'portal:plot_list' %}?jenis={{ value }}"><strong>{{ label }}</strong><span class="small muted">{% if value == 'reguler' %}Ditawarkan untuk dimohonkan; rencana usaha dinilai Tim Verifikasi Teknis.{% elif value == 'langsung' %}Untuk kegiatan tertentu sesuai ketentuan, tetap melalui verifikasi.{% else %}Lahan siap bangun: dokumen teknis tersedia dan lahan sudah dimatangkan.{% endif %}</span><b>{{ count }} lahan tersedia</b></a>
+      {% endfor %}
+    </div>
   </div>
 </section>
 
-<h2>Jenis alokasi tanah</h2>
-<div class="grid grid-3">
-  {% for value, label, count in allocation_types %}
-  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'portal:plot_list' %}?jenis={{ value }}">
-    <h3>{{ label }}</h3>
-    <p class="muted small">{% if value == 'reguler' %}Lahan yang ditawarkan untuk dimohonkan dengan penilaian rencana usaha oleh Tim Verifikasi Teknis.{% elif value == 'langsung' %}Pengalokasian langsung untuk kegiatan tertentu sesuai ketentuan, tetap melalui verifikasi.{% else %}Lahan siap bangun: dokumen teknis tersedia dan pematangan lahan telah selesai.{% endif %}</p>
-    <strong>{{ count }} lahan tersedia</strong>
-  </a>
-  {% endfor %}
-</div>
-
-<h2>Tahapan permohonan</h2>
-<ol class="steps">
-  <li><strong>Daftar akun</strong><br><span class="small muted">Isi data pemohon dan aktifkan akun lewat surel.</span></li>
-  <li><strong>Pilih lahan</strong><br><span class="small muted">Telusuri peta dan informasi lahan yang tersedia.</span></li>
-  <li><strong>Ajukan & unggah dokumen</strong><br><span class="small muted">Lengkapi rencana usaha dan dokumen persyaratan.</span></li>
-  <li><strong>Verifikasi teknis</strong><br><span class="small muted">Tim lintas unit menilai permohonan secara terukur.</span></li>
-  <li><strong>Bayar tagihan</strong><br><span class="small muted">UWT dan biaya administrasi; unggah bukti bayar.</span></li>
-  <li><strong>KPT & PPT terbit</strong><br><span class="small muted">Dokumen elektronik ber-QR terbit otomatis.</span></li>
-  <li><strong>Lapor progres</strong><br><span class="small muted">Laporkan perizinan dan pembangunan secara berkala.</span></li>
-</ol>
-
-<div class="grid grid-2" style="margin-top:24px">
+<div class="grid grid-2 bd-jarak">
   <section class="card">
     <h2>Pengumuman</h2>
     {% for item in announcements %}
       <p><a href="{% url 'portal:info_detail' item.slug %}"><strong>{{ item.title }}</strong></a><br><span class="small muted">{{ item.published_at|tanggal }}</span>{% if item.summary %}<br>{{ item.summary }}{% endif %}</p>
     {% empty %}<p class="muted">Belum ada pengumuman.</p>{% endfor %}
-    <a href="{% url 'portal:info_category' 'pengumuman' %}">Semua pengumuman ›</a>
+    <a href="{% url 'portal:info_category' 'pengumuman' %}">Semua pengumuman</a>
   </section>
   <section class="card">
     <h2>Lahan terbaru</h2>
     {% for plot in latest_plots %}
-      <p><a href="{% url 'portal:plot_detail' plot.code %}"><strong>{{ plot.code }}</strong> {{ plot.name }}</a><br><span class="small muted">{{ plot.get_allocation_type_display }} · {{ plot.area_m2|angka:0 }}&nbsp;m²{% if plot.district %} · Kec. {{ plot.district }}{% endif %}</span></p>
+      <p><a href="{% url 'portal:plot_detail' plot.code %}"><strong>{{ plot.code }}</strong> {{ plot.name }}</a><br><span class="small muted">{{ plot.get_allocation_type_display }}, {{ plot.area_m2|angka:0 }}&nbsp;m²{% if plot.district %}, Kec. {{ plot.district }}{% endif %}</span></p>
     {% empty %}<p class="muted">Belum ada lahan yang ditawarkan.</p>{% endfor %}
-    <a href="{% url 'portal:plot_list' %}">Peta & daftar lahan ›</a>
+    <a href="{% url 'portal:plot_list' %}">Daftar lahan lengkap</a>
   </section>
 </div>
 
@@ -94,3 +147,4 @@
 </div>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'alokasi/beranda.js' %}"></script>{% endblock %}

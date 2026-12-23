@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UsernameField
 from django.utils.translation import gettext_lazy as _
 
 from alokasi import enums
@@ -18,6 +18,7 @@ from alokasi.models import (
     RequirementDocType,
     VerificationCriterion,
 )
+from utils.app_links import officer_home
 
 User = get_user_model()
 
@@ -190,21 +191,85 @@ class RegistrationForm(ApplicantProfileForm):
         return cleaned
 
 
+class GuestAccountForm(RegistrationForm):
+    """Data perusahaan + kata sandi di formulir LoI bagi yang belum punya akun.
+
+    NIK tidak diminta di sini (bisa dilengkapi di profil) dan persetujuannya
+    memakai kotak pernyataan formulir LoI."""
+
+    field_order = [
+        "applicant_type",
+        "name",
+        "nib",
+        "npwp",
+        "address",
+        "city",
+        "pic_name",
+        "pic_position",
+        "phone",
+        "email",
+        "password1",
+        "password2",
+    ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("agree", "nik"):
+            del self.fields[name]
+        self.fields["address"].widget.attrs["rows"] = 2
+        for name, token in (
+            ("name", "organization"),
+            ("address", "street-address"),
+            ("city", "address-level2"),
+            ("pic_name", "name"),
+            ("pic_position", "organization-title"),
+            ("phone", "tel"),
+            ("email", "email"),
+        ):
+            self.fields[name].widget.attrs["autocomplete"] = token
+        self.fields["email"].help_text = _(
+            "Nomor permohonan, balasan petugas, dan tautan aktivasi dikirim ke sini."
+        )
+
+
 class PortalLoginForm(AuthenticationForm):
-    username = forms.EmailField(
-        label=_("Surel"), widget=forms.EmailInput(attrs={"autofocus": True})
+    """Satu pintu masuk: pemohon/investor memakai surel, petugas memakai nama
+    pengguna. Batas percobaan per alamat dan per akun ada di
+    users.middleware.LoginThrottleMiddleware; OTP petugas tetap diminta
+    users.middleware.OfficerOTPMiddleware."""
+
+    username = UsernameField(
+        label=_("Surel atau nama pengguna"),
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={
+                "autofocus": True,
+                "autocomplete": "username",
+                "autocapitalize": "none",
+                "spellcheck": "false",
+            }
+        ),
+    )
+    password = forms.CharField(
+        label=_("Kata sandi"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
     error_messages = {
-        "invalid_login": _("Surel atau kata sandi salah."),
+        "invalid_login": _("Surel/nama pengguna atau kata sandi salah."),
         "inactive": _("Akun belum diaktifkan. Periksa surel aktivasi Anda."),
-        "not_applicant": _(
-            "Akun ini bukan akun pemohon. Petugas masuk melalui aplikasi petugas."
+        "no_access": _(
+            "Akun ini belum diberi akses ke aplikasi mana pun. Hubungi administrator."
         ),
     }
 
     def clean_username(self):
-        return _normalize_email(self.cleaned_data["username"])
+        """Surel pemohon tersimpan huruf kecil; nama petugas dipakai apa adanya."""
+        value = self.cleaned_data["username"].strip()
+        if "@" not in value or User.objects.filter(username=value).exists():
+            return value
+        return _normalize_email(value)
 
     def clean(self):
         try:
@@ -226,9 +291,9 @@ class PortalLoginForm(AuthenticationForm):
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
-        if not hasattr(user, "pemohon"):
+        if not hasattr(user, "pemohon") and officer_home(user) is None:
             raise forms.ValidationError(
-                self.error_messages["not_applicant"], code="not_applicant"
+                self.error_messages["no_access"], code="no_access"
             )
 
 
@@ -455,13 +520,19 @@ class VerifyCodeForm(forms.Form):
 
 
 class TrackApplicationForm(forms.Form):
-    """Lacak permohonan tanpa login: nomor + PIN."""
+    """Lacak permohonan alokasi atau LoI tanpa login: nomor + PIN."""
 
-    number = forms.CharField(label=_("Nomor permohonan"), max_length=32)
+    number = forms.CharField(
+        label=_("Nomor permohonan atau LoI"),
+        max_length=32,
+        widget=forms.TextInput(attrs={"placeholder": "INV-2026-00001"}),
+    )
     pin = forms.CharField(
         label=_("PIN pelacakan"),
         max_length=20,
-        help_text=_("PIN tercantum pada halaman permohonan Anda di portal."),
+        help_text=_(
+            "Tertera di halaman permohonan Anda di portal dan di bukti kirim LoI."
+        ),
     )
 
     def __init__(self, *args, **kwargs):

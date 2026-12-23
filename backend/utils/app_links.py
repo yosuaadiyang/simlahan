@@ -57,6 +57,12 @@ def app_links(user) -> list[AppLink]:
     return links
 
 
+def officer_home(user) -> str | None:
+    """Halaman awal petugas setelah masuk; None bila tak punya aplikasi petugas."""
+    links = [link for link in app_links(user) if link.key != "portal"]
+    return links[0].url if links and user.is_authenticated else None
+
+
 def app_links_context(request):
     """Pemroses konteks: ``app_links`` dihitung hanya bila templat memakainya."""
     user = getattr(request, "user", None)

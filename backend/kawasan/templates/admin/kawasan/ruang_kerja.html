@@ -1,0 +1,104 @@
+{% load static l10n %}<!DOCTYPE html>
+<html lang="id" data-tema="gelap">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ title }} · {{ config.manager_name|default:"SimLahan" }}</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2b46">
+  <link rel="icon" type="image/svg+xml" href="{% static 'simlahan/logo-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'simlahan/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'kawasan/vendor/maplibre/maplibre-gl.css' %}">
+  <link rel="stylesheet" href="{% static 'kawasan/satupeta.css' %}">
+  <link rel="stylesheet" href="{% static 'kawasan/ruang-kerja.css' %}">
+</head>
+<body class="sp sp-kerja" data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_center.2|unlocalize }}">
+{% include "kawasan/_ikon.html" %}
+{% csrf_token %}
+<a class="sp-lewati" href="#panel-kerja">Lewati ke panel kerja</a>
+<header class="sp-bilah">
+  <a class="sp-merek" href="{% url 'admin:index' %}"><img src="{% static 'simlahan/logo-mark.svg' %}" alt="Panel admin"><span>Ruang kerja kawasan<small>{{ config.manager_name }}</small></span></a>
+  <div class="sp-cari" role="search">
+    <svg class="ik" aria-hidden="true"><use href="#ik-cari"></use></svg>
+    <input id="cari" type="search" placeholder="Cari lot, permohonan, perusahaan, atau perintah" aria-label="Cari lot, permohonan, perusahaan, atau perintah" role="combobox" aria-expanded="false" aria-controls="cari-hasil" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+    <ul class="sp-hasil" id="cari-hasil" role="listbox" aria-label="Hasil pencarian" hidden></ul>
+  </div>
+  <nav class="sp-nav" aria-label="Alat kerja sama kawasan">
+    <button type="button" class="hanya-luas" data-buka="papan" title="Papan alur permohonan"><svg class="ik" aria-hidden="true"><use href="#ik-papan"></use></svg><span class="teks">Papan alur</span></button>
+    <button type="button" class="hanya-luas" data-buka="rekap" title="Rekap status kawasan"><svg class="ik" aria-hidden="true"><use href="#ik-grafik"></use></svg><span class="teks">Rekap</span></button>
+    <button type="button" class="hanya-luas" data-buka="register" title="Register perusahaan"><svg class="ik" aria-hidden="true"><use href="#ik-gedung"></use></svg><span class="teks">Register</span></button>
+    <button type="button" id="lonceng" title="Permohonan baru"><svg class="ik" aria-hidden="true"><use href="#ik-lonceng"></use></svg><span class="sp-hanya-baca">Permohonan baru</span><span class="sp-lencana" id="jumlah-baru" hidden></span></button>
+    <button type="button" data-tema-tombol aria-label="Ganti tema"></button>
+    <details id="menu-akun">
+      <summary title="Akun dan aplikasi lain"><svg class="ik" aria-hidden="true"><use href="#ik-orang"></use></svg><span class="sp-hanya-baca">Akun dan aplikasi lain</span></summary>
+      <div class="sp-menu">
+        <p><b>{{ person }}</b>{% if roles %}<br><span class="sp-redup sp-kecil">{{ roles }}</span>{% endif %}</p>
+        <hr>
+        <button type="button" class="hanya-sempit" data-buka="papan"><svg class="ik" aria-hidden="true"><use href="#ik-papan"></use></svg>Papan alur</button>
+        <button type="button" class="hanya-sempit" data-buka="rekap"><svg class="ik" aria-hidden="true"><use href="#ik-grafik"></use></svg>Rekap kawasan</button>
+        <button type="button" class="hanya-sempit" data-buka="register"><svg class="ik" aria-hidden="true"><use href="#ik-gedung"></use></svg>Register perusahaan</button>
+        <button type="button" id="muat-ulang"><svg class="ik" aria-hidden="true"><use href="#ik-segar"></use></svg>Muat ulang data</button>
+        <a href="{% url 'admin:kawasan_lot_changelist' %}"><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg>Daftar lot di panel admin</a>
+        <a href="{% url 'kawasan-public-map' %}"><svg class="ik" aria-hidden="true"><use href="#ik-bidik"></use></svg>Lihat peta publik</a>
+        <hr>
+        {% for link in app_links %}<a href="{{ link.url }}"><svg class="ik" aria-hidden="true"><use href="#ik-pindah"></use></svg>{{ link.label }}</a>{% endfor %}
+        <a href="{% url 'akun-panduan' %}"><svg class="ik" aria-hidden="true"><use href="#ik-buku"></use></svg>Panduan peran saya</a>
+        <hr>
+        <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit"><svg class="ik" aria-hidden="true"><use href="#ik-keluar"></use></svg>Keluar</button></form>
+      </div>
+    </details>
+  </nav>
+</header>
+{{ urls|json_script:"rk-urls" }}{{ permissions|json_script:"rk-hak" }}{{ topics|json_script:"rk-topik" }}{{ overlay_kinds|json_script:"rk-jenis" }}
+<main class="sp-panggung" id="panggung">
+  <h1 class="sp-hanya-baca">{{ title }}</h1>
+  <div class="sp-peta" id="peta" role="region" aria-label="Peta kawasan"></div>
+  <div class="sp-muat" id="muat" role="status">Memuat ruang kerja…</div>
+
+  <div class="rk-rel" id="rel" role="tablist" aria-label="Panel kerja" aria-orientation="vertical">
+    <button type="button" role="tab" id="tab-kawasan" data-panel="kawasan" aria-controls="panel-kerja" aria-selected="true"><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg><span>Kawasan</span></button>
+    <button type="button" role="tab" id="tab-permohonan" data-panel="permohonan" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-surat"></use></svg><span>Permohonan</span><i class="sp-lencana" hidden></i></button>
+    <button type="button" role="tab" id="tab-tugas" data-panel="tugas" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-tugas"></use></svg><span>Tugas</span><i class="sp-lencana" hidden></i></button>
+    <button type="button" role="tab" id="tab-korwil" data-panel="korwil" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-tim"></use></svg><span>Korwil</span></button>
+    <button type="button" role="tab" id="tab-lapisan" data-panel="lapisan" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-lapisan"></use></svg><span>Lapisan</span></button>
+  </div>
+  <aside class="sp-panel kiri buka" id="panel-kerja" role="tabpanel" aria-labelledby="tab-kawasan" tabindex="-1">
+    <button type="button" class="sp-pegangan" aria-label="Perbesar atau perkecil panel"></button>
+    <div class="rk-isi" id="isi-panel"></div>
+  </aside>
+
+  <div class="sp-alat" id="alat" role="toolbar" aria-label="Alat peta" aria-orientation="vertical">
+    <div class="kelompok">
+      <button type="button" data-alat="tiga" aria-pressed="false" aria-label="Tampilan 3D" title="Tampilan 3D dan simulasi bangunan">3D</button>
+      <button type="button" id="mode-pilih" aria-pressed="false" aria-label="Pilih banyak lot" title="Pilih banyak lot (Shift + klik juga bisa)"><svg class="ik" aria-hidden="true"><use href="#ik-centang"></use></svg></button>
+      <button type="button" data-alat="ukur" aria-pressed="false" aria-label="Ukur jarak dan luas" title="Ukur jarak dan luas"><svg class="ik" aria-hidden="true"><use href="#ik-ukur"></use></svg></button>
+      <button type="button" data-alat="lokasi" aria-label="Lokasi saya" title="Lokasi saya"><svg class="ik" aria-hidden="true"><use href="#ik-lokasi"></use></svg></button>
+    </div>
+    <div class="kelompok opsional">
+      <button type="button" data-alat="besar" aria-label="Perbesar" title="Perbesar"><svg class="ik" aria-hidden="true"><use href="#ik-besar"></use></svg></button>
+      <button type="button" data-alat="kecil" aria-label="Perkecil" title="Perkecil"><svg class="ik" aria-hidden="true"><use href="#ik-kecil"></use></svg></button>
+      <button type="button" data-alat="utara" aria-label="Kembalikan arah utara" title="Arah utara"><svg class="ik" aria-hidden="true"><use href="#ik-kompas"></use></svg></button>
+      <button type="button" data-alat="penuh" aria-label="Layar penuh" title="Layar penuh"><svg class="ik" aria-hidden="true"><use href="#ik-penuh"></use></svg></button>
+    </div>
+  </div>
+
+  <aside class="sp-panel kanan" id="kartu" aria-label="Rincian lot" tabindex="-1" hidden></aside>
+  <div class="sp-baki rk-baki" id="baki" role="region" aria-label="Lot terpilih" hidden></div>
+  <div class="sp-bawah">
+    <div id="sp-ukur" role="status" hidden></div>
+    <div class="sp-hud"><span class="sp-skala" id="sp-skala"></span><button type="button" id="sp-koordinat" title="Klik untuk menyalin koordinat"></button><span id="waktu-data" class="sp-redup"></span></div>
+  </div>
+  <noscript><div class="sp-gagal"><p>Ruang kerja memerlukan JavaScript. Buka <a href="{% url 'kawasan-board' %}">papan permohonan</a> atau <a href="{% url 'admin:kawasan_lot_changelist' %}">daftar lot</a>.</p></div></noscript>
+</main>
+
+<dialog class="sp-dialog" id="dialog" aria-labelledby="dialog-judul"></dialog>
+<dialog class="sp-dialog rk-kecil" id="dialog-kecil" aria-labelledby="dialog-kecil-judul"></dialog>
+
+<script src="{% static 'kawasan/vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'simlahan/live.js' %}" data-live-url="{% url 'akun-realtime' %}"></script>
+<script src="{% static 'kawasan/satupeta.js' %}"></script>
+<script src="{% static 'kawasan/ruang-kerja.js' %}"></script>
+<script src="{% static 'kawasan/ruang-dialog.js' %}"></script>
+</body>
+</html>

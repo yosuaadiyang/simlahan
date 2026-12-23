@@ -82,6 +82,27 @@ class KawasanSettings(models.Model):
             "sebagai 'Sudah ada kegiatan'."
         ),
     )
+    public_show_all = models.BooleanField(
+        verbose_name=_("Tampilkan semua lot di peta publik"),
+        default=True,
+        help_text=_(
+            "Lot yang belum dibuka tampil sebagai 'Hubungi pengelola' dengan data "
+            "dasar saja (kode, peruntukan, wilayah, zona, luas). Matikan agar peta "
+            "publik hanya memuat lot yang sudah tampil di portal."
+        ),
+    )
+    boundary_overlay = models.ForeignKey(
+        "asetlahan.MapOverlay",
+        verbose_name=_("Lapisan batas wilayah kerja"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text=_(
+            "Garis batas di peta kawasan, juga terlihat publik. Kosongkan untuk "
+            "memakai lapisan aktif yang namanya memuat 'Batas Kawasan'."
+        ),
+    )
     forest_classes_need_hpl = models.CharField(
         verbose_name=_("Kode kelas hutan yang perlu HPL"),
         max_length=255,

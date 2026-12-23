@@ -1,0 +1,35 @@
+{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% block title %}LoI Terkirim{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'alokasi/loi.css' %}">{% endblock %}
+{% block content %}
+<section class="loi-bukti" id="loi-bukti" data-lacak="{% url 'portal:track' %}?nomor={{ investment.number|urlencode }}">
+  <h1>Letter of Intent terkirim</h1>
+  <p>Simpan nomor dan PIN ini. Keduanya cukup untuk memantau prosesnya kapan saja, tanpa masuk akun.</p>
+  <dl class="loi-kunci">
+    <div><dt>Nomor</dt><dd id="bukti-nomor">{{ investment.number }}</dd></div>
+    <div><dt>PIN pelacakan</dt><dd id="bukti-pin">{{ investment.tracking_pin }}</dd></div>
+  </dl>
+  <div class="actions-row no-print">
+    <button class="btn btn-accent" type="button" id="bukti-salin">Salin nomor dan PIN</button>
+    <button class="btn btn-outline" type="button" id="bukti-cetak">Cetak bukti</button>
+    <a class="btn btn-outline" href="{% url 'portal:track' %}?nomor={{ investment.number|urlencode }}">Lacak permohonan</a>
+  </div>
+  <dl class="props">
+    <dt>Proyek</dt><dd>{{ investment.project_name }}</dd>
+    <dt>Perusahaan</dt><dd>{{ investment.applicant.name }}</dd>
+    <dt>Lahan</dt><dd>{% for p in plots %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}Usulan lokasi atau kebutuhan luas{% endfor %}</dd>
+    {% if investment.requested_area_m2 %}<dt>Luas dibutuhkan</dt><dd>{{ investment.requested_area_m2|hektare }}</dd>{% endif %}
+    <dt>Dikirim</dt><dd>{{ investment.submitted_at|tanggal }}</dd>
+  </dl>
+</section>
+<section class="card">
+  <h2>Langkah berikutnya</h2>
+  <ol class="steps loi-berikut">
+    <li><strong>Aktifkan akun</strong><br><span class="small muted">Buka tautan yang kami kirim ke {{ email }}. Tidak ada? <a href="{% url 'portal:resend_activation' %}">Kirim ulang</a>.</span></li>
+    <li><strong>Tunggu peninjauan</strong><br><span class="small muted">Petugas memeriksa berkas dan menghubungi Anda bila ada yang kurang.</span></li>
+    <li><strong>Jawab penawaran</strong><br><span class="small muted">Konsultasi, penawaran, dan dokumen tersedia di dasbor akun Anda.</span></li>
+  </ol>
+  {% if loi_address %}<p>Kirim surat LoI asli bertanda tangan ke:<br><strong>{{ loi_address|linebreaksbr }}</strong></p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'alokasi/loi.js' %}"></script>{% endblock %}

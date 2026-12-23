@@ -1,9 +1,10 @@
 {% extends "alokasi/portal/base.html" %}
 {% block title %}{% if investor %}Daftar Akun Investor{% else %}Daftar Akun Pemohon{% endif %}{% endblock %}
 {% block content %}
+{% if investor %}{% include "alokasi/portal/_pintu.html" with aktif="investor" %}{% else %}{% include "alokasi/portal/_pintu.html" with aktif="pemohon" %}{% endif %}
 {% if investor %}
 <h1>Daftar akun investor</h1>
-<p class="muted">Untuk badan usaha atau perorangan yang ingin menyewa, memperoleh alokasi, atau bekerja sama memanfaatkan lahan. Setelah aktif, dasbor investor menampilkan lahan sesuai sektor pilihan Anda, permintaan investasi, jadwal konsultasi, dan penawaran dari petugas.</p>
+<p class="muted">Untuk badan usaha atau perorangan yang ingin menyewa, memperoleh alokasi, atau bekerja sama memanfaatkan lahan. Setelah aktif, dasbor investor menampilkan lahan sesuai sektor pilihan Anda, permintaan investasi, jadwal konsultasi, dan penawaran dari petugas. Sudah tahu lahannya? <a href="{% url 'portal:investment_request_create' %}">Langsung ajukan LoI</a>; akunnya dibuat sekaligus.</p>
 {% else %}
 <h1>Daftar akun pemohon</h1>
 <p class="muted">Satu akun untuk satu pemohon (perorangan, badan usaha, atau instansi). Data dapat diubah kemudian di menu profil. Calon investor dapat <a href="{% url 'portal:investor_register' %}">mendaftar sebagai investor</a>.</p>
@@ -11,6 +12,6 @@
 <form method="post" class="card" novalidate>{% csrf_token %}
   {% include "alokasi/portal/_form.html" %}
   <button class="btn btn-accent" type="submit">{% if investor %}Daftar sebagai investor{% else %}Daftar{% endif %}</button>
-  <p class="small">Sudah punya akun? <a href="{% url 'portal:login' %}">Masuk</a> · Belum menerima surel aktivasi? <a href="{% url 'portal:resend_activation' %}">Kirim ulang</a></p>
+  <p class="small">Sudah punya akun? <a href="{% url 'portal:login' %}">Masuk</a>. Belum menerima surel aktivasi? <a href="{% url 'portal:resend_activation' %}">Kirim ulang</a>.</p>
 </form>
 {% endblock %}

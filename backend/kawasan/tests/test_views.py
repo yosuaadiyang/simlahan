@@ -268,7 +268,10 @@ def test_live_layer_proxy(client, officer, kawasan):
 # --------------------------------------------------------------------------
 
 
-def test_public_kml_downloads(client, make_lot, zone):
+def test_public_kml_downloads(client, make_lot, zone, kawasan):
+    # Tanpa "tampilkan semua lot", lot yang belum terbit tidak bisa diunduh.
+    kawasan.public_show_all = False
+    kawasan.save()
     shown = make_lot(zone=zone, region=zone.region)
     hidden = make_lot()
     hidden.plot.is_published = False

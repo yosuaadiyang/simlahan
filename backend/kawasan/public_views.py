@@ -1,39 +1,42 @@
 """Halaman portal Kerja Sama Kawasan (/portal/kawasan/…)."""
 
+import hashlib
+import json
+import math
 import re
 
 from django import forms
 from django.conf import settings
+from django.contrib.gis.geos import MultiPolygon
+from django.core.cache import cache
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from alokasi import enums as alokasi_enums
 from alokasi.models import InvestmentRequest, LandPlot
+from asetlahan.geo import display_feature
 from kawasan import enums, loi, services, spatial
-from kawasan.models import KawasanSettings, Lot, Zone
+from kawasan.models import KawasanSettings, LandUse, Lot, Region, Stage, Zone
 from kawasan.templatetags.kawasan_tags import kawasan_progress
 
 MAX_KML_LOTS = 50
 CODE_SPLIT = re.compile(r"[\s,;]+")
 
 
-def _published_lots():
+def _visible_plots(user=None):
+    """Lahan yang tampil di peta publik: terbit di portal, atau lot kawasan
+    yang boleh terlihat publik. Petugas kawasan melihat semua lot."""
+    visible = Q(is_published=True) | Q(pk__in=services.public_lots().values("plot"))
+    if user is not None and services.can_view(user):
+        visible |= Q(kawasan__isnull=False)
     return (
-        Lot.objects.filter(plot__is_published=True)
-        .exclude(plot__geometry__isnull=True)
-        .select_related("plot", "region", "zone", "land_use", "stage")
-    )
-
-
-def _published_plots():
-    return (
-        LandPlot.objects.filter(is_published=True)
+        LandPlot.objects.filter(visible)
         .exclude(geometry__isnull=True)
         .select_related("kawasan__region", "kawasan__zone", "kawasan__land_use")
     )
@@ -80,8 +83,373 @@ def _kml_response(name: str, placemarks: list[dict], filename: str):
     return response
 
 
+# --------------------------------------------------------------------------
+# Peta kawasan layar penuh
+# --------------------------------------------------------------------------
+
+# Data peta ikut berubah begitu salah satu data ini berubah (utils.realtime);
+# batas waktunya menjaga perubahan massal yang tidak memicu sinyal.
+PUBLIC_TOPICS = (
+    "kawasan.lot",
+    "kawasan.zone",
+    "kawasan.region",
+    "kawasan.landuse",
+    "kawasan.kawasansettings",
+    "alokasi.landplot",
+    "alokasi.investmentrequest",
+    "asetlahan.mapoverlay",
+)
+PUBLIC_CACHE_SECONDS = 60
+
+
+def _center(geometry):
+    point = geometry.point_on_surface
+    return [round(point.x, 6), round(point.y, 6)]
+
+
+def _plot_public_status(plot) -> str:
+    """Status publik lahan terbit yang bukan lot kawasan."""
+    status, P = alokasi_enums.PlotStatus, enums.PublicStatus
+    if plot.status == status.AVAILABLE:
+        return P.AVAILABLE
+    if plot.status == status.RESERVED:
+        return P.RESERVED
+    if plot.status == status.CLOSED:
+        return P.INFO
+    return P.ACTIVE
+
+
+def _public_lot(lot: Lot, pending, config) -> dict:
+    plot, use = lot.plot, lot.land_use
+    status = services.public_status(lot, pending, config)
+    listed = plot.is_published
+    return {
+        "code": plot.code,
+        "name": lot.display_name,
+        "kind": "lot",
+        "status": status,
+        "use": use.name if use else plot.zoning,
+        "use_id": use.pk if use else 0,
+        "color": use.color if use else enums.UNFILLED_COLOR,
+        "region": lot.region.name if lot.region_id else "",
+        "zone": str(lot.zone) if lot.zone_id else "",
+        "zone_id": lot.zone_id or 0,
+        "sublot": lot.sublot,
+        "island": lot.island,
+        "district": plot.district,
+        "village": plot.village,
+        "area_m2": float(plot.area_m2 or 0),
+        "rate": float(lot.effective_ipl_rate),
+        "center": _center(plot.geometry),
+        "envelope": spatial.envelope(lot.area_m2, use),
+        "loi": listed and services.loi_open(lot, status),
+        "url": reverse("portal:plot_detail", args=[plot.code]) if listed else "",
+    }
+
+
+def _public_plot(plot) -> dict:
+    status = _plot_public_status(plot)
+    offered = plot.offer_allocation or plot.offer_lease
+    return {
+        "code": plot.code,
+        "name": plot.name,
+        "kind": "lahan",
+        "status": status,
+        "use": plot.zoning or plot.intended_use,
+        "use_id": 0,
+        "color": enums.UNFILLED_COLOR,
+        "region": "",
+        "zone": plot.zone.name if plot.zone_id and plot.zone.is_published else "",
+        "zone_id": 0,
+        "sublot": "",
+        "island": "",
+        "district": plot.district,
+        "village": plot.village,
+        "area_m2": float(plot.area_m2 or 0),
+        "rate": 0,
+        "center": _center(plot.geometry),
+        "envelope": None,
+        "loi": bool(plot.is_available and offered),
+        "url": reverse("portal:plot_detail", args=[plot.code]),
+    }
+
+
+# Toleransi ±2 m: cukup halus untuk layar, jauh lebih ringan di jaringan HP.
+PUBLIC_TOLERANCE_DEG = 0.00002
+
+
+def _shape(geometry, properties: dict):
+    light = geometry.simplify(PUBLIC_TOLERANCE_DEG, preserve_topology=True)
+    return display_feature(geometry if light.empty else light, properties)
+
+
+def _collection(features) -> dict:
+    return {"type": "FeatureCollection", "features": [f for f in features if f]}
+
+
+def public_map_payload() -> dict:
+    """Isi peta publik. Hanya data dasar: tidak ada nama investor, tahap
+    internal, nilai investasi, maupun catatan petugas."""
+    config = KawasanSettings.load()
+    pending = services.open_request_plot_ids()
+    lots = list(services.public_lots(config))
+    others = (
+        LandPlot.objects.filter(is_published=True, kawasan__isnull=True)
+        .exclude(geometry__isnull=True)
+        .select_related("zone")
+        .order_by("code")
+    )
+    features = [
+        _shape(lot.plot.geometry, _public_lot(lot, pending, config))
+        for lot in lots
+        if not lot.plot.geometry.empty
+    ]
+    features += [
+        _shape(plot.geometry, _public_plot(plot))
+        for plot in others
+        if not plot.geometry.empty
+    ]
+    regions = spatial.area_shapes(Region.objects.all(), lots, "region_id")
+    zones = spatial.area_shapes(Zone.objects.select_related("region"), lots, "zone_id")
+    boundary = spatial.work_boundary(config)
+    used = {lot.land_use_id for lot in lots}
+    return {
+        "lots": _collection(features),
+        "regions": _collection(
+            _shape(shape, {"id": item.pk, "name": item.name}) for item, shape in regions
+        ),
+        "zones": _collection(
+            _shape(
+                shape,
+                {"id": item.pk, "name": str(item), "region": item.region.name},
+            )
+            for item, shape in zones
+        ),
+        "boundary": _collection(
+            _shape(f.geometry, {"name": boundary.name})
+            for f in (boundary.features.all()[:50] if boundary else [])
+        ),
+        "uses": [
+            {
+                "id": use.pk,
+                "name": use.name,
+                "color": use.color,
+                "rate": float(use.ipl_rate_per_m2_year),
+                "loi": use.allow_loi,
+            }
+            for use in LandUse.objects.all()
+            if use.pk in used
+        ],
+        "statuses": [
+            {
+                "key": key,
+                "label": str(enums.PublicStatus(key).label),
+                "color": enums.PUBLIC_STATUS_COLORS[key],
+            }
+            for key in enums.PublicStatus.values
+        ],
+    }
+
+
+def _cached_json(name: str, build) -> str:
+    """Teks JSON dari ``build()``, disimpan sampai data publiknya berubah."""
+    from utils import realtime
+
+    marker = json.dumps(realtime.versions(PUBLIC_TOPICS), sort_keys=True)
+    digest = hashlib.sha1(marker.encode()).hexdigest()[:16]
+    key = f"kawasan:{name}:{digest}"
+    body = cache.get(key)
+    if body is None:
+        body = json.dumps(build(), ensure_ascii=False, separators=(",", ":"))
+        cache.set(key, body, PUBLIC_CACHE_SECONDS)
+    return body
+
+
+def public_map_json() -> str:
+    return _cached_json("peta-publik", public_map_payload)
+
+
+# Lembar peta kecil di beranda portal: bentuk lot disederhanakan ±30 m.
+SHEET_TOLERANCE_DEG = 0.0003
+SHEET_WIDTH, SHEET_HEIGHT, SHEET_PAD = 640, 560, 26
+
+
+def _sheet(shapes: list, centers: list) -> dict:
+    """Geometri lot → atribut ``d`` SVG dalam satu lembar (utara di atas),
+    letak titik tengahnya, dan batas lembar dalam derajat."""
+    if not shapes:
+        return {"paths": [], "pins": [], "box": []}
+    boxes = [shape.extent for shape in shapes]
+    west, south = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    east, north = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    kx = math.cos(math.radians((south + north) / 2))
+    width, height = max((east - west) * kx, 1e-9), max(north - south, 1e-9)
+    scale = min(
+        (SHEET_WIDTH - 2 * SHEET_PAD) / width, (SHEET_HEIGHT - 2 * SHEET_PAD) / height
+    )
+    dx = (SHEET_WIDTH - width * scale) / 2
+    dy = (SHEET_HEIGHT - height * scale) / 2
+
+    def spot(x, y, *_rest):
+        return round(dx + (x - west) * kx * scale, 1), round(
+            dy + (north - y) * scale, 1
+        )
+
+    def ring(points):
+        return "M" + "L".join("{} {}".format(*spot(*p)) for p in points) + "Z"
+
+    return {
+        "paths": [
+            "".join(ring(r) for polygon in shape.coords for r in polygon)
+            for shape in shapes
+        ],
+        "pins": [spot(*center) for center in centers],
+        "box": [
+            west - dx / kx / scale,
+            south - dy / scale,
+            east + dx / kx / scale,
+            north + dy / scale,
+        ],
+    }
+
+
+def _degree(value: float, positive: str, negative: str) -> str:
+    text = f"{abs(value):.2f}".replace(".", ",")
+    return f"{text}° {positive if value >= 0 else negative}"
+
+
+def _sheet_ticks(box: list[float]) -> dict:
+    """Garis lintang/bujur lembar peta: posisi piksel dan labelnya."""
+    if not box:
+        return {"x": [], "y": []}
+    west, south, east, north = box
+
+    def ticks(low, high, size, flip, names):
+        span = high - low
+        step = next((s for s in (0.01, 0.02, 0.05, 0.1, 0.2, 0.5) if span / s <= 5), 1)
+        rows, value = [], math.ceil(low / step) * step
+        while value < high:
+            position = (high - value if flip else value - low) / span * size
+            if size * 0.06 < position < size * 0.94:
+                rows.append({"at": round(position, 1), "label": _degree(value, *names)})
+            value += step
+        return rows
+
+    return {
+        "x": ticks(west, east, SHEET_WIDTH, False, ("BT", "BB")),
+        "y": ticks(south, north, SHEET_HEIGHT, True, ("LU", "LS")),
+    }
+
+
+def home_payload() -> dict:
+    """Ringkasan kawasan untuk beranda portal: lembar peta, angka, tarif IPL."""
+    config = KawasanSettings.load()
+    pending = services.open_request_plot_ids()
+    rows, shapes, centers = [], [], []
+    for lot in services.public_lots(config):
+        shape = lot.plot.geometry
+        light = shape.simplify(SHEET_TOLERANCE_DEG, preserve_topology=True)
+        light = shape if light.empty else light
+        if light.empty or light.geom_type not in ("Polygon", "MultiPolygon"):
+            continue
+        if light.geom_type == "Polygon":
+            light = MultiPolygon(light, srid=light.srid)
+        info = _public_lot(lot, pending, config)
+        shapes.append(light)
+        centers.append(info["center"])
+        rows.append(
+            {
+                key: info[key]
+                for key in (
+                    "code",
+                    "use",
+                    "color",
+                    "status",
+                    "area_m2",
+                    "rate",
+                    "loi",
+                    "zone",
+                )
+            }
+        )
+    sheet = _sheet(shapes, centers)
+    counts: dict[str, int] = {}
+    for row, path, pin in zip(rows, sheet["paths"], sheet["pins"]):
+        row["d"], (row["x"], row["y"]) = path, pin
+        counts[row["status"]] = counts.get(row["status"], 0) + 1
+    return {
+        "lots": rows,
+        "ticks": _sheet_ticks(sheet["box"]),
+        "width": SHEET_WIDTH,
+        "height": SHEET_HEIGHT,
+        "area_m2": sum(row["area_m2"] for row in rows),
+        "statuses": [
+            {
+                "key": key,
+                "label": str(enums.PublicStatus(key).label),
+                "color": enums.PUBLIC_STATUS_COLORS[key],
+                "count": counts[key],
+            }
+            for key in enums.PublicStatus.values
+            if key in counts
+        ],
+        "uses": [
+            {
+                "name": use.name,
+                "color": use.color,
+                "rate": float(use.ipl_rate_per_m2_year),
+            }
+            for use in LandUse.objects.all()
+            if use.allow_loi and use.ipl_rate_per_m2_year > 0
+        ],
+        "regions": Region.objects.count(),
+        "zones": Zone.objects.count(),
+        "stages": Stage.objects.count(),
+    }
+
+
+def home_data() -> dict:
+    return json.loads(_cached_json("beranda", home_payload))
+
+
+def public_map_data(request):
+    body = public_map_json()
+    etag = f'"{hashlib.sha1(body.encode()).hexdigest()}"'
+    if request.headers.get("If-None-Match") == etag:
+        response = HttpResponse(status=304)
+    else:
+        response = HttpResponse(body, content_type="application/json")
+    response["ETag"] = etag
+    response["Cache-Control"] = "public, no-cache"
+    return response
+
+
+def public_map(request):
+    """Peta kawasan layar penuh: ketersediaan lot, kapasitas, estimasi IPL,
+    unduh batas, dan pengajuan LoI. Terbuka tanpa akun."""
+    return render(
+        request,
+        "kawasan/portal/peta.html",
+        {
+            "map_center": [
+                settings.MAP_CENTER_LAT,
+                settings.MAP_CENTER_LNG,
+                settings.MAP_DEFAULT_ZOOM,
+            ],
+            "urls": {
+                "data": reverse("kawasan-public-map-data"),
+                "lot_kml": reverse("kawasan-lot-kml", args=["KODE"]),
+                "lots_kml": reverse("kawasan-lots-kml"),
+                "attachment": reverse("kawasan-map-attachment"),
+                "request": reverse("portal:investment_request_create"),
+                "contact": reverse("portal:contact"),
+            },
+        },
+    )
+
+
 def lot_kml(request, code):
-    plot = get_object_or_404(_published_plots(), code=code)
+    plot = get_object_or_404(_visible_plots(request.user), code=code)
     return _kml_response(
         plot.code, [_plot_mark(plot)], f"lot-{slugify(plot.code) or 'kawasan'}.kml"
     )
@@ -93,7 +461,7 @@ def _codes(value: str) -> list[str]:
 
 def lots_kml(request):
     codes = _codes(request.GET.get("lahan", ""))
-    plots = list(_published_plots().filter(code__in=codes).order_by("code"))
+    plots = list(_visible_plots(request.user).filter(code__in=codes).order_by("code"))
     return _kml_response(
         _("Lot terpilih"), [_plot_mark(plot) for plot in plots], "lot-terpilih.kml"
     )
@@ -101,31 +469,25 @@ def lots_kml(request):
 
 def zones_kml(request):
     """Batas semua zona; zona tanpa gambar batas memakai gabungan lot-nya."""
-    marks = []
-    lots = list(_published_lots())
-    by_zone: dict[int, list] = {}
+    lots = list(services.public_lots())
+    counts: dict[int, int] = {}
     for lot in lots:
         if lot.zone_id:
-            by_zone.setdefault(lot.zone_id, []).append(lot)
-    for zone in Zone.objects.select_related("region"):
-        geometry = zone.geometry
-        if geometry is None and zone.pk in by_zone:
-            geometry = by_zone[zone.pk][0].plot.geometry
-            for lot in by_zone[zone.pk][1:]:
-                geometry = geometry.union(lot.plot.geometry)
-        if geometry is None or geometry.empty:
-            continue
-        marks.append(
-            {
-                "name": str(zone),
-                "geometry": geometry,
-                "color": "#3a78d6",
-                "rows": [
-                    (_("Wilayah"), zone.region.name),
-                    (_("Jumlah lot"), len(by_zone.get(zone.pk, []))),
-                ],
-            }
+            counts[lot.zone_id] = counts.get(lot.zone_id, 0) + 1
+    marks = [
+        {
+            "name": str(zone),
+            "geometry": geometry,
+            "color": "#3a78d6",
+            "rows": [
+                (_("Wilayah"), zone.region.name),
+                (_("Jumlah lot"), counts.get(zone.pk, 0)),
+            ],
+        }
+        for zone, geometry in spatial.area_shapes(
+            Zone.objects.select_related("region"), lots, "zone_id"
         )
+    ]
     if not marks:
         marks = [_plot_mark(lot.plot) for lot in lots]
     return _kml_response(_("Batas zona kawasan"), marks, "zona-kawasan.kml")
@@ -184,7 +546,7 @@ def map_attachment(request):
             "area": area.geojson if area is not None else "",
             "area_size": area_size,
             "features": features,
-            "company": (data.get("perusahaan") or "")[:255],
+            "company": (data.get("perusahaan") or data.get("akun-name") or "")[:255],
             "project": (data.get("project_name") or "")[:255],
             "manager": config.display_manager,
             "printed_at": timezone.localtime(),
@@ -221,58 +583,41 @@ def loi_draft(request):
 
 
 # --------------------------------------------------------------------------
-# Lacak permintaan investasi tanpa akun
+# Lacak tanpa akun
 # --------------------------------------------------------------------------
 
 
-class TrackForm(forms.Form):
-    number = forms.CharField(label=gettext_lazy("Nomor permintaan"), max_length=32)
-    pin = forms.CharField(
-        label=gettext_lazy("PIN pelacakan"),
-        max_length=20,
-        help_text=gettext_lazy(
-            "Tertera di halaman permintaan Anda di portal (menu Investasi)."
-        ),
+def find_tracked_investment(number: str, pin: str):
+    """Permintaan investasi menurut nomor + PIN, atau None.
+
+    Nomor berurutan + surel bisa ditebak pihak luar (audit F-003): kunci
+    pelacakan adalah PIN acak 64-bit milik permintaan itu.
+    """
+    if not number or not pin:
+        return None
+    return (
+        InvestmentRequest.objects.filter(
+            number__iexact=number, tracking_pin__iexact=pin
+        )
+        .exclude(tracking_pin="")
+        .select_related("sector")
+        .first()
     )
+
+
+def tracked_context(investment) -> dict:
+    return {
+        "investment": investment,
+        "investment_events": list(investment.events.order_by("created_at", "pk")),
+        "timeline": kawasan_progress(investment),
+    }
 
 
 def track(request):
-    from alokasi.views import _throttled, _too_many
+    """Alamat lama pelacakan LoI: halaman lacak yang sama untuk semua nomor."""
+    from alokasi.views import track_application
 
-    form = TrackForm(request.POST or None)
-    investment = None
-    timeline = None
-    events = []
-    if request.method == "POST" and form.is_valid():
-        if _throttled(request, "kawasan-lacak", limit=10, window=60):
-            return _too_many(request)
-        # Nomor berurutan + surel bisa ditebak pihak luar (audit F-003): kunci
-        # pelacakan adalah PIN acak 64-bit milik permintaan itu.
-        investment = (
-            InvestmentRequest.objects.filter(
-                number__iexact=form.cleaned_data["number"].strip(),
-                tracking_pin__iexact=form.cleaned_data["pin"].strip(),
-            )
-            .exclude(tracking_pin="")
-            .select_related("sector")
-            .first()
-        )
-        if investment is None:
-            form.add_error(None, _("Nomor atau PIN pelacakan tidak cocok."))
-        else:
-            events = list(investment.events.order_by("created_at", "pk"))
-            timeline = kawasan_progress(investment)
-    return render(
-        request,
-        "kawasan/portal/track.html",
-        {
-            "form": form,
-            "investment": investment,
-            "events": events,
-            "timeline": timeline,
-            "final": alokasi_enums.INVESTMENT_FINAL_STATUSES,
-        },
-    )
+    return track_application(request)
 
 
 def lot_public_info(plot) -> dict | None:

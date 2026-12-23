@@ -1,0 +1,18 @@
+{% extends "alokasi/portal/base.html" %}{% load static %}
+{# Halaman akun: menu samping yang sama di dasbor, permohonan, dan pengaturan. #}
+{% block content %}
+{% include "kawasan/_ikon.html" %}
+<div class="akun">
+  <nav class="akun-sisi" aria-label="Menu akun">
+    {% with name=request.resolver_match.url_name %}
+    <a href="{% url 'portal:dashboard' %}"{% if name == 'dashboard' %} aria-current="page"{% endif %}><svg class="ik" aria-hidden="true"><use href="#ik-grafik"></use></svg>Dasbor</a>
+    <a href="{% url 'portal:investment_request_create' %}"><svg class="ik" aria-hidden="true"><use href="#ik-surat"></use></svg>Buat permohonan</a>
+    <a href="{% url 'portal:investment_requests' %}"{% if name == 'investment_requests' or name == 'investment_request' %} aria-current="page"{% endif %}><svg class="ik" aria-hidden="true"><use href="#ik-lacak"></use></svg>Data dan riwayat</a>
+    <a href="{% url 'portal:investment_saved' %}"{% if name == 'investment_saved' %} aria-current="page"{% endif %}><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg>Lahan tersimpan</a>
+    <a href="{% url 'dokumen_portal:index' %}"><svg class="ik" aria-hidden="true"><use href="#ik-berkas"></use></svg>Dokumen</a>
+    <a href="{% url 'portal:profile' %}"{% if name == 'profile' or name == 'password_change' %} aria-current="page"{% endif %}><svg class="ik" aria-hidden="true"><use href="#ik-orang"></use></svg>Pengaturan akun</a>
+    {% endwith %}
+  </nav>
+  <div class="akun-isi">{% block akun %}{% endblock %}</div>
+</div>
+{% endblock %}

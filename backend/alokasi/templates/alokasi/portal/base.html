@@ -19,17 +19,23 @@
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false"><span class="nav-toggle-icon" aria-hidden="true"><span></span></span>Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
       {% with name=request.resolver_match.url_name %}
+      {% aset_portal_flags as aset_flags %}
       <a href="{% url 'portal:home' %}"{% if name == 'home' %} class="active"{% endif %}>Beranda</a>
-      <a href="{% url 'portal:plot_list' %}"{% if name == 'plot_list' or name == 'plot_detail' %} class="active"{% endif %}>Peta Lahan</a>
+      <a href="{% url 'kawasan-public-map' %}">Peta Kawasan</a>
+      <a href="{% url 'portal:plot_list' %}"{% if name == 'plot_list' or name == 'plot_detail' %} class="active"{% endif %}>Daftar Lahan</a>
       <a href="{% url 'portal:investment_home' %}"{% if name|slice:":11" == "investment_" or name == "investor_register" %} class="active"{% endif %}>Investasi</a>
       <a href="{% url 'portal:services' %}"{% if name == 'services' or name == 'service_detail' or name == 'service_terms' or name == 'uwt_calculator' %} class="active"{% endif %}>Layanan</a>
       <a href="{% url 'portal:info_index' %}"{% if name == 'info_index' or name == 'info_category' or name == 'info_detail' or name == 'forms' or name == 'open_winners' %} class="active"{% endif %}>Informasi</a>
-      <a href="{% url 'portal:verify' %}"{% if name == 'verify' or name == 'verify_token' %} class="active"{% endif %}>Cek Dokumen</a>
-      <a href="{% url 'portal:track' %}"{% if name == 'track' %} class="active"{% endif %}>Lacak</a>
-      <a href="{% url 'portal:help' %}"{% if name == 'help' or name == 'contact' %} class="active"{% endif %}>Bantuan</a>
-      {% aset_portal_flags as aset_flags %}
-      {% if aset_flags.enable_tender %}<a href="{% url 'aset_portal:tender_list' %}"{% if name == 'tender_list' or name == 'tender_detail' or name == 'bid_submit' %} class="active"{% endif %}>Lelang</a>{% endif %}
-      {% if aset_flags.enable_grievance %}<a href="{% url 'aset_portal:grievance_create' %}"{% if name == 'grievance_create' or name == 'grievance_done' or name == 'grievance_check' %} class="active"{% endif %}>Pengaduan</a>{% endif %}
+      <a href="{% url 'portal:track' %}"{% if name == 'track' or name == 'kawasan-track' %} class="active"{% endif %}>Lacak</a>
+      <details class="nav-more">
+        <summary{% if name == 'verify' or name == 'verify_token' or name == 'help' or name == 'contact' or name|slice:":7" == 'tender_' or name == 'bid_submit' or name|slice:":10" == 'grievance_' %} class="active"{% endif %}>Lainnya</summary>
+        <div class="nav-more-list">
+          <a href="{% url 'portal:verify' %}"{% if name == 'verify' or name == 'verify_token' %} class="active"{% endif %}>Cek Dokumen</a>
+          <a href="{% url 'portal:help' %}"{% if name == 'help' or name == 'contact' %} class="active"{% endif %}>Bantuan</a>
+          {% if aset_flags.enable_tender %}<a href="{% url 'aset_portal:tender_list' %}"{% if name == 'tender_list' or name == 'tender_detail' or name == 'bid_submit' %} class="active"{% endif %}>Lelang</a>{% endif %}
+          {% if aset_flags.enable_grievance %}<a href="{% url 'aset_portal:grievance_create' %}"{% if name == 'grievance_create' or name == 'grievance_done' or name == 'grievance_check' %} class="active"{% endif %}>Pengaduan</a>{% endif %}
+        </div>
+      </details>
       {% if portal_applicant %}
         <a href="{% url 'portal:dashboard' %}"{% if name == 'dashboard' %} class="active"{% endif %}>Akun Saya</a>
         <form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button type="submit">Keluar</button></form>
@@ -47,7 +53,7 @@
 {% block hero %}{% endblock %}
 <main id="konten">
   <div class="container">
-    <p class="official-disclaimer" role="note">{{ official_disclaimer }} <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a></p>
+    {% block disclaimer %}<p class="official-disclaimer" role="note">{{ official_disclaimer }} <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a></p>{% endblock %}
     {% if messages %}
     <ul class="messages" role="status">
       {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
@@ -70,6 +76,7 @@
     <div>
       <strong>Layanan & informasi</strong><br>
       <a href="{% url 'portal:services' %}">Layanan & persyaratan</a><br>
+      <a href="{% url 'kawasan-public-map' %}">Peta kawasan</a><br>
       <a href="{% url 'portal:plot_list' %}">Ketersediaan tanah</a><br>
       <a href="{% url 'portal:forms' %}">Formulir permohonan</a><br>
       <a href="{% url 'portal:open_winners' %}">Pemenang alokasi terbuka</a><br>
