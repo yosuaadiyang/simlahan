@@ -94,13 +94,13 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    # iOS 18 di mesin Intel karena antrean mesin arm64 GitHub sering habis; xcode-27 (hanya arm64) menjalankan SDK dan tampilan yang dipakai untuk rilis.
+    # iOS 18, 26, dan 27. Dua yang pertama memakai mesin Intel karena mesin arm64 GitHub sering habis; Xcode 27 hanya ada di arm64.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, xcode-27]
+        runner: [macos-15-intel, macos-26-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -111,32 +111,50 @@ jobs:
         id: simulator
         run: |
           xcrun simctl list devices available --json > /tmp/simlahan-simulators.json
-          python3 - <<'PY'
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version) python3 - <<'PY'
           import json,os
           data=json.load(open('/tmp/simlahan-simulators.json'))
-          phones=[d for group in data['devices'].values() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
+          phones=[(runtime.rsplit('.',1)[-1],d) for runtime,group in data['devices'].items() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
           if not phones: raise SystemExit('No available iPhone simulator')
-          phones.sort(key=lambda d: d['name'] not in ('iPhone 16 Pro','iPhone 18 Pro')) # bukan ponsel lipat
-          print(phones[0]['name'], sorted(name.rsplit('.',1)[-1] for name, group in data['devices'].items() if group))
-          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phones[0]['udid']+'\n')
+          wanted='iOS-'+os.environ['sdk'].replace('.','-')
+          # Versi iOS yang sama dengan SDK-nya, dan ponsel biasa (bukan ponsel lipat).
+          phones.sort(key=lambda p: (p[0]!=wanted, p[0].split('-')[1]!=wanted.split('-')[1], p[1]['name'] not in ('iPhone 16 Pro','iPhone 17 Pro','iPhone 18 Pro')))
+          runtime,phone=phones[0]
+          print(phone['name'], runtime, 'SDK', os.environ['sdk'], sorted({r for r,_ in phones}))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phone['udid']+'\n')
           PY
-      - name: Boot the simulator
-        timeout-minutes: 10
-        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
-      - name: Build and test SwiftUI
-        timeout-minutes: 45
+      # Dibangun sebelum simulatornya menyala, supaya memori mesin tidak terbagi dua.
+      - name: Build SwiftUI
+        timeout-minutes: 25
         working-directory: mobile/ios
         run: |
           mkdir -p build
           set +e
-          xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
+          xcodebuild build-for-testing -project SimLahan.xcodeproj -scheme SimLahan \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-            -resultBundlePath build/NativeTests.xcresult \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 240 \
+            -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-build.log
+          result=${PIPESTATUS[0]}
+          set -e
+          python3 ../tools/report_native_ci.py --log build/xcode-build.log --status "$result" --title 'Xcode simulator build'
+          exit "$result"
+      - name: Boot the simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+      - name: Test SwiftUI
+        timeout-minutes: 45
+        working-directory: mobile/ios
+        run: |
+          python3 ../tools/watch_simulator.py &
+          trap "kill $!" EXIT
+          set +e
+          xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+            -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 \
             -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-test.log
           result=${PIPESTATUS[0]}
           set -e
-          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator build and tests'
+          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"
       - name: Summarize simulator tests
         working-directory: mobile/ios

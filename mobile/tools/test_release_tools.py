@@ -7,6 +7,7 @@ from pathlib import Path
 
 import play_upload
 import release_check
+import watch_simulator
 
 
 class Response:
@@ -84,6 +85,23 @@ class PlayUploadTests(unittest.TestCase):
         self.assertIn("denied", str(raised.exception))
         self.assertEqual(session.calls[-1][0], "DELETE")
         self.assertFalse(any(url.endswith(":commit") for _, url, _ in session.calls))
+
+
+class WatchSimulatorTests(unittest.TestCase):
+    def test_reads_the_last_sample_of_top(self):
+        first = "Processes: 9 total\nPhysMem: 1G used.\n\nPID MEM %CPU COMMAND\n7 100M 0.0 SimLahan\n"
+        last = (
+            "Processes: 9 total\nPhysMem: 13G used (2G wired), 90M unused.\n\nPID    MEM    %CPU COMMAND\n"
+            "7      2.5G+  99.1 SimLahan\n812*   640M-  3.0  com.apple.MapKit\n9      900K   0.0  SimLahanUITests-\n"
+        )
+        memory, processes = watch_simulator.last_sample(first + last)
+        self.assertEqual(memory, "PhysMem: 13G used (2G wired), 90M unused.")
+        self.assertEqual([row[0] for row in processes], [7, 812, 9])
+        self.assertEqual(processes[0], (7, 2560.0, 99.1, "SimLahan"))
+        self.assertLess(processes[2][1], 1)
+
+    def test_no_output_is_not_an_error(self):
+        self.assertEqual(watch_simulator.last_sample(""), ("", []))
 
 
 class ReleaseCheckTests(unittest.TestCase):
