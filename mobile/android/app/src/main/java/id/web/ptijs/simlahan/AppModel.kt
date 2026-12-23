@@ -42,6 +42,13 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     var workflowTarget by mutableStateOf("/portal/")
     var workflowForm by mutableStateOf(JSONObject())
     val workflowHistory = mutableStateListOf<String>()
+    /** Peta kawasan (halaman dengan `screen` = kawasan-map) dan pilihan tampilannya. */
+    var kawasan by mutableStateOf<KawasanData?>(null)
+    var kawasanView by mutableStateOf(KawasanViewState("")); private set
+    /** Langkah yang sedang diisi pada formulir bertahap (mis. LoI). */
+    var formStep by mutableIntStateOf(0)
+    /** Formulir yang langsung dibuka tanpa halaman pengantar; tombol kembali menuju halaman sebelumnya. */
+    private var formDirect = false
     var commandConfig by mutableStateOf(JSONObject())
     var commandResult by mutableStateOf(JSONObject())
     var commandKind by mutableStateOf("")
@@ -88,6 +95,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         catalog = JSONObject(); resources = emptyList(); records = JSONObject(); schema = JSONObject()
         commandConfig = JSONObject(); commandResult = JSONObject(); commandFiles = emptyMap(); chatMessages = emptyList(); commandNetwork = ""
         workflowPage = JSONObject(); workflowForm = JSONObject(); workflowHistory.clear()
+        kawasan = null; kawasanView = KawasanViewState("")
         values.clear(); attachments.clear(); fields = emptyList(); inlines.clear(); selected = null; downloaded = null; outboxCount = 0
         panoramaFile = null; panoramaTitle = ""
     }
@@ -139,7 +147,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
             finally { loadingMore = false }
         }
     }
-    fun refreshWorkflow() = task { workflowNow(workflowTarget) }
+    fun refreshWorkflow() = task { workflowNow(currentTarget()) }
     fun open(resource: NativeResource) { if (busy) return; selected = resource; query = ""; page = 1; records = JSONObject(); screen = "records"; search("", 1) }
     fun search(text: String, nextPage: Int = 1) = task {
         query = text; page = nextPage
@@ -194,7 +202,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     fun goBack() {
         if (busy) return
         when (screen) {
-            "workflow", "workflow_form" -> workflowBack()
+            "workflow_form" -> if (hasSteps && isEdited()) confirmLeave = true else workflowBack()
+            "workflow", "kawasan" -> workflowBack()
             "form" -> if (schema.optBoolean("can_save")) confirmLeave = true else returnFromForm()
             "command_result", "command_chat" -> screen = "command"
             "records", "command" -> screen = if (api.hasSession) tab else "login"
@@ -232,7 +241,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         api.rememberTokens(json); notice = "Kata sandi diperbarui. Sesi lama telah dicabut."
     }
 
-    private suspend fun workflowNow(target: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()) {
+    /** Buka satu halaman layanan. Mengembalikan false bila hasilnya berkas unduhan (layar tidak berpindah). */
+    private suspend fun workflowNow(target: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()): Boolean {
         var current = target
         var result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", method, data, files, authenticated = api.hasSession)
         var remaining = 6
@@ -240,25 +250,148 @@ class AppModel(application: Application) : AndroidViewModel(application) {
             current = result.getString("redirect")
             result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", authenticated = api.hasSession)
         }
-        if (result.has("download")) { downloaded = api.download(result.getString("download")); return }
-        workflowTarget = current; workflowPage = result; screen = "workflow"
+        if (result.has("download")) { downloaded = api.download(result.getString("download")); return false }
+        val map = result.optJSONObject("screen")?.takeIf { it.text("name") == "kawasan-map" }
+        val content = map?.let { kawasanNow(it.text("data")) }
+        workflowTarget = current; workflowPage = result
+        val guided = result.items("forms").singleOrNull { it.items("steps").isNotEmpty() }
+        when {
+            content != null -> showKawasan(content, current, map.text("focus"))
+            guided != null -> showForm(guided, direct = true, rejected = method == "POST" && guided.optBoolean("has_errors"))
+            else -> { if (method == "POST" && hasSteps) removeWorkflowDraft(); screen = "workflow" }
+        }
+        return true
     }
+    /** Isi layar peta; tanpa lot (atau server lama) halaman ringkasnya yang tampil. */
+    private suspend fun kawasanNow(path: String): KawasanData? = try {
+        api.call("workflow/?path=${URLEncoder.encode(path, "UTF-8")}", authenticated = api.hasSession).optJSONObject("data")?.let(::KawasanData)?.takeIf { it.lots.isNotEmpty() }
+    } catch (_: ApiException) { null }
+    fun showKawasan(content: KawasanData, target: String, focus: String) {
+        val base = target.substringBefore('?')
+        if (kawasanView.base != base) kawasanView = KawasanViewState(base)
+        kawasanView.open(content, focus)
+        kawasan = content; screen = "kawasan"
+    }
+    /** Alamat halaman yang sedang tampil; di peta termasuk lot yang dipilih supaya kembali ke lot yang sama. */
+    private fun currentTarget() = kawasanView.selected?.takeIf { screen == "kawasan" }?.let { "${kawasanView.base}?lot=${URLEncoder.encode(it, "UTF-8")}" } ?: workflowTarget
     fun openWorkflow(target: String) = task {
-        if (screen == "workflow") workflowHistory.add(workflowTarget) else workflowHistory.clear()
-        workflowNow(target)
+        val previous = if (screen == "workflow" || screen == "kawasan") currentTarget() else null
+        if (workflowNow(target)) { if (previous == null) workflowHistory.clear() else workflowHistory.add(previous) }
     }
     fun workflowBack() {
         if (busy) return
-        if (screen == "workflow_form") { screen = if (workflowForm.optBoolean("native_command")) "command" else "workflow"; return }
+        if (screen == "workflow_form" && !formDirect) { screen = if (workflowForm.optBoolean("native_command")) "command" else "workflow"; return }
         if (workflowHistory.isEmpty()) { screen = if (api.hasSession) "home" else "login"; return }
-        val previous = workflowHistory.removeAt(workflowHistory.lastIndex)
-        task { workflowNow(previous) }
+        val previous = workflowHistory.last()
+        task { workflowNow(previous); workflowHistory.removeAt(workflowHistory.lastIndex) }
     }
-    fun openWorkflowForm(form: JSONObject) {
-        if (busy) return
-        workflowForm = form; fields = form.items("fields"); values.clear(); attachments.clear()
-        fields.forEach { values[it.getString("name")] = it.text("value") }
+    fun openWorkflowForm(form: JSONObject) { if (!busy) showForm(form, direct = false, rejected = false) }
+    private fun showForm(form: JSONObject, direct: Boolean, rejected: Boolean) {
+        workflowForm = form; fields = form.items("fields"); formDirect = direct
+        if (rejected) {
+            // Isian dan lampiran di perangkat tetap dipakai; server hanya menandai yang keliru.
+            formStep = steps.indexOfFirst { step -> stepFields(step).any { hasErrors(it) } }.coerceAtLeast(0)
+            error = form.optJSONArray("messages")?.optString(0).orEmpty().substringBefore(" Berkas yang tadi").ifBlank { "Periksa isian yang ditandai." }
+        } else {
+            values.clear(); attachments.clear(); formStep = 0
+            fields.forEach { values[it.getString("name")] = it.text("value") }
+            if (hasSteps) loadWorkflowDraft()
+        }
         screen = "workflow_form"
+    }
+
+    // ------------------------------------------------------------ Formulir bertahap
+    val steps get() = workflowForm.items("steps")
+    val hasSteps get() = steps.isNotEmpty()
+    /** Isian satu langkah menurut urutan halaman; isian di luar langkah mana pun ikut langkah terakhir. */
+    fun stepFields(step: JSONObject): List<JSONObject> {
+        val names = stepNames(step)
+        val last = step.text("title") == steps.last().text("title")
+        val others = if (last) steps.flatMap(::stepNames).toSet() else emptySet()
+        return fields.filter { it.text("type") != "hidden" && (it.getString("name") in names || last && it.getString("name") !in others) }
+    }
+    private fun stepNames(step: JSONObject): List<String> = step.optJSONArray("fields")?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty()
+    private fun hasErrors(field: JSONObject) = (field.optJSONArray("errors")?.length() ?: 0) > 0
+    private fun isFilled(field: JSONObject): Boolean {
+        val name = field.getString("name"); val value = values[name].orEmpty()
+        return when (field.text("type")) {
+            "file" -> attachments.keys.any { it.substringBefore('\u001f') == name }
+            "boolean" -> value.equals("true", true) || value == "on"
+            "multiple" -> value.isNotBlank() && value != "[]"
+            else -> value.isNotBlank()
+        }
+    }
+    /** Isian sebagai teks untuk ringkasan sebelum mengirim; sandi tidak pernah ditampilkan. */
+    fun answer(field: JSONObject): String {
+        val name = field.getString("name"); val value = values[name].orEmpty()
+        val labels = field.items("choices").associate { it.text("value") to it.text("label") }
+        return when (field.text("type")) {
+            "password" -> ""
+            "file" -> attachments.filterKeys { it.substringBefore('\u001f') == name }.values.joinToString(", ") { "Berkas ${it.extension.uppercase()} terlampir" }
+            "boolean" -> if (isFilled(field)) "Ya" else "Tidak"
+            "choice" -> if (value.isBlank()) "" else labels[value] ?: value
+            "multiple" -> runCatching { JSONArray(value).let { array -> (0 until array.length()).joinToString("\n") { labels[array.optString(it)] ?: array.optString(it) } } }.getOrDefault("")
+            "geometry" -> if (value.isBlank()) "" else "Sudah digambar di peta"
+            "number" -> value.toBigDecimalOrNull()?.let { number -> "%,.${number.scale().coerceIn(0, 2)}f".format(SlLocaleId, number) } ?: value
+            "date", "datetime" -> if (value.isBlank()) "" else summaryValue(value)
+            else -> value
+        }
+    }
+    private fun isEdited() = attachments.isNotEmpty() || fields.any { values[it.getString("name")].orEmpty() != it.text("value") }
+    /** Tandai isian wajib yang kosong pada langkah ini; true bila boleh lanjut. */
+    fun checkStep(index: Int = formStep): Boolean {
+        val names = stepFields(steps[index]).map { it.getString("name") }.toSet()
+        var complete = true
+        fields = fields.map { field ->
+            if (field.getString("name") !in names) return@map field
+            val missing = field.optBoolean("required") && !isFilled(field)
+            if (missing) complete = false
+            if (missing || hasErrors(field)) field.copyObject().put("errors", if (missing) JSONArray().put("Isian ini wajib diisi.") else JSONArray()) else field
+        }
+        if (!complete) error = "Lengkapi isian yang ditandai."
+        return complete
+    }
+    fun nextStep() { if (!busy && checkStep()) { error = ""; saveWorkflowDraft(); formStep = (formStep + 1).coerceAtMost(steps.lastIndex) } }
+    fun openStep(index: Int) { if (!busy) { saveWorkflowDraft(); formStep = index.coerceIn(0, steps.lastIndex) } }
+    fun submitSteps() {
+        val missing = steps.indices.firstOrNull { !checkStep(it) }
+        if (missing == null) { error = ""; submitWorkflow() } else formStep = missing
+    }
+    /** Tindakan samping formulir (unduh surat, buat peta area): formulir tetap terbuka. */
+    fun runExtra(extra: JSONObject) = task {
+        if (hasSteps) saveWorkflowDraft()
+        val data = payload()
+        extra.optJSONObject("submit")?.takeIf { it.text("name").isNotBlank() }?.let { data.put(it.text("name"), it.text("value")) }
+        val result = api.call("workflow/?path=${URLEncoder.encode(extra.getString("path"), "UTF-8")}", extra.text("method", "POST"), data, authenticated = api.hasSession)
+        check(result.text("download").isNotBlank()) { "Berkas belum dapat dibuat. Lengkapi isian lalu coba kembali." }
+        val file = api.download(result.getString("download"))
+        val target = extra.text("attach")
+        if (target.isBlank()) downloaded = file
+        else { attachments[target] = file; notice = "Berkas dibuat dan dilampirkan ke isian." }
+    }
+    private val draftKey get() = "draft:workflow:" + workflowForm.text("path").substringBefore('?')
+    /** Isian LoI bisa tertunda berhari-hari menunggu tanda tangan, jadi draf disimpan tiap pindah langkah (tanpa sandi dan lampiran). */
+    private fun saveWorkflowDraft() {
+        val draft = JSONObject()
+        fields.filter { it.text("type") !in setOf("password", "file", "hidden") }.forEach { draft.put(it.getString("name"), values[it.getString("name")].orEmpty()) }
+        runCatching { store.put(draftKey, draft.toString()) }
+    }
+    private fun removeWorkflowDraft() { runCatching { store.remove(draftKey) } }
+    private fun loadWorkflowDraft() {
+        val draft = runCatching { store.get(draftKey)?.let(::JSONObject) }.getOrNull() ?: return
+        // Lot yang baru dipilih di peta didahulukan daripada lot di draf.
+        fields.forEach { field ->
+            val name = field.getString("name")
+            if (draft.has(name) && !(field.text("type") == "multiple" && values[name].orEmpty().length > 2)) values[name] = draft.text(name)
+        }
+        notice = "Draf sebelumnya dimuat."
+    }
+    /** Jawaban atas "Tinggalkan formulir?". */
+    fun leaveForm(keep: Boolean) {
+        confirmLeave = false
+        if (screen != "workflow_form") { if (keep) saveDraft(back = true) else returnFromForm(); return }
+        if (keep) saveWorkflowDraft() else removeWorkflowDraft()
+        workflowBack()
     }
     fun submitWorkflow() = task {
         val data = payload()

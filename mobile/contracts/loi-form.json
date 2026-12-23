@@ -1,0 +1,2222 @@
+{
+ "title": "Ajukan Letter of Intent",
+ "path": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-10",
+ "paragraphs": [
+  "SimLahan dikelola oleh pihak swasta dan bukan aplikasi resmi pemerintah. SimLahan tidak mewakili, tidak berafiliasi dengan, dan tidak disahkan oleh instansi pemerintah mana pun. Informasi peraturan dan tata ruang di sini hanya rujukan; selalu periksa sumber resminya. Sumber informasi resmi",
+  "Pilih lahan yang diminati, ceritakan rencana usahanya, lalu kirim. Anda tidak perlu punya akun: nomor dan PIN pelacakan langsung diberikan setelah terkirim.",
+  "Sudah punya akun? Masuk agar data perusahaan terisi",
+  "Lokasi",
+  "Rencana usaha",
+  "Perusahaan",
+  "Surat minat",
+  "Periksa dan kirim",
+  "Klik lahan berwarna di peta untuk memilihnya.",
+  "Lahan dipilih",
+  "Belum ada",
+  "Luas",
+  "–",
+  "Perkiraan IPL per tahun",
+  "Di mana lokasinya?",
+  "Pilih dari daftar atau klik langsung di peta. Belum ada yang cocok? Gambar sendiri usulan lokasinya, atau isi luas yang dibutuhkan.",
+  "Apa rencana usahanya?",
+  "Siapa yang mengajukan?",
+  "Data ini dipakai di surat minat dan menjadi akun Anda. Akun aktif setelah tautan di surel dibuka; LoI tetap diproses sejak sekarang.",
+  "Kata sandi akun",
+  "Surat minat dan lampiran",
+  "Surat disusun otomatis dari isian Anda. Unduh, tanda tangani, lalu unggah kembali di sini. Untuk lot kawasan, surat bertanda tangan dan peta area perlu dilampirkan.",
+  "Periksa sebelum mengirim",
+  "Sumber resmi terkait",
+  "Informasi pemerintah di halaman ini berasal dari sumber resmi berikut. Bila ada perbedaan, yang berlaku adalah sumber resmi.",
+  "Peraturan Pemerintah Nomor 18 Tahun 2021 tentang Hak Pengelolaan, Hak Atas Tanah, Satuan Rumah Susun, dan Pendaftaran Tanah https://peraturan.bpk.go.id/Details/161848/pp-no-18-tahun-2021",
+  "Sistem OSS, Nomor Induk Berusaha (NIB) dan perizinan berusaha berbasis risiko https://oss.go.id/"
+ ],
+ "links": [
+  {
+   "label": "Sumber informasi resmi",
+   "path": "/portal/sumber-informasi/"
+  }
+ ],
+ "external_links": [
+  {
+   "label": "Peraturan Pemerintah Nomor 18 Tahun 2021 tentang Hak Pengelolaan, Hak Atas Tanah, Satuan Rumah Susun, dan Pendaftaran Tanah",
+   "url": "https://peraturan.bpk.go.id/Details/161848/pp-no-18-tahun-2021"
+  },
+  {
+   "label": "Sistem OSS, Nomor Induk Berusaha (NIB) dan perizinan berusaha berbasis risiko",
+   "url": "https://oss.go.id/"
+  }
+ ],
+ "forms": [
+  {
+   "title": "Kirim Letter of Intent",
+   "path": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-10",
+   "method": "POST",
+   "fields": [
+    {
+     "name": "plots",
+     "label": "Lahan yang diminati",
+     "type": "multiple",
+     "required": false,
+     "value": [
+      "10"
+     ],
+     "help": "Opsional. Pilih hingga 10 lahan dari peta investasi.",
+     "choices": [
+      {
+       "value": "10",
+       "label": "CONTOH-RMP-10 Kawasan Logistik Rempang Blok D (CONTOH) 19,68 ha, Logistik & pergudangan, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "9",
+       "label": "CONTOH-RMP-09 Kawasan Industri Rempang Blok C (CONTOH) 11,07 ha, Industri, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "11",
+       "label": "CONTOH-RMP-11 Resor Teluk Rempang (CONTOH) 24,6 ha, Pariwisata & perhotelan, Sewa lahan, Alokasi lahan (UWT)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_geojson",
+     "label": "Gambar usulan lokasi (opsional)",
+     "type": "geometry",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "POLYGON",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_m2",
+     "label": "Kebutuhan luas (m²)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "Isi bila belum memilih lahan, atau bila kebutuhan berbeda dari luas lahan.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "zone",
+     "label": "Kawasan yang diminati",
+     "type": "choice",
+     "required": false,
+     "value": "1",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— semua kawasan —"
+      },
+      {
+       "value": "1",
+       "label": "Kawasan Industri & Logistik Rempang (CONTOH)"
+      },
+      {
+       "value": "2",
+       "label": "Kawasan Pariwisata Pantai Rempang (CONTOH)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_file",
+     "label": "Unggah batas area (GeoJSON/KML/KMZ)",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional, menggantikan gambar di peta. Maks. 2 MB; poligon pertama dipakai, luas dihitung otomatis.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": ".geojson,.json,.kml,.kmz",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "scheme",
+     "label": "Skema yang diminati",
+     "type": "choice",
+     "required": true,
+     "value": "belum",
+     "help": "",
+     "choices": [
+      {
+       "value": "sewa",
+       "label": "Sewa lahan"
+      },
+      {
+       "value": "alokasi",
+       "label": "Alokasi lahan (UWT)"
+      },
+      {
+       "value": "kerja_sama",
+       "label": "Kerja sama pemanfaatan"
+      },
+      {
+       "value": "belum",
+       "label": "Belum ditentukan, minta saran petugas"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "sector",
+     "label": "Sektor usaha",
+     "type": "choice",
+     "required": true,
+     "value": "4",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— pilih sektor usaha —"
+      },
+      {
+       "value": "1",
+       "label": "Industri"
+      },
+      {
+       "value": "2",
+       "label": "Pariwisata & perhotelan"
+      },
+      {
+       "value": "3",
+       "label": "Perdagangan & jasa"
+      },
+      {
+       "value": "4",
+       "label": "Logistik & pergudangan"
+      },
+      {
+       "value": "5",
+       "label": "Perumahan & permukiman"
+      },
+      {
+       "value": "6",
+       "label": "Pertanian & perikanan"
+      },
+      {
+       "value": "7",
+       "label": "Energi & utilitas"
+      },
+      {
+       "value": "8",
+       "label": "Fasilitas umum & sosial"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "project_name",
+     "label": "Nama proyek",
+     "type": "text",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "activity",
+     "label": "Rencana kegiatan usaha",
+     "type": "multiline",
+     "required": true,
+     "value": "",
+     "help": "Jelaskan jenis usaha, produk/layanan, tahapan pembangunan, dan manfaatnya bagi daerah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investment_value",
+     "label": "Rencana nilai investasi (Rp)",
+     "type": "number",
+     "required": true,
+     "value": "",
+     "help": "Perkiraan total nilai investasi dalam rupiah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "workforce",
+     "label": "Rencana tenaga kerja (orang)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "capital_origin",
+     "label": "Asal modal",
+     "type": "choice",
+     "required": false,
+     "value": "pmdn",
+     "help": "",
+     "choices": [
+      {
+       "value": "pmdn",
+       "label": "Penanaman modal dalam negeri (PMDN)"
+      },
+      {
+       "value": "pma",
+       "label": "Penanaman modal asing (PMA)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "origin_country",
+     "label": "Negara asal investor",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "target_start",
+     "label": "Rencana mulai pembangunan",
+     "type": "date",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "term_years",
+     "label": "Jangka waktu yang diinginkan (tahun)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "power_kva",
+     "label": "Kebutuhan listrik (kVA)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "water_m3_day",
+     "label": "Kebutuhan air (m³/hari)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "waste_management",
+     "label": "Pengelolaan limbah",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Jenis limbah dan cara pengelolaannya (IPAL, TPS B3, dll.).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-applicant_type",
+     "label": "Jenis pemohon",
+     "type": "choice",
+     "required": false,
+     "value": "badan_usaha",
+     "help": "",
+     "choices": [
+      {
+       "value": "perorangan",
+       "label": "Perorangan"
+      },
+      {
+       "value": "badan_usaha",
+       "label": "Badan usaha"
+      },
+      {
+       "value": "instansi",
+       "label": "Instansi pemerintah"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-name",
+     "label": "Nama pemohon / badan usaha",
+     "type": "text",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-nib",
+     "label": "NIB",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Wajib untuk badan usaha (Nomor Induk Berusaha dari OSS).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-npwp",
+     "label": "NPWP",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-address",
+     "label": "Alamat",
+     "type": "multiline",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-city",
+     "label": "Kota",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_name",
+     "label": "Nama penanggung jawab",
+     "type": "text",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_position",
+     "label": "Jabatan penanggung jawab",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-phone",
+     "label": "Telepon",
+     "type": "text",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-email",
+     "label": "Surel",
+     "type": "email",
+     "required": true,
+     "value": "",
+     "help": "Nomor permohonan, balasan petugas, dan tautan aktivasi dikirim ke sini.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "website",
+     "label": "Situs web perusahaan",
+     "type": "url",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password1",
+     "label": "Kata sandi",
+     "type": "password",
+     "required": true,
+     "value": "",
+     "help": "Minimal 10 karakter, tidak boleh hanya angka atau terlalu umum.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password2",
+     "label": "Ulangi kata sandi",
+     "type": "password",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_name",
+     "label": "Nama penandatangan LoI",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_position",
+     "label": "Jabatan penandatangan",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signed_loi",
+     "label": "Surat LoI bertanda tangan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Surat minat (LoI) yang sudah ditandatangani dan dicap (PDF, JPG, PNG; maks. 10 MB). Belum punya? Pakai tombol «Unduh surat LoI (PDF)» di atas.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_map",
+     "label": "Peta area yang dimohon",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "attachment",
+     "label": "Proposal / profil perusahaan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional. Proposal proyek atau profil perusahaan (PDF, JPG, PNG; maks. 10 MB).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investor_note",
+     "label": "Catatan dari investor",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "agree",
+     "label": "Saya menyatakan data yang diisi benar dan bersedia dihubungi petugas untuk konsultasi.",
+     "type": "boolean",
+     "required": true,
+     "value": false,
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    }
+   ],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": false,
+   "label": "",
+   "attach": "",
+   "steps": [
+    {
+     "title": "Lokasi",
+     "heading": "Di mana lokasinya?",
+     "intro": "Pilih lahan dari daftar. Belum ada yang cocok? Gambar usulan lokasinya di peta, atau isi luas yang dibutuhkan.",
+     "fields": [
+      "plots",
+      "requested_area_geojson",
+      "requested_area_m2",
+      "zone",
+      "area_file"
+     ]
+    },
+    {
+     "title": "Rencana usaha",
+     "heading": "Apa rencana usahanya?",
+     "intro": "",
+     "fields": [
+      "scheme",
+      "sector",
+      "project_name",
+      "activity",
+      "investment_value",
+      "workforce",
+      "capital_origin",
+      "origin_country",
+      "target_start",
+      "term_years",
+      "power_kva",
+      "water_m3_day",
+      "waste_management"
+     ]
+    },
+    {
+     "title": "Perusahaan",
+     "heading": "Siapa yang mengajukan?",
+     "intro": "Data ini dipakai di surat minat dan menjadi akun Anda. Akun aktif setelah tautan di surel dibuka; LoI tetap diproses sejak sekarang.",
+     "fields": [
+      "akun-applicant_type",
+      "akun-name",
+      "akun-nib",
+      "akun-npwp",
+      "akun-address",
+      "akun-city",
+      "akun-pic_name",
+      "akun-pic_position",
+      "akun-phone",
+      "akun-email",
+      "website",
+      "akun-password1",
+      "akun-password2"
+     ]
+    },
+    {
+     "title": "Surat minat",
+     "heading": "Surat minat dan lampiran",
+     "intro": "Surat disusun otomatis dari isian Anda. Unduh, tanda tangani, lalu unggah kembali di sini. Untuk lot kawasan, surat bertanda tangan dan peta area perlu dilampirkan.",
+     "fields": [
+      "signer_name",
+      "signer_position",
+      "signed_loi",
+      "area_map",
+      "attachment"
+     ]
+    },
+    {
+     "title": "Periksa dan kirim",
+     "heading": "Periksa sebelum mengirim",
+     "intro": "",
+     "fields": [
+      "investor_note",
+      "agree"
+     ]
+    }
+   ],
+   "has_errors": false,
+   "messages": [],
+   "extras": [
+    {
+     "title": "Unduh surat LoI (PDF)",
+     "path": "/portal/kawasan/draf-loi/",
+     "method": "POST",
+     "submit": {
+      "name": "",
+      "value": ""
+     },
+     "label": "",
+     "attach": "",
+     "step": 3
+    },
+    {
+     "title": "Buka peta area siap cetak",
+     "path": "/portal/kawasan/lampiran-peta/",
+     "method": "POST",
+     "submit": {
+      "name": "",
+      "value": ""
+     },
+     "label": "Buat dan lampirkan peta area",
+     "attach": "area_map",
+     "step": 3
+    }
+   ]
+  },
+  {
+   "title": "Unduh surat LoI (PDF)",
+   "path": "/portal/kawasan/draf-loi/",
+   "method": "POST",
+   "fields": [
+    {
+     "name": "plots",
+     "label": "Lahan yang diminati",
+     "type": "multiple",
+     "required": false,
+     "value": [
+      "10"
+     ],
+     "help": "Opsional. Pilih hingga 10 lahan dari peta investasi.",
+     "choices": [
+      {
+       "value": "10",
+       "label": "CONTOH-RMP-10 Kawasan Logistik Rempang Blok D (CONTOH) 19,68 ha, Logistik & pergudangan, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "9",
+       "label": "CONTOH-RMP-09 Kawasan Industri Rempang Blok C (CONTOH) 11,07 ha, Industri, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "11",
+       "label": "CONTOH-RMP-11 Resor Teluk Rempang (CONTOH) 24,6 ha, Pariwisata & perhotelan, Sewa lahan, Alokasi lahan (UWT)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_geojson",
+     "label": "Gambar usulan lokasi (opsional)",
+     "type": "geometry",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "POLYGON",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_m2",
+     "label": "Kebutuhan luas (m²)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "Isi bila belum memilih lahan, atau bila kebutuhan berbeda dari luas lahan.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "zone",
+     "label": "Kawasan yang diminati",
+     "type": "choice",
+     "required": false,
+     "value": "1",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— semua kawasan —"
+      },
+      {
+       "value": "1",
+       "label": "Kawasan Industri & Logistik Rempang (CONTOH)"
+      },
+      {
+       "value": "2",
+       "label": "Kawasan Pariwisata Pantai Rempang (CONTOH)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_file",
+     "label": "Unggah batas area (GeoJSON/KML/KMZ)",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional, menggantikan gambar di peta. Maks. 2 MB; poligon pertama dipakai, luas dihitung otomatis.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": ".geojson,.json,.kml,.kmz",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "scheme",
+     "label": "Skema yang diminati",
+     "type": "choice",
+     "required": false,
+     "value": "belum",
+     "help": "",
+     "choices": [
+      {
+       "value": "sewa",
+       "label": "Sewa lahan"
+      },
+      {
+       "value": "alokasi",
+       "label": "Alokasi lahan (UWT)"
+      },
+      {
+       "value": "kerja_sama",
+       "label": "Kerja sama pemanfaatan"
+      },
+      {
+       "value": "belum",
+       "label": "Belum ditentukan, minta saran petugas"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "sector",
+     "label": "Sektor usaha",
+     "type": "choice",
+     "required": false,
+     "value": "4",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— pilih sektor usaha —"
+      },
+      {
+       "value": "1",
+       "label": "Industri"
+      },
+      {
+       "value": "2",
+       "label": "Pariwisata & perhotelan"
+      },
+      {
+       "value": "3",
+       "label": "Perdagangan & jasa"
+      },
+      {
+       "value": "4",
+       "label": "Logistik & pergudangan"
+      },
+      {
+       "value": "5",
+       "label": "Perumahan & permukiman"
+      },
+      {
+       "value": "6",
+       "label": "Pertanian & perikanan"
+      },
+      {
+       "value": "7",
+       "label": "Energi & utilitas"
+      },
+      {
+       "value": "8",
+       "label": "Fasilitas umum & sosial"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "project_name",
+     "label": "Nama proyek",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "activity",
+     "label": "Rencana kegiatan usaha",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "Jelaskan jenis usaha, produk/layanan, tahapan pembangunan, dan manfaatnya bagi daerah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investment_value",
+     "label": "Rencana nilai investasi (Rp)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "Perkiraan total nilai investasi dalam rupiah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "workforce",
+     "label": "Rencana tenaga kerja (orang)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "capital_origin",
+     "label": "Asal modal",
+     "type": "choice",
+     "required": false,
+     "value": "pmdn",
+     "help": "",
+     "choices": [
+      {
+       "value": "pmdn",
+       "label": "Penanaman modal dalam negeri (PMDN)"
+      },
+      {
+       "value": "pma",
+       "label": "Penanaman modal asing (PMA)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "origin_country",
+     "label": "Negara asal investor",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "target_start",
+     "label": "Rencana mulai pembangunan",
+     "type": "date",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "term_years",
+     "label": "Jangka waktu yang diinginkan (tahun)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "power_kva",
+     "label": "Kebutuhan listrik (kVA)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "water_m3_day",
+     "label": "Kebutuhan air (m³/hari)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "waste_management",
+     "label": "Pengelolaan limbah",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Jenis limbah dan cara pengelolaannya (IPAL, TPS B3, dll.).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-applicant_type",
+     "label": "Jenis pemohon",
+     "type": "choice",
+     "required": false,
+     "value": "badan_usaha",
+     "help": "",
+     "choices": [
+      {
+       "value": "perorangan",
+       "label": "Perorangan"
+      },
+      {
+       "value": "badan_usaha",
+       "label": "Badan usaha"
+      },
+      {
+       "value": "instansi",
+       "label": "Instansi pemerintah"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-name",
+     "label": "Nama pemohon / badan usaha",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-nib",
+     "label": "NIB",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Wajib untuk badan usaha (Nomor Induk Berusaha dari OSS).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-npwp",
+     "label": "NPWP",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-address",
+     "label": "Alamat",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-city",
+     "label": "Kota",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_name",
+     "label": "Nama penanggung jawab",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_position",
+     "label": "Jabatan penanggung jawab",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-phone",
+     "label": "Telepon",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-email",
+     "label": "Surel",
+     "type": "email",
+     "required": false,
+     "value": "",
+     "help": "Nomor permohonan, balasan petugas, dan tautan aktivasi dikirim ke sini.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "website",
+     "label": "Situs web perusahaan",
+     "type": "url",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password1",
+     "label": "Kata sandi",
+     "type": "password",
+     "required": false,
+     "value": "",
+     "help": "Minimal 10 karakter, tidak boleh hanya angka atau terlalu umum.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password2",
+     "label": "Ulangi kata sandi",
+     "type": "password",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_name",
+     "label": "Nama penandatangan LoI",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_position",
+     "label": "Jabatan penandatangan",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signed_loi",
+     "label": "Surat LoI bertanda tangan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Surat minat (LoI) yang sudah ditandatangani dan dicap (PDF, JPG, PNG; maks. 10 MB). Belum punya? Pakai tombol «Unduh surat LoI (PDF)» di atas.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_map",
+     "label": "Peta area yang dimohon",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "attachment",
+     "label": "Proposal / profil perusahaan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional. Proposal proyek atau profil perusahaan (PDF, JPG, PNG; maks. 10 MB).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investor_note",
+     "label": "Catatan dari investor",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "agree",
+     "label": "Saya menyatakan data yang diisi benar dan bersedia dihubungi petugas untuk konsultasi.",
+     "type": "boolean",
+     "required": false,
+     "value": false,
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    }
+   ],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": true,
+   "label": "",
+   "attach": ""
+  },
+  {
+   "title": "Buka peta area siap cetak",
+   "path": "/portal/kawasan/lampiran-peta/",
+   "method": "POST",
+   "fields": [
+    {
+     "name": "plots",
+     "label": "Lahan yang diminati",
+     "type": "multiple",
+     "required": false,
+     "value": [
+      "10"
+     ],
+     "help": "Opsional. Pilih hingga 10 lahan dari peta investasi.",
+     "choices": [
+      {
+       "value": "10",
+       "label": "CONTOH-RMP-10 Kawasan Logistik Rempang Blok D (CONTOH) 19,68 ha, Logistik & pergudangan, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "9",
+       "label": "CONTOH-RMP-09 Kawasan Industri Rempang Blok C (CONTOH) 11,07 ha, Industri, Sewa lahan, Alokasi lahan (UWT)"
+      },
+      {
+       "value": "11",
+       "label": "CONTOH-RMP-11 Resor Teluk Rempang (CONTOH) 24,6 ha, Pariwisata & perhotelan, Sewa lahan, Alokasi lahan (UWT)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_geojson",
+     "label": "Gambar usulan lokasi (opsional)",
+     "type": "geometry",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "POLYGON",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "requested_area_m2",
+     "label": "Kebutuhan luas (m²)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "Isi bila belum memilih lahan, atau bila kebutuhan berbeda dari luas lahan.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "zone",
+     "label": "Kawasan yang diminati",
+     "type": "choice",
+     "required": false,
+     "value": "1",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— semua kawasan —"
+      },
+      {
+       "value": "1",
+       "label": "Kawasan Industri & Logistik Rempang (CONTOH)"
+      },
+      {
+       "value": "2",
+       "label": "Kawasan Pariwisata Pantai Rempang (CONTOH)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_file",
+     "label": "Unggah batas area (GeoJSON/KML/KMZ)",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional, menggantikan gambar di peta. Maks. 2 MB; poligon pertama dipakai, luas dihitung otomatis.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": ".geojson,.json,.kml,.kmz",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "scheme",
+     "label": "Skema yang diminati",
+     "type": "choice",
+     "required": false,
+     "value": "belum",
+     "help": "",
+     "choices": [
+      {
+       "value": "sewa",
+       "label": "Sewa lahan"
+      },
+      {
+       "value": "alokasi",
+       "label": "Alokasi lahan (UWT)"
+      },
+      {
+       "value": "kerja_sama",
+       "label": "Kerja sama pemanfaatan"
+      },
+      {
+       "value": "belum",
+       "label": "Belum ditentukan, minta saran petugas"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "sector",
+     "label": "Sektor usaha",
+     "type": "choice",
+     "required": false,
+     "value": "4",
+     "help": "",
+     "choices": [
+      {
+       "value": "",
+       "label": "— pilih sektor usaha —"
+      },
+      {
+       "value": "1",
+       "label": "Industri"
+      },
+      {
+       "value": "2",
+       "label": "Pariwisata & perhotelan"
+      },
+      {
+       "value": "3",
+       "label": "Perdagangan & jasa"
+      },
+      {
+       "value": "4",
+       "label": "Logistik & pergudangan"
+      },
+      {
+       "value": "5",
+       "label": "Perumahan & permukiman"
+      },
+      {
+       "value": "6",
+       "label": "Pertanian & perikanan"
+      },
+      {
+       "value": "7",
+       "label": "Energi & utilitas"
+      },
+      {
+       "value": "8",
+       "label": "Fasilitas umum & sosial"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "project_name",
+     "label": "Nama proyek",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "activity",
+     "label": "Rencana kegiatan usaha",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "Jelaskan jenis usaha, produk/layanan, tahapan pembangunan, dan manfaatnya bagi daerah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investment_value",
+     "label": "Rencana nilai investasi (Rp)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "Perkiraan total nilai investasi dalam rupiah.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "workforce",
+     "label": "Rencana tenaga kerja (orang)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "capital_origin",
+     "label": "Asal modal",
+     "type": "choice",
+     "required": false,
+     "value": "pmdn",
+     "help": "",
+     "choices": [
+      {
+       "value": "pmdn",
+       "label": "Penanaman modal dalam negeri (PMDN)"
+      },
+      {
+       "value": "pma",
+       "label": "Penanaman modal asing (PMA)"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "origin_country",
+     "label": "Negara asal investor",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "target_start",
+     "label": "Rencana mulai pembangunan",
+     "type": "date",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "term_years",
+     "label": "Jangka waktu yang diinginkan (tahun)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "power_kva",
+     "label": "Kebutuhan listrik (kVA)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "water_m3_day",
+     "label": "Kebutuhan air (m³/hari)",
+     "type": "number",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "waste_management",
+     "label": "Pengelolaan limbah",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Jenis limbah dan cara pengelolaannya (IPAL, TPS B3, dll.).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-applicant_type",
+     "label": "Jenis pemohon",
+     "type": "choice",
+     "required": false,
+     "value": "badan_usaha",
+     "help": "",
+     "choices": [
+      {
+       "value": "perorangan",
+       "label": "Perorangan"
+      },
+      {
+       "value": "badan_usaha",
+       "label": "Badan usaha"
+      },
+      {
+       "value": "instansi",
+       "label": "Instansi pemerintah"
+      }
+     ],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-name",
+     "label": "Nama pemohon / badan usaha",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-nib",
+     "label": "NIB",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "Wajib untuk badan usaha (Nomor Induk Berusaha dari OSS).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-npwp",
+     "label": "NPWP",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-address",
+     "label": "Alamat",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-city",
+     "label": "Kota",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_name",
+     "label": "Nama penanggung jawab",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-pic_position",
+     "label": "Jabatan penanggung jawab",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-phone",
+     "label": "Telepon",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-email",
+     "label": "Surel",
+     "type": "email",
+     "required": false,
+     "value": "",
+     "help": "Nomor permohonan, balasan petugas, dan tautan aktivasi dikirim ke sini.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "website",
+     "label": "Situs web perusahaan",
+     "type": "url",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password1",
+     "label": "Kata sandi",
+     "type": "password",
+     "required": false,
+     "value": "",
+     "help": "Minimal 10 karakter, tidak boleh hanya angka atau terlalu umum.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "akun-password2",
+     "label": "Ulangi kata sandi",
+     "type": "password",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_name",
+     "label": "Nama penandatangan LoI",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signer_position",
+     "label": "Jabatan penandatangan",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "signed_loi",
+     "label": "Surat LoI bertanda tangan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Surat minat (LoI) yang sudah ditandatangani dan dicap (PDF, JPG, PNG; maks. 10 MB). Belum punya? Pakai tombol «Unduh surat LoI (PDF)» di atas.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "area_map",
+     "label": "Peta area yang dimohon",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF.",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "attachment",
+     "label": "Proposal / profil perusahaan",
+     "type": "file",
+     "required": false,
+     "value": "",
+     "help": "Opsional. Proposal proyek atau profil perusahaan (PDF, JPG, PNG; maks. 10 MB).",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "investor_note",
+     "label": "Catatan dari investor",
+     "type": "multiline",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    },
+    {
+     "name": "agree",
+     "label": "Saya menyatakan data yang diisi benar dan bersedia dihubungi petugas untuk konsultasi.",
+     "type": "boolean",
+     "required": false,
+     "value": false,
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    }
+   ],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": true,
+   "label": "Buat dan lampirkan peta area",
+   "attach": "area_map"
+  }
+ ],
+ "tables": [],
+ "map": null,
+ "screen": null,
+ "http_status": 200
+}

@@ -177,6 +177,9 @@ def field_metadata(node, labels):
         "hidden": "hidden",
         "date": "date",
         "datetime-local": "datetime",
+        "email": "email",
+        "url": "url",
+        "tel": "tel",
     }.get(kind, "text")
     value = a.get("value", "")
     choices = []
@@ -192,9 +195,13 @@ def field_metadata(node, labels):
         value = ""
     if name == "signature" and kind == "hidden":
         kind = "signature"
+    if a.get("data-geometri"):
+        # Filled by the page's map script; the apps have their own map editor.
+        kind = "geometry"
     label = (
         labels.get(a.get("id"))
         or labels.get("name:" + name)
+        or a.get("data-label")
         or a.get("aria-label")
         or a.get("placeholder")
         or name.replace("_", " ")
@@ -209,6 +216,7 @@ def field_metadata(node, labels):
         "value": value,
         "help": "",
         "choices": choices,
+        "geometry_type": a.get("data-geometri", ""),
         "disabled": "disabled" in a,
         "errors": [],
         "accept": a.get("accept", ""),
@@ -232,7 +240,10 @@ def _control_names(node):
             n.attrs["name"]
             for n in _controls(node)
             if n.attrs.get("name")
-            and n.attrs.get("type") not in {"hidden", "submit", "button"}
+            and (
+                n.attrs.get("type") not in {"hidden", "submit", "button"}
+                or n.attrs.get("data-geometri")
+            )
         )
     )
 
@@ -456,11 +467,15 @@ def _form_steps(form):
         {
             "title": section.attrs["data-langkah-judul"],
             "heading": next((n.text() for n in section.find("h2")), ""),
-            "intro": next((n.text() for n in section.find("p")), ""),
+            "intro": section.attrs.get("data-langkah-pengantar")
+            or next((n.text() for n in section.find("p")), ""),
             "fields": _control_names(section),
         }
         for section in _step_sections(form)
     ]
+
+
+EXTRA_KEYS = ("title", "path", "method", "submit", "label", "attach")
 
 
 def _submit_entry(request, submit, fields, action, method, target):
@@ -482,7 +497,20 @@ def _submit_entry(request, submit, fields, action, method, target):
             "value": submit.attrs.get("value", ""),
         },
         "extra": "formaction" in submit.attrs,
+        # Newer apps: their own wording, and the file field the result fills.
+        "label": submit.attrs.get("data-label", ""),
+        "attach": submit.attrs.get("data-lampirkan", ""),
     }
+
+
+def _form_messages(content):
+    """Errors about the whole form, printed in the page's error box."""
+    return [
+        text
+        for n in content.find("div")
+        if "alert-danger" in (n.attrs.get("class") or "").split()
+        and (text := n.safe_text())
+    ]
 
 
 def _step_of(form, title):
@@ -512,12 +540,14 @@ def _form_entries(request, content, node, labels, action, target):
     ]
     main = [e for e in entries if not e["extra"]]
     extras = [e for e in entries if e["extra"]]
+    messages = _form_messages(content)
     for entry in main:
         entry["steps"] = _form_steps(node)
-        entry["has_errors"] = any(f["errors"] for f in fields)
+        entry["has_errors"] = bool(messages) or any(f["errors"] for f in fields)
+        entry["messages"] = messages
         entry["extras"] = [
             {
-                **{k: extra[k] for k in ("title", "path", "method", "submit")},
+                **{k: extra[k] for k in EXTRA_KEYS},
                 "step": _step_of(node, extra["title"]),
             }
             for extra in extras

@@ -149,7 +149,13 @@ class InvestmentRequestForm(forms.ModelForm):
     requested_area_geojson = forms.CharField(
         label=_("Usulan lokasi di peta"),
         required=False,
-        widget=forms.HiddenInput,
+        # data-*: aplikasi HP memakai penyunting petanya sendiri untuk isian ini.
+        widget=forms.HiddenInput(
+            attrs={
+                "data-geometri": "POLYGON",
+                "data-label": _("Gambar usulan lokasi (opsional)"),
+            }
+        ),
     )
     area_file = forms.FileField(
         label=_("Unggah batas area (GeoJSON/KML/KMZ)"),

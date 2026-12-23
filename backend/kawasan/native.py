@@ -22,6 +22,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from alokasi.investment_forms import MAX_PLOTS_PER_REQUEST
 from alokasi.templatetags.alokasi_tags import angka, hektare, rupiah
 from kawasan import enums, services
 
@@ -544,6 +545,7 @@ def public_page(request):
                 multi={
                     "request": f"{reverse('portal:investment_request_create')}?lahan=",
                     "kml": f"{reverse('kawasan-lots-kml')}?lahan=",
+                    "max": MAX_PLOTS_PER_REQUEST,
                 },
                 basemaps=_basemaps(),
             )
