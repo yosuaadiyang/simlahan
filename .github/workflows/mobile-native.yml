@@ -94,13 +94,13 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    # macos-15 menjalankan iOS 18, xcode-27 menjalankan SDK dan tampilan yang dipakai untuk rilis.
+    # iOS 18 di mesin Intel karena antrean mesin arm64 GitHub sering habis; xcode-27 (hanya arm64) menjalankan SDK dan tampilan yang dipakai untuk rilis.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, xcode-27]
+        runner: [macos-15-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -124,7 +124,7 @@ jobs:
         timeout-minutes: 10
         run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Build and test SwiftUI
-        timeout-minutes: 30
+        timeout-minutes: 45
         working-directory: mobile/ios
         run: |
           mkdir -p build
