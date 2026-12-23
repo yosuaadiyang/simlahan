@@ -94,11 +94,17 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    # iOS 18, 26, dan 27 (SDK rilis). Dua yang pertama memakai mesin Intel karena mesin arm64 GitHub sering habis; Xcode 27 hanya ada di arm64.
+    # Tes berjalan di iOS 18 dan 26 pada mesin Intel, karena mesin arm64 GitHub sering habis. Xcode 27 hanya ada di arm64
+    # dengan memori 7 GB, terlalu kecil untuk simulator iOS 27: di sana hanya build dan arsip dengan SDK rilis.
+    # Layar iOS 27 diperiksa di Mac sebelum rilis.
+    name: ios (${{ matrix.runner }})
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-26-intel, xcode-27]
+        include:
+          - { runner: macos-15-intel, simulator: true }
+          - { runner: macos-26-intel, simulator: true }
+          - { runner: xcode-27, simulator: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     steps:
@@ -108,6 +114,7 @@ jobs:
           python3 mobile/tools/generate_ios_project.py
           git diff --exit-code -- mobile/ios/SimLahan.xcodeproj
       - name: Select an available iPhone simulator
+        if: matrix.simulator
         id: simulator
         run: |
           xcrun simctl list devices available --json > /tmp/simlahan-simulators.json
@@ -136,46 +143,34 @@ jobs:
           mkdir -p build
           set +e
           xcodebuild build-for-testing -project SimLahan.xcodeproj -scheme SimLahan \
-            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+            -destination '${{ matrix.simulator && format('platform=iOS Simulator,id={0}', steps.simulator.outputs.id) || 'generic/platform=iOS Simulator' }}' \
             -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-build.log
           result=${PIPESTATUS[0]}
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-build.log --status "$result" --title 'Xcode simulator build'
           exit "$result"
-      # Mesin arm64 GitHub hanya punya 7 GB. Indeks Spotlight dimatikan, dan tes menunggu simulator selesai menyiapkan diri.
       - name: Boot the simulator
-        timeout-minutes: 15
-        run: |
-          sudo mdutil -a -i off > /dev/null || true
-          xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
-          for try in $(seq 1 20); do
-            idle=$(top -l 2 -s 3 -n 0 | awk '/^CPU usage/{idle=int($7)} END{print idle+0}')
-            echo "CPU menganggur ${idle}%"
-            if [ "$idle" -ge 70 ]; then break; fi
-            sleep 8
-          done
+        if: matrix.simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Test SwiftUI
+        if: matrix.simulator
         timeout-minutes: 30
         working-directory: mobile/ios
         run: |
           set +e
-          # 70 = layanan simulator belum menjawab, jadi perangkatnya tidak ditemukan; dicoba sekali lagi.
-          for try in 1 2; do
-            rm -rf build/NativeTests.xcresult
-            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
-              xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
-              -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
-              -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
-              -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
-            result=$?
-            if [ "$result" != 70 ]; then break; fi
-            xcrun simctl list devices booted
-          done
+          python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+            xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+            -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+          result=$?
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"
       - name: Summarize simulator tests
+        if: matrix.simulator
         working-directory: mobile/ios
         run: |
           xcrun xcresulttool get test-results summary --path build/NativeTests.xcresult > build/test-summary.json
@@ -193,7 +188,7 @@ jobs:
           python3 ../tools/report_native_ci.py --log build/xcode-archive.log --status "$result" --title 'Xcode unsigned device archive'
           exit "$result"
       - name: Export simulator screenshots
-        if: always()
+        if: always() && matrix.simulator
         timeout-minutes: 5
         working-directory: mobile/ios
         run: |
@@ -214,7 +209,7 @@ jobs:
           PY
           fi
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        if: always()
+        if: always() && matrix.simulator
         with:
           name: ios-native-tests-${{ matrix.runner }}
           path: |
