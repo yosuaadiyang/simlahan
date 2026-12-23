@@ -125,6 +125,9 @@ jobs:
           print(phone['name'], runtime, 'SDK', os.environ['sdk'], sorted((r,d['name']) for r,d in phones))
           with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phone['udid']+'\n')
           PY
+      - name: Make sure the Metal compiler is installed # sebagian mesin GitHub tidak membawanya
+        timeout-minutes: 10
+        run: xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
       # Dibangun sebelum simulatornya menyala, supaya memori mesin tidak terbagi dua.
       - name: Build SwiftUI
         timeout-minutes: 25
