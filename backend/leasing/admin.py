@@ -249,8 +249,25 @@ class LeaseIdentifierAdmin(FieldPermissionsModelAdmin):
         return qs.select_related("type", "municipality", "district")
 
 
+class NullableFieldsOptionalMixin:
+    """Isian model null=True tanpa blank=True dijadikan tidak wajib di admin.
+
+    Model warisan MVJ menyimpan banyak nilai opsional (tanggal sistem, angka
+    indeks awal) sebagai null tanpa blank, sehingga data yang sudah ada tidak
+    bisa disimpan ulang dari panel admin tanpa mengisi nilai karangan.
+    """
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if formfield is not None and db_field.null and not db_field.blank:
+            formfield.required = False
+        return formfield
+
+
 @admin.register(Lease)
-class LeaseAdmin(FieldPermissionsAdminMixin, admin.ModelAdmin):
+class LeaseAdmin(
+    NullableFieldsOptionalMixin, FieldPermissionsAdminMixin, admin.ModelAdmin
+):
     inlines = [RelatedLeaseInline, LeaseBasisOfRentInline]
     raw_id_fields = ("identifier",)
     search_fields = ("identifier_id__identifier",)
@@ -429,7 +446,7 @@ class RentAdjustmentInline(FieldPermissionsAdminMixin, admin.TabularInline):
 
 
 @admin.register(Rent)
-class RentAdmin(FieldPermissionsModelAdmin):
+class RentAdmin(NullableFieldsOptionalMixin, FieldPermissionsModelAdmin):
     list_display = ("lease", "type")
     search_fields = ["lease__identifier__identifier"]
     inlines = [
@@ -787,6 +804,11 @@ class LeaseholdTransferPropertyInline(ReadOnlyTabularInline):
 class LeaseholdTransferAdmin(admin.ModelAdmin):
     inlines = [LeaseholdTransferPartyInline, LeaseholdTransferPropertyInline]
     readonly_fields = ("institution_identifier", "decision_date")
+
+    # Data hanya masuk lewat impor; formulir tambah tanpa isian yang bisa
+    # diubah hanya akan menyimpan baris kosong (galat 500).
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(LeaseholdTransferImportLog)

@@ -1,8 +1,54 @@
+from django.core.exceptions import ValidationError
 from django.db.models import ForeignObjectRel
+
+
+def _required_columns(model):
+    """Kolom wajib (NOT NULL, tanpa nilai bawaan) yang harus diisi saat tambah."""
+    for field in model._meta.concrete_fields:
+        if (
+            field.null
+            or field.primary_key
+            or field.has_default()
+            or getattr(field, "auto_now", False)
+            or getattr(field, "auto_now_add", False)
+            or not field.editable
+        ):
+            continue
+        yield field
 
 
 class FieldPermissionsAdminMixin:
     """Makes fields readonly or excluded according to the field permissions"""
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form_class = super().get_form(request, obj, change=change, **kwargs)
+        if obj is not None:
+            return form_class
+        model = self.model
+
+        class GuardedForm(form_class):
+            # Tanpa hak ubah atas isian wajib, menambah data dari panel admin
+            # akan gagal di basis data (galat 500). Laporkan sebagai galat
+            # formulir agar pengguna tahu harus memakai aplikasi utama.
+            def clean(self):
+                cleaned = super().clean()
+                missing = [
+                    str(field.verbose_name)
+                    for field in _required_columns(model)
+                    if field.name not in self.fields
+                    and getattr(self.instance, field.attname, None) is None
+                ]
+                if missing:
+                    raise ValidationError(
+                        "Data ini tidak bisa ditambahkan dari panel admin dengan "
+                        "hak akses Anda karena isian wajib berikut tidak dapat "
+                        "Anda isi: {}. Tambahkan lewat aplikasi utama atau minta "
+                        "administrator.".format(", ".join(missing))
+                    )
+                return cleaned
+
+        GuardedForm.__name__ = form_class.__name__
+        return GuardedForm
 
     def get_readonly_fields(self, request, obj=None):
         from .registry import field_permissions
@@ -71,11 +117,16 @@ class FieldPermissionsAdminMixin:
 
         field_names = list(fields)
 
+        app_label, model_name = self.model._meta.app_label, self.model._meta.model_name
         for field_name in field_names:
+            # Sama seperti serializer API: hak ubah isian juga berarti boleh
+            # melihatnya. Tanpa ini grup yang hanya diberi hak ubah (mis.
+            # Administrator) mendapat formulir admin kosong dan menyimpan baris
+            # tanpa isian wajib (galat 500).
             if not request.user.has_perm(
-                "{}.view_{}_{}".format(
-                    self.model._meta.app_label, self.model._meta.model_name, field_name
-                )
+                f"{app_label}.view_{model_name}_{field_name}"
+            ) and not request.user.has_perm(
+                f"{app_label}.change_{model_name}_{field_name}"
             ):
                 fields.remove(field_name)
 
