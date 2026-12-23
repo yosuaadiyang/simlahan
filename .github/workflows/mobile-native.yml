@@ -106,7 +106,7 @@ jobs:
           - { runner: macos-26-intel, simulator: true }
           - { runner: xcode-27, simulator: false }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -151,12 +151,12 @@ jobs:
           exit "$result"
       - name: Boot the simulator
         if: matrix.simulator
-        timeout-minutes: 10
-        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
-      # 75 = simulatornya tidak menjawab, misalnya karena kartu grafis mesin restart. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
+        timeout-minutes: 15
+        run: mobile/tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
+      # 75 = simulatornya yang bermasalah: berhenti menjawab, atau belum siap untuk tes UI. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
       - name: Test SwiftUI
         if: matrix.simulator
-        timeout-minutes: 50
+        timeout-minutes: 60
         working-directory: mobile/ios
         run: |
           set +e
@@ -169,9 +169,9 @@ jobs:
               -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
               -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
             result=$?
-            if [ "$result" != 75 ]; then break; fi
+            if [ "$result" != 75 ] || [ "$try" = 2 ]; then break; fi
             xcrun simctl shutdown '${{ steps.simulator.outputs.id }}'
-            xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+            ../tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
           done
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'

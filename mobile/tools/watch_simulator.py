@@ -5,10 +5,11 @@ A phone ends an app that uses too much memory. The simulator does not, so one ru
 whole Mac down and the CI log with it. This wrapper writes down what is busy, records where the app is
 stuck, and ends the run in time, so a failure always leaves its reason behind.
 
-Exit status 75 means the simulator stopped answering, for example because the Mac's graphics driver
-restarted. Xcode prints a line for every step of a test and ends a slow test itself, so minutes of silence
-come from the simulator and not from a failed test. The caller may start the simulator again and repeat
-the run once. A failed test keeps the exit status of the command.
+Exit status 75 means the simulator is at fault and the caller may start it again and repeat the run once:
+- it stopped answering, for example because the Mac's graphics driver restarted. Xcode prints a line for
+  every step of a test and ends a slow test itself, so minutes of silence do not come from a failed test;
+- it was not ready for UI tests, so none of them started.
+A failed test keeps the exit status of the command.
 
     python3 watch_simulator.py --log build/test.log --minutes 25 -- xcodebuild test-without-building ...
 """
@@ -22,7 +23,9 @@ import sys
 import threading
 import time
 
-SIMULATOR_SILENT = 75
+SIMULATOR_FAULT = 75
+NOT_READY = "The test runner failed to initialize for UI testing"
+FAILED_TEST = re.compile(r"^Test Case .* failed \(")
 UNITS = {"B": 1 / 1048576, "K": 1 / 1024, "M": 1, "G": 1024}
 
 
@@ -102,12 +105,16 @@ def main():
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True
     )
 
-    heard = [time.monotonic()]
+    heard, not_ready, failed_tests = [time.monotonic()], [], []
 
     def copy():
         with open(args.log, "w") as log:
             for line in test.stdout:
                 heard[0] = time.monotonic()
+                if NOT_READY in line:
+                    not_ready.append(line)
+                elif FAILED_TEST.match(line):
+                    failed_tests.append(line)
                 log.write(line)
                 print(line, end="", flush=True)
 
@@ -119,7 +126,8 @@ def main():
         memory, processes = last_sample(output_of("top", "-l", "2", "-s", "2", "-stats", "pid,mem,cpu,command"))
         reason = watcher.check(memory, processes)
         if not reason and time.monotonic() - heard[0] > args.quiet_minutes * 60:
-            reason, status = f"simulator tidak menjawab selama {args.quiet_minutes:g} menit", SIMULATOR_SILENT
+            reason = f"simulator tidak menjawab selama {args.quiet_minutes:g} menit"
+            status = 1 if failed_tests else SIMULATOR_FAULT
         if not reason and time.monotonic() > deadline:
             reason = f"tes belum selesai setelah {args.minutes:g} menit"
             pid = watcher.app_pid(processes)
@@ -131,7 +139,7 @@ def main():
             except subprocess.TimeoutExpired:
                 pass
     if reason:
-        level = "warning" if status == SIMULATOR_SILENT else "error"
+        level = "warning" if status == SIMULATOR_FAULT else "error"
         print(f"::{level}::Tes iPhone dihentikan: {reason}.", flush=True)
         for stop in (signal.SIGINT, signal.SIGKILL):
             try:
@@ -140,7 +148,12 @@ def main():
             except (ProcessLookupError, subprocess.TimeoutExpired):
                 pass
     printer.join(10)
-    return status if reason else test.returncode
+    if reason:
+        return status
+    if test.returncode and not_ready and not failed_tests:
+        print("::warning::Simulator belum siap untuk tes UI.", flush=True)
+        return SIMULATOR_FAULT
+    return test.returncode
 
 
 if __name__ == "__main__":

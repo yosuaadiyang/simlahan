@@ -127,11 +127,21 @@ class WatchSimulatorTests(unittest.TestCase):
             tool = [sys.executable, watch_simulator.__file__, "--every", "0.2", "--quiet-minutes", "0.02"]
             tool += ["--log", str(Path(folder) / "log")]
             silent = subprocess.run([*tool, "--", "sh", "-c", "echo mulai; sleep 30"], capture_output=True, text=True)
-            self.assertEqual(silent.returncode, watch_simulator.SIMULATOR_SILENT)
+            self.assertEqual(silent.returncode, watch_simulator.SIMULATOR_FAULT)
             self.assertIn("::warning::Tes iPhone dihentikan: simulator tidak menjawab", silent.stdout)
             steps = "for i in 1 2 3 4 5 6; do echo $i; sleep 0.4; done; exit 65"
             busy = subprocess.run([*tool, "--", "sh", "-c", steps], capture_output=True)
             self.assertEqual(busy.returncode, 65)
+
+    def test_a_simulator_fault_never_hides_a_failed_test(self):
+        not_ready = "echo 'Runner (9) encountered an error (The test runner failed to initialize for UI testing. (AX))'; exit 65"
+        failed = "echo \"Test Case '-[A b]' failed (0.1 seconds).\"; "
+        with tempfile.TemporaryDirectory() as folder:
+            tool = [sys.executable, watch_simulator.__file__, "--every", "0.2", "--log", str(Path(folder) / "log"), "--", "sh", "-c"]
+            for steps, status in ((not_ready, watch_simulator.SIMULATOR_FAULT), (failed + not_ready, 65)):
+                self.assertEqual(subprocess.run([*tool, steps], capture_output=True).returncode, status)
+            tool[2:2] = ["--quiet-minutes", "0.02"]
+            self.assertEqual(subprocess.run([*tool, failed + "sleep 30"], capture_output=True).returncode, 1)
 
 
 class ReleaseCheckTests(unittest.TestCase):
