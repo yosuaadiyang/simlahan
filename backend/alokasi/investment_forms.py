@@ -149,7 +149,13 @@ class InvestmentRequestForm(forms.ModelForm):
     requested_area_geojson = forms.CharField(
         label=_("Usulan lokasi di peta"),
         required=False,
-        widget=forms.HiddenInput,
+        # data-*: aplikasi HP memakai penyunting petanya sendiri untuk isian ini.
+        widget=forms.HiddenInput(
+            attrs={
+                "data-geometri": "POLYGON",
+                "data-label": _("Gambar usulan lokasi (opsional)"),
+            }
+        ),
     )
     area_file = forms.FileField(
         label=_("Unggah batas area (GeoJSON/KML/KMZ)"),
@@ -221,7 +227,7 @@ class InvestmentRequestForm(forms.ModelForm):
             ),
             "area_map": _(
                 "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). "
-                "Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF."
+                "Belum punya? Buat dengan tombol peta area di atas."
             ),
         }
 

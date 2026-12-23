@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib import admin
-from django.contrib.admin.utils import flatten_fieldsets, lookup_field
+from django.contrib.admin.utils import flatten_fieldsets, lookup_field, quote
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from django.contrib.auth.signals import user_logged_in
 from django.contrib.gis.forms import GeometryField as GISGeometryField
@@ -21,7 +21,8 @@ from django.db import transaction
 from django.forms.formsets import all_valid
 from django.http import Http404, QueryDict
 from django.middleware.csrf import get_token
-from django.urls import path
+from django.shortcuts import get_object_or_404
+from django.urls import NoReverseMatch, path, resolve, reverse
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
@@ -448,6 +449,17 @@ def _native_object(ma, raw, pk):
         raise Http404
 
 
+def _browser_page(ma, obj):
+    """The admin page of a record. Some admin classes read the record's id from
+    its address to limit related choices, e.g. the parent of an heir."""
+    opts = ma.model._meta
+    name = f"admin:{opts.app_label}_{opts.model_name}_{'change' if obj else 'add'}"
+    try:
+        return resolve(reverse(name, args=[quote(obj.pk)] if obj else []))
+    except NoReverseMatch:
+        return None  # Acquisition models without their own admin page.
+
+
 def model_admin(request, key, pk=None, operation="view"):
     if hasattr(request.user, "pemohon"):
         raise PermissionDenied
@@ -465,6 +477,7 @@ def model_admin(request, key, pk=None, operation="view"):
     if not ma.has_module_permission(raw):
         raise PermissionDenied
     obj = _native_object(ma, raw, pk)
+    raw.resolver_match = _browser_page(ma, obj) or raw.resolver_match
     check = getattr(ma, f"has_{operation}_permission")
     if not (check(raw) if operation == "add" else check(raw, obj)):
         raise PermissionDenied
@@ -593,7 +606,6 @@ def _stored_upload(bound):
         or not getattr(widget, "kind", None)
     ):
         return None
-    from django.urls import reverse
 
     module = widget.__class__.__module__
     route = (
@@ -677,7 +689,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
     prepare_formsets(formsets)
     _guard_forms(ma, raw, form, formsets)
     if data is not None:
-        _normalize_native_dates(form, formsets, data)
+        _normalize_native_dates(form, formsets)
         form.is_valid()
     fields = schema_fields(form)
     sections = []
@@ -881,7 +893,6 @@ class Record(NativeView):
             ]
             app = ma.model._meta.app_label
             if app in WORKFLOW_APPS and request.user.is_staff:
-                from django.contrib.admin.utils import quote
 
                 schema["workflows"] = [
                     {
@@ -904,7 +915,11 @@ class Record(NativeView):
         data = post_data(request)
         with transaction.atomic():
             if obj:
-                obj = ma.get_queryset(raw).select_for_update().get(pk=obj.pk)
+                # Lock the plain row: admin querysets may join or group, which
+                # PostgreSQL refuses to combine with FOR UPDATE.
+                locked = ma.model._base_manager.select_for_update(of=("self",))
+                get_object_or_404(locked, pk=obj.pk)
+                obj = get_object_or_404(ma.get_queryset(raw), pk=obj.pk)
                 if not ma.has_change_permission(raw, obj):
                     raise PermissionDenied
             form, formsets, schema = form_bundle(ma, raw, obj, data, request.FILES)
@@ -1211,10 +1226,12 @@ urlpatterns = [
 ]
 
 
-def _normalize_native_dates(form, formsets, data):
+def _normalize_native_dates(form, formsets):
     # Admin's SplitDateTimeWidget expects two inputs. Native date pickers
     # submit one ISO value, split here before validation, including inlines.
+    # Each formset validates its own copy of the submitted data.
     for candidate in [form] + [f for fs in formsets for f in fs.forms]:
+        data = candidate.data
         for bound in candidate:
             if (
                 isinstance(bound.field, forms.SplitDateTimeField)
@@ -1301,7 +1318,6 @@ def _record_downloads(ma, obj):
     schema["downloads"] = []
     if existing_files:
         if getattr(ma, "file_kind", ""):
-            from django.urls import reverse
 
             schema["downloads"].append(
                 {
@@ -1313,7 +1329,6 @@ def _record_downloads(ma, obj):
         for f in existing_files:
             kind = getattr(ma, "file_kinds", {}).get(f.name)
             if kind:
-                from django.urls import reverse
 
                 schema["downloads"].append(
                     {

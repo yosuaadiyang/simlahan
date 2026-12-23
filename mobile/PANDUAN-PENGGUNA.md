@@ -36,6 +36,7 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 1. Akun yang memakai persuratan melihat **Surat saya**, **Persetujuan surat**, dan **Tulis surat** di Beranda. Buka surat untuk membaca jalur pemeriksa, lalu pilih **Setuju**, **Revisi**, atau **Tolak** dengan catatan saat giliran Anda. Preview dan PDF final terbuka sebagai unduhan.
 2. Gambar tanda tangan disimpan di **Profil & tanda tangan** dan dibubuhkan server saat penanda tangan menyetujui.
 3. Akun Kerja Sama Kawasan melihat **Papan permohonan kawasan**, **Tugas tim kawasan**, dan **Rekap kawasan**. Lot, zona, register perusahaan, dan surat lot ada di menu Data. Peta 3D kawasan hanya tersedia di panel admin web.
+4. **Peta kawasan** (tamu dan investor) serta **Ruang kerja kawasan** (petugas) adalah layar native sejak 1.0.7: ketuk lot, saring menurut warna dan zona, pilih beberapa lot, unduh KML, lalu ajukan LoI dalam lima langkah. Draf LoI disimpan terenkripsi di perangkat setiap pindah langkah, tanpa kata sandi dan lampiran.
 
 ## Petugas lapangan / operasi
 

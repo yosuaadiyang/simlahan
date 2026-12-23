@@ -123,5 +123,34 @@ class NativeScreenshotTest {
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     @Test fun tabletLandscapeHome() { show(signedIn(), screen = "home"); save("22-tablet-lanskap-beranda") }
 
+    private fun contract(name: String) = JSONObject(javaClass.getResource("/$name")!!.readText())
+    private fun kawasan(model: AppModel, part: String, focus: String = "", dark: Boolean = false) {
+        show(model, dark)
+        compose.runOnIdle { model.showKawasan(KawasanData(contract("kawasan-screen.json").getJSONObject(part)), if (part == "staff") "/admin/kawasan/peta/" else KAWASAN_PATH, focus) }
+    }
+    private fun guest() = model().apply { acknowledgeUnofficial() }
+    private fun loi(model: AppModel, step: Int, dark: Boolean = false) {
+        show(model, dark)
+        compose.runOnIdle {
+            model.openWorkflowForm(contract("loi-form.json").items("forms").first())
+            model.values["project_name"] = "Pabrik panel surya (contoh)"; model.values["investment_value"] = "30000000000"
+            model.formStep = step
+        }
+    }
+
+    @Test fun kawasanMap() { kawasan(guest(), "public"); save("31-peta-kawasan") }
+    @Test fun kawasanLot() { kawasan(guest(), "public", "CONTOH-RMP-10"); save("32-peta-lot") }
+    @Test fun kawasanStaffDark() { kawasan(signedIn(), "staff", "CONTOH-RMP-06", dark = true); save("33-peta-petugas-gelap") }
+    @Test fun kawasanPicking() {
+        val model = guest(); kawasan(model, "public", "CONTOH-RMP-10")
+        compose.runOnIdle { model.kawasanView.startPicking(); model.kawasanView.togglePicked("CONTOH-RMP-09") }
+        save("34-peta-pilih-lot")
+    }
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    @Test fun kawasanTablet() { kawasan(signedIn(), "public", "CONTOH-RMP-10"); save("35-tablet-peta") }
+    @Test fun loiFirstStep() { loi(guest(), 0); save("36-loi-lokasi") }
+    @Test fun loiLetterStep() { loi(guest(), 3); save("37-loi-surat") }
+    @Test fun loiReviewDark() { loi(guest(), 4, dark = true); save("38-loi-periksa-gelap") }
+
     @org.junit.After fun light() { SlColor.dark = false }
 }

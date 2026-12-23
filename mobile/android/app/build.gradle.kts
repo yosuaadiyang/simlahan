@@ -26,8 +26,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Every store upload needs a higher code: -Psimlahan.versionCode=N.
-        versionCode = (findProperty("simlahan.versionCode") as String?)?.toInt() ?: 14
-        versionName = (findProperty("simlahan.versionName") as String?) ?: "1.0.6"
+        versionCode = (findProperty("simlahan.versionCode") as String?)?.toInt() ?: 15
+        versionName = (findProperty("simlahan.versionName") as String?) ?: "1.0.7"
         buildConfigField("String", "DEFAULT_SERVER", "\"https://rempang.ptijs.web.id\"")
     }
     buildFeatures { compose = true; buildConfig = true }

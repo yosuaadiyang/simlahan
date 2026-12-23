@@ -72,7 +72,15 @@ Pemerintah daerah: Pemerintah Kota Batam https://batam.go.id/
 Di aplikasi, penyangkalan dan tautan ini muncul saat aplikasi pertama dibuka, pada strip "Bukan aplikasi resmi pemerintah" di bagian atas setiap layar, di layar masuk, menu Akun, dan kotak "Sumber resmi terkait" di setiap halaman yang memuat informasi pemerintah. Daftar lengkap: https://rempang.ptijs.web.id/portal/sumber-informasi/
 ```
 
-**Catatan rilis versi 1.0.6** (maks. 500 karakter; teks per store):
+**Catatan rilis versi 1.0.7** (maks. 500 karakter; teks per store):
+
+Google Play dan App Store (What's New):
+
+```
+Peta kawasan baru: ketuk lot di citra satelit untuk melihat luas, status, dan perkiraan biayanya, saring menurut status atau zona, lalu ajukan Letter of Intent untuk satu atau beberapa lot. Formulir LoI kini lima langkah dengan draf otomatis, surat LoI siap unduh, dan ringkasan sebelum dikirim. Bisa dipakai tanpa akun. Penyangkalan bukan aplikasi pemerintah tetap tampil di setiap layar.
+```
+
+Catatan rilis 1.0.6 (maks. 500 karakter; teks per store):
 
 Google Play:
 

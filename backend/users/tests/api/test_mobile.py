@@ -458,6 +458,60 @@ def test_native_workflow_keeps_external_confirmation_buttons(rf, admin_user):
     assert all(f["fields"][0]["name"] == "reason" for f in page["forms"])
 
 
+def test_native_workflow_gives_controls_to_the_form_they_name(rf, admin_user):
+    from users.mobile_workflows import parse_page
+
+    request = rf.get("/admin/dokumen/downloadrequest/1/change/")
+    request.user = admin_user
+    page = parse_page(
+        request,
+        (
+            '<main><form id="main" method="post"><input name="note">'
+            '<input name="hours" form="decide">'
+            '<input type="radio" name="kind" value="a" form="decide">'
+            '<button form="decide" name="decision" value="setuju">Setujui</button>'
+            '<button form="main">Simpan</button></form>'
+            '<form id="decide" method="post" action="decide/"></form></main>'
+        ),
+        request.path,
+    )
+    forms = {f["title"]: f for f in page["forms"]}
+    assert len(page["forms"]) == 2
+    assert [f["name"] for f in forms["Simpan"]["fields"]] == ["note"]
+    assert {f["name"] for f in forms["Setujui"]["fields"]} == {"hours", "kind"}
+    assert forms["Setujui"]["path"].endswith("/change/decide/")
+
+
+def test_native_workflow_offers_no_save_on_a_read_only_page(rf, admin_user):
+    from users.mobile_workflows import parse_page
+
+    request = rf.get("/admin/alokasi/invoice/1/change/")
+    request.user = admin_user
+
+    def forms(controls):
+        html = f'<main><form method="post">{controls}</form></main>'
+        return parse_page(request, html, request.path)["forms"]
+
+    hidden = '<input type="hidden" name="_popup" value="1">'
+    assert forms("") == forms(hidden + '<input name="number" disabled>') == []
+    # Filter forms without a button are still sent by the apps.
+    assert [f["title"] for f in forms('<select name="status"></select>')] == ["Simpan"]
+
+
+def test_native_save_works_on_joined_and_grouped_admin_lists(admin_user):
+    """Admin lists with annotations or optional joins cannot be locked as such."""
+    from alokasi.models import InvestmentSector
+
+    sector = InvestmentSector.objects.create(name="Sektor uji")
+    client = client_for(admin_user)
+    url = f"{BASE}resources/alokasi.investmentsector/{sector.pk}/"
+    data = {f["name"]: f["value"] for f in client.get(url).json()["fields"]}
+    saved = client.post(url, {**data, "name": "Sektor revisi"}, format="json")
+    assert saved.status_code == 200, saved.json()
+    sector.refresh_from_db()
+    assert sector.name == "Sektor revisi"
+
+
 def test_private_download_tickets_are_bound_to_owner_and_keep_unicode(
     admin_user, user_factory, tmp_path, settings
 ):
@@ -970,3 +1024,26 @@ def test_native_parser_only_reads_named_json_configuration():
         )["map"]
         is None
     )
+
+
+def test_native_inlines_accept_dates_and_choices_of_their_own_record(admin_user):
+    from asetlahan.models import CaseHearing, HeirMember, Heirship, LandAsset, LegalCase
+
+    client = client_for(admin_user)
+    asset = LandAsset.objects.create(code="UJI-1", name="Aset uji")
+    case = LegalCase.objects.create(title="Perkara uji", opposing_party="Penggugat")
+    CaseHearing.objects.create(
+        case=case,
+        agenda="Mediasi",
+        scheduled_at=datetime.datetime(2026, 11, 23, 6, tzinfo=datetime.timezone.utc),
+    )
+    heirship = Heirship.objects.create(asset=asset, decedent_name="Pewaris uji")
+    parent = HeirMember.objects.create(heirship=heirship, name="Anak")
+    HeirMember.objects.create(heirship=heirship, name="Cucu", parent=parent)
+
+    for key, pk in (("legalcase", case.pk), ("heirship", heirship.pk)):
+        url = f"{BASE}resources/asetlahan.{key}/{pk}/"
+        fields = client.get(url).json()["fields"]
+        data = {f["name"]: f["value"] for f in fields if f["type"] != "file"}
+        saved = client.post(url, data, format="json")
+        assert saved.status_code == 200, saved.json()

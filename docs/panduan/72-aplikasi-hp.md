@@ -131,7 +131,31 @@ Pemohon dan investor melihat permohonan, permintaan investasi, tagihan, dan prof
 
 Menu lain di Beranda: **Profil pemohon** untuk memperbaiki identitas, **Tagihan & bukti bayar** untuk mengunggah bukti bayar ke tagihan yang tepat, dan **Permintaan investasi** untuk investor (baca penawaran lalu ketuk **Terima** atau **Tolak**). Langkahnya sama dengan portal ([Bab 14](52-portal-investor.md)).
 
-## 19.11 Pertanyaan umum
+## 19.11 Peta kawasan dan Letter of Intent
+
+Mulai versi 1.0.7, peta kawasan dan pengajuan Letter of Intent (LoI) punya layar sendiri di aplikasi. Isinya sama dengan peta di portal ([Bab 18](71-kerja-sama-kawasan.md)).
+
+**Membuka peta.** Di layar masuk, ketuk **Buka peta kawasan**; akun tidak diperlukan. Setelah masuk, petanya ada di Beranda. Petugas kawasan membuka peta yang memuat semua lot beserta tahapnya.
+
+**Mencari lot.**
+
+1. Ketuk lot di peta. Rinciannya tampil di panel bawah (di tablet, di samping peta): status, luas, peruntukan, kapasitas bangunan, dan perkiraan IPL per tahun. Tarik panel ke atas untuk rincian lengkap atau daftar semua lot.
+2. Ketik kode lot atau nama zona di kolom **Cari lot atau zona**.
+3. Ketuk warna di atas peta, misalnya **Tersedia**, untuk menampilkan lot dengan status itu saja. Beberapa warna bisa dipilih sekaligus. Menu di sebelah kirinya mengganti dasar warna dan zona. **Hapus saringan** menampilkan semua lot lagi.
+4. Ikon lapisan di kanan atas mengganti peta dasar (citra satelit, OpenStreetMap, atau topografi) dan menyalakan garis zona atau lapisan lain.
+
+**Mengajukan LoI.**
+
+1. Di rincian lot, ketuk **Ajukan LoI**. Untuk beberapa lot sekaligus, ketuk **Tambah lot**, ketuk lot lain di peta, lalu ketuk **Ajukan LoI … lot**. Lot yang tidak menerima LoI menampilkan **Hubungi pengelola**.
+2. Isi lima langkahnya: Lokasi, Rencana usaha, Perusahaan, Surat minat, lalu Periksa dan kirim. **Lanjut** memeriksa isian langkah itu.
+3. Di langkah **Surat minat**, ketuk **Unduh surat LoI (PDF)**, tanda tangani dan cap, lalu lampirkan hasil pindainya. **Buat dan lampirkan peta area** membuat peta lot Anda dan langsung melampirkannya.
+4. Di langkah terakhir, periksa ringkasannya. Ketuk **Ubah** untuk kembali ke satu langkah, atau **Kirim Letter of Intent** untuk mengirim.
+
+Isian tersimpan sebagai draf di HP setiap kali Anda berpindah langkah, kecuali kata sandi dan lampiran. Buka lagi formulirnya untuk melanjutkan.
+
+Bila mengirim tanpa akun, layar terakhir menampilkan nomor permintaan dan **PIN pelacakan**. Catat keduanya sebelum menutup layar ini.
+
+## 19.12 Pertanyaan umum
 
 **Menu yang disebut di buku ini tidak ada di aplikasi saya.** Peran akun Anda memang tidak memerlukannya. Minta Administrator memeriksa peran akun Anda; memasang ulang aplikasi tidak mengubah menu.
 

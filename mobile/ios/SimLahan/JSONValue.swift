@@ -39,6 +39,14 @@ enum JSONValue: Codable, Equatable, Sendable {
     }
     var flag: Bool { if case .bool(let v) = self { return v }; return text == "true" || text == "on" }
     var integer: Int { Int(text) ?? 0 }
+    var number: Double? {
+        switch self {
+        case .number(let v): return v
+        case .whole(let v): return Double(v)
+        case .string(let v): return Double(v)
+        default: return nil
+        }
+    }
     static func parse(_ string: String) -> JSONValue { (try? JSONDecoder().decode(JSONValue.self, from: Data(string.utf8))) ?? .null }
 }
 
@@ -63,6 +71,9 @@ struct APIError: Error, LocalizedError {
     var errorDescription: String? {
         let message = payload["detail"].text.isEmpty ? payload["error"].text : payload["detail"].text
         if !message.isEmpty { return message }
+        // Halaman portal yang menolak (mis. batas percobaan) menjelaskan sebabnya di paragrafnya.
+        let page = payload["paragraphs"].items.map(\.text).joined(separator: "\n")
+        if !page.isEmpty { return page }
         return status == 404 ? "API mobile belum tersedia di server. Pasang pembaruan backend terlebih dahulu." : "Permintaan gagal (\(status))."
     }
 }
@@ -83,4 +94,27 @@ enum ServerAddress {
         guard let url = c.url else { throw URLError(.badURL) }
         return url.absoluteString
     }
+}
+
+/// Nilai ringkasan: tanggal dd-MM-yyyy, waktu lokal dd-MM-yyyy HH:mm, angka bulat tanpa ".0".
+func summaryValue(_ value: JSONValue) -> String {
+    if value == .bool(true) { return "Ya" }
+    if value == .bool(false) { return "Tidak" }
+    let raw = value.text
+    guard case .string = value else { return raw }
+    if raw.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil {
+        let parts = raw.split(separator: "-")
+        return "\(parts[2])-\(parts[1])-\(parts[0])"
+    }
+    if raw.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"#, options: .regularExpression) != nil {
+        let output = DateFormatter(); output.dateFormat = "dd-MM-yyyy HH:mm"; output.locale = Locale(identifier: "en_US_POSIX")
+        let withFraction = ISO8601DateFormatter(); withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = withFraction.date(from: raw) ?? ISO8601DateFormatter().date(from: raw) { return output.string(from: date) }
+        let local = DateFormatter(); local.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"] {
+            local.dateFormat = format
+            if let date = local.date(from: raw) { return output.string(from: date) }
+        }
+    }
+    return raw
 }

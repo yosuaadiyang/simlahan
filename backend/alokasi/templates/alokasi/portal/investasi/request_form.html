@@ -12,7 +12,6 @@
 {% if form.errors or account.errors %}<div class="alert alert-danger" role="alert" id="loi-galat">Belum terkirim. Periksa kembali isian yang ditandai.{% for e in form.non_field_errors %}<br>{{ e }}{% endfor %}{% if account %}{% for e in account.non_field_errors %}<br>{{ e }}{% endfor %}{% endif %} Berkas yang tadi dipilih perlu dipilih ulang.</div>{% endif %}
 {% if closed_codes %}<div class="alert alert-warn" role="status">{{ closed_codes|join:", " }} sedang tidak menerima LoI. Pilih lahan lain di daftar, gambar usulan lokasi, atau isi kebutuhan luas saja.</div>{% endif %}
 <form method="post" enctype="multipart/form-data" class="loi" id="loi" data-langkah="1" data-wajib-surat="{% if loi_files_required %}1{% else %}0{% endif %}" novalidate>{% csrf_token %}
-  {{ form.requested_area_geojson }}
   <ol class="loi-langkah" id="loi-langkah">
     <li><a href="#langkah-1">Lokasi</a></li>
     <li><a href="#langkah-2">Rencana usaha</a></li>
@@ -40,7 +39,7 @@
   </aside>
 
   <div class="loi-isi">
-    <section class="form-section" id="langkah-1" data-langkah-judul="Lokasi" tabindex="-1">
+    <section class="form-section" id="langkah-1" data-langkah-judul="Lokasi" data-langkah-pengantar="Pilih lahan dari daftar. Belum ada yang cocok? Gambar usulan lokasinya di peta, atau isi luas yang dibutuhkan." tabindex="-1">
       <h2>Di mana lokasinya?</h2>
       <p class="muted loi-pengantar">Pilih dari daftar atau klik langsung di peta. Belum ada yang cocok? Gambar sendiri usulan lokasinya, atau isi luas yang dibutuhkan.</p>
       <div class="field" id="field-plots" role="group" aria-label="{{ form.plots.label }}">
@@ -59,8 +58,9 @@
         </div>
         {% else %}<p class="muted small">Belum ada lahan tersedia di daftar. Gambar usulan lokasi atau isi kebutuhan luas.</p>{% endif %}
         {% if form.plots.help_text %}<span class="helptext">{{ form.plots.help_text }}</span>{% endif %}
-        {{ form.plots.errors }}{{ form.requested_area_geojson.errors }}
+        {{ form.plots.errors }}
       </div>
+      <div>{{ form.requested_area_geojson }}{{ form.requested_area_geojson.errors }}</div>
       <div class="form-grid">
         {% include "alokasi/portal/investasi/_field.html" with field=form.requested_area_m2 %}
         {% include "alokasi/portal/investasi/_field.html" with field=form.zone %}
@@ -130,7 +130,7 @@
       </div>
       <div class="loi-unduh">
         <button class="btn btn-outline" type="submit" formaction="{% url 'kawasan-loi-draft' %}" formtarget="_blank" formnovalidate>Unduh surat LoI (PDF)</button>
-        <button class="btn btn-outline" type="submit" formaction="{% url 'kawasan-map-attachment' %}" formtarget="_blank" formnovalidate>Buka peta area siap cetak</button>
+        <button class="btn btn-outline" type="submit" formaction="{% url 'kawasan-map-attachment' %}" formtarget="_blank" formnovalidate data-label="Buat dan lampirkan peta area" data-lampirkan="area_map">Buka peta area siap cetak</button>
       </div>
       <div class="form-grid">
         {% include "alokasi/portal/investasi/_field.html" with field=form.signed_loi %}
