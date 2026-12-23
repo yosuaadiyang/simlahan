@@ -42,34 +42,39 @@ import MapKit
 }
 
 /// Peta kawasan: citra satelit dengan semua lot, saringan warna, dan panel rincian.
-/// Di iPhone panelnya lembar bawah yang bisa ditarik; mulai lebar 700 pt panelnya di samping peta.
+/// Di iPhone panelnya lembar bawah yang bisa ditarik; mulai lebar 700 pt, atau pada iPhone kecil yang direbahkan, panelnya di samping peta.
 struct KawasanView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.verticalSizeClass) private var verticalSize
     let data: KawasanData
     let focus: String
     @StateObject private var view = KawasanViewState()
     @StateObject private var location = NativeLocation()
     @State private var expanded = false
     @State private var headHeight: CGFloat = 100
+    @State private var actionsHeight: CGFloat = 0
     @State private var choosingLayers = false
     @State private var layers: [KawasanLayerContent] = []
     @State private var document: SharedDocument?
 
     private var mode: KawasanMode? { data.mode(view.mode) }
     private func panel(_ shown: [KawasanLot]) -> some View {
-        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, download: { path in Task { await download(path) } })
+        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, actionsHeight: $actionsHeight, download: { path in Task { await download(path) } })
     }
     var body: some View {
         let shown = data.filter(query: view.query, mode: mode, keys: view.keys, zone: view.zone)
         GeometryReader { proxy in
-            if proxy.size.width >= kawasanWideWidth {
+            if kawasanIsWide(width: proxy.size.width, lyingDown: verticalSize == .compact) {
                 HStack(spacing: 0) {
-                    ScrollView { panel(shown).padding(.top, 16) }.frame(width: 360).background(SlColor.bg)
+                    ScrollView { panel(shown).padding(.top, 16) }.frame(width: min(360, proxy.size.width * 0.48)).background(SlColor.bg)
                     Divider()
                     map(shown, covered: 0)
                 }
             } else {
-                let peek = min(KawasanSheet<EmptyView>.handle + headHeight, proxy.size.height * 0.55)
+                // Baris tindakan ikut terlihat selama petanya masih kebagian sepertiga layar; kalau tidak, panel berhenti di tombol utama.
+                let whole = KawasanSheet<EmptyView>.handle + headHeight
+                let hasActions = view.selected != nil && !view.picking
+                let peek = whole <= proxy.size.height * 0.66 ? whole : min(whole - (hasActions ? actionsHeight + 14 : 0), proxy.size.height * 0.8)
                 ZStack(alignment: .bottom) {
                     // Peta berhenti di tepi panel ringkas, jadi lot yang dituju tidak pernah tertutup panel.
                     map(shown, covered: KawasanSheet<EmptyView>.corner).padding(.bottom, max(0, peek - KawasanSheet<EmptyView>.corner))
@@ -284,12 +289,14 @@ private struct KawasanLayerSheet: View {
                         .accessibilityAddTraits(view.basemap == index ? .isSelected : [])
                     }
                 }
+                .textCase(nil)
                 Section("Lapisan") {
                     ForEach(data.outlines) { item in Toggle(item.label, isOn: member(item.key, \.hiddenOutlines, on: !item.visible)) }
                     ForEach(data.layers, id: \.url) { item in Toggle(item.name, isOn: member(item.url, \.layers, on: true)) }
                 }
+                .textCase(nil)
             }
-            .tint(SlColor.primary).textCase(nil)
+            .tint(SlColor.primary)
             .navigationTitle("Peta dasar dan lapisan").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Selesai", action: close).fontWeight(.semibold) } }
         }
@@ -302,11 +309,13 @@ private struct KawasanLayerSheet: View {
 private struct KawasanPanel: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     let data: KawasanData
     @ObservedObject var view: KawasanViewState
     let mode: KawasanMode?
     let shown: [KawasanLot]
     @Binding var headHeight: CGFloat
+    @Binding var actionsHeight: CGFloat
     let download: (String) -> Void
 
     var body: some View {
@@ -388,18 +397,29 @@ private struct KawasanPanel: View {
                 NavigationLink { WorkflowView(path: main.path) } label: { Text(main.label).font(.headline).frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large).tint(SlColor.primary).accessibilityIdentifier("kawasan.main")
             }
-            HStack(alignment: .top, spacing: 8) {
-                if let latitude = lot.latitude, let longitude = lot.longitude {
-                    Button { openURL(URL(string: "https://maps.apple.com/?daddr=\(latitude),\(longitude)&dirflg=d")!) } label: { tile("Arah", "arrow.triangle.turn.up.right.diamond") }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    // Huruf yang sangat besar: dua per baris supaya labelnya utuh.
+                    VStack(spacing: 8) { HStack(spacing: 8) { lotActions(lot) }; HStack(spacing: 8) { moreActions(lot) } }
+                } else {
+                    HStack(alignment: .top, spacing: 8) { lotActions(lot); moreActions(lot) }
                 }
-                if !lot.detail.isEmpty { NavigationLink { WorkflowView(path: lot.detail) } label: { tile("Rincian", "info.circle") } }
-                if !lot.kml.isEmpty { Button { download(lot.kml) } label: { tile("Unduh KML", "arrow.down.circle") }.disabled(model.busy) }
-                Button { view.startPicking() } label: { tile("Tambah lot", "plus.square.on.square") }
             }
             .buttonStyle(.plain)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
     }
-    private func title(_ text: String) -> some View { Text(text).font(.title2.weight(.bold)).lineLimit(1).accessibilityAddTraits(.isHeader) }
+    @ViewBuilder private func lotActions(_ lot: KawasanLot) -> some View {
+        if let latitude = lot.latitude, let longitude = lot.longitude {
+            Button { openURL(URL(string: "https://maps.apple.com/?daddr=\(latitude),\(longitude)&dirflg=d")!) } label: { tile("Arah", "arrow.triangle.turn.up.right.diamond") }
+        }
+        if !lot.detail.isEmpty { NavigationLink { WorkflowView(path: lot.detail) } label: { tile("Rincian", "info.circle") } }
+    }
+    @ViewBuilder private func moreActions(_ lot: KawasanLot) -> some View {
+        if !lot.kml.isEmpty { Button { download(lot.kml) } label: { tile("Unduh KML", "arrow.down.circle") }.disabled(model.busy) }
+        Button { view.startPicking() } label: { tile("Tambah lot", "plus.square.on.square") }
+    }
+    private func title(_ text: String) -> some View { Text(text).font(.title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) }
     private func mainAction(_ lot: KawasanLot) -> (label: String, path: String)? {
         if !lot.manage.isEmpty { return ("Kelola lot", lot.manage) }
         if !lot.request.isEmpty { return ("Ajukan LoI", lot.request) }

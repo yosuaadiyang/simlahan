@@ -1,12 +1,15 @@
 """Tests for the store-release helpers (run: python3 -m unittest discover -s mobile/tools -p 'test_release_tools.py')."""
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import play_upload
 import release_check
+import watch_simulator
 
 
 class Response:
@@ -84,6 +87,61 @@ class PlayUploadTests(unittest.TestCase):
         self.assertIn("denied", str(raised.exception))
         self.assertEqual(session.calls[-1][0], "DELETE")
         self.assertFalse(any(url.endswith(":commit") for _, url, _ in session.calls))
+
+
+class WatchSimulatorTests(unittest.TestCase):
+    def test_reads_the_last_sample_of_top(self):
+        first = "Processes: 9 total\nPhysMem: 1G used.\n\nPID MEM %CPU COMMAND\n7 100M 0.0 SimLahan\n"
+        last = (
+            "Processes: 9 total\nPhysMem: 13G used (2G wired), 90M unused.\n\nPID    MEM    %CPU COMMAND\n"
+            "7      2.5G+  99.1 SimLahan\n812*   640M-  3.0  com.apple.MapKit\n9      900K   0.0  SimLahanUITests-\n"
+        )
+        memory, processes = watch_simulator.last_sample(first + last)
+        self.assertEqual(memory, "PhysMem: 13G used (2G wired), 90M unused.")
+        self.assertEqual([row[0] for row in processes], [7, 812, 9])
+        self.assertEqual(processes[0], (7, 2560.0, 99.1, "SimLahan"))
+        self.assertLess(processes[2][1], 1)
+
+    def test_no_output_is_not_an_error(self):
+        self.assertEqual(watch_simulator.last_sample(""), ("", []))
+        self.assertEqual(watch_simulator.Watcher("SimLahan", 2048, 3500).check("", []), "")
+
+    def test_names_the_process_that_grows_without_limit(self):
+        watcher = watch_simulator.Watcher("SimLahan", 2048, 3500)
+        watcher.stack = lambda pid: None
+        self.assertEqual(watcher.check("", [(7, 900.0, 99.0, "SimLahan"), (8, 2900.0, 1.0, "SimRenderServer")]), "")
+        self.assertIn("SimLahan memakai 2100 MB", watcher.check("", [(7, 2100.0, 5.0, "SimLahan")]))
+        self.assertIn("SimRenderServer", watcher.check("", [(8, 3600.0, 1.0, "SimRenderServer")]))
+
+    def test_passes_on_the_result_and_ends_a_run_that_takes_too_long(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tool, log = [sys.executable, watch_simulator.__file__, "--every", "0.2"], Path(folder) / "log"
+            done = subprocess.run([*tool, "--log", str(log), "--", "sh", "-c", "echo hasil; exit 65"], capture_output=True, text=True)
+            self.assertEqual((done.returncode, log.read_text()), (65, "hasil\n"))
+            late = subprocess.run([*tool, "--minutes", "0", "--log", str(log), "--", "sleep", "30"], capture_output=True, text=True)
+            self.assertEqual(late.returncode, 1)
+            self.assertIn("::error::Tes iPhone dihentikan", late.stdout)
+
+    def test_tells_a_silent_simulator_from_a_failed_test(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tool = [sys.executable, watch_simulator.__file__, "--every", "0.2", "--quiet-minutes", "0.02"]
+            tool += ["--log", str(Path(folder) / "log")]
+            silent = subprocess.run([*tool, "--", "sh", "-c", "echo mulai; sleep 30"], capture_output=True, text=True)
+            self.assertEqual(silent.returncode, watch_simulator.SIMULATOR_FAULT)
+            self.assertIn("::warning::Tes iPhone dihentikan: simulator tidak menjawab", silent.stdout)
+            steps = "for i in 1 2 3 4 5 6; do echo $i; sleep 0.4; done; exit 65"
+            busy = subprocess.run([*tool, "--", "sh", "-c", steps], capture_output=True)
+            self.assertEqual(busy.returncode, 65)
+
+    def test_a_simulator_fault_never_hides_a_failed_test(self):
+        not_ready = "echo 'Runner (9) encountered an error (The test runner failed to initialize for UI testing. (AX))'; exit 65"
+        failed = "echo \"Test Case '-[A b]' failed (0.1 seconds).\"; "
+        with tempfile.TemporaryDirectory() as folder:
+            tool = [sys.executable, watch_simulator.__file__, "--every", "0.2", "--log", str(Path(folder) / "log"), "--", "sh", "-c"]
+            for steps, status in ((not_ready, watch_simulator.SIMULATOR_FAULT), (failed + not_ready, 65)):
+                self.assertEqual(subprocess.run([*tool, steps], capture_output=True).returncode, status)
+            tool[2:2] = ["--quiet-minutes", "0.02"]
+            self.assertEqual(subprocess.run([*tool, failed + "sleep 30"], capture_output=True).returncode, 1)
 
 
 class ReleaseCheckTests(unittest.TestCase):

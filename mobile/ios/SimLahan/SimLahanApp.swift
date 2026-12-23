@@ -157,15 +157,13 @@ struct ModuleList: View {
     var body: some View {
         List {
             if query.isEmpty {
-                Section {
-                    if tab == .home { ProfileHeader(greeting: "Halo, " + name) }
-                    else {
+                if tab == .home { Section { ProfileHeader(greeting: "Halo, " + name) }.listRowBackground(SlColor.surface) }
+                else {
+                    SlListIntro {
                         Text(fieldOnly ? "Catat temuan, kegiatan, dan kondisi lahan." : "Semua data yang dapat Anda buka sesuai peran.")
                             .font(.subheadline).foregroundStyle(SlColor.textMuted)
                     }
                 }
-                .listRowBackground(tab == .home ? SlColor.surface : Color.clear)
-                .listRowInsets(tab == .home ? nil : EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             if model.catalog["has_command"].flag {
                 Section {
@@ -181,6 +179,7 @@ struct ModuleList: View {
                         NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlRowLabel(title: workspace["label"].text, icon: workspace["path"].text.hasSuffix("/kawasan/peta/") ? .map : .layers) }
                     }
                 }
+                .textCase(nil)
             }
             ForEach(modules, id: \.self) { module in
                 Section(module) {
@@ -188,10 +187,10 @@ struct ModuleList: View {
                         NavigationLink(value: resource) { SlRowLabel(title: resource.label, icon: module == "Pusat komando" ? .command : .folder) }
                     }
                 }
+                .textCase(nil)
             }
         }
         .listStyle(.insetGrouped)
-        .textCase(nil)
         .overlay {
             if visible.isEmpty && !model.busy {
                 if query.isEmpty {
@@ -287,10 +286,10 @@ struct ResourceList: View {
                             .task(id: rows.count) { await loadMore() }
                     }
                 }
+                .textCase(nil)
             }
         }
         .listStyle(.insetGrouped)
-        .textCase(nil)
         .overlay {
             if rows.isEmpty && loaded && !model.busy {
                 if query.isEmpty {
@@ -365,6 +364,7 @@ struct AccountView: View {
             } footer: {
                 Text("Gunakan alamat HTTPS dari administrator sistem. Mengganti server akan mengeluarkan akun dari perangkat ini.")
             }
+            .textCase(nil)
             if model.authenticated {
                 Section {
                     SecureField("Kata sandi lama", text: $old).textContentType(.password)
@@ -382,6 +382,7 @@ struct AccountView: View {
                 } footer: {
                     if !confirmation.isEmpty && new != confirmation { Text("Kata sandi baru belum sama.").foregroundStyle(SlColor.danger600) }
                 }
+                .textCase(nil)
                 Section {
                     Button(role: .destructive) { confirmLogout = true } label: { Label("Keluar & hapus sesi perangkat", systemImage: "rectangle.portrait.and.arrow.right") }
                         .disabled(model.busy)
@@ -399,7 +400,6 @@ struct AccountView: View {
                 LabeledContent("Versi aplikasi", value: version)
             }
         }
-        .textCase(nil)
         .task { server = model.server }
         .alert("Keluar dari perangkat ini?", isPresented: $confirmLogout) {
             Button("Batal", role: .cancel) {}
@@ -470,7 +470,7 @@ struct UnofficialBar: View {
             HStack(spacing: 6) {
                 Image(systemName: "info.circle").font(.footnote).foregroundStyle(SlColor.textMuted)
                 (Text(lead).foregroundColor(SlColor.textMuted) + Text("· ").foregroundColor(SlColor.textMuted) + Text("Sumber resmi ↗").foregroundColor(SlColor.link).fontWeight(.semibold))
-                    .font(.footnote).lineLimit(2).multilineTextAlignment(.leading)
+                    .font(.footnote).lineLimit(4).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
@@ -523,10 +523,9 @@ struct UnofficialSourcesSheet: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .listRowBackground(Color.clear)
-                Section("Sumber resmi") { ForEach(officialLinks) { OfficialLinkRow(item: $0) } }
+                Section("Sumber resmi") { ForEach(officialLinks) { OfficialLinkRow(item: $0) } }.textCase(nil)
             }
             .listStyle(.insetGrouped)
-            .textCase(nil)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 4) {
                     Button(action: acknowledge) { Text("Saya mengerti").font(.headline).frame(maxWidth: .infinity) }

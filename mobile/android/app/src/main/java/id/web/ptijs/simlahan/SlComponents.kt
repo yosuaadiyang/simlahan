@@ -533,8 +533,7 @@ fun slLabelText(label: String) = buildAnnotatedString {
             placeholder = { Text(placeholder) },
             trailingIcon = { SlIcon(icon, null) },
             isError = isError,
-            singleLine = false,
-            maxLines = 3,
+            singleLine = false, // pilihan panjang tampil utuh
             shape = RoundedCornerShape(12.dp),
         )
         Box(Modifier.matchParentSize().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))

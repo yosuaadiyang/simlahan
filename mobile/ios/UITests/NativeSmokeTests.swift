@@ -4,6 +4,7 @@ final class NativeSmokeTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
+    override func tearDown() async throws { await captureFailure() }
 
     @MainActor private func capture(_ name: String, app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

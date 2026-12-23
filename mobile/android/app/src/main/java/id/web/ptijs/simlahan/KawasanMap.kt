@@ -261,6 +261,12 @@ private fun frame(map: MapView, data: KawasanData, view: KawasanViewState) {
     val half = NativeGeometry.MIN_HALF_SPAN
     val box = BoundingBox(maxOf(north, latitude + half), maxOf(east, longitude + half), minOf(south, latitude - half), minOf(west, longitude - half))
     val padding = (40 * map.resources.displayMetrics.density).toInt()
-    if (map.isLayoutOccurred) map.zoomToBoundingBox(box, true, padding)
-    else map.addOnFirstLayoutListener { _, _, _, _, _ -> map.zoomToBoundingBox(box, false, padding) }
+    fun show(animated: Boolean) {
+        val height = map.height
+        map.zoomToBoundingBox(box, animated, padding)
+        // Tinggi peta menyesuaikan lembar rincian setelah isinya diukur; hitung ulang bila berubah.
+        map.postDelayed({ if (map.isAttachedToWindow && map.height != height) map.zoomToBoundingBox(box, animated, padding) }, 100)
+    }
+    if (map.isLayoutOccurred) show(animated = true)
+    else map.addOnFirstLayoutListener { _, _, _, _, _ -> show(animated = false) }
 }

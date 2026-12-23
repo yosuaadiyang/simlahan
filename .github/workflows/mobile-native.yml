@@ -4,9 +4,13 @@ on:
   pull_request:
     paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
   push:
+    branches: [main]
     paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
 permissions:
   contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   android:
     runs-on: ubuntu-24.04
@@ -90,8 +94,19 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    runs-on: macos-15
-    timeout-minutes: 30
+    # Tes berjalan di iOS 18 dan 26 pada mesin Intel, karena mesin arm64 GitHub sering habis. Xcode 27 hanya ada di arm64
+    # dengan memori 7 GB, terlalu kecil untuk simulator iOS 27: di sana hanya build dan arsip dengan SDK rilis.
+    # Layar iOS 27 diperiksa di Mac sebelum rilis.
+    name: ios (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15-intel, simulator: true }
+          - { runner: macos-26-intel, simulator: true }
+          - { runner: xcode-27, simulator: false }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -99,30 +114,70 @@ jobs:
           python3 mobile/tools/generate_ios_project.py
           git diff --exit-code -- mobile/ios/SimLahan.xcodeproj
       - name: Select an available iPhone simulator
+        if: matrix.simulator
         id: simulator
         run: |
           xcrun simctl list devices available --json > /tmp/simlahan-simulators.json
-          python3 - <<'PY'
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version) python3 - <<'PY'
           import json,os
           data=json.load(open('/tmp/simlahan-simulators.json'))
-          phones=[d for group in data['devices'].values() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
+          phones=[(runtime.rsplit('.',1)[-1],d) for runtime,group in data['devices'].items() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
           if not phones: raise SystemExit('No available iPhone simulator')
-          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phones[0]['udid']+'\n')
+          sdk=[int(part) for part in os.environ['sdk'].split('.')[:2]]
+          def order(entry): # iOS seperti SDK-nya, lalu ponsel biasa (bukan ponsel lipat), lalu iOS terbaru
+              version=[int(part) for part in entry[0].split('-')[1:3]]
+              return version[0]!=sdk[0], version>sdk, entry[1]['name'] not in ('iPhone 16 Pro','iPhone 17 Pro','iPhone 18 Pro'), [-part for part in version]
+          phones.sort(key=order)
+          runtime,phone=phones[0]
+          print(phone['name'], runtime, 'SDK', os.environ['sdk'], sorted((r,d['name']) for r,d in phones))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phone['udid']+'\n')
           PY
-      - name: Build and test SwiftUI
+      - name: Make sure the Metal compiler is installed # sebagian mesin GitHub tidak membawanya
+        timeout-minutes: 10
+        run: xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      # Dibangun sebelum simulatornya menyala, supaya memori mesin tidak terbagi dua.
+      - name: Build SwiftUI
+        timeout-minutes: 25
         working-directory: mobile/ios
         run: |
           mkdir -p build
           set +e
-          xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
-            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-            -resultBundlePath build/NativeTests.xcresult \
-            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-test.log
+          xcodebuild build-for-testing -project SimLahan.xcodeproj -scheme SimLahan \
+            -destination '${{ matrix.simulator && format('platform=iOS Simulator,id={0}', steps.simulator.outputs.id) || 'generic/platform=iOS Simulator' }}' \
+            -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-build.log
           result=${PIPESTATUS[0]}
           set -e
-          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator build and tests'
+          python3 ../tools/report_native_ci.py --log build/xcode-build.log --status "$result" --title 'Xcode simulator build'
+          exit "$result"
+      - name: Boot the simulator
+        if: matrix.simulator
+        timeout-minutes: 15
+        run: mobile/tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
+      # 75 = simulatornya yang bermasalah: berhenti menjawab, atau belum siap untuk tes UI. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
+      - name: Test SwiftUI
+        if: matrix.simulator
+        timeout-minutes: 60
+        working-directory: mobile/ios
+        run: |
+          set +e
+          for try in 1 2; do
+            rm -rf build/NativeTests.xcresult
+            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+              xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+              -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+              -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+            result=$?
+            if [ "$result" != 75 ] || [ "$try" = 2 ]; then break; fi
+            xcrun simctl shutdown '${{ steps.simulator.outputs.id }}'
+            ../tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
+          done
+          set -e
+          python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"
       - name: Summarize simulator tests
+        if: matrix.simulator
         working-directory: mobile/ios
         run: |
           xcrun xcresulttool get test-results summary --path build/NativeTests.xcresult > build/test-summary.json
@@ -140,27 +195,30 @@ jobs:
           python3 ../tools/report_native_ci.py --log build/xcode-archive.log --status "$result" --title 'Xcode unsigned device archive'
           exit "$result"
       - name: Export simulator screenshots
-        if: always()
+        if: always() && matrix.simulator
+        timeout-minutes: 5
         working-directory: mobile/ios
         run: |
           if [ -d build/NativeTests.xcresult ]; then
             xcrun xcresulttool export attachments --path build/NativeTests.xcresult --output-path build/Screenshots
-            python3 - <<'PY'
-          from pathlib import Path
-          images = [p for p in Path('build/Screenshots').rglob('*') if p.suffix.lower() in {'.png', '.jpg', '.jpeg'}]
-          print(f'::notice::Exported {len(images)} simulator screenshot attachments.')
-          PY
             mkdir -p build/ScreenPreviews
-            find build/Screenshots -name '*.png' | while read -r f; do
-              out="build/ScreenPreviews/$(basename "$f")"
-              sips -Z 900 "$f" --out "$out" >/dev/null
-              echo "::group::sl-screen ios/$(basename "$f")"; echo "SLSHOT-BEGIN ios/$(basename "$f")"; base64 -b 120 -i "$out"; echo "SLSHOT-END"; echo "::endgroup::"
-            done
+            python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          shots=[(a['suggestedHumanReadableName'],Path('build/Screenshots',a['exportedFileName'])) for test in json.loads(Path('build/Screenshots/manifest.json').read_text()) for a in test['attachments']]
+          shots=sorted((name,file) for name,file in shots if file.suffix.lower()=='.png')[:60]
+          print(f'::notice::Exported {len(shots)} simulator screenshot attachments.')
+          for name,file in shots:
+              preview=Path('build/ScreenPreviews',file.name)
+              subprocess.run(['sips','-Z','900',file,'--out',preview],stdout=subprocess.DEVNULL,check=True)
+              text=subprocess.run(['base64','-b','120','-i',preview],capture_output=True,text=True,check=True).stdout
+              print(f'::group::sl-screen ios/{name}\nSLSHOT-BEGIN ios/{name}\n{text}SLSHOT-END\n::endgroup::',flush=True)
+          PY
           fi
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        if: always()
+        if: always() && matrix.simulator
         with:
-          name: ios-native-tests
+          name: ios-native-tests-${{ matrix.runner }}
           path: |
             mobile/ios/build/NativeTests.xcresult
             mobile/ios/build/xcode-*.log
@@ -169,6 +227,6 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: ios-native-archive-unsigned
+          name: ios-native-archive-unsigned-${{ matrix.runner }}
           path: mobile/ios/build/SimLahan-UNSIGNED.xcarchive
           retention-days: 14

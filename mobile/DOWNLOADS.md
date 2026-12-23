@@ -12,8 +12,8 @@ Seluruh source branch juga bisa diambil melalui [Download source ZIP](https://gi
 | Artifact | Berkas / kegunaan |
 | --- | --- |
 | `android-native` | APK uji di `app/build/outputs/apk/debug/app-debug.apk`; release APK di `app/build/outputs/apk/release/app-release-unsigned.apk`; AAB di `app/build/outputs/bundle/release/app-release.aab`; laporan tes/lint disertakan |
-| `ios-native-tests` | Hasil simulator XCTest, log build, `test-summary.json`, dan screenshot asli login/koneksi di `Screenshots/` |
-| `ios-native-archive-unsigned` | Isi `.xcarchive` hasil Xcode untuk ditandatangani/diekspor memakai akun Apple Developer organisasi; bukan IPA yang dapat langsung dipasang |
+| `ios-native-tests-macos-15-intel` (iOS 18) dan `ios-native-tests-macos-26-intel` (iOS 26) | Hasil simulator XCTest, log build, `test-summary.json`, dan screenshot asli login/koneksi di `Screenshots/` |
+| `ios-native-archive-unsigned-xcode-27` | Isi `.xcarchive` hasil Xcode untuk ditandatangani/diekspor memakai akun Apple Developer organisasi; bukan IPA yang dapat langsung dipasang |
 
 Untuk mencoba Android, salin APK **debug** ke perangkat uji dan izinkan pemasangan dari sumber tersebut, atau gunakan `adb install -r app-debug.apk`. Setelah dibuka, pastikan alamat server dan akun uji benar. Backend harus sudah menyediakan `/v1/mobile/`; memasang APK tidak memasang pembaruan backend.
 
