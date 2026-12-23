@@ -163,6 +163,25 @@ def test_public_map_filters_and_opens_one_lot(make_lot):
     assert guest.get(BASE + "workflow/", missing).status_code == 404
 
 
+def test_public_map_offers_only_what_the_account_may_do(
+    lot, officer, applicant, django_user_model
+):
+    open_for_loi([lot.plot])
+
+    def offers(user):
+        data = open_page(app(user), PUBLIC_MAP + "?isi=layar")["data"]
+        links = data["lots"][0]["links"]
+        return bool(links["request"]), bool(data["multi"]["request"]), links["manage"]
+
+    assert offers(None) == offers(applicant.user) == (True, True, "")
+    # Akun petugas tidak bisa mengirim LoI; yang berhak langsung ke pengelolaan lot.
+    other = django_user_model.objects.create_user(username="petugas-lain")
+    assert offers(other) == (False, False, "")
+    can_request, can_request_many, manage = offers(officer)
+    assert not can_request and not can_request_many
+    assert open_page(app(officer), manage)["title"] == lot.code
+
+
 def test_public_payload_has_no_internal_data(lot):
     Lot.objects.filter(pk=lot.pk).update(
         investor_name="PT Rahasia", internal_note="Catatan rahasia"

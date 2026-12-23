@@ -241,7 +241,7 @@ private struct KawasanFilters: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
         }
-        .accessibilityIdentifier("kawasan.filters")
+        .accessibilityElement(children: .contain).accessibilityIdentifier("kawasan.filters")
     }
     private func chip(_ text: String, color: String? = nil, menu: Bool = false, selected: Bool = false) -> some View {
         let short = menu && text.count > 28 ? String(text.prefix(27)) + "…" : text
