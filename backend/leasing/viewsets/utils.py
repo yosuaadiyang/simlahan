@@ -1,6 +1,7 @@
 import json
 
 from django.db import DataError, IntegrityError, transaction
+from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from rest_framework import parsers, status, viewsets
 from rest_framework.exceptions import ParseError, PermissionDenied
@@ -53,6 +54,12 @@ class MultiPartJsonParser(parsers.MultiPartParser):
 
 def integrityerror_exception_handler(exc, context):
     response = exception_handler(exc, context)
+
+    # Pesan bawaan get_object_or_404 ("No Lease matches the given query.")
+    # berbahasa Inggris dan menyebut nama model; pengguna cukup tahu datanya
+    # tidak ada (atau sudah dihapus / bukan wewenangnya).
+    if isinstance(exc, Http404) and response is not None:
+        response.data = {"detail": _("Data not found or already deleted.")}
 
     if isinstance(exc, IntegrityError) and not response:
         # Detail basis data (nama constraint, nilai penabrak) tidak diikutkan:

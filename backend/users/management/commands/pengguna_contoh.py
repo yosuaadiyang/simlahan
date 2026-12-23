@@ -288,6 +288,9 @@ class Command(BaseCommand):
             defaults={
                 "applicant_type": alokasi_enums.ApplicantType.COMPANY,
                 "name": "PT Contoh Investasi Rempang",
+                # Badan usaha wajib ber-NIB; tanpa ini profil contoh tidak bisa
+                # disimpan dari portal maupun aplikasi.
+                "nib": "9120000000002",
                 "pic_name": "Contoh Pemohon",
                 "pic_position": "Direktur",
                 "phone": "0778000000",

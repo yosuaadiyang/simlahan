@@ -747,6 +747,39 @@ def test_field_officer_list_edit_limited_to_own_tasks(
     assert others.status != enums.TaskStatus.DONE
 
 
+def test_field_officer_saves_task_list_that_also_shows_other_tasks(
+    client, field_officer, officer, units
+):
+    # Daftar memuat tugas orang lain juga; menyimpan seluruh daftar dulu
+    # ditolak dengan galat 400 ("list_editable does not allow adding").
+    own = Task.objects.create(
+        title="Tugas saya", assignee=field_officer, service_unit=units[0]
+    )
+    others = Task.objects.create(
+        title="Tugas orang lain", assignee=officer, service_unit=units[0]
+    )
+    client.force_login(field_officer)
+    response = client.post(
+        reverse("admin:asetlahan_task_changelist"),
+        {
+            "form-TOTAL_FORMS": 2,
+            "form-INITIAL_FORMS": 2,
+            "form-0-id": others.pk,
+            "form-0-status": enums.TaskStatus.DONE,
+            "form-0-progress": 100,
+            "form-1-id": own.pk,
+            "form-1-status": own.status,
+            "form-1-progress": 60,
+            "_save": "Simpan",
+        },
+    )
+    assert response.status_code == 302
+    own.refresh_from_db()
+    others.refresh_from_db()
+    assert own.progress == 60
+    assert others.status != enums.TaskStatus.DONE and others.progress != 100
+
+
 def test_korwil_coordinator_limited_to_own_korwil(korwil_user, officer, units):
     from operasi.models import Korwil
 

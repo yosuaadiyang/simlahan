@@ -59,6 +59,9 @@ class Vat(models.Model):
         return _("VAT {}% {} - {}").format(self.percent, self.start_date, self.end_date)
 
     def clean(self):
+        if self.start_date is None:
+            # Isian wajib kosong: biarkan validasi isian yang melaporkannya.
+            return
         if (
             Vat.objects.filter(start_date__lte=self.start_date)
             .filter(Q(end_date__gte=self.start_date) | Q(end_date__isnull=True))

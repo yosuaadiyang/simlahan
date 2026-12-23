@@ -216,6 +216,10 @@ ROOT_URLCONF = "mvj.urls"
 WSGI_APPLICATION = "mvj.wsgi.application"
 
 LANGUAGE_CODE = "id"
+
+# Formulir admin besar (hak akses grup, pembuat formulir bersarang) mengirim
+# lebih dari 1.000 isian; batas bawaan Django menolaknya dengan galat 400.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 LANGUAGES = [
     ("id", _("Indonesian")),
     ("en", _("English")),

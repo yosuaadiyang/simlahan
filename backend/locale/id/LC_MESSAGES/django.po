@@ -7039,3 +7039,11 @@ msgstr "Permintaan hapus akun"
 
 msgid "Account deletion requests"
 msgstr "Permintaan hapus akun"
+
+# Terjemahan bawaan admin menulis "dibawah" (seharusnya "di bawah").
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Perbaiki isian yang ditandai di bawah."
+
+msgid "Data not found or already deleted."
+msgstr "Data tidak ditemukan atau sudah dihapus."

@@ -157,6 +157,23 @@ def sample_leases():
     return Lease.all_objects.filter(note__startswith=MARK)
 
 
+def sample_npwp(number):
+    """NPWP fiktif berformat sah (15 digit bertanda baca) agar kontak contoh
+    bisa disimpan ulang dari formulir yang memvalidasi NPWP."""
+    return f"00.000.000.0-000.{number:03d}"
+
+
+def fix_sample_npwp():
+    """Perbaiki kontak contoh lama yang NPWP-nya masih "CONTOH-00n"."""
+    fixed = 0
+    for contact in sample_contacts().filter(business_id__startswith="CONTOH-"):
+        number = int(contact.business_id.rsplit("-", 1)[-1] or 0)
+        contact.business_id = sample_npwp(number)
+        contact.save(update_fields=["business_id"])
+        fixed += 1
+    return fixed
+
+
 def sample_contacts():
     return Contact.all_objects.filter(note__startswith=CONTACT_MARK)
 
@@ -199,6 +216,7 @@ class Command(BaseCommand):
             )
         if sample_leases().exists():
             with transaction.atomic():
+                fix_sample_npwp()
                 added = area_search_demo(user)
             if added:
                 self.stdout.write(
@@ -239,7 +257,7 @@ class Command(BaseCommand):
                 first_name=first if is_person else None,
                 last_name=last if is_person else None,
                 name=None if is_person else first,
-                business_id=None if is_person else f"CONTOH-{len(contacts) + 1:03d}",
+                business_id=None if is_person else sample_npwp(len(contacts) + 1),
                 address=f"Jl. Contoh No. {len(contacts) + 1}",
                 postal_code="29400",
                 city="Batam",

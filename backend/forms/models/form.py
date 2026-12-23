@@ -49,7 +49,10 @@ class Form(models.Model):
 
 class Section(models.Model):
     title = models.CharField(max_length=255, verbose_name=_("Title"))
-    identifier = models.SlugField(verbose_name=_("Identifier"))
+    # Bagian bawaan formulir pencarian area memakai pengenal beraksen
+    # ("päätöksen-toimitus") yang dirujuk kode; tanpa allow_unicode bagian itu
+    # tidak bisa disimpan ulang dari panel admin.
+    identifier = models.SlugField(verbose_name=_("Identifier"), allow_unicode=True)
     visible = models.BooleanField(default=True, verbose_name=_("Visible"))
     sort_order = models.PositiveIntegerField(default=0, verbose_name=_("Sort order"))
 

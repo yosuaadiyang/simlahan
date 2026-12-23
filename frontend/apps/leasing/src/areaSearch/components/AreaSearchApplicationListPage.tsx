@@ -726,10 +726,7 @@ class AreaSearchApplicationListPage extends PureComponent<
       false,
     );
 
-    if (
-      isFetchingAreaSearchListAttributes ||
-      (visualizationType === VisualizationTypes.TABLE && !areaSearches)
-    ) {
+    if (isFetchingAreaSearchListAttributes) {
       return (
         <PageContainer>
           <Loader isLoading={true} />
@@ -741,10 +738,20 @@ class AreaSearchApplicationListPage extends PureComponent<
       return null;
     }
 
+    // Periksa hak baca sebelum menunggu daftar: tanpa hak, daftar tidak pernah
+    // terisi (403) dan halaman berputar tanpa akhir.
     if (!isMethodAllowed(areaSearchListMethods, Methods.GET)) {
       return (
         <PageContainer>
           <AuthorizationError text={PermissionMissingTexts.AREA_SEARCH} />
+        </PageContainer>
+      );
+    }
+
+    if (visualizationType === VisualizationTypes.TABLE && !areaSearches) {
+      return (
+        <PageContainer>
+          <Loader isLoading={true} />
         </PageContainer>
       );
     }

@@ -1845,9 +1845,33 @@ class TaskAdmin(AsetModelAdmin):
             return allowed
         return Task.objects.filter(pk=obj.pk).filter(self.editable_q(request)).exists()
 
-    def _get_list_editable_queryset(self, request, prefix):
-        queryset = super()._get_list_editable_queryset(request, prefix)
-        return queryset.filter(self.editable_q(request))
+    def get_changelist_formset(self, request, **kwargs):
+        """Baris daftar yang bukan tugas pengguna tampil terkunci.
+
+        Dulu hanya baris milik pengguna yang diterima saat menyimpan, sehingga
+        formulir daftar yang memuat tugas lain ditolak seluruhnya (galat 400
+        "list_editable does not allow adding"). Kini semua baris ikut dikirim,
+        tetapi isian baris yang tidak boleh diubah dinonaktifkan; Django selalu
+        memakai nilai tersimpan untuk isian nonaktif.
+        """
+        formset_class = super().get_changelist_formset(request, **kwargs)
+        if self.task_role(request) == "full":
+            return formset_class
+        editable = set(
+            Task.objects.filter(self.editable_q(request)).values_list("pk", flat=True)
+        )
+        names = self.list_editable
+
+        class GuardedFormSet(formset_class):
+            def _construct_form(self, i, **form_kwargs):
+                form = super()._construct_form(i, **form_kwargs)
+                if form.instance.pk not in editable:
+                    for name in names:
+                        if name in form.fields:
+                            form.fields[name].disabled = True
+                return form
+
+        return GuardedFormSet
 
     def get_readonly_fields(self, request, obj=None):
         readonly = list(super().get_readonly_fields(request, obj))
