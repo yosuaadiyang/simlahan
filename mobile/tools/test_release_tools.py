@@ -1,6 +1,8 @@
 """Tests for the store-release helpers (run: python3 -m unittest discover -s mobile/tools -p 'test_release_tools.py')."""
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +104,23 @@ class WatchSimulatorTests(unittest.TestCase):
 
     def test_no_output_is_not_an_error(self):
         self.assertEqual(watch_simulator.last_sample(""), ("", []))
+        self.assertEqual(watch_simulator.Watcher("SimLahan", 2048, 3500).check("", []), "")
+
+    def test_names_the_process_that_grows_without_limit(self):
+        watcher = watch_simulator.Watcher("SimLahan", 2048, 3500)
+        watcher.stack = lambda pid: None
+        self.assertEqual(watcher.check("", [(7, 900.0, 99.0, "SimLahan"), (8, 2900.0, 1.0, "SimRenderServer")]), "")
+        self.assertIn("SimLahan memakai 2100 MB", watcher.check("", [(7, 2100.0, 5.0, "SimLahan")]))
+        self.assertIn("SimRenderServer", watcher.check("", [(8, 3600.0, 1.0, "SimRenderServer")]))
+
+    def test_passes_on_the_result_and_ends_a_run_that_takes_too_long(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tool, log = [sys.executable, watch_simulator.__file__, "--every", "0.2"], Path(folder) / "log"
+            done = subprocess.run([*tool, "--log", str(log), "--", "sh", "-c", "echo hasil; exit 65"], capture_output=True, text=True)
+            self.assertEqual((done.returncode, log.read_text()), (65, "hasil\n"))
+            late = subprocess.run([*tool, "--minutes", "0", "--log", str(log), "--", "sleep", "30"], capture_output=True, text=True)
+            self.assertEqual(late.returncode, 1)
+            self.assertIn("::error::Tes iPhone dihentikan", late.stdout)
 
 
 class ReleaseCheckTests(unittest.TestCase):

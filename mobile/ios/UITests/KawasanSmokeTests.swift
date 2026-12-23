@@ -1,9 +1,23 @@
 import XCTest
 
+extension XCTestCase {
+    /// Tangkapan layar otomatis Xcode dimatikan, jadi layar tes yang gagal disimpan di sini.
+    @MainActor func captureFailure() {
+        guard let run = testRun, run.totalFailureCount > 0 else { return }
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "gagal-" + (name.split(separator: " ").last.map { $0.replacingOccurrences(of: "]", with: "") } ?? name)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
+
 /// Peta kawasan dan LoI per langkah dengan data fiktif lokal (kontrak bersama di mobile/contracts).
 final class KawasanSmokeTests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
-    override func tearDown() async throws { await MainActor.run { XCUIDevice.shared.orientation = .portrait } }
+    override func tearDown() async throws {
+        await captureFailure()
+        await MainActor.run { XCUIDevice.shared.orientation = .portrait }
+    }
 
     @MainActor private func launch(dark: Bool = false, largeText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()

@@ -94,13 +94,13 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    # iOS 18, 26, dan 27. Dua yang pertama memakai mesin Intel karena mesin arm64 GitHub sering habis; Xcode 27 hanya ada di arm64.
+    # macos-15 menjalankan iOS 18, xcode-27 menjalankan SDK dan tampilan yang dipakai untuk rilis.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-26-intel, xcode-27]
+        runner: [macos-15, macos-15-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -146,18 +146,17 @@ jobs:
         timeout-minutes: 10
         run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Test SwiftUI
-        timeout-minutes: 45
+        timeout-minutes: 30
         working-directory: mobile/ios
         run: |
-          python3 ../tools/watch_simulator.py &
-          trap "kill $!" EXIT
           set +e
-          xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+          python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+            xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
             -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 \
-            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-test.log
-          result=${PIPESTATUS[0]}
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+          result=$?
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"
@@ -180,21 +179,24 @@ jobs:
           exit "$result"
       - name: Export simulator screenshots
         if: always()
+        timeout-minutes: 5
         working-directory: mobile/ios
         run: |
           if [ -d build/NativeTests.xcresult ]; then
             xcrun xcresulttool export attachments --path build/NativeTests.xcresult --output-path build/Screenshots
-            python3 - <<'PY'
-          from pathlib import Path
-          images = [p for p in Path('build/Screenshots').rglob('*') if p.suffix.lower() in {'.png', '.jpg', '.jpeg'}]
-          print(f'::notice::Exported {len(images)} simulator screenshot attachments.')
-          PY
             mkdir -p build/ScreenPreviews
-            find build/Screenshots -name '*.png' | while read -r f; do
-              out="build/ScreenPreviews/$(basename "$f")"
-              sips -Z 900 "$f" --out "$out" >/dev/null
-              echo "::group::sl-screen ios/$(basename "$f")"; echo "SLSHOT-BEGIN ios/$(basename "$f")"; base64 -b 120 -i "$out"; echo "SLSHOT-END"; echo "::endgroup::"
-            done
+            python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          shots=[(a['suggestedHumanReadableName'],Path('build/Screenshots',a['exportedFileName'])) for test in json.loads(Path('build/Screenshots/manifest.json').read_text()) for a in test['attachments']]
+          shots=sorted((name,file) for name,file in shots if file.suffix.lower()=='.png')[:60]
+          print(f'::notice::Exported {len(shots)} simulator screenshot attachments.')
+          for name,file in shots:
+              preview=Path('build/ScreenPreviews',file.name)
+              subprocess.run(['sips','-Z','900',file,'--out',preview],stdout=subprocess.DEVNULL,check=True)
+              text=subprocess.run(['base64','-b','120','-i',preview],capture_output=True,text=True,check=True).stdout
+              print(f'::group::sl-screen ios/{name}\nSLSHOT-BEGIN ios/{name}\n{text}SLSHOT-END\n::endgroup::',flush=True)
+          PY
           fi
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
