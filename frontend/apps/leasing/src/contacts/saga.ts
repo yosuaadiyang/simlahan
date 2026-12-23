@@ -79,7 +79,7 @@ function* fetchContactsSaga({
   }
 }
 
-function* fetchSingleContactSaga({
+export function* fetchSingleContactSaga({
   payload: id,
   type: any,
 }): Generator<any, any, any> {
@@ -94,13 +94,17 @@ function* fetchSingleContactSaga({
         yield put(receiveSingleContact(bodyAsJson));
         break;
 
-      case 401:
+      // Kontak tidak ada: hentikan pemuatan dan tampilkan pesannya
+      // (sebelumnya halaman berputar tanpa akhir). Tanpa hak (403) halaman
+      // sudah menampilkan "Tidak berwenang", jadi cukup hentikan pemuatan.
       case 404:
-        break;
-
       case 500:
         yield put(notFound());
         yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        break;
+
+      default:
+        yield put(notFound());
         break;
     }
   } catch (error) {

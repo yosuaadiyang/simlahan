@@ -3,10 +3,11 @@ from django.db.models import ForeignObjectRel
 
 
 def _required_columns(model):
-    """Kolom wajib (NOT NULL, tanpa nilai bawaan) yang harus diisi saat tambah."""
+    """Kolom wajib (NOT NULL, tidak boleh kosong, tanpa nilai bawaan)."""
     for field in model._meta.concrete_fields:
         if (
             field.null
+            or field.blank
             or field.primary_key
             or field.has_default()
             or getattr(field, "auto_now", False)
@@ -36,7 +37,7 @@ class FieldPermissionsAdminMixin:
                     str(field.verbose_name)
                     for field in _required_columns(model)
                     if field.name not in self.fields
-                    and getattr(self.instance, field.attname, None) is None
+                    and getattr(self.instance, field.attname, None) in (None, "")
                 ]
                 if missing:
                     raise ValidationError(
@@ -110,12 +111,18 @@ class FieldPermissionsAdminMixin:
         return result
 
     def get_fields(self, request, obj=None):
+        from .registry import field_permissions
+
         fields = super().get_fields(request, obj)
 
-        if not self.model:
+        # Hanya model yang terdaftar memiliki izin per isian. Untuk model lain
+        # (mis. tabel master nama) izin view_<model>_<isian> tidak pernah ada,
+        # sehingga dulu semua isian hilang bagi pengguna bukan superuser.
+        if not self.model or not field_permissions.in_registry(self.model):
             return fields
 
-        field_names = list(fields)
+        controlled = {f.name for f in field_permissions.get_model_fields(self.model)}
+        field_names = [name for name in fields if name in controlled]
 
         app_label, model_name = self.model._meta.app_label, self.model._meta.model_name
         for field_name in field_names:
