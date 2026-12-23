@@ -1,0 +1,30 @@
+{% load alokasi_tags %}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lampiran peta LoI{% if company %} {{ company }}{% endif %}</title>
+<style>
+  @page { size: a4 portrait; margin: 1.5cm; }
+  body { font-family: Helvetica; font-size: 10pt; color: #111; }
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+  .muted { color: #555; font-size: 8.5pt; }
+  table.grid { width: 100%; margin-top: 8pt; }
+  table.grid th, table.grid td { border: 0.5pt solid #444; padding: 3pt 4pt; text-align: left; }
+  table.grid th { background-color: #e8e8e8; }
+</style>
+</head>
+<body>
+<h1>Lampiran peta surat minat (LoI)</h1>
+<p class="muted">{% if company %}{{ company }}, {% endif %}{% if project %}{{ project }}, {% endif %}{{ manager }}, dibuat {{ printed_at|date:"d-m-Y H.i" }}</p>
+{% if sketch %}<img src="{{ sketch }}" style="width: 18cm">{% endif %}
+<table class="grid">
+  <tr><th>No.</th><th>Kode lot</th><th>Nama / lokasi</th><th>Peruntukan</th><th>Luas</th></tr>
+  {% for p in plots %}<tr><td>{{ forloop.counter }}</td><td>{{ p.code }}</td><td>{{ p.name }}</td><td>{% if p.kawasan.land_use %}{{ p.kawasan.land_use }}{% else %}{{ p.zoning|default:"-" }}{% endif %}</td><td>{{ p.area_m2|hektare }}</td></tr>
+  {% empty %}<tr><td colspan="5">Belum ada lot dipilih.</td></tr>{% endfor %}
+  <tr><th colspan="4">Total luas lot</th><th>{{ total|hektare }}</th></tr>
+  {% if area_size %}<tr><th colspan="4">Luas area yang diunggah</th><th>{{ area_size|hektare }}</th></tr>{% endif %}
+</table>
+<p class="muted">Biru: batas lot. Jingga: area yang diunggah investor. Luas dihitung pada proyeksi UTM; angka bersifat indikatif.</p>
+<p class="muted">{{ official_disclaimer }}</p>
+</body>
+</html>

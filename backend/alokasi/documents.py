@@ -63,17 +63,46 @@ def plot_sketch(geometry) -> tuple[str, list[dict]]:
     tengah bidang) sehingga bentuk bidang tidak terdistorsi pada skala persil.
     Mengembalikan ("", []) bila geometri kosong.
     """
-    import math
-
-    from PIL import Image, ImageDraw
-
     if geometry is None or geometry.empty:
         return "", []
     rings = _sketch_rings(geometry)
     if not rings:
         return "", []
-    lat0 = math.radians(geometry.centroid.y)
-    kx = 111320.0 * math.cos(lat0)
+    image, draw, to_px, scale = _sketch_canvas(rings, geometry.centroid.y)
+    vertices = _draw_rings(draw, rings, to_px)
+    return _finish_sketch(image, draw, scale), vertices
+
+
+def area_sketch(shapes) -> str:
+    """Satu gambar (PNG data URI) dari beberapa bidang: ``(geometri, label,
+    warna garis, warna isi)``. Mengembalikan "" bila tidak ada yang digambar."""
+    from PIL import ImageFont
+
+    drawn = [(g, _sketch_rings(g), *rest) for g, *rest in shapes if g and not g.empty]
+    rings = [ring for _g, own, *_rest in drawn for ring in own]
+    if not rings:
+        return ""
+    lat = sum(point[1] for point in rings[0]) / len(rings[0])
+    image, draw, to_px, scale = _sketch_canvas(rings, lat)
+    font = ImageFont.load_default(size=16)
+    for _geometry, own, _label, line, fill in drawn:
+        for ring in own:
+            pixels = [to_px(x, y) for x, y in ring]
+            if len(pixels) >= 3:
+                draw.polygon(pixels, fill=fill, outline=line, width=3)
+    for geometry, _own, label, line, _fill in drawn:
+        point = geometry.point_on_surface
+        draw.text(to_px(point.x, point.y), label, fill=line, font=font, anchor="mm")
+    return _finish_sketch(image, draw, scale)
+
+
+def _sketch_canvas(rings, latitude):
+    """Kanvas kosong, fungsi lon/lat ke piksel, dan skala (piksel per meter)."""
+    import math
+
+    from PIL import Image, ImageDraw
+
+    kx = 111320.0 * math.cos(math.radians(latitude))
     ky = 110540.0
     xs = [x * kx for ring in rings for x, _y in ring]
     ys = [y * ky for ring in rings for _x, y in ring]
@@ -96,8 +125,12 @@ def plot_sketch(geometry) -> tuple[str, list[dict]]:
     image = Image.new("RGB", SKETCH_SIZE, "white")
     draw = ImageDraw.Draw(image)
     draw.rectangle([0, 0, width - 1, height - 1], outline=(120, 120, 120))
-    vertices = _draw_rings(draw, rings, to_px)
-    # Panah utara dan skala batang.
+    return image, draw, to_px, scale
+
+
+def _finish_sketch(image, draw, scale) -> str:
+    """Tambahkan panah utara dan skala batang, lalu jadikan PNG data URI."""
+    width, height = SKETCH_SIZE
     draw.polygon([(width - 34, 46), (width - 24, 16), (width - 14, 46)], fill=(0, 0, 0))
     draw.text((width - 28, 50), "U", fill=(0, 0, 0))
     meters = _nice_length((width - 2 * SKETCH_MARGIN) / scale / 4)
@@ -106,8 +139,7 @@ def plot_sketch(geometry) -> tuple[str, list[dict]]:
     draw.text((20, height - 44), f"{meters:g} m", fill=(0, 0, 0))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG", optimize=True)
-    data_uri = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
-    return data_uri, vertices
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
 def _sketch_rings(geometry) -> list[list[tuple]]:

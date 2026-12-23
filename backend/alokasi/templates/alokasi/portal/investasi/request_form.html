@@ -40,10 +40,10 @@
   </aside>
 
   <div class="loi-isi">
-    <section class="form-section" id="langkah-1" tabindex="-1">
+    <section class="form-section" id="langkah-1" data-langkah-judul="Lokasi" tabindex="-1">
       <h2>Di mana lokasinya?</h2>
       <p class="muted loi-pengantar">Pilih dari daftar atau klik langsung di peta. Belum ada yang cocok? Gambar sendiri usulan lokasinya, atau isi luas yang dibutuhkan.</p>
-      <div class="field" id="field-plots">
+      <div class="field" id="field-plots" role="group" aria-label="{{ form.plots.label }}">
         <label>{{ form.plots.label }} <span class="small muted">(<span data-selected-count>0</span> dipilih)</span></label>
         {% if plot_options %}
         <div class="plot-picker">
@@ -71,9 +71,9 @@
       </details>
     </section>
 
-    <section class="form-section" id="langkah-2" tabindex="-1">
+    <section class="form-section" id="langkah-2" data-langkah-judul="Rencana usaha" tabindex="-1">
       <h2>Apa rencana usahanya?</h2>
-      <div class="field required scheme-options">
+      <div class="field required scheme-options" role="radiogroup" aria-label="{{ form.scheme.label }}">
         <label>{{ form.scheme.label }}</label>
         {{ form.scheme }}
         {{ form.scheme.errors }}
@@ -94,7 +94,7 @@
       </div>
     </section>
 
-    <section class="form-section" id="langkah-3" tabindex="-1">
+    <section class="form-section" id="langkah-3" data-langkah-judul="Perusahaan" tabindex="-1">
       <h2>Siapa yang mengajukan?</h2>
       {% if account %}
       <p class="muted loi-pengantar">Data ini dipakai di surat minat dan menjadi akun Anda. Akun aktif setelah tautan di surel dibuka; LoI tetap diproses sejak sekarang.</p>
@@ -121,7 +121,7 @@
       {% endif %}
     </section>
 
-    <section class="form-section" id="langkah-4" tabindex="-1">
+    <section class="form-section" id="langkah-4" data-langkah-judul="Surat minat" tabindex="-1">
       <h2>Surat minat dan lampiran</h2>
       <p class="muted loi-pengantar">Surat disusun otomatis dari isian Anda. Unduh, tanda tangani, lalu unggah kembali di sini. Untuk lot kawasan, surat bertanda tangan dan peta area perlu dilampirkan.</p>
       <div class="form-grid">
@@ -139,7 +139,7 @@
       </div>
     </section>
 
-    <section class="form-section" id="langkah-5" tabindex="-1">
+    <section class="form-section" id="langkah-5" data-langkah-judul="Periksa dan kirim" tabindex="-1">
       <h2>Periksa sebelum mengirim</h2>
       <dl class="props loi-periksa" id="loi-periksa"></dl>
       {% include "alokasi/portal/investasi/_field.html" with field=form.investor_note %}

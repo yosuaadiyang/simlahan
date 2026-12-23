@@ -46,6 +46,9 @@ VOID = {
     "track",
     "wbr",
 }
+# JSON blocks handed to the apps as they are: the layered map every version
+# understands, and the dedicated screen (1.0.7+) that replaces the plain page.
+DATA_SCRIPTS = {"map-config": "map", "native-screen": "screen"}
 EXCLUDED = {"script", "style", "nav", "header", "footer", "noscript", "template"}
 
 
@@ -88,7 +91,7 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.root = Node("document")
         self.stack = [self.root]
-        self.map_config = None
+        self.data = {}
 
     def handle_starttag(self, tag, attrs):
         node = Node(tag, dict(attrs))
@@ -106,13 +109,13 @@ class PageParser(HTMLParser):
                 node = self.stack[i]
                 if (
                     tag == "script"
-                    and node.attrs.get("id") == "map-config"
+                    and node.attrs.get("id") in DATA_SCRIPTS
                     and node.attrs.get("type") == "application/json"
                 ):
                     try:
                         value = json.loads("".join(node.children))
                         if isinstance(value, dict):
-                            self.map_config = value
+                            self.data[node.attrs["id"]] = value
                     except (ValueError, TypeError):
                         pass
                 self.stack = self.stack[:i]
@@ -214,34 +217,107 @@ def field_metadata(node, labels):
     }
 
 
-def labels_for(content):
-    labels = {}
-    for node in content.find("label"):
-        text = " ".join(
-            " ".join(
-                child.text() if isinstance(child, Node) else child
-                for child in node.children
-                if not isinstance(child, Node)
-                or child.tag not in {"input", "select", "textarea"}
-            ).split()
+def _option_key(control):
+    return f"option:{control.attrs.get('name', '')}:{control.attrs.get('value', 'on')}"
+
+
+def _controls(node):
+    return (n for n in node.find() if n.tag in {"input", "select", "textarea"})
+
+
+def _control_names(node):
+    """Names of the visible controls inside ``node``, in page order."""
+    return list(
+        dict.fromkeys(
+            n.attrs["name"]
+            for n in _controls(node)
+            if n.attrs.get("name")
+            and n.attrs.get("type") not in {"hidden", "submit", "button"}
         )
+    )
+
+
+def _group_labels(content):
+    """Names of option groups: <fieldset><legend> or role=group/radiogroup."""
+    labels = {}
+    for group in content.find():
+        if group.tag == "fieldset":
+            text = next((n.text() for n in group.find("legend")), "")
+        elif group.attrs.get("role") in {"group", "radiogroup"}:
+            text = group.attrs.get("aria-label", "")
+        else:
+            continue
+        names = _control_names(group) if text else []
+        if len(names) == 1:
+            labels["group:" + names[0]] = text
+    return labels
+
+
+def _note_owner(chain):
+    """The one control a note belongs to: its nearest wrapper with a control."""
+    for node in reversed(chain[-3:]):
+        names = _control_names(node)
+        if names:
+            return names[0] if len(names) == 1 else None
+    return None
+
+
+def _notes(node, chain=()):
+    """``(control name, css class, note node)`` below ``node``."""
+    classes = (node.attrs.get("class") or "").split()
+    for kind in ("errorlist", "helptext"):
+        if kind in classes:
+            name = _note_owner(chain)
+            if name:
+                yield name, kind, node
+            return
+    for child in node.children:
+        if isinstance(child, Node) and child.tag not in EXCLUDED:
+            yield from _notes(child, (*chain, node))
+
+
+def _notes_for(form):
+    """Help text and validation errors printed next to each control."""
+    texts, errors = {}, {}
+    for name, kind, node in _notes(form):
+        if kind == "helptext":
+            texts.setdefault(name, node.text())
+        else:
+            errors.setdefault(name, []).extend(
+                item.text() for item in node.find("li") if item.text()
+            )
+    return texts, errors
+
+
+def _label_text(node):
+    """Text of a label without the text of the control it wraps."""
+    return " ".join(
+        " ".join(
+            child.text() if isinstance(child, Node) else child
+            for child in node.children
+            if not isinstance(child, Node)
+            or child.tag not in {"input", "select", "textarea"}
+        ).split()
+    )
+
+
+def labels_for(content):
+    labels = _group_labels(content)
+    for node in content.find("label"):
+        text = _label_text(node)
         if node.attrs.get("for"):
             labels[node.attrs["for"]] = text
-        for control in node.find():
-            if control.tag in {"input", "select", "textarea"}:
-                if control.attrs.get("id"):
-                    labels.setdefault(control.attrs["id"], text)
-                if control.attrs.get("name"):
-                    labels.setdefault("name:" + control.attrs["name"], text)
+        for control in _controls(node):
+            if control.attrs.get("type") in {"radio", "checkbox"}:
+                labels.setdefault(_option_key(control), text)
+            if control.attrs.get("id"):
+                labels.setdefault(control.attrs["id"], text)
+            if control.attrs.get("name"):
+                labels.setdefault("name:" + control.attrs["name"], text)
     for row in content.find("tr"):
         for control in row.find("input"):
             if control.attrs.get("type") == "checkbox" and control.attrs.get("name"):
-                labels[
-                    "option:"
-                    + control.attrs["name"]
-                    + ":"
-                    + control.attrs.get("value", "")
-                ] = row.safe_text()
+                labels[_option_key(control)] = row.safe_text()
     return labels
 
 
@@ -254,7 +330,6 @@ def parse_page(request, html, target):
         parser.root,
     )
     labels = labels_for(content)
-    forms = []
     forms = _page_forms(request, content, labels, target)
     links = _page_links(request, content, target)
     external_links = _external_links(request, content)
@@ -275,7 +350,7 @@ def parse_page(request, html, target):
         "external_links": external_links,
         "forms": forms,
         "tables": tables,
-        "map": parser.map_config,
+        **{key: parser.data.get(name) for name, key in DATA_SCRIPTS.items()},
     }
 
 
@@ -299,60 +374,155 @@ def _form_controls(content, node):
         yield from (n for n in content.find() if n.attrs.get("form") == form_id)
 
 
+def _options_of(node, kind):
+    """Radio buttons or checkboxes of a form, grouped by name."""
+    groups = {}
+    for n in node.find("input"):
+        if n.attrs.get("type") == kind and n.attrs.get("name"):
+            groups.setdefault(n.attrs["name"], []).append(n)
+    return groups
+
+
+def _option_choices(options, labels):
+    return [
+        {
+            "value": n.attrs.get("value", "on"),
+            "label": labels.get(_option_key(n))
+            or labels.get(n.attrs.get("id"))
+            or n.attrs.get("value", ""),
+        }
+        for n in options
+    ]
+
+
+def _radio_field(name, options, labels):
+    """Radio controls are a single native choice field."""
+    item = field_metadata(options[0], labels)
+    item["label"] = labels.get("group:" + name) or item["label"]
+    item["choices"] = _option_choices(options, labels)
+    item["value"] = next(
+        (n.attrs.get("value", "") for n in options if "checked" in n.attrs), ""
+    )
+    return item
+
+
+def _checkbox_field(name, options, labels):
+    item = field_metadata(options[0], labels)
+    item["type"] = "multiple"
+    item["choices"] = _option_choices(options, labels)
+    item["label"] = labels.get("group:" + name) or item["label"]
+    if name == "_selected_action":
+        item["label"] = "Pilih data yang akan diproses"
+    item["value"] = [
+        n.attrs.get("value", "on") for n in options if "checked" in n.attrs
+    ]
+    return item
+
+
 def _form_fields(content, node, labels):
-    fields = [
-        item
-        for n in _form_controls(content, node)
+    controls = list(_form_controls(content, node))
+    fields = {
+        item["name"]: item
+        for n in controls
         if n.tag in {"input", "select", "textarea"}
         and (item := field_metadata(n, labels)) is not None
+    }
+    for name, options in _options_of(node, "radio").items():
+        fields[name] = _radio_field(name, options, labels)
+    for name, options in _options_of(node, "checkbox").items():
+        if len(options) > 1 or options[0].attrs.get("value", "on") != "on":
+            fields[name] = _checkbox_field(name, options, labels)
+    helps, errors = _notes_for(node)
+    for item in fields.values():
+        item["help"] = helps.get(item["name"], "")
+        item["errors"] = errors.get(item["name"], [])
+    return list(fields.values())
+
+
+def _is_submit(node):
+    if "disabled" in node.attrs:
+        return False
+    kind = node.attrs.get("type", "submit" if node.tag == "button" else "text")
+    return node.tag in {"button", "input"} and kind == "submit"
+
+
+def _step_sections(form):
+    """Sections marked ``data-langkah-judul`` are the steps of a wizard."""
+    return [n for n in form.find("section") if n.attrs.get("data-langkah-judul")]
+
+
+def _form_steps(form):
+    return [
+        {
+            "title": section.attrs["data-langkah-judul"],
+            "heading": next((n.text() for n in section.find("h2")), ""),
+            "intro": next((n.text() for n in section.find("p")), ""),
+            "fields": _control_names(section),
+        }
+        for section in _step_sections(form)
     ]
-    # Radio controls are a single native choice field.
-    radios = {}
-    for n in node.find("input"):
-        if n.attrs.get("type") == "radio" and n.attrs.get("name"):
-            radios.setdefault(n.attrs["name"], []).append(n)
-    for name, options in radios.items():
-        fields = [f for f in fields if f["name"] != name]
-        first = field_metadata(options[0], labels)
-        first["choices"] = [
+
+
+def _submit_entry(request, submit, fields, action, method, target):
+    """One way of sending a form; ``None`` when it leads outside this site."""
+    try:
+        path = target_path(request, submit.attrs.get("formaction") or action, target)
+    except Http404:
+        return None
+    if "formnovalidate" in submit.attrs:
+        # E.g. printing a draft from a half-filled form.
+        fields = [{**f, "required": False, "errors": []} for f in fields]
+    return {
+        "title": submit.text() or submit.attrs.get("value") or "Lanjutkan",
+        "path": path,
+        "method": submit.attrs.get("formmethod", method).upper(),
+        "fields": fields,
+        "submit": {
+            "name": submit.attrs.get("name", ""),
+            "value": submit.attrs.get("value", ""),
+        },
+        "extra": "formaction" in submit.attrs,
+    }
+
+
+def _step_of(form, title):
+    """Index of the wizard step whose section holds the button, else -1."""
+    for index, section in enumerate(_step_sections(form)):
+        if any(n.text() == title and _is_submit(n) for n in section.find()):
+            return index
+    return -1
+
+
+def _form_entries(request, content, node, labels, action, target):
+    """Entries for every submit button of one form, main buttons first.
+
+    Side actions (print a draft, download a map) reuse the same answers. Newer
+    apps offer them inside the form (``extras``); older apps list them as
+    separate forms (``extra`` is true).
+    """
+    fields = _form_fields(content, node, labels)
+    submits = [n for n in _form_controls(content, node) if _is_submit(n)]
+    if not submits:
+        submits = [Node("button", {"value": "Simpan"}, ["Simpan"])]
+    method = node.attrs.get("method", "get")
+    entries = [
+        entry
+        for submit in submits
+        if (entry := _submit_entry(request, submit, fields, action, method, target))
+    ]
+    main = [e for e in entries if not e["extra"]]
+    extras = [e for e in entries if e["extra"]]
+    for entry in main:
+        entry["steps"] = _form_steps(node)
+        entry["has_errors"] = any(f["errors"] for f in fields)
+        entry["extras"] = [
             {
-                "value": n.attrs.get("value", ""),
-                "label": labels.get(n.attrs.get("id")) or n.attrs.get("value", ""),
+                **{k: extra[k] for k in ("title", "path", "method", "submit")},
+                "step": _step_of(node, extra["title"]),
             }
-            for n in options
+            for extra in extras
         ]
-        first["value"] = next(
-            (n.attrs.get("value", "") for n in options if "checked" in n.attrs), ""
-        )
-        fields.append(first)
-    checks = {}
-    for n in node.find("input"):
-        if n.attrs.get("type") == "checkbox" and n.attrs.get("name"):
-            checks.setdefault(n.attrs["name"], []).append(n)
-    for name, options in checks.items():
-        if len(options) == 1 and options[0].attrs.get("value", "on") == "on":
-            continue
-        fields = [f for f in fields if f["name"] != name]
-        item = field_metadata(options[0], labels)
-        item["type"] = "multiple"
-        item["choices"] = [
-            {
-                "value": n.attrs.get("value", "on"),
-                "label": labels.get("option:" + name + ":" + n.attrs.get("value", ""))
-                or labels.get(n.attrs.get("id"))
-                or n.attrs.get("value", ""),
-            }
-            for n in options
-        ]
-        if name == "_selected_action":
-            item["label"] = "Pilih data yang akan diproses"
-        item["value"] = [
-            n.attrs.get("value", "on") for n in options if "checked" in n.attrs
-        ]
-        fields.append(item)
-    unique = {f["name"]: f for f in fields}
-    fields = list(unique.values())
-    return fields
+    return main + extras
 
 
 def _page_forms(request, content, labels, target):
@@ -366,32 +536,7 @@ def _page_forms(request, content, labels, target):
             continue
         if urlsplit(action).path.endswith(("/keluar/", "/logout/")):
             continue
-        fields = _form_fields(content, node, labels)
-        submits = [
-            n
-            for n in _form_controls(content, node)
-            if "disabled" not in n.attrs
-            and (
-                (n.tag == "button" and n.attrs.get("type", "submit") == "submit")
-                or (n.tag == "input" and n.attrs.get("type") == "submit")
-            )
-        ]
-        if not submits:
-            submits = [Node("button", {"value": "Simpan"}, ["Simpan"])]
-        for submit in submits:
-            button = {
-                "name": submit.attrs.get("name", ""),
-                "value": submit.attrs.get("value", ""),
-            }
-            forms.append(
-                {
-                    "title": submit.text() or submit.attrs.get("value") or "Lanjutkan",
-                    "path": action,
-                    "method": node.attrs.get("method", "get").upper(),
-                    "fields": fields,
-                    "submit": button,
-                }
-            )
+        forms += _form_entries(request, content, node, labels, action, target)
     return forms
 
 

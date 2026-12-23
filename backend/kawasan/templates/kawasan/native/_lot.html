@@ -1,0 +1,13 @@
+<p>{{ lot.name }}</p>
+<table>
+  <tr><th>Luas</th><td>{{ lot.area }}</td></tr>
+  <tr><th>Status</th><td>{{ lot.badge.label }}</td></tr>
+  {% for label, value in lot.rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+  {% for item in lot.capacity %}<tr><th>{{ item.label }}</th><td>{{ item.value }}</td></tr>{% endfor %}
+  {% if lot.estimate %}<tr><th>Perkiraan IPL per tahun</th><td>{{ lot.estimate }}</td></tr>{% endif %}
+</table>
+{% if lot.links.request %}<a href="{{ lot.links.request }}">Ajukan LoI lot ini</a>{% endif %}
+{% if lot.links.manage %}<a href="{{ lot.links.manage }}">Kelola lot ini</a>{% endif %}
+{% if lot.links.detail %}<a href="{{ lot.links.detail }}">Rincian lahan di portal</a>{% endif %}
+{% if lot.links.contact %}<a href="{{ lot.links.contact }}">Hubungi pengelola</a>{% endif %}
+<a href="{{ lot.links.kml }}">Unduh batas lot (KML)</a>

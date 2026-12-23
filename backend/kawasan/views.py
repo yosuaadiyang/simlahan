@@ -23,7 +23,7 @@ from django.views.decorators.http import require_POST
 from alokasi import enums as alokasi_enums
 from alokasi.models import InvestmentRequest
 from asetlahan import geo as aset_geo
-from kawasan import enums, services, spatial
+from kawasan import enums, native, services, spatial
 from kawasan.forms import LetterForm, TaskForm
 from kawasan.models import (
     CompanyRegister,
@@ -40,6 +40,7 @@ from kawasan.models import (
     Stage,
     Zone,
 )
+from utils.native import is_native
 
 S = alokasi_enums.InvestmentStatus
 # Lapisan live dari layanan ArcGIS luar disimpan sebentar (melindungi layanan
@@ -129,7 +130,11 @@ def _json_error(error, status=400):
 
 def _wants_json(request) -> bool:
     """Ruang kerja (satu layar) meminta JSON; formulir halaman biasa dialihkan."""
-    return request.headers.get("Accept", "").startswith("application/json")
+    # Aplikasi Android/iOS selalu mengirim Accept JSON, tetapi menampilkan
+    # halaman hasil pengalihan seperti peramban.
+    return not is_native(request) and request.headers.get("Accept", "").startswith(
+        "application/json"
+    )
 
 
 def _done(request, message: str, back: str, error: bool = False):
@@ -229,30 +234,58 @@ def _map_center():
     return [settings.MAP_CENTER_LAT, settings.MAP_CENTER_LNG, settings.MAP_DEFAULT_ZOOM]
 
 
-@officer_view
-def map_data(request):
+def map_core() -> dict:
+    """Lot beserta tahapnya, wilayah, zona, dan batas wilayah kerja."""
     config = KawasanSettings.load()
     pending = services.open_request_plot_ids()
     stages = list(Stage.objects.all())
     stage_last = stages[-1].order if stages else 0
     items = list(_lot_queryset())
-    lots = [
-        _geometry_feature(
-            lot.plot.geometry, _lot_properties(lot, pending, config, stage_last)
-        )
-        for lot in items
-    ]
-    regions = [
-        _geometry_feature(shape, {"id": r.pk, "name": r.name, "code": r.code})
-        for r, shape in spatial.area_shapes(Region.objects.all(), items, "region_id")
-    ]
-    zones = [
-        _geometry_feature(shape, {"id": z.pk, "name": str(z), "region": z.region.name})
-        for z, shape in spatial.area_shapes(
-            Zone.objects.select_related("region"), items, "zone_id"
-        )
-    ]
     boundary = spatial.work_boundary(config)
+    return {
+        "lots": _features(
+            _geometry_feature(
+                lot.plot.geometry, _lot_properties(lot, pending, config, stage_last)
+            )
+            for lot in items
+        ),
+        "regions": _features(
+            _geometry_feature(shape, {"id": r.pk, "name": r.name, "code": r.code})
+            for r, shape in spatial.area_shapes(
+                Region.objects.all(), items, "region_id"
+            )
+        ),
+        "zones": _features(
+            _geometry_feature(
+                shape, {"id": z.pk, "name": str(z), "region": z.region.name}
+            )
+            for z, shape in spatial.area_shapes(
+                Zone.objects.select_related("region"), items, "zone_id"
+            )
+        ),
+        "boundary": _features(
+            _geometry_feature(f.geometry, {"name": boundary.name})
+            for f in (boundary.features.all()[:50] if boundary else [])
+        ),
+        "stages": [
+            {
+                "order": s.order,
+                "name": s.name,
+                "group": s.group_name or s.name,
+                "color": s.color,
+            }
+            for s in stages
+        ],
+        "land_uses": [
+            {"id": u.pk, "name": u.name, "color": u.color}
+            for u in LandUse.objects.all()
+        ],
+    }
+
+
+def map_payload(user) -> dict:
+    """Isi peta ruang kerja: ``map_core`` ditambah register, delineasi
+    permohonan, Korwil, dan daftar lapisan."""
     registers = []
     for register in CompanyRegister.objects.exclude(geometry__isnull=True):
         registers.append(
@@ -286,31 +319,12 @@ def map_data(request):
                 },
             )
         )
-    data = {
-        "lots": _features(lots),
-        "regions": _features(regions),
-        "zones": _features(zones),
-        "boundary": _features(
-            _geometry_feature(f.geometry, {"name": boundary.name})
-            for f in (boundary.features.all()[:50] if boundary else [])
-        ),
+    return {
+        **map_core(),
         "registers": _features(registers),
         "delineations": _features(delineations),
-        "korwil": _features(_korwil_features(request.user)),
-        "command_plots": _features(_command_plot_features(request.user)),
-        "stages": [
-            {
-                "order": s.order,
-                "name": s.name,
-                "group": s.group_name or s.name,
-                "color": s.color,
-            }
-            for s in stages
-        ],
-        "land_uses": [
-            {"id": u.pk, "name": u.name, "color": u.color}
-            for u in LandUse.objects.all()
-        ],
+        "korwil": _features(_korwil_features(user)),
+        "command_plots": _features(_command_plot_features(user)),
         "regions_list": [{"id": r.pk, "name": r.name} for r in Region.objects.all()],
         "zones_list": [
             {"id": z.pk, "name": str(z), "region_id": z.region_id}
@@ -320,7 +334,7 @@ def map_data(request):
             key: {"label": str(enums.PublicStatus(key).label), "color": color}
             for key, color in enums.PUBLIC_STATUS_COLORS.items()
         },
-        "overlays": _overlay_list(request.user),
+        "overlays": _overlay_list(user),
         "live": [
             {
                 "id": layer.pk,
@@ -335,10 +349,14 @@ def map_data(request):
             "pl": [str(x) for x in enums.PL_STEPS],
             "cc": [str(x) for x in enums.CC_STEPS],
         },
-        "refresh_seconds": config.refresh_seconds,
+        "refresh_seconds": KawasanSettings.load().refresh_seconds,
         "now": timezone.now().isoformat(),
     }
-    return JsonResponse(data)
+
+
+@officer_view
+def map_data(request):
+    return JsonResponse(map_payload(request.user))
 
 
 def _korwil_features(user):
@@ -671,6 +689,8 @@ def lot_action(request, pk):  # noqa: C901
                 raise PermissionDenied
             form = LetterForm(request.POST, request.FILES)
             if not form.is_valid():
+                if is_native(request):
+                    return native.lot_page(request, lot.code, letter_form=form)
                 return JsonResponse({"error": form.errors_text()}, status=400)
             letter = form.save(commit=False)
             letter.lot = lot
@@ -680,10 +700,14 @@ def lot_action(request, pk):  # noqa: C901
             letter.save()
         else:
             raise Http404
-    except ValueError:
-        return _json_error(ValidationError(_("Isian tidak valid.")))
-    except ValidationError as error:
+    except (ValueError, ValidationError) as error:
+        if not isinstance(error, ValidationError):
+            error = ValidationError(_("Isian tidak valid."))
+        if is_native(request):
+            return _done(request, _errors(error), native.manage_url(lot), True)
         return _json_error(error)
+    if is_native(request):
+        return _done(request, _("Lot diperbarui."), native.manage_url(lot))
     lot = get_object_or_404(_lot_queryset(), pk=pk)
     return JsonResponse(_lot_detail(lot, user))
 
@@ -998,9 +1022,7 @@ def task_status(request, pk):
         services.set_task_status(task, request.user, request.POST.get("status", ""))
     except ValidationError as error:
         return _done(request, _errors(error), _back(request, "kawasan-tasks"), True)
-    if _wants_json(request):
-        return JsonResponse({"message": _("Status tugas disimpan.")})
-    return redirect(_back(request, "kawasan-tasks"))
+    return _done(request, _("Status tugas disimpan."), _back(request, "kawasan-tasks"))
 
 
 # --------------------------------------------------------------------------
