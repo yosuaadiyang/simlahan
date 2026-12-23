@@ -1,0 +1,2940 @@
+{
+ "public": {
+  "title": "Peta kawasan",
+  "subtitle": "11 lot, 120,24 ha",
+  "modes": [
+   {
+    "key": "status",
+    "label": "Ketersediaan",
+    "items": [
+     {
+      "key": "tersedia",
+      "label": "Tersedia",
+      "color": "#22a563",
+      "count": 2,
+      "area": "30,75 ha"
+     },
+     {
+      "key": "verifikasi",
+      "label": "Ada pengajuan LoI (verifikasi)",
+      "color": "#e8b21c",
+      "count": 1,
+      "area": "24,6 ha"
+     },
+     {
+      "key": "dipesan",
+      "label": "Sudah dipesan",
+      "color": "#e8742a",
+      "count": 5,
+      "area": "46,13 ha"
+     },
+     {
+      "key": "kegiatan",
+      "label": "Sudah ada kegiatan",
+      "color": "#3a78d6",
+      "count": 2,
+      "area": "15,99 ha"
+     },
+     {
+      "key": "info",
+      "label": "Hubungi pengelola",
+      "color": "#8c9aa8",
+      "count": 1,
+      "area": "2,77 ha"
+     }
+    ]
+   },
+   {
+    "key": "use",
+    "label": "Peruntukan",
+    "items": [
+     {
+      "key": "1",
+      "label": "Industri",
+      "color": "#8E5CC8",
+      "count": 3,
+      "area": "41,82 ha"
+     },
+     {
+      "key": "2",
+      "label": "Komersial",
+      "color": "#E5742A",
+      "count": 1,
+      "area": "4,92 ha"
+     },
+     {
+      "key": "3",
+      "label": "Pariwisata",
+      "color": "#1FA3A3",
+      "count": 3,
+      "area": "40,59 ha"
+     },
+     {
+      "key": "5",
+      "label": "Pelabuhan & Logistik",
+      "color": "#3A78D6",
+      "count": 3,
+      "area": "30,14 ha"
+     },
+     {
+      "key": "8",
+      "label": "Fasilitas Umum",
+      "color": "#6E7781",
+      "count": 1,
+      "area": "2,77 ha"
+     }
+    ]
+   }
+  ],
+  "zones": [
+   {
+    "key": "1",
+    "label": "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+   },
+   {
+    "key": "2",
+    "label": "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran"
+   },
+   {
+    "key": "3",
+    "label": "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+   }
+  ],
+  "lots": [
+   {
+    "code": "CONTOH-RMP-01",
+    "name": "Kawasan Industri Rempang Blok A (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.15,
+        0.83
+       ],
+       [
+        104.154,
+        0.83
+       ],
+       [
+        104.154,
+        0.834
+       ],
+       [
+        104.15,
+        0.834
+       ],
+       [
+        104.15,
+        0.83
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.152,
+     0.832
+    ],
+    "area_m2": 196810.83,
+    "area": "19,68 ha",
+    "badge": {
+     "label": "Sudah dipesan",
+     "color": "#e8742a"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°49'55\" LU, 104°09'07\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "118.086 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "354.259 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp1.771.297.470",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-01/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-01.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "dipesan",
+    "use": "1",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-02",
+    "name": "Kawasan Industri Rempang Blok B (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.156,
+        0.83
+       ],
+       [
+        104.159,
+        0.83
+       ],
+       [
+        104.159,
+        0.833
+       ],
+       [
+        104.156,
+        0.833
+       ],
+       [
+        104.156,
+        0.83
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1575,
+     0.8315
+    ],
+    "area_m2": 110705.79,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Sudah ada kegiatan",
+     "color": "#3a78d6"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°49'53\" LU, 104°09'27\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "66.423 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "199.270 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp996.352.110",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-02/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-02.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "kegiatan",
+    "use": "1",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-03",
+    "name": "Kawasan Pariwisata Pantai Rempang (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.205,
+        0.815
+       ],
+       [
+        104.208,
+        0.815
+       ],
+       [
+        104.208,
+        0.818
+       ],
+       [
+        104.205,
+        0.818
+       ],
+       [
+        104.205,
+        0.815
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.2065,
+     0.8165
+    ],
+    "area_m2": 110703.47,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Sudah dipesan",
+     "color": "#e8742a"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Sembulang"
+     ],
+     [
+      "Koordinat",
+      "0°48'59\" LU, 104°12'23\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "44.281 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "132.844 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp996.331.230",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-03/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-03.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "dipesan",
+    "use": "3",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-04",
+    "name": "Kawasan Pergudangan dan Logistik (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.14,
+        0.86
+       ],
+       [
+        104.1425,
+        0.86
+       ],
+       [
+        104.1425,
+        0.8625
+       ],
+       [
+        104.14,
+        0.8625
+       ],
+       [
+        104.14,
+        0.86
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.14125,
+     0.86125
+    ],
+    "area_m2": 76879.1,
+    "area": "7,69 ha",
+    "badge": {
+     "label": "Sudah dipesan",
+     "color": "#e8742a"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°51'40\" LU, 104°08'28\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "46.127 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "92.255 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp691.911.900",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-04/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-04.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "dipesan",
+    "use": "5",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-05",
+    "name": "Fasilitas Umum dan Sosial (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.175,
+        0.845
+       ],
+       [
+        104.1765,
+        0.845
+       ],
+       [
+        104.1765,
+        0.8465
+       ],
+       [
+        104.175,
+        0.8465
+       ],
+       [
+        104.175,
+        0.845
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.17575,
+     0.84575
+    ],
+    "area_m2": 27676.09,
+    "area": "2,77 ha",
+    "badge": {
+     "label": "Hubungi pengelola",
+     "color": "#8c9aa8"
+    },
+    "zone": "2",
+    "rows": [
+     [
+      "Peruntukan",
+      "Fasilitas Umum"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Sembulang"
+     ],
+     [
+      "Koordinat",
+      "0°50'45\" LU, 104°10'33\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "11.070 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "33.211 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0.0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-05/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-05.kml",
+     "contact": "/portal/bantuan/kontak/",
+     "manage": ""
+    },
+    "status": "info",
+    "use": "8",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-06",
+    "name": "Kawasan Perdagangan dan Jasa (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.165,
+        0.8
+       ],
+       [
+        104.167,
+        0.8
+       ],
+       [
+        104.167,
+        0.802
+       ],
+       [
+        104.165,
+        0.802
+       ],
+       [
+        104.165,
+        0.8
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.166,
+     0.801
+    ],
+    "area_m2": 49202.72,
+    "area": "4,92 ha",
+    "badge": {
+     "label": "Sudah ada kegiatan",
+     "color": "#3a78d6"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Peruntukan",
+      "Komersial"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Sembulang"
+     ],
+     [
+      "Koordinat",
+      "0°48'04\" LU, 104°09'58\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "29.522 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "147.608 m², 5 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp442.824.480",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-06/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-06.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "kegiatan",
+    "use": "2",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-07",
+    "name": "Gudang Sewa Logistik Rempang (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.146,
+        0.866
+       ],
+       [
+        104.1475,
+        0.866
+       ],
+       [
+        104.1475,
+        0.8675
+       ],
+       [
+        104.146,
+        0.8675
+       ],
+       [
+        104.146,
+        0.866
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.14675,
+     0.86675
+    ],
+    "area_m2": 27676.36,
+    "area": "2,77 ha",
+    "badge": {
+     "label": "Sudah dipesan",
+     "color": "#e8742a"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°52'00\" LU, 104°08'48\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "16.606 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "33.212 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp249.087.240",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-07/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-07.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "dipesan",
+    "use": "5",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-08",
+    "name": "Lahan Sewa Resor Pantai Sembulang (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.212,
+        0.809
+       ],
+       [
+        104.214,
+        0.809
+       ],
+       [
+        104.214,
+        0.811
+       ],
+       [
+        104.212,
+        0.811
+       ],
+       [
+        104.212,
+        0.809
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.213,
+     0.81
+    ],
+    "area_m2": 49201.47,
+    "area": "4,92 ha",
+    "badge": {
+     "label": "Sudah dipesan",
+     "color": "#e8742a"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Sembulang"
+     ],
+     [
+      "Koordinat",
+      "0°48'36\" LU, 104°12'47\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "19.681 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "59.042 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp442.813.230",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-08/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-08.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "dipesan",
+    "use": "3",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-09",
+    "name": "Kawasan Industri Rempang Blok C (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.162,
+        0.83
+       ],
+       [
+        104.165,
+        0.83
+       ],
+       [
+        104.165,
+        0.833
+       ],
+       [
+        104.162,
+        0.833
+       ],
+       [
+        104.162,
+        0.83
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1635,
+     0.8315
+    ],
+    "area_m2": 110705.45,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#22a563"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°49'53\" LU, 104°09'49\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "66.423 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "199.270 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp996.349.050",
+    "links": {
+     "request": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-09",
+     "detail": "/portal/lahan/CONTOH-RMP-09/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-09.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "tersedia",
+    "use": "1",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-10",
+    "name": "Kawasan Logistik Rempang Blok D (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.15,
+        0.842
+       ],
+       [
+        104.154,
+        0.842
+       ],
+       [
+        104.154,
+        0.846
+       ],
+       [
+        104.15,
+        0.846
+       ],
+       [
+        104.15,
+        0.842
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.152,
+     0.844
+    ],
+    "area_m2": 196810.24,
+    "area": "19,68 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#22a563"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Rempang Cate"
+     ],
+     [
+      "Koordinat",
+      "0°50'38\" LU, 104°09'07\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "118.086 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "236.172 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp1.771.292.160",
+    "links": {
+     "request": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-10",
+     "detail": "/portal/lahan/CONTOH-RMP-10/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-10.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "tersedia",
+    "use": "5",
+    "stage": ""
+   },
+   {
+    "code": "CONTOH-RMP-11",
+    "name": "Resor Teluk Rempang (CONTOH)",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        104.18,
+        0.802
+       ],
+       [
+        104.185,
+        0.802
+       ],
+       [
+        104.185,
+        0.806
+       ],
+       [
+        104.18,
+        0.806
+       ],
+       [
+        104.18,
+        0.802
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1825,
+     0.804
+    ],
+    "area_m2": 246011.37,
+    "area": "24,6 ha",
+    "badge": {
+     "label": "Ada pengajuan LoI (verifikasi)",
+     "color": "#e8b21c"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Pulau",
+      "Pulau Rempang"
+     ],
+     [
+      "Kecamatan",
+      "Galang"
+     ],
+     [
+      "Kelurahan",
+      "Sembulang"
+     ],
+     [
+      "Koordinat",
+      "0°48'14\" LU, 104°10'57\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "98.405 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "295.214 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 9000.0,
+    "estimate": "Rp2.214.102.330",
+    "links": {
+     "request": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-11",
+     "detail": "/portal/lahan/CONTOH-RMP-11/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-11.kml",
+     "contact": "",
+     "manage": ""
+    },
+    "status": "verifikasi",
+    "use": "3",
+    "stage": ""
+   }
+  ],
+  "outlines": [
+   {
+    "key": "zona",
+    "label": "Zona",
+    "visible": true,
+    "features": {
+     "type": "FeatureCollection",
+     "features": [
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+         [
+          [
+           104.13,
+           0.8225
+          ],
+          [
+           104.17,
+           0.8225
+          ],
+          [
+           104.17,
+           0.875
+          ],
+          [
+           104.13,
+           0.875
+          ],
+          [
+           104.13,
+           0.8225
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z1 [CONTOH] Zona Industri & Logistik",
+        "color": "#f5b700",
+        "outline": true
+       }
+      },
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+         [
+          [
+           104.17,
+           0.8225
+          ],
+          [
+           104.2,
+           0.8225
+          ],
+          [
+           104.2,
+           0.86
+          ],
+          [
+           104.17,
+           0.86
+          ],
+          [
+           104.17,
+           0.8225
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran",
+        "color": "#f5b700",
+        "outline": true
+       }
+      },
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+         [
+          [
+           104.155,
+           0.792
+          ],
+          [
+           104.225,
+           0.792
+          ],
+          [
+           104.225,
+           0.8225
+          ],
+          [
+           104.155,
+           0.8225
+          ],
+          [
+           104.155,
+           0.792
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir",
+        "color": "#f5b700",
+        "outline": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "key": "batas",
+    "label": "Batas wilayah kerja",
+    "visible": true,
+    "features": {
+     "type": "FeatureCollection",
+     "features": []
+    }
+   }
+  ],
+  "layers": [],
+  "basemaps": [
+   {
+    "name": "Citra satelit (Esri)",
+    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "attribution": "Tiles &copy; Esri",
+    "maxZoom": 19
+   },
+   {
+    "name": "OpenStreetMap",
+    "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "attribution": "&copy; OpenStreetMap contributors",
+    "maxZoom": 19
+   },
+   {
+    "name": "Topografi (OpenTopoMap)",
+    "url": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    "attribution": "&copy; OpenTopoMap (CC-BY-SA)",
+    "maxZoom": 17
+   }
+  ],
+  "multi": {
+   "request": "/portal/investasi/ajukan/?lahan=",
+   "kml": "/portal/kawasan/lot-terpilih.kml?lahan=",
+   "max": 10
+  }
+ },
+ "staff": {
+  "title": "Ruang kerja kawasan",
+  "subtitle": "11 lot, 120,24 ha",
+  "modes": [
+   {
+    "key": "stage",
+    "label": "Tahap",
+    "items": [
+     {
+      "key": "Belum diisi",
+      "label": "Belum diisi",
+      "color": "#8c9aa8",
+      "count": 2,
+      "area": "10,46 ha"
+     },
+     {
+      "key": "Tersedia",
+      "label": "Tersedia",
+      "color": "#C4D0DA",
+      "count": 4,
+      "area": "66,42 ha"
+     },
+     {
+      "key": "Minat & penjajakan",
+      "label": "Minat & penjajakan",
+      "color": "#F2C230",
+      "count": 3,
+      "area": "27,37 ha"
+     },
+     {
+      "key": "Evaluasi & booking",
+      "label": "Evaluasi & booking",
+      "color": "#F0873A",
+      "count": 1,
+      "area": "11,07 ha"
+     },
+     {
+      "key": "Kesepakatan & otoritas",
+      "label": "Kesepakatan & otoritas",
+      "color": "#DE4E57",
+      "count": 1,
+      "area": "4,92 ha"
+     }
+    ]
+   },
+   {
+    "key": "status",
+    "label": "Ketersediaan",
+    "items": [
+     {
+      "key": "tersedia",
+      "label": "Tersedia",
+      "color": "#22a563",
+      "count": 2,
+      "area": "30,75 ha"
+     },
+     {
+      "key": "verifikasi",
+      "label": "Ada pengajuan LoI (verifikasi)",
+      "color": "#e8b21c",
+      "count": 1,
+      "area": "24,6 ha"
+     },
+     {
+      "key": "dipesan",
+      "label": "Sudah dipesan",
+      "color": "#e8742a",
+      "count": 5,
+      "area": "46,13 ha"
+     },
+     {
+      "key": "kegiatan",
+      "label": "Sudah ada kegiatan",
+      "color": "#3a78d6",
+      "count": 2,
+      "area": "15,99 ha"
+     },
+     {
+      "key": "info",
+      "label": "Hubungi pengelola",
+      "color": "#8c9aa8",
+      "count": 1,
+      "area": "2,77 ha"
+     }
+    ]
+   },
+   {
+    "key": "use",
+    "label": "Peruntukan",
+    "items": [
+     {
+      "key": "1",
+      "label": "Industri",
+      "color": "#8E5CC8",
+      "count": 3,
+      "area": "41,82 ha"
+     },
+     {
+      "key": "2",
+      "label": "Komersial",
+      "color": "#E5742A",
+      "count": 1,
+      "area": "4,92 ha"
+     },
+     {
+      "key": "3",
+      "label": "Pariwisata",
+      "color": "#1FA3A3",
+      "count": 3,
+      "area": "40,59 ha"
+     },
+     {
+      "key": "5",
+      "label": "Pelabuhan & Logistik",
+      "color": "#3A78D6",
+      "count": 3,
+      "area": "30,14 ha"
+     },
+     {
+      "key": "8",
+      "label": "Fasilitas Umum",
+      "color": "#6E7781",
+      "count": 1,
+      "area": "2,77 ha"
+     }
+    ]
+   }
+  ],
+  "zones": [
+   {
+    "key": "1",
+    "label": "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+   },
+   {
+    "key": "2",
+    "label": "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran"
+   },
+   {
+    "key": "3",
+    "label": "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+   }
+  ],
+  "lots": [
+   {
+    "code": "CONTOH-RMP-01",
+    "name": "Kawasan Industri Rempang Blok A (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.15,
+         0.83
+        ],
+        [
+         104.154,
+         0.83
+        ],
+        [
+         104.154,
+         0.834
+        ],
+        [
+         104.15,
+         0.834
+        ],
+        [
+         104.15,
+         0.83
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.152,
+     0.832
+    ],
+    "area_m2": 196810.83,
+    "area": "19,68 ha",
+    "badge": {
+     "label": "Business Proposal",
+     "color": "#F2C230"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah dipesan"
+     ],
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Perusahaan",
+      "PT Contoh Investor Nusantara"
+     ],
+     [
+      "Permohonan",
+      "INV-2026-00001"
+     ],
+     [
+      "Nilai investasi",
+      "Rp85.000.000.000"
+     ],
+     [
+      "Tenaga kerja",
+      "180 orang"
+     ],
+     [
+      "HPL",
+      "Permohonan HPL"
+     ],
+     [
+      "PL otoritas kawasan",
+      "Pengajuan"
+     ],
+     [
+      "Clean & Clear",
+      "Verifikasi & validasi"
+     ],
+     [
+      "Koordinat",
+      "0°49'55\" LU, 104°09'07\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "118.086 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "354.259 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-01/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-01.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-01&kelola=1"
+    },
+    "status": "dipesan",
+    "use": "1",
+    "stage": "Minat & penjajakan"
+   },
+   {
+    "code": "CONTOH-RMP-02",
+    "name": "Kawasan Industri Rempang Blok B (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.156,
+         0.83
+        ],
+        [
+         104.159,
+         0.83
+        ],
+        [
+         104.159,
+         0.833
+        ],
+        [
+         104.156,
+         0.833
+        ],
+        [
+         104.156,
+         0.83
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1575,
+     0.8315
+    ],
+    "area_m2": 110705.79,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Booking Fee",
+     "color": "#F0873A"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah ada kegiatan"
+     ],
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Perusahaan",
+      "[CONTOH] PT Samudra Hijau Industri"
+     ],
+     [
+      "Nilai investasi",
+      "Rp40.000.000.000"
+     ],
+     [
+      "Tenaga kerja",
+      "120 orang"
+     ],
+     [
+      "HPL",
+      "Pengukuran & pemetaan"
+     ],
+     [
+      "PL otoritas kawasan",
+      "Verifikasi otoritas kawasan"
+     ],
+     [
+      "Clean & Clear",
+      "Penyelesaian"
+     ],
+     [
+      "Koordinat",
+      "0°49'53\" LU, 104°09'27\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "66.423 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "199.270 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-02/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-02.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-02&kelola=1"
+    },
+    "status": "kegiatan",
+    "use": "1",
+    "stage": "Evaluasi & booking"
+   },
+   {
+    "code": "CONTOH-RMP-04",
+    "name": "Kawasan Pergudangan dan Logistik (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.14,
+         0.86
+        ],
+        [
+         104.1425,
+         0.86
+        ],
+        [
+         104.1425,
+         0.8625
+        ],
+        [
+         104.14,
+         0.8625
+        ],
+        [
+         104.14,
+         0.86
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.14125,
+     0.86125
+    ],
+    "area_m2": 76879.1,
+    "area": "7,69 ha",
+    "badge": {
+     "label": "Belum diisi",
+     "color": "#8c9aa8"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah dipesan"
+     ],
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Koordinat",
+      "0°51'40\" LU, 104°08'28\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "46.127 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "92.255 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-04/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-04.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-04&kelola=1"
+    },
+    "status": "dipesan",
+    "use": "5",
+    "stage": "Belum diisi"
+   },
+   {
+    "code": "CONTOH-RMP-07",
+    "name": "Gudang Sewa Logistik Rempang (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.146,
+         0.866
+        ],
+        [
+         104.1475,
+         0.866
+        ],
+        [
+         104.1475,
+         0.8675
+        ],
+        [
+         104.146,
+         0.8675
+        ],
+        [
+         104.146,
+         0.866
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.14675,
+     0.86675
+    ],
+    "area_m2": 27676.36,
+    "area": "2,77 ha",
+    "badge": {
+     "label": "NDA",
+     "color": "#F2C230"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah dipesan"
+     ],
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Perusahaan",
+      "PT Contoh Investor Nusantara"
+     ],
+     [
+      "Permohonan",
+      "INV-2026-00002"
+     ],
+     [
+      "Nilai investasi",
+      "Rp12.500.000.000"
+     ],
+     [
+      "Tenaga kerja",
+      "40 orang"
+     ],
+     [
+      "PL otoritas kawasan",
+      "Pengajuan"
+     ],
+     [
+      "Clean & Clear",
+      "Identifikasi bidang"
+     ],
+     [
+      "Koordinat",
+      "0°52'00\" LU, 104°08'48\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "16.606 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "33.212 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-07/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-07.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-07&kelola=1"
+    },
+    "status": "dipesan",
+    "use": "5",
+    "stage": "Minat & penjajakan"
+   },
+   {
+    "code": "CONTOH-RMP-09",
+    "name": "Kawasan Industri Rempang Blok C (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.162,
+         0.83
+        ],
+        [
+         104.165,
+         0.83
+        ],
+        [
+         104.165,
+         0.833
+        ],
+        [
+         104.162,
+         0.833
+        ],
+        [
+         104.162,
+         0.83
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1635,
+     0.8315
+    ],
+    "area_m2": 110705.45,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#C4D0DA"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Tersedia"
+     ],
+     [
+      "Peruntukan",
+      "Industri"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Koordinat",
+      "0°49'53\" LU, 104°09'49\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "66.423 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "199.270 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-09/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-09.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-09&kelola=1"
+    },
+    "status": "tersedia",
+    "use": "1",
+    "stage": "Tersedia"
+   },
+   {
+    "code": "CONTOH-RMP-10",
+    "name": "Kawasan Logistik Rempang Blok D (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.15,
+         0.842
+        ],
+        [
+         104.154,
+         0.842
+        ],
+        [
+         104.154,
+         0.846
+        ],
+        [
+         104.15,
+         0.846
+        ],
+        [
+         104.15,
+         0.842
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.152,
+     0.844
+    ],
+    "area_m2": 196810.24,
+    "area": "19,68 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#C4D0DA"
+    },
+    "zone": "1",
+    "rows": [
+     [
+      "Status di portal",
+      "Tersedia"
+     ],
+     [
+      "Peruntukan",
+      "Pelabuhan & Logistik"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z1 [CONTOH] Zona Industri & Logistik"
+     ],
+     [
+      "Koordinat",
+      "0°50'38\" LU, 104°09'07\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "118.086 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "236.172 m², 2 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-10/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-10.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-10&kelola=1"
+    },
+    "status": "tersedia",
+    "use": "5",
+    "stage": "Tersedia"
+   },
+   {
+    "code": "CONTOH-RMP-05",
+    "name": "Fasilitas Umum dan Sosial (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.175,
+         0.845
+        ],
+        [
+         104.1765,
+         0.845
+        ],
+        [
+         104.1765,
+         0.8465
+        ],
+        [
+         104.175,
+         0.8465
+        ],
+        [
+         104.175,
+         0.845
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.17575,
+     0.84575
+    ],
+    "area_m2": 27676.09,
+    "area": "2,77 ha",
+    "badge": {
+     "label": "Belum diisi",
+     "color": "#8c9aa8"
+    },
+    "zone": "2",
+    "rows": [
+     [
+      "Status di portal",
+      "Hubungi pengelola"
+     ],
+     [
+      "Peruntukan",
+      "Fasilitas Umum"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Utara"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran"
+     ],
+     [
+      "HPL",
+      "Permohonan HPL"
+     ],
+     [
+      "Koordinat",
+      "0°50'45\" LU, 104°10'33\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "11.070 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "33.211 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-05/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-05.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-05&kelola=1"
+    },
+    "status": "info",
+    "use": "8",
+    "stage": "Belum diisi"
+   },
+   {
+    "code": "CONTOH-RMP-03",
+    "name": "Kawasan Pariwisata Pantai Rempang (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.205,
+         0.815
+        ],
+        [
+         104.208,
+         0.815
+        ],
+        [
+         104.208,
+         0.818
+        ],
+        [
+         104.205,
+         0.818
+        ],
+        [
+         104.205,
+         0.815
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.2065,
+     0.8165
+    ],
+    "area_m2": 110703.47,
+    "area": "11,07 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#C4D0DA"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah dipesan"
+     ],
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Koordinat",
+      "0°48'59\" LU, 104°12'23\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "44.281 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "132.844 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-03/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-03.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-03&kelola=1"
+    },
+    "status": "dipesan",
+    "use": "3",
+    "stage": "Tersedia"
+   },
+   {
+    "code": "CONTOH-RMP-06",
+    "name": "Kawasan Perdagangan dan Jasa (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.165,
+         0.8
+        ],
+        [
+         104.167,
+         0.8
+        ],
+        [
+         104.167,
+         0.802
+        ],
+        [
+         104.165,
+         0.802
+        ],
+        [
+         104.165,
+         0.8
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.166,
+     0.801
+    ],
+    "area_m2": 49202.72,
+    "area": "4,92 ha",
+    "badge": {
+     "label": "Surat ke Otoritas Kawasan",
+     "color": "#DE4E57"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah ada kegiatan"
+     ],
+     [
+      "Peruntukan",
+      "Komersial"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Perusahaan",
+      "[CONTOH] PT Niaga Rempang Sejahtera"
+     ],
+     [
+      "Nilai investasi",
+      "Rp27.500.000.000"
+     ],
+     [
+      "Tenaga kerja",
+      "85 orang"
+     ],
+     [
+      "HPL",
+      "SK & sertipikat HPL terbit"
+     ],
+     [
+      "PL otoritas kawasan",
+      "PL terbit"
+     ],
+     [
+      "Clean & Clear",
+      "Clean & Clear"
+     ],
+     [
+      "Koordinat",
+      "0°48'04\" LU, 104°09'58\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "60%",
+      "percent": 60.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 10%",
+      "percent": 10.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "29.522 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "147.608 m², 5 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-06/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-06.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-06&kelola=1"
+    },
+    "status": "kegiatan",
+    "use": "2",
+    "stage": "Kesepakatan & otoritas"
+   },
+   {
+    "code": "CONTOH-RMP-08",
+    "name": "Lahan Sewa Resor Pantai Sembulang (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.212,
+         0.809
+        ],
+        [
+         104.214,
+         0.809
+        ],
+        [
+         104.214,
+         0.811
+        ],
+        [
+         104.212,
+         0.811
+        ],
+        [
+         104.212,
+         0.809
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.213,
+     0.81
+    ],
+    "area_m2": 49201.47,
+    "area": "4,92 ha",
+    "badge": {
+     "label": "LoI",
+     "color": "#F2C230"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Status di portal",
+      "Sudah dipesan"
+     ],
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Perusahaan",
+      "[CONTOH] PT Pesona Bahari Nusantara"
+     ],
+     [
+      "Koordinat",
+      "0°48'36\" LU, 104°12'47\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "19.681 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "59.042 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-08/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-08.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-08&kelola=1"
+    },
+    "status": "dipesan",
+    "use": "3",
+    "stage": "Minat & penjajakan"
+   },
+   {
+    "code": "CONTOH-RMP-11",
+    "name": "Resor Teluk Rempang (CONTOH)",
+    "geometry": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         104.18,
+         0.802
+        ],
+        [
+         104.185,
+         0.802
+        ],
+        [
+         104.185,
+         0.806
+        ],
+        [
+         104.18,
+         0.806
+        ],
+        [
+         104.18,
+         0.802
+        ]
+       ]
+      ]
+     ]
+    },
+    "center": [
+     104.1825,
+     0.804
+    ],
+    "area_m2": 246011.37,
+    "area": "24,6 ha",
+    "badge": {
+     "label": "Tersedia",
+     "color": "#C4D0DA"
+    },
+    "zone": "3",
+    "rows": [
+     [
+      "Status di portal",
+      "Ada pengajuan LoI (verifikasi)"
+     ],
+     [
+      "Peruntukan",
+      "Pariwisata"
+     ],
+     [
+      "Wilayah",
+      "[CONTOH] Wilayah Rempang Selatan"
+     ],
+     [
+      "Zona",
+      "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir"
+     ],
+     [
+      "Koordinat",
+      "0°48'14\" LU, 104°10'57\" BT"
+     ]
+    ],
+    "capacity": [
+     {
+      "label": "Tapak bangunan (KDB)",
+      "value": "40%",
+      "percent": 40.0
+     },
+     {
+      "label": "Ruang hijau (KDH)",
+      "value": "≥ 30%",
+      "percent": 30.0
+     },
+     {
+      "label": "Luas tapak",
+      "value": "98.405 m²",
+      "percent": null
+     },
+     {
+      "label": "Luas lantai",
+      "value": "295.214 m², 3 lantai",
+      "percent": null
+     }
+    ],
+    "rate": 0,
+    "estimate": "",
+    "links": {
+     "request": "",
+     "detail": "/portal/lahan/CONTOH-RMP-11/",
+     "kml": "/portal/kawasan/lot/CONTOH-RMP-11.kml",
+     "contact": "",
+     "manage": "/admin/kawasan/peta/?lot=CONTOH-RMP-11&kelola=1"
+    },
+    "status": "verifikasi",
+    "use": "3",
+    "stage": "Tersedia"
+   }
+  ],
+  "outlines": [
+   {
+    "key": "zona",
+    "label": "Zona",
+    "visible": true,
+    "features": {
+     "type": "FeatureCollection",
+     "features": [
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+         [
+          [
+           [
+            104.13,
+            0.8225
+           ],
+           [
+            104.17,
+            0.8225
+           ],
+           [
+            104.17,
+            0.875
+           ],
+           [
+            104.13,
+            0.875
+           ],
+           [
+            104.13,
+            0.8225
+           ]
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z1 [CONTOH] Zona Industri & Logistik",
+        "color": "#f5b700",
+        "outline": true
+       }
+      },
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+         [
+          [
+           [
+            104.17,
+            0.8225
+           ],
+           [
+            104.2,
+            0.8225
+           ],
+           [
+            104.2,
+            0.86
+           ],
+           [
+            104.17,
+            0.86
+           ],
+           [
+            104.17,
+            0.8225
+           ]
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z2 [CONTOH] Zona Fasilitas & Campuran",
+        "color": "#f5b700",
+        "outline": true
+       }
+      },
+      {
+       "type": "Feature",
+       "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+         [
+          [
+           [
+            104.155,
+            0.792
+           ],
+           [
+            104.225,
+            0.792
+           ],
+           [
+            104.225,
+            0.8225
+           ],
+           [
+            104.155,
+            0.8225
+           ],
+           [
+            104.155,
+            0.792
+           ]
+          ]
+         ]
+        ]
+       },
+       "properties": {
+        "name": "CONTOH-Z3 [CONTOH] Zona Pariwisata Pesisir",
+        "color": "#f5b700",
+        "outline": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "key": "batas",
+    "label": "Batas wilayah kerja",
+    "visible": true,
+    "features": {
+     "type": "FeatureCollection",
+     "features": []
+    }
+   }
+  ],
+  "layers": [
+   {
+    "name": "RTRW contoh Rempang (fiktif) (Rencana tata ruang (RTRW/RDTR))",
+    "url": "/admin/kawasan/peta/lapisan/1.json",
+    "visible": false
+   }
+  ],
+  "basemaps": [
+   {
+    "name": "Citra satelit (Esri)",
+    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "attribution": "Tiles &copy; Esri",
+    "maxZoom": 19
+   },
+   {
+    "name": "OpenStreetMap",
+    "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "attribution": "&copy; OpenStreetMap contributors",
+    "maxZoom": 19
+   },
+   {
+    "name": "Topografi (OpenTopoMap)",
+    "url": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    "attribution": "&copy; OpenTopoMap (CC-BY-SA)",
+    "maxZoom": 17
+   }
+  ],
+  "multi": {
+   "request": "",
+   "kml": "/portal/kawasan/lot-terpilih.kml?lahan="
+  }
+ }
+}

@@ -36,14 +36,16 @@ for file in ['SimLahan/PrivacyInfo.xcprivacy','SimLahan/Assets.xcassets',*fonts]
 app_product=add('product-app','PBXFileReference',explicitFileType='wrapper.application',path='SimLahan.app',sourceTree='BUILT_PRODUCTS_DIR')
 test_product=add('product-test','PBXFileReference',explicitFileType='wrapper.cfbundle',path='SimLahanTests.xctest',sourceTree='BUILT_PRODUCTS_DIR')
 ui_product=add('product-ui','PBXFileReference',explicitFileType='wrapper.cfbundle',path='SimLahanUITests.xctest',sourceTree='BUILT_PRODUCTS_DIR')
-contract_ref=add('contract-fixture','PBXFileReference',lastKnownFileType='text.json',path='../contracts/satellite-bbox.json',sourceTree='<group>')
-contract_build=add('build:contract-fixture','PBXBuildFile',fileRef=contract_ref)
+contract_refs=[];contract_build=[]
+for key,file in [('contract-fixture','satellite-bbox.json'),('contract-kawasan','kawasan-screen.json'),('contract-loi','loi-form.json')]:
+    ref=add(key,'PBXFileReference',lastKnownFileType='text.json',path='../contracts/'+file,sourceTree='<group>')
+    contract_refs.append(ref);contract_build.append(add('build:'+key,'PBXBuildFile',fileRef=ref))
 products=add('products','PBXGroup',children=[app_product,test_product,ui_product],name='Products',sourceTree='<group>')
-main=add('main-group','PBXGroup',children=app_refs+test_refs+ui_refs+resource_refs+[contract_ref,products],sourceTree='<group>')
+main=add('main-group','PBXGroup',children=app_refs+test_refs+ui_refs+resource_refs+contract_refs+[products],sourceTree='<group>')
 app_phase=add('app-sources','PBXSourcesBuildPhase',buildActionMask='2147483647',files=app_build,runOnlyForDeploymentPostprocessing='0')
 test_phase=add('test-sources','PBXSourcesBuildPhase',buildActionMask='2147483647',files=test_build,runOnlyForDeploymentPostprocessing='0')
 ui_phase=add('ui-sources','PBXSourcesBuildPhase',buildActionMask='2147483647',files=ui_build,runOnlyForDeploymentPostprocessing='0')
-test_resources_phase=add('test-resources','PBXResourcesBuildPhase',buildActionMask='2147483647',files=[contract_build],runOnlyForDeploymentPostprocessing='0')
+test_resources_phase=add('test-resources','PBXResourcesBuildPhase',buildActionMask='2147483647',files=contract_build,runOnlyForDeploymentPostprocessing='0')
 frameworks=add('app-frameworks','PBXFrameworksBuildPhase',buildActionMask='2147483647',files=[],runOnlyForDeploymentPostprocessing='0')
 resources_phase=add('app-resources','PBXResourcesBuildPhase',buildActionMask='2147483647',files=resources,runOnlyForDeploymentPostprocessing='0')
 configs={}

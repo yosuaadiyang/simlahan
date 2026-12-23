@@ -61,6 +61,45 @@ import SwiftUI
         // Info "berhasil disimpan" dari layar sebelumnya tetap tampil saat layar ini memuat.
         await perform(keepNotice: true, action)
     }
+
+    // MARK: Halaman layanan
+    enum Page { case content(JSONValue, path: String), file(URL) }
+    private func workflowRoute(_ path: String) -> String {
+        var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: path)]
+        return "workflow/?" + (c.percentEncodedQuery ?? "")
+    }
+    /// Buka satu halaman layanan; pengalihan diikuti dan berkas langsung diunduh.
+    func openPage(_ path: String) async throws -> Page {
+        var target = path
+        for _ in 0..<6 {
+            let result = try await api.call(workflowRoute(target), authenticated: authenticated)
+            if !result["redirect"].text.isEmpty { target = result["redirect"].text; continue }
+            if !result["download"].text.isEmpty { return .file(try await api.download(result["download"].text)) }
+            return .content(result, path: target)
+        }
+        throw URLError(.httpTooManyRedirects)
+    }
+    /// Kirim formulir layanan. Halaman hasil kiriman tidak punya alamat (`path` kosong) karena tidak bisa dibuka ulang.
+    func send(_ path: String, data: [String: JSONValue], files: [String: URL]) async throws -> Page {
+        let result: JSONValue
+        do { result = try await api.call(workflowRoute(path), method: "POST", body: .object(data), files: files, authenticated: authenticated) }
+        catch let e as APIError where e.payload.guidedForm != nil { result = e.payload }
+        if !result["redirect"].text.isEmpty { return try await openPage(result["redirect"].text) }
+        if !result["download"].text.isEmpty { return .file(try await api.download(result["download"].text)) }
+        return .content(result, path: "")
+    }
+    /// Jalankan tindakan samping formulir dengan isian saat ini; hasilnya selalu berkas.
+    func runExtra(_ extra: JSONValue, fields: [JSONValue], values: [String: JSONValue]) async throws -> URL {
+        var data = NativePayload.build(fields: fields, values: values).dictionary
+        if !extra["submit"]["name"].text.isEmpty { data[extra["submit"]["name"].text] = extra["submit"]["value"] }
+        guard case .file(let url) = try await send(extra["path"].text, data: data, files: [:]) else {
+            throw APIError(status: 400, payload: .object(["detail": .string("Berkas belum dapat dibuat. Lengkapi isian lalu coba kembali.")]))
+        }
+        return url
+    }
+    /// Isi JSON sebuah alamat layanan (data peta, lapisan GeoJSON).
+    func pageData(_ path: String) async throws -> JSONValue { try await api.call(workflowRoute(path), authenticated: authenticated)["data"] }
+
     func loadCatalog() async throws {
         catalog = try await api.call("catalog/")
         resources = catalog["resources"].items.map(Resource.init)

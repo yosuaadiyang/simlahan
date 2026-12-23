@@ -117,6 +117,8 @@ struct LoginView: View {
             }
             .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             Section {
+                NavigationLink { WorkflowView(path: kawasanPath) } label: { SlRowLabel(title: "Buka peta kawasan", subtitle: "Lihat lot yang tersedia dan ajukan LoI", icon: .map) }
+                    .accessibilityIdentifier("login.kawasan")
                 NavigationLink { WorkflowView(path: "/portal/") } label: { SlRowLabel(title: "Lihat lahan & layanan publik", icon: .globe) }
                 NavigationLink { AccountView().slChrome("Koneksi") } label: { SlRowLabel(title: "Pengaturan koneksi", icon: .server) }
                     .accessibilityIdentifier("login.connection")
@@ -176,7 +178,7 @@ struct ModuleList: View {
             if !fieldOnly && query.isEmpty && !model.catalog["workspaces"].items.isEmpty {
                 Section("Layanan & panduan") {
                     ForEach(Array(model.catalog["workspaces"].items.enumerated()), id: \.offset) { _, workspace in
-                        NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlRowLabel(title: workspace["label"].text, icon: .layers) }
+                        NavigationLink { WorkflowView(path: workspace["path"].text) } label: { SlRowLabel(title: workspace["label"].text, icon: workspace["path"].text.hasSuffix("/kawasan/peta/") ? .map : .layers) }
                     }
                 }
             }
@@ -474,7 +476,8 @@ struct UnofficialBar: View {
             .padding(.horizontal, 16).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(.bar)
-            .overlay(alignment: .top) { Divider() }
+            // Divider di sini ikut arah HStack dan tergambar tegak menembus teks.
+            .overlay(alignment: .top) { Color(.separator).frame(height: 0.5) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

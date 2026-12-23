@@ -22,6 +22,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from alokasi.investment_forms import MAX_PLOTS_PER_REQUEST
 from alokasi.templatetags.alokasi_tags import angka, hektare, rupiah
 from kawasan import enums, services
 
@@ -531,10 +532,29 @@ def _screen(base, focus) -> dict:
     return {"name": "kawasan-map", "data": f"{base}?isi=layar", "focus": focus}
 
 
+def _may_request(user) -> bool:
+    """LoI diajukan tamu atau akun pemohon; akun petugas ditolak formulirnya."""
+    return not user.is_authenticated or getattr(user, "pemohon", None) is not None
+
+
+def _for_staff(content, user) -> None:
+    """Petugas yang membuka peta publik: tanpa tombol LoI yang pasti ditolak, dan
+    langsung ke pengelolaan lot bila berhak."""
+    manages = services.can_view(user)
+    for card in content["cards"]:
+        card["links"]["request"] = ""
+        if manages:
+            query = urlencode({"lot": card["code"], "kelola": 1})
+            card["links"]["manage"] = f"{reverse('kawasan-map')}?{query}"
+
+
 def public_page(request):
     """/portal/kawasan/peta/ di aplikasi."""
     base = reverse("kawasan-public-map")
     content = _public_content()
+    may_request = _may_request(request.user)
+    if not may_request:
+        _for_staff(content, request.user)
     part = request.GET.get("isi")
     if part == "layar":
         return JsonResponse(
@@ -542,8 +562,13 @@ def public_page(request):
                 content,
                 title=_("Peta kawasan"),
                 multi={
-                    "request": f"{reverse('portal:investment_request_create')}?lahan=",
+                    "request": (
+                        f"{reverse('portal:investment_request_create')}?lahan="
+                        if may_request
+                        else ""
+                    ),
                     "kml": f"{reverse('kawasan-lots-kml')}?lahan=",
+                    "max": MAX_PLOTS_PER_REQUEST,
                 },
                 basemaps=_basemaps(),
             )

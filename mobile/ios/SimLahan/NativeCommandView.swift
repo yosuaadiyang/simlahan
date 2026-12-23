@@ -309,29 +309,6 @@ func summaryLabel(_ key: String) -> String {
     return text.prefix(1).uppercased() + text.dropFirst()
 }
 
-/// Nilai ringkasan: tanggal dd-MM-yyyy, waktu lokal dd-MM-yyyy HH:mm, angka bulat tanpa ".0".
-func summaryValue(_ value: JSONValue) -> String {
-    if value == .bool(true) { return "Ya" }
-    if value == .bool(false) { return "Tidak" }
-    let raw = value.text
-    guard case .string = value else { return raw }
-    if raw.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil {
-        let parts = raw.split(separator: "-")
-        return "\(parts[2])-\(parts[1])-\(parts[0])"
-    }
-    if raw.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"#, options: .regularExpression) != nil {
-        let output = DateFormatter(); output.dateFormat = "dd-MM-yyyy HH:mm"; output.locale = Locale(identifier: "en_US_POSIX")
-        let withFraction = ISO8601DateFormatter(); withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = withFraction.date(from: raw) ?? ISO8601DateFormatter().date(from: raw) { return output.string(from: date) }
-        let local = DateFormatter(); local.locale = Locale(identifier: "en_US_POSIX")
-        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"] {
-            local.dateFormat = format
-            if let date = local.date(from: raw) { return output.string(from: date) }
-        }
-    }
-    return raw
-}
-
 func summaryLines(_ data: JSONValue) -> [(String, String)] {
     let skip = summaryShown.union(slSummaryHidden)
     var result: [(String, String)] = []

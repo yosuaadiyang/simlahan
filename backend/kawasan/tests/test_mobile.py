@@ -142,6 +142,7 @@ def test_public_map_reaches_every_app_version(make_lot, zone):
     assert lots[first.code]["links"]["request"].endswith("?lahan=" + first.code)
     assert lots[first.code]["capacity"][0]["percent"]
     assert not any(item["links"]["manage"] for item in data["lots"])
+    assert data["multi"]["max"] == 10
     counts = {m["key"]: sum(i["count"] for i in m["items"]) for m in data["modes"]}
     assert counts == {"status": 2, "use": 2}
 
@@ -160,6 +161,25 @@ def test_public_map_filters_and_opens_one_lot(make_lot):
     assert ["Peruntukan", "Pariwisata"] in page["tables"][0]
     missing = {"path": PUBLIC_MAP + "?isi=lapisan&lapis=tidak-ada"}
     assert guest.get(BASE + "workflow/", missing).status_code == 404
+
+
+def test_public_map_offers_only_what_the_account_may_do(
+    lot, officer, applicant, django_user_model
+):
+    open_for_loi([lot.plot])
+
+    def offers(user):
+        data = open_page(app(user), PUBLIC_MAP + "?isi=layar")["data"]
+        links = data["lots"][0]["links"]
+        return bool(links["request"]), bool(data["multi"]["request"]), links["manage"]
+
+    assert offers(None) == offers(applicant.user) == (True, True, "")
+    # Akun petugas tidak bisa mengirim LoI; yang berhak langsung ke pengelolaan lot.
+    other = django_user_model.objects.create_user(username="petugas-lain")
+    assert offers(other) == (False, False, "")
+    can_request, can_request_many, manage = offers(officer)
+    assert not can_request and not can_request_many
+    assert open_page(app(officer), manage)["title"] == lot.code
 
 
 def test_public_payload_has_no_internal_data(lot):
@@ -235,8 +255,14 @@ def test_loi_form_has_steps_names_and_downloads(lot):
     assert fields["plots"]["choices"][0]["label"].startswith(lot.code)
     assert fields["plots"]["value"] == [str(lot.plot_id)]
 
+    # Usulan lokasi digambar di penyunting peta aplikasi.
+    assert fields["requested_area_geojson"]["type"] == "geometry"
+    assert fields["requested_area_geojson"]["geometry_type"] == "POLYGON"
+    assert "requested_area_geojson" in form["steps"][0]["fields"]
+
     # "Unduh surat LoI" dan "Buka peta area" menghasilkan PDF, bukan pengajuan.
     assert [x["step"] for x in form["extras"]] == [3, 3]
+    assert [x["attach"] for x in form["extras"]] == ["", "area_map"]
     old_app = [f for f in page["forms"] if f["extra"]]
     assert [f["path"] for f in old_app] == [x["path"] for x in form["extras"]]
     values = {f["name"]: f["value"] for f in form["fields"] if f["value"]}
@@ -254,3 +280,4 @@ def test_loi_form_has_steps_names_and_downloads(lot):
     errors = {f["name"] for f in form["fields"] if f["errors"]}
     assert form["has_errors"] and {"project_name", "activity"} <= errors
     assert len(form["steps"]) == 5
+    assert form["messages"][0].startswith("Belum terkirim.")

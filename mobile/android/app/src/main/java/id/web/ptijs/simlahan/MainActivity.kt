@@ -110,7 +110,7 @@ val MainTabs = listOf(
 )
 
 /** Layar yang memakai seluruh tinggi layar tanpa bilah tab (isian dan chat). */
-private val FullHeightScreens = setOf("login", "form", "workflow_form", "command_chat")
+private val FullHeightScreens = setOf("login", "form", "workflow_form", "command_chat", "kawasan")
 
 @Composable fun NativeApp(model: AppModel) {
     val context = LocalContext.current
@@ -182,7 +182,8 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
                         "form" -> FormScreen(model)
                         "account" -> AccountScreen(model)
                         "workflow" -> WorkflowScreen(model)
-                        "workflow_form" -> WorkflowFormScreen(model)
+                        "workflow_form" -> if (model.hasSteps) WorkflowStepsScreen(model) else WorkflowFormScreen(model)
+                        "kawasan" -> model.kawasan?.let { KawasanScreen(model, it) }
                         "command" -> CommandScreen(model)
                         "command_result" -> CommandResultScreen(model)
                         "command_chat" -> CommandChatScreen(model)
@@ -196,8 +197,8 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
         onDismissRequest = { model.confirmLeave = false },
         title = { Text("Tinggalkan formulir?") },
         text = { Text("Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") },
-        confirmButton = { SlDialogButton("Simpan draf", { model.confirmLeave = false; model.saveDraft(back = true) }) },
-        dismissButton = { SlDialogButton("Buang", { model.confirmLeave = false; model.returnFromForm() }, destructive = true) },
+        confirmButton = { SlDialogButton("Simpan draf", { model.leaveForm(keep = true) }) },
+        dismissButton = { SlDialogButton("Buang", { model.leaveForm(keep = false) }, destructive = true) },
     )
     model.panoramaFile?.let { file -> NativePanoramaDialog(file, model.panoramaTitle,
         close = { model.panoramaFile = null }, original = { model.panoramaFile = null; model.downloaded = file }) }
@@ -284,7 +285,8 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
             item { UnofficialNotice(model) }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SlButton(onClick = { model.openWorkflow("/portal/") }, kind = SlButtonKind.Accent, icon = "globe", modifier = Modifier.fillMaxWidth()) { Text("Lihat lahan & layanan publik") }
+                    SlButton(onClick = { model.openWorkflow(KAWASAN_PATH) }, kind = SlButtonKind.Accent, icon = "map", modifier = Modifier.fillMaxWidth(), enabled = !model.busy) { Text("Buka peta kawasan") }
+                    SlOutlineButton(onClick = { model.openWorkflow("/portal/") }, icon = "globe", modifier = Modifier.fillMaxWidth(), enabled = !model.busy) { Text("Lihat lahan & layanan publik") }
                     SlOutlineButton(onClick = { model.screen = "account" }, icon = "server", modifier = Modifier.fillMaxWidth()) { Text("Pengaturan koneksi") }
                 }
             }
@@ -348,7 +350,7 @@ private val FullHeightScreens = setOf("login", "form", "workflow_form", "command
                 val workspaces = model.catalog.items("workspaces")
                 if (!field && workspaces.isNotEmpty() && search.isBlank()) item("layanan") {
                     SlGroup(title = "Layanan & panduan") {
-                        workspaces.forEach { workspace -> SlRow(workspace.text("label"), onClick = { model.openWorkflow(workspace.getString("path")) }, icon = "layers", enabled = !model.busy) }
+                        workspaces.forEach { workspace -> SlRow(workspace.text("label"), onClick = { model.openWorkflow(workspace.getString("path")) }, icon = if (workspace.text("path").endsWith("/kawasan/peta/")) "map" else "layers", enabled = !model.busy) }
                     }
                 }
                 for ((module, entries) in available.groupBy { it.module }) item("modul:$module") {
@@ -563,7 +565,7 @@ private fun parseDate(value: String): LocalDate? = try { LocalDate.parse(value.t
                 isError = errors.isNotBlank(), supporting = errors.ifBlank { help },
                 visualTransformation = if (type == "password") PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = when (type) { "number" -> KeyboardType.Decimal; "password" -> KeyboardType.Password; "email" -> KeyboardType.Email; "url" -> KeyboardType.Uri; else -> KeyboardType.Text },
+                    keyboardType = when (type) { "number" -> KeyboardType.Decimal; "password" -> KeyboardType.Password; "email" -> KeyboardType.Email; "url" -> KeyboardType.Uri; "tel" -> KeyboardType.Phone; else -> KeyboardType.Text },
                     capitalization = if (type == "multiline" || type == "text" || type == "") androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
                 ))
         }

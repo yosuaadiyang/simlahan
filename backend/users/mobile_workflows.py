@@ -177,6 +177,9 @@ def field_metadata(node, labels):
         "hidden": "hidden",
         "date": "date",
         "datetime-local": "datetime",
+        "email": "email",
+        "url": "url",
+        "tel": "tel",
     }.get(kind, "text")
     value = a.get("value", "")
     choices = []
@@ -192,9 +195,13 @@ def field_metadata(node, labels):
         value = ""
     if name == "signature" and kind == "hidden":
         kind = "signature"
+    if a.get("data-geometri"):
+        # Filled by the page's map script; the apps have their own map editor.
+        kind = "geometry"
     label = (
         labels.get(a.get("id"))
         or labels.get("name:" + name)
+        or a.get("data-label")
         or a.get("aria-label")
         or a.get("placeholder")
         or name.replace("_", " ")
@@ -209,6 +216,7 @@ def field_metadata(node, labels):
         "value": value,
         "help": "",
         "choices": choices,
+        "geometry_type": a.get("data-geometri", ""),
         "disabled": "disabled" in a,
         "errors": [],
         "accept": a.get("accept", ""),
@@ -232,7 +240,10 @@ def _control_names(node):
             n.attrs["name"]
             for n in _controls(node)
             if n.attrs.get("name")
-            and n.attrs.get("type") not in {"hidden", "submit", "button"}
+            and (
+                n.attrs.get("type") not in {"hidden", "submit", "button"}
+                or n.attrs.get("data-geometri")
+            )
         )
     )
 
@@ -368,17 +379,24 @@ def _select_options(node, kind):
 
 
 def _form_controls(content, node):
-    yield from node.find()
+    """Elements that belong to a form, as a browser sees it: a ``form``
+    attribute wins over the form the element is written in."""
     form_id = node.attrs.get("id")
+    yield from (n for n in node.find() if n.attrs.get("form", form_id) == form_id)
     if form_id:
-        yield from (n for n in content.find() if n.attrs.get("form") == form_id)
+        inside = {id(n) for n in node.find()}
+        yield from (
+            n
+            for n in content.find()
+            if n.attrs.get("form") == form_id and id(n) not in inside
+        )
 
 
-def _options_of(node, kind):
+def _options_of(controls, kind):
     """Radio buttons or checkboxes of a form, grouped by name."""
     groups = {}
-    for n in node.find("input"):
-        if n.attrs.get("type") == kind and n.attrs.get("name"):
+    for n in controls:
+        if n.tag == "input" and n.attrs.get("type") == kind and n.attrs.get("name"):
             groups.setdefault(n.attrs["name"], []).append(n)
     return groups
 
@@ -427,9 +445,9 @@ def _form_fields(content, node, labels):
         if n.tag in {"input", "select", "textarea"}
         and (item := field_metadata(n, labels)) is not None
     }
-    for name, options in _options_of(node, "radio").items():
+    for name, options in _options_of(controls, "radio").items():
         fields[name] = _radio_field(name, options, labels)
-    for name, options in _options_of(node, "checkbox").items():
+    for name, options in _options_of(controls, "checkbox").items():
         if len(options) > 1 or options[0].attrs.get("value", "on") != "on":
             fields[name] = _checkbox_field(name, options, labels)
     helps, errors = _notes_for(node)
@@ -456,11 +474,15 @@ def _form_steps(form):
         {
             "title": section.attrs["data-langkah-judul"],
             "heading": next((n.text() for n in section.find("h2")), ""),
-            "intro": next((n.text() for n in section.find("p")), ""),
+            "intro": section.attrs.get("data-langkah-pengantar")
+            or next((n.text() for n in section.find("p")), ""),
             "fields": _control_names(section),
         }
         for section in _step_sections(form)
     ]
+
+
+EXTRA_KEYS = ("title", "path", "method", "submit", "label", "attach")
 
 
 def _submit_entry(request, submit, fields, action, method, target):
@@ -482,7 +504,20 @@ def _submit_entry(request, submit, fields, action, method, target):
             "value": submit.attrs.get("value", ""),
         },
         "extra": "formaction" in submit.attrs,
+        # Newer apps: their own wording, and the file field the result fills.
+        "label": submit.attrs.get("data-label", ""),
+        "attach": submit.attrs.get("data-lampirkan", ""),
     }
+
+
+def _form_messages(content):
+    """Errors about the whole form, printed in the page's error box."""
+    return [
+        text
+        for n in content.find("div")
+        if "alert-danger" in (n.attrs.get("class") or "").split()
+        and (text := n.safe_text())
+    ]
 
 
 def _step_of(form, title):
@@ -503,6 +538,8 @@ def _form_entries(request, content, node, labels, action, target):
     fields = _form_fields(content, node, labels)
     submits = [n for n in _form_controls(content, node) if _is_submit(n)]
     if not submits:
+        if all(f["type"] == "hidden" or f["disabled"] for f in fields):
+            return []  # A page that may only be read offers nothing to send.
         submits = [Node("button", {"value": "Simpan"}, ["Simpan"])]
     method = node.attrs.get("method", "get")
     entries = [
@@ -512,12 +549,14 @@ def _form_entries(request, content, node, labels, action, target):
     ]
     main = [e for e in entries if not e["extra"]]
     extras = [e for e in entries if e["extra"]]
+    messages = _form_messages(content)
     for entry in main:
         entry["steps"] = _form_steps(node)
-        entry["has_errors"] = any(f["errors"] for f in fields)
+        entry["has_errors"] = bool(messages) or any(f["errors"] for f in fields)
+        entry["messages"] = messages
         entry["extras"] = [
             {
-                **{k: extra[k] for k in ("title", "path", "method", "submit")},
+                **{k: extra[k] for k in EXTRA_KEYS},
                 "step": _step_of(node, extra["title"]),
             }
             for extra in extras

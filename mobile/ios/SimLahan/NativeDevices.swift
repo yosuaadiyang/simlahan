@@ -339,14 +339,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
         init(_ parent: NativeGeoCanvas) { self.parent = parent }
         @objc func tap(_ recognizer: UITapGestureRecognizer) { guard let map = recognizer.view as? MKMapView else { return }; parent.onTap?(map.convert(recognizer.location(in: map), toCoordinateFrom: map)) }
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-        private func color(_ raw: String) -> UIColor {
-            var text = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
-            if text.count == 3 { text = text.map { String(repeating: String($0), count: 2) }.joined() }
-            guard text.count == 6, let value = UInt64(text, radix: 16) else { return UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1) }
-            return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
-        }
         func add(_ object: MKGeoJSONObject, to map: MKMapView, properties: JSONValue) {
-            let tint = color(properties["color"].text)
+            let tint = slMapColor(properties["color"].text)
             if let overlay = object as? MKOverlay { styles[ObjectIdentifier(overlay as AnyObject)] = (tint, properties["outline"].flag); map.addOverlay(overlay) }
             if let point = object as? MKPointAnnotation {
                 point.title = ["name", "title", "number"].map { properties[$0].text }.first { !$0.isEmpty } ?? "Lokasi"
@@ -369,12 +363,7 @@ struct NativeGeoCanvas: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let tile=overlay as? NativeTileOverlay { let renderer=NativeSwipeRenderer(tileOverlay:tile); renderer.configure(visible:mapView.visibleMapRect,split:parent.split); return renderer }
             if let tile=overlay as? OsmBaseOverlay { return MKTileOverlayRenderer(tileOverlay:tile) }
-            let renderer: MKOverlayPathRenderer
-            if let polygon = overlay as? MKPolygon { renderer = MKPolygonRenderer(polygon: polygon) }
-            else if let polygons = overlay as? MKMultiPolygon { renderer = MKMultiPolygonRenderer(multiPolygon: polygons) }
-            else if let line = overlay as? MKPolyline { renderer = MKPolylineRenderer(polyline: line) }
-            else if let lines = overlay as? MKMultiPolyline { renderer = MKMultiPolylineRenderer(multiPolyline: lines) }
-            else { return MKOverlayRenderer(overlay: overlay) }
+            guard let renderer = slPathRenderer(overlay) else { return MKOverlayRenderer(overlay: overlay) }
             let style = styles[ObjectIdentifier(overlay as AnyObject)] ?? (UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1), false)
             renderer.strokeColor = style.0; renderer.fillColor = style.1 ? .clear : style.0.withAlphaComponent(0.2); renderer.lineWidth = 2
             return renderer
@@ -384,6 +373,23 @@ struct NativeGeoCanvas: UIViewRepresentable {
         }
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { refreshTiles(mapView) }
     }
+}
+
+/// Warna "#rrggbb" dari server; biru merek bila kosong atau tidak dikenal.
+func slMapColor(_ raw: String) -> UIColor {
+    var text = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
+    if text.count == 3 { text = text.map { String(repeating: String($0), count: 2) }.joined() }
+    guard text.count == 6, let value = UInt64(text, radix: 16) else { return UIColor(red: 29/255, green: 130/255, blue: 245/255, alpha: 1) }
+    return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
+}
+
+/// Penggambar MapKit yang sesuai jenis bidang atau garisnya.
+func slPathRenderer(_ overlay: any MKOverlay) -> MKOverlayPathRenderer? {
+    if let polygon = overlay as? MKPolygon { return MKPolygonRenderer(polygon: polygon) }
+    if let polygons = overlay as? MKMultiPolygon { return MKMultiPolygonRenderer(multiPolygon: polygons) }
+    if let line = overlay as? MKPolyline { return MKPolylineRenderer(polyline: line) }
+    if let lines = overlay as? MKMultiPolyline { return MKMultiPolylineRenderer(multiPolyline: lines) }
+    return nil
 }
 
 /// Peta dasar OpenStreetMap standar, sumber yang sama dengan Android (osmdroid TileSourceFactory.MAPNIK).
