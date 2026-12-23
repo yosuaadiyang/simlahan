@@ -166,3 +166,38 @@ def test_users_permissions_ignore_codenames_of_other_apps(db, user_factory):
         for p in client.get(reverse("v1:users-permissions")).json()["permissions"]
     }
     assert "view_invoice" in codenames
+
+
+@pytest.mark.parametrize(
+    "url_name, parameter",
+    [
+        ("v1:invoice-credit", "invoice"),
+        ("v1:invoice-set-credit", "invoice_set"),
+    ],
+)
+@pytest.mark.parametrize("value", ["999999", "abc"])
+def test_credit_of_missing_invoice_returns_400(
+    django_db_setup, admin_client, url_name, parameter, value
+):
+    response = admin_client.post(
+        reverse(url_name) + f"?{parameter}={value}",
+        data={},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400, response.content
+    assert response.json() == ["Tagihan tidak ditemukan."]
+
+
+def test_penalty_interest_with_invalid_end_date_returns_400(
+    django_db_setup, admin_client, invoice_factory, lease_test_data
+):
+    invoice = invoice_factory(
+        lease=lease_test_data["lease"], total_amount=100, billed_amount=100
+    )
+    response = admin_client.get(
+        reverse("v1:invoice-calculate-penalty-interest"),
+        {"invoice": invoice.pk, "end_date": "bukan tanggal"},
+    )
+
+    assert response.status_code == 400, response.content

@@ -2,6 +2,7 @@ from collections import OrderedDict
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import ManyToOneRel, OneToOneField, OneToOneRel
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -328,5 +329,5 @@ class InstanceLeaseMixin:
     def _lease(self, attrs):
         lease = attrs.get("lease") or getattr(self.instance, "lease", None)
         if lease is None:
-            raise ValidationError({"lease": "This field is required."})
+            raise ValidationError({"lease": _("This field is required.")})
         return lease

@@ -3357,7 +3357,7 @@ msgid "No rent share found for invoice recipient"
 msgstr "Porsi sewa untuk penerima tagihan tidak ditemukan"
 
 msgid "from_lease and to_lease cannot be the same Lease"
-msgstr "from_lease dan to_lease tidak boleh sewa yang sama"
+msgstr "Sewa tidak dapat ditautkan dengan dirinya sendiri."
 
 msgid "Must be from the same service unit as the parent"
 msgstr "Harus berasal dari unit layanan yang sama dengan induknya"
@@ -7047,3 +7047,274 @@ msgstr[0] "Perbaiki isian yang ditandai di bawah."
 
 msgid "Data not found or already deleted."
 msgstr "Data tidak ditemukan atau sudah dihapus."
+
+# Terjemahan bawaan keliru: "tidak ada", seharusnya "sudah ada".
+#, python-format
+msgid "%(model_name)s with this %(field_labels)s already exists."
+msgstr "%(model_name)s dengan %(field_labels)s tersebut sudah ada."
+
+# Pesan yang sebelumnya tampil dalam bahasa Inggris.
+msgid "No refundable invoices found."
+msgstr "Tidak ada tagihan yang dapat dikreditkan."
+
+msgid "Receivable type is required if an amount is provided."
+msgstr "Pilih jenis piutang bila jumlah diisi."
+
+msgid "There are no invoice rows to credit."
+msgstr "Tidak ada baris tagihan yang dapat dikreditkan."
+
+#, python-format
+msgid "The credit amount %(amount)s is more than the total row amount %(total)s."
+msgstr "Jumlah kredit %(amount)s melebihi total baris tagihan %(total)s."
+
+msgid "Shares together do not equal 1/1"
+msgstr "Jumlah seluruh bagian tidak sama dengan 1/1"
+
+msgid "Only invoices of the type Charge can be credited."
+msgstr "Hanya tagihan berjenis Tagihan yang dapat dikreditkan."
+
+msgid "Cannot credit more than the invoice row amount."
+msgstr "Jumlah kredit tidak boleh melebihi jumlah baris tagihan."
+
+msgid "Cannot credit more than the total amount minus the already credited amount."
+msgstr "Jumlah kredit tidak boleh melebihi sisa tagihan yang belum dikreditkan."
+
+msgid "The selected receivable type was not found."
+msgstr "Jenis piutang yang dipilih tidak ditemukan."
+
+#, python-format
+msgid "The parameter %(name)s is mandatory."
+msgstr "Parameter %(name)s wajib diisi."
+
+msgid "The invoice was not found."
+msgstr "Tagihan tidak ditemukan."
+
+msgid "Describe the area or draw it on the map."
+msgstr "Isi uraian area atau gambar areanya di peta."
+
+msgid "The related object was not found."
+msgstr "Data terkait tidak ditemukan."
+
+msgid "Invalid answer."
+msgstr "Jawaban tidak sah."
+
+msgid "The answer of an opening record cannot be changed."
+msgstr "Jawaban pada berita acara pembukaan tidak dapat diubah."
+
+msgid "Invalid attachment."
+msgstr "Lampiran tidak sah."
+
+msgid "Invalid area search."
+msgstr "Pencarian area tidak sah."
+
+msgid "Detailed description of the intended use"
+msgstr "Uraian rinci peruntukan"
+
+msgid "Cannot change rent info completion state belonging to a different service unit"
+msgstr "Tidak dapat mengubah status kelengkapan info sewa milik unit layanan lain"
+
+#, python-format
+msgid "The archive contains an unreadable file: %(name)s"
+msgstr "Arsip berisi berkas yang tidak dapat dibaca: %(name)s"
+
+#, python-format
+msgid "Row %(row)s: parcel %(number)s already exists."
+msgstr "Baris %(row)s: bidang %(number)s sudah ada."
+
+#, python-format
+msgid "Row %(row)s: the measured area is smaller than the affected area."
+msgstr "Baris %(row)s: luas hasil ukur lebih kecil dari luas terkena."
+
+msgid "A deposited consignment requires the court decree number."
+msgstr "Konsinyasi yang sudah dititipkan wajib memiliki nomor penetapan pengadilan."
+
+msgid "A deposited consignment requires the deposit date."
+msgstr "Konsinyasi yang sudah dititipkan wajib memiliki tanggal penitipan."
+
+msgid "A deposited consignment requires the deposited amount."
+msgstr "Konsinyasi yang sudah dititipkan wajib memiliki nilai titipan."
+
+msgid "Compensation covered by the consignment must be validated by the executing chair before it is deposited."
+msgstr "Ganti kerugian yang dicakup konsinyasi harus divalidasi ketua pelaksana sebelum dititipkan."
+
+msgid "Amount cannot be negative."
+msgstr "Jumlah tidak boleh negatif."
+
+msgid "This cannot be changed after the consignment has been created."
+msgstr "Isian ini tidak dapat diubah setelah konsinyasi dibuat."
+
+msgid "This cannot be changed after the payment has been recorded."
+msgstr "Isian ini tidak dapat diubah setelah pembayaran dicatat."
+
+msgid "The parcel of this compensation has been deleted."
+msgstr "Bidang dari ganti kerugian ini sudah dihapus."
+
+#, python-format
+msgid "This cannot be deleted while it has %(records)s. Cancel or remove them first."
+msgstr "Data ini tidak dapat dihapus selama masih memiliki %(records)s. Batalkan atau hapus dahulu."
+
+msgid "Monetary compensation must name the entitled party."
+msgstr "Ganti kerugian uang harus menyebut pihak yang berhak."
+
+msgid "compensation"
+msgstr "ganti kerugian"
+
+msgid "payments"
+msgstr "pembayaran"
+
+msgid "consignments"
+msgstr "konsinyasi"
+
+msgid "rights releases"
+msgstr "pelepasan hak"
+
+msgid "Processing note"
+msgstr "Catatan proses"
+
+msgid "Preparer notes"
+msgstr "Catatan penyusun"
+
+msgid "Expires at"
+msgstr "Kedaluwarsa pada"
+
+msgid "Rate counter"
+msgstr "Penghitung batas"
+
+msgid "Rate counters"
+msgstr "Penghitung batas"
+
+# Pesan pustaka API (validasi dan sesi) yang belum berbahasa Indonesia.
+msgid "Invalid data. Expected a dictionary, but got {datatype}."
+msgstr "Data tidak sah."
+
+msgid "Expected a list of items but got type \"{input_type}\"."
+msgstr "Isian ini harus berupa daftar."
+
+msgid "This list may not be empty."
+msgstr "Daftar ini tidak boleh kosong."
+
+#, python-brace-format
+msgid "Ensure this field has no more than {max_length} elements."
+msgstr "Pastikan isian ini tidak lebih dari {max_length} butir."
+
+#, python-brace-format
+msgid "Ensure this field has at least {min_length} elements."
+msgstr "Pastikan isian ini paling sedikit {min_length} butir."
+
+msgid "This field must be unique."
+msgstr "Nilai ini sudah dipakai. Isi nilai lain."
+
+#, python-brace-format
+msgid "The fields {field_names} must make a unique set."
+msgstr "Data dengan gabungan isian {field_names} tersebut sudah ada."
+
+#, python-brace-format
+msgid "Surrogate characters are not allowed: U+{code_point:X}."
+msgstr "Karakter ini tidak diizinkan: U+{code_point:X}."
+
+msgid "Invalid input."
+msgstr "Isian tidak sah."
+
+msgid "Malformed request."
+msgstr "Format permintaan tidak sah."
+
+#, python-brace-format
+msgid "Method \"{method}\" not allowed."
+msgstr "Tindakan {method} tidak diizinkan."
+
+msgid "Must be a valid boolean."
+msgstr "Pilih ya atau tidak."
+
+msgid "Not a valid string."
+msgstr "Teks tidak sah."
+
+msgid "This value does not match the required pattern."
+msgstr "Nilai ini tidak sesuai format yang diminta."
+
+msgid "Enter a valid \"slug\" consisting of Unicode letters, numbers, underscores, or hyphens."
+msgstr "Isi hanya dengan huruf, angka, garis bawah, atau tanda hubung."
+
+msgid "Must be a valid UUID."
+msgstr "Kode tidak sah."
+
+msgid "String value too large."
+msgstr "Nilai terlalu panjang."
+
+msgid "A valid number is required."
+msgstr "Isi dengan angka yang sah."
+
+msgid "A valid biginteger is required."
+msgstr "Isi dengan bilangan bulat yang sah."
+
+msgid "Integer value too large to convert to float"
+msgstr "Angka terlalu besar"
+
+msgid "Expected a datetime but got a date."
+msgstr "Isi tanggal beserta jamnya."
+
+msgid "Datetime value out of range."
+msgstr "Tanggal di luar jangkauan."
+
+msgid "Expected a date but got a datetime."
+msgstr "Isi tanggal saja tanpa jam."
+
+msgid "The submitted data was not a file. Check the encoding type on the form."
+msgstr "Data yang dikirim bukan berkas."
+
+msgid "No filename could be determined."
+msgstr "Nama berkas tidak terbaca."
+
+msgid "This dictionary may not be empty."
+msgstr "Isian ini tidak boleh kosong."
+
+msgid "Incorrect type. Expected pk value, received {data_type}."
+msgstr "Pilihan tidak sah."
+
+#, python-brace-format
+msgid "Object with {slug_name}={value} does not exist."
+msgstr "Data dengan {slug_name} {value} tidak ditemukan."
+
+msgid "Invalid value."
+msgstr "Nilai tidak sah."
+
+msgid "Invalid page."
+msgstr "Halaman tidak sah."
+
+msgid "Invalid token."
+msgstr "Token tidak sah."
+
+msgid "No active account found with the given credentials"
+msgstr "Nama pengguna atau kata sandi salah, atau akun tidak aktif"
+
+msgid "Token is blacklisted"
+msgstr "Sesi sudah berakhir. Masuk kembali."
+
+msgid "Token is expired"
+msgstr "Sesi sudah berakhir. Masuk kembali."
+
+msgid "Token is invalid"
+msgstr "Sesi tidak sah. Masuk kembali."
+
+msgid "Token is invalid or expired"
+msgstr "Sesi sudah berakhir. Masuk kembali."
+
+msgid "Given token not valid for any token type"
+msgstr "Sesi sudah berakhir. Masuk kembali."
+
+msgid "User is inactive"
+msgstr "Akun tidak aktif"
+
+msgid "User not found"
+msgstr "Pengguna tidak ditemukan"
+
+msgid "The user's password has been changed."
+msgstr "Kata sandi sudah diubah. Masuk kembali."
+
+msgid "Invalid format: string or unicode input unrecognized as GeoJSON, WKT EWKT or HEXEWKB."
+msgstr "Format geometri tidak dikenali."
+
+msgid "Area search"
+msgstr "Pencarian area"
+
+msgid "Choose either a plan unit or a custom detailed plan, not both."
+msgstr "Pilih satuan rencana atau rencana rinci khusus, salah satu saja."

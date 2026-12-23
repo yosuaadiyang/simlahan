@@ -336,3 +336,13 @@ def test_target_status(
     target_status_serializer = TargetStatusSerializer(data=target_status_data)
 
     assert target_status_serializer.is_valid()
+
+
+@pytest.mark.django_db
+def test_answer_entries_must_be_an_object(basic_answer):
+    # Isi yang bukan objek dulu berakhir galat 500.
+    serializer = AnswerSerializer(
+        data={"form": basic_answer.form.pk, "entries": ["bukan objek"]}
+    )
+    assert not serializer.is_valid()
+    assert "entries" in serializer.errors

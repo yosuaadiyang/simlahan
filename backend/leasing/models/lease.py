@@ -798,15 +798,23 @@ class Lease(TimeStampedSafeDeleteModel):
 
         self.identifier = lease_identifier
 
-    def save(self, *args, **kwargs):
-        self.create_identifier()
-
+    def _validate_intended_use(self):
         if self.intended_use and self.service_unit != self.intended_use.service_unit:
             raise DjangoValidationError(
                 _(
                     "The intended use's service unit must match the lease's service_unit."
                 )
             )
+
+    def clean(self):
+        super().clean()
+        # Dilaporkan di formulir; di save() saja akan menjadi galat 500.
+        if self.service_unit_id:
+            self._validate_intended_use()
+
+    def save(self, *args, **kwargs):
+        self.create_identifier()
+        self._validate_intended_use()
 
         super().save(*args, **kwargs)
 

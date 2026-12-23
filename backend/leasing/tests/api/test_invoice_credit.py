@@ -175,9 +175,9 @@ def test_credit_validation_error_includes_domain_error_message(
     assert response.status_code == 400
     assert response.data == [
         (
-            'No refundable invoices found (no invoices with the type "charge" found)'
+            "Tidak ada tagihan yang dapat dikreditkan."
             if query_parameter == "invoice_set"
-            else 'Can not credit invoice with the type "credit_note". Only type "charge" allowed.'
+            else "Hanya tagihan berjenis Tagihan yang dapat dikreditkan."
         )
     ]
 
@@ -231,3 +231,32 @@ def test_invoice_credit_service_unit_access(
         response.status_code,
         response.data,
     )
+
+
+@pytest.mark.django_db
+def test_invoice_set_credit_without_rows_of_the_receivable_type(
+    django_db_setup,
+    admin_client,
+    invoice_factory,
+    invoice_set_factory,
+    lease_test_data,
+):
+    # Tagihannya ada, tetapi tak satu pun barisnya berjenis piutang ini.
+    lease = lease_test_data["lease"]
+    invoiceset = invoice_set_factory(lease=lease)
+    invoice_factory(
+        lease=lease,
+        invoiceset=invoiceset,
+        type=InvoiceType.CHARGE,
+        total_amount=Decimal(100),
+        billed_amount=Decimal(100),
+    )
+
+    response = admin_client.post(
+        reverse("v1:invoice-set-credit") + f"?invoice_set={invoiceset.id}",
+        data=json.dumps({"receivable_type": 1, "amount": "100"}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400, response.content
+    assert response.json() == ["Tidak ada baris tagihan yang dapat dikreditkan."]

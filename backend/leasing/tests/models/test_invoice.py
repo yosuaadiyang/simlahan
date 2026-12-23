@@ -214,8 +214,7 @@ def test_create_credit_invoice_fails(
         invoice.create_credit_invoice()
 
     assert (
-        str(e.value.message)
-        == 'Can not credit invoice with the type "credit_note". Only type "charge" allowed.'
+        str(e.value.message) == "Hanya tagihan berjenis Tagihan yang dapat dikreditkan."
     )
 
     with pytest.raises(Invoice.DoesNotExist):
@@ -541,7 +540,10 @@ def test_create_credit_invoice_one_row_too_much(
     with pytest.raises(ValidationError) as e:
         invoice.create_credit_invoice(row_ids=[invoice_row2.id], amount=200)
 
-    assert str(e.value.message) == "Cannot credit more than invoice row amount"
+    assert (
+        str(e.value.message)
+        == "Jumlah kredit tidak boleh melebihi jumlah baris tagihan."
+    )
 
 
 @pytest.mark.django_db
@@ -701,10 +703,7 @@ def test_create_credit_invoiceset_fails(
     with pytest.raises(ValidationError) as e:
         invoice_set.create_credit_invoiceset()
 
-    assert (
-        str(e.value.message)
-        == 'No refundable invoices found (no invoices with the type "charge" found)'
-    )
+    assert str(e.value.message) == "Tidak ada tagihan yang dapat dikreditkan."
 
     assert InvoiceSet.objects.count() == 1
 
@@ -1365,7 +1364,10 @@ def test_create_credit_invoice_too_much(
     with pytest.raises(ValidationError) as e:
         invoice.create_credit_invoice(amount=205)
 
-    assert str(e.value.message) == "Cannot credit more than invoice row amount"
+    assert (
+        str(e.value.message)
+        == "Jumlah kredit tidak boleh melebihi jumlah baris tagihan."
+    )
 
 
 @pytest.mark.django_db
@@ -1415,7 +1417,7 @@ def test_create_credit_invoice_too_much_already_credited(
 
     assert (
         str(e.value.message)
-        == "Cannot credit more than total amount minus already credited amount"
+        == "Jumlah kredit tidak boleh melebihi sisa tagihan yang belum dikreditkan."
     )
 
 

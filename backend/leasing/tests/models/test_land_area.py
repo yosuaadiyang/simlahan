@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.utils.timezone import make_aware
 
 from leasing.models import LeaseArea, LeaseAreaAddress
@@ -20,8 +21,10 @@ def test_plan_unit_cannot_create_another_master_plan_unit(
     another_master_plan_unit = master_plan_unit
     another_master_plan_unit.pk = None
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         another_master_plan_unit.save()
+    with pytest.raises(ValidationError):
+        another_master_plan_unit.full_clean()
 
 
 @pytest.mark.django_db

@@ -154,6 +154,9 @@ def test_plot_search_create_simple(
 
     data = {
         "name": get_random_string(length=12),
+        # Aplikasi utama ikut mengirim jenisnya, padahal ditentukan subjenis.
+        "type": plot_search_test_data.subtype.plot_search_type.pk,
+        "subtype": plot_search_test_data.subtype.pk,
     }
 
     response = admin_client.post(

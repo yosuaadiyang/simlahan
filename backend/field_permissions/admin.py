@@ -21,11 +21,15 @@ def _required_columns(model):
 class FieldPermissionsAdminMixin:
     """Makes fields readonly or excluded according to the field permissions"""
 
+    # Isian wajib yang tidak diisi pengguna karena diisi otomatis di save_model.
+    autofilled_fields: tuple[str, ...] = ()
+
     def get_form(self, request, obj=None, change=False, **kwargs):
         form_class = super().get_form(request, obj, change=change, **kwargs)
         if obj is not None:
             return form_class
         model = self.model
+        autofilled_fields = self.autofilled_fields
 
         class GuardedForm(form_class):
             # Tanpa hak ubah atas isian wajib, menambah data dari panel admin
@@ -37,6 +41,7 @@ class FieldPermissionsAdminMixin:
                     str(field.verbose_name)
                     for field in _required_columns(model)
                     if field.name not in self.fields
+                    and field.name not in autofilled_fields
                     and getattr(self.instance, field.attname, None) in (None, "")
                 ]
                 if missing:

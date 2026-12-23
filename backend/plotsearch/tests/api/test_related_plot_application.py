@@ -158,3 +158,17 @@ class TestRelatedPlotApplicationViews:
         assert (
             response.status_code == status.HTTP_400_BAD_REQUEST
         ), "Should not allow unlisted ContentType"
+
+    @pytest.mark.parametrize("model", ["areasearch", "tidak-ada"])
+    def test_create_with_missing_related_object_is_rejected(
+        self, admin_client, related_plot_application_test_data, model
+    ):
+        response = admin_client.post(
+            reverse("v1:related_plot_application-list"),
+            data={
+                "lease": related_plot_application_test_data["lease"].id,
+                "content_type_model": model,
+                "object_id": 999999,
+            },
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST

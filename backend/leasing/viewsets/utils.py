@@ -1,11 +1,13 @@
 import json
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import DataError, IntegrityError, transaction
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from rest_framework import parsers, status, viewsets
-from rest_framework.exceptions import ParseError, PermissionDenied
+from rest_framework.exceptions import ParseError, PermissionDenied, ValidationError
 from rest_framework.response import Response
+from rest_framework.serializers import as_serializer_error
 from rest_framework.views import exception_handler
 
 
@@ -13,6 +15,13 @@ class AtomicTransactionMixin:
     @transaction.atomic
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
+
+    def handle_exception(self, exc):
+        response = super().handle_exception(exc)
+        # DRF mengubah galat menjadi respons 4xx, sehingga atomic() mengira
+        # semuanya berhasil dan menyimpan data yang baru sebagian tertulis.
+        transaction.set_rollback(True)
+        return response
 
 
 class AtomicTransactionModelViewSet(AtomicTransactionMixin, viewsets.ModelViewSet):
@@ -53,6 +62,11 @@ class MultiPartJsonParser(parsers.MultiPartParser):
 
 
 def integrityerror_exception_handler(exc, context):
+    # Aturan yang diperiksa model saat menyimpan (mis. unit layanan peruntukan
+    # harus sama dengan unit sewa) adalah kesalahan isian, bukan galat server.
+    if isinstance(exc, DjangoValidationError):
+        exc = ValidationError(as_serializer_error(exc))
+
     response = exception_handler(exc, context)
 
     # Pesan bawaan get_object_or_404 ("No Lease matches the given query.")
