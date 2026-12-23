@@ -1,4 +1,5 @@
 import datetime
+from urllib.parse import urlencode
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -325,3 +326,26 @@ def test_download_request_list_scoped(client, land_use, version, verifier, offic
         ).status_code
         == 302
     )
+
+
+def test_officer_decides_from_the_phone_app(version, land_use, officer):
+    """The decision buttons are written inside the read-only main form."""
+    from rest_framework.test import APIClient
+
+    from users.mobile_api import tokens
+
+    dl = ask(land_use.holder.user, version)
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION="Bearer " + tokens(officer)["access"])
+    path = reverse("admin:dokumen_downloadrequest_change", args=[dl.pk])
+    page = client.get("/v1/mobile/workflow/", {"path": path}).json()
+    forms = {f["title"]: f for f in page["forms"]}
+    assert "Simpan" not in forms and {"Setujui", "Tolak"} <= set(forms)
+    form = forms["Setujui"]
+    data = {f["name"]: f["value"] for f in form["fields"]}
+    data[form["submit"]["name"]] = form["submit"]["value"]
+    query = urlencode({"path": form["path"]})
+    sent = client.post(f"/v1/mobile/workflow/?{query}", data, format="json")
+    assert sent.status_code == 200, sent.json()
+    dl.refresh_from_db()
+    assert dl.is_usable

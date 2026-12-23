@@ -379,17 +379,24 @@ def _select_options(node, kind):
 
 
 def _form_controls(content, node):
-    yield from node.find()
+    """Elements that belong to a form, as a browser sees it: a ``form``
+    attribute wins over the form the element is written in."""
     form_id = node.attrs.get("id")
+    yield from (n for n in node.find() if n.attrs.get("form", form_id) == form_id)
     if form_id:
-        yield from (n for n in content.find() if n.attrs.get("form") == form_id)
+        inside = {id(n) for n in node.find()}
+        yield from (
+            n
+            for n in content.find()
+            if n.attrs.get("form") == form_id and id(n) not in inside
+        )
 
 
-def _options_of(node, kind):
+def _options_of(controls, kind):
     """Radio buttons or checkboxes of a form, grouped by name."""
     groups = {}
-    for n in node.find("input"):
-        if n.attrs.get("type") == kind and n.attrs.get("name"):
+    for n in controls:
+        if n.tag == "input" and n.attrs.get("type") == kind and n.attrs.get("name"):
             groups.setdefault(n.attrs["name"], []).append(n)
     return groups
 
@@ -438,9 +445,9 @@ def _form_fields(content, node, labels):
         if n.tag in {"input", "select", "textarea"}
         and (item := field_metadata(n, labels)) is not None
     }
-    for name, options in _options_of(node, "radio").items():
+    for name, options in _options_of(controls, "radio").items():
         fields[name] = _radio_field(name, options, labels)
-    for name, options in _options_of(node, "checkbox").items():
+    for name, options in _options_of(controls, "checkbox").items():
         if len(options) > 1 or options[0].attrs.get("value", "on") != "on":
             fields[name] = _checkbox_field(name, options, labels)
     helps, errors = _notes_for(node)
@@ -531,6 +538,8 @@ def _form_entries(request, content, node, labels, action, target):
     fields = _form_fields(content, node, labels)
     submits = [n for n in _form_controls(content, node) if _is_submit(n)]
     if not submits:
+        if all(f["type"] == "hidden" or f["disabled"] for f in fields):
+            return []  # A page that may only be read offers nothing to send.
         submits = [Node("button", {"value": "Simpan"}, ["Simpan"])]
     method = node.attrs.get("method", "get")
     entries = [

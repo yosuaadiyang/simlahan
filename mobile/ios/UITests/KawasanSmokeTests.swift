@@ -23,7 +23,7 @@ final class KawasanSmokeTests: XCTestCase {
         XCTAssertTrue(bar.isHittable)
     }
     @MainActor private func capture(_ name: String, app: XCUIApplication) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways
         add(attachment)
     }
@@ -104,7 +104,7 @@ final class KawasanSmokeTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(app.staticTexts["kawasan.summary"].waitForExistence(timeout: 5))
         assertDisclaimer(app)
-        _ = app.staticTexts["tidak-ada"].waitForExistence(timeout: 3)
+        _ = app.staticTexts["tidak-ada"].waitForExistence(timeout: 6)
         capture("26-peta-lanskap-gelap", app: app)
     }
 }
