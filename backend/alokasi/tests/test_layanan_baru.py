@@ -180,7 +180,7 @@ def test_public_tracking(client, filled_application, seeded):
     assert client.get(url).status_code == 200
     # Salah PIN: pesan galat, tanpa membocorkan keberadaan nomor.
     bad = client.post(url, {"number": application.number, "pin": "XXXXXXXX"})
-    assert "tidak ditemukan" in bad.content.decode()
+    assert "Nomor atau PIN pelacakan tidak cocok" in bad.content.decode()
     good = client.post(
         url, {"number": application.number, "pin": application.tracking_pin}
     )

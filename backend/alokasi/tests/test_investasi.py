@@ -291,11 +291,6 @@ def test_form_rejects_unavailable_plot(seeded, make_plot):
 # --------------------------------------------------------------------------
 
 
-def test_request_create_requires_login(client, seeded):
-    response = client.get(reverse("portal:investment_request_create"))
-    assert response.status_code == 302 and "/masuk/" in response["Location"]
-
-
 def test_investor_submits_request(
     client, applicant, officer, lease_plot, django_capture_on_commit_callbacks
 ):

@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from kawasan.models import Directorate, KawasanTask, Lot, LotLetter, Stage
+from kawasan.models import Directorate, KawasanTask, Lot, LotLetter, Stage, Zone
 
 DATE_INPUT = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
@@ -38,7 +38,68 @@ class LetterForm(ErrorTextMixin, forms.ModelForm):
         self.fields["stage"].to_field_name = "order"
 
 
+class LotEditForm(ErrorTextMixin, forms.ModelForm):
+    """Data lot yang diubah dari ruang kerja. Tahap dan jalur HPL/PL/C&C punya
+    aksi sendiri (tercatat di riwayat), jadi tidak ada di sini."""
+
+    # Kolom selebar dialog; sisanya dua kolom berdampingan.
+    WIDE = ("public_name", "utility_needs", "internal_note")
+
+    class Meta:
+        model = Lot
+        fields = (
+            "region",
+            "zone",
+            "sublot",
+            "island",
+            "land_use",
+            "free_zone_status",
+            "public_name",
+            "public_visibility",
+            "ipl_rate_per_m2_year",
+            "investor_name",
+            "business_field",
+            "building_plan",
+            "investment_value",
+            "workforce",
+            "start_date",
+            "term_years",
+            "pic_internal",
+            "pic_investor",
+            "investor_contact",
+            "utility_needs",
+            "internal_note",
+        )
+        widgets = {
+            "start_date": DATE_INPUT,
+            "internal_note": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        staff = get_user_model().objects.filter(is_active=True, is_staff=True)
+        if self.instance.pic_internal_id:
+            staff = staff | get_user_model().objects.filter(
+                pk=self.instance.pic_internal_id
+            )
+        self.fields["pic_internal"].queryset = staff
+        self.fields["zone"].queryset = Zone.objects.select_related("region")
+
+    def clean(self):
+        data = super().clean()
+        zone, region = data.get("zone"), data.get("region")
+        if zone is not None and region is None:
+            data["region"] = zone.region
+        elif zone is not None and zone.region_id != region.pk:
+            self.add_error(
+                "zone", _("Zona ini bukan bagian dari wilayah yang dipilih.")
+            )
+        return data
+
+
 class TaskForm(ErrorTextMixin, forms.ModelForm):
+    WIDE = ("title", "note")
+
     class Meta:
         model = KawasanTask
         fields = ("title", "lot", "directorate", "assignee", "due_date", "note")

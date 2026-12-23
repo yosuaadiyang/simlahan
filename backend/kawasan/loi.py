@@ -68,8 +68,41 @@ def _plots(data):
     return list(LandPlot.objects.filter(pk__in=ids, is_published=True).order_by("code"))
 
 
+def _address(street: str, city: str) -> str:
+    """Alamat + kota, tanpa mengulang kota yang sudah tertulis di alamat."""
+    if not city or city.lower() in (street or "").lower():
+        return street
+    return ", ".join(filter(None, (street, city)))
+
+
+def _company(data, applicant) -> dict:
+    """Identitas perusahaan: dari akun, atau dari isian formulir tanpa akun."""
+    if applicant:
+        return {
+            "perusahaan": applicant.name,
+            "alamat": _address(applicant.address, applicant.city),
+            "email": applicant.user.email,
+            "telepon": applicant.phone,
+            "penandatangan": applicant.pic_name,
+            "jabatan": applicant.pic_position,
+        }
+
+    def own(key, field):
+        return _text(data, key) or _text(data, f"akun-{field}")
+
+    return {
+        "perusahaan": own("perusahaan", "name"),
+        "alamat": _address(own("alamat", "address"), _text(data, "akun-city")),
+        "email": own("email", "email"),
+        "telepon": own("telepon", "phone"),
+        "penandatangan": _text(data, "akun-pic_name"),
+        "jabatan": _text(data, "akun-pic_position"),
+    }
+
+
 def draft_context(data, applicant=None) -> dict:
     config = KawasanSettings.load()
+    company = _company(data, applicant)
     plots = _plots(data)
     total = sum((p.area_m2 or Decimal("0") for p in plots), Decimal("0"))
     if not total:
@@ -78,14 +111,9 @@ def draft_context(data, applicant=None) -> dict:
         except InvalidOperation:
             total = Decimal("0")
     values = {
-        "perusahaan": applicant.name if applicant else _text(data, "perusahaan"),
-        "alamat": applicant.address if applicant else _text(data, "alamat"),
-        "email": applicant.user.email if applicant else _text(data, "email"),
-        "telepon": applicant.phone if applicant else _text(data, "telepon"),
-        "penandatangan": _text(data, "signer_name")
-        or (applicant.pic_name if applicant else ""),
-        "jabatan": _text(data, "signer_position")
-        or (applicant.pic_position if applicant else ""),
+        **company,
+        "penandatangan": _text(data, "signer_name") or company["penandatangan"],
+        "jabatan": _text(data, "signer_position") or company["jabatan"],
         "kegiatan": _text(data, "project_name") or _text(data, "activity"),
         "nilai_investasi": _rupiah(data.get("investment_value", "")),
         "tenaga_kerja": _text(data, "workforce"),

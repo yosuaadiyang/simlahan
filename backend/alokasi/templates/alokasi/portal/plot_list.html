@@ -20,6 +20,7 @@
   <span style="--c:#d97706">Dalam proses permohonan</span>
   <span style="--c:#7c3aed">Sudah dialokasikan</span>
   <span style="--c:#db2777">Sudah disewakan</span>
+  <span style="--c:#64748b">Hubungi pengelola</span>
 </div>
 
 <div class="table-wrap">
@@ -33,7 +34,7 @@
       <td>{{ plot.get_allocation_type_display }}</td>
       <td style="white-space:nowrap">{{ plot.area_m2|angka:0 }}&nbsp;m²</td>
       <td>{{ plot.intended_use|default:"-" }}</td>
-      <td><span class="badge badge-{{ plot.status }}">{{ plot.get_status_display }}</span></td>
+      <td>{% status_lahan plot %}</td>
     </tr>
   {% empty %}
     <tr><td colspan="6" class="muted">Tidak ada lahan yang cocok dengan pencarian.</td></tr>

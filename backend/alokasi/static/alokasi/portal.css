@@ -106,12 +106,23 @@ h3 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin: 1.
 .site-nav .cta:hover { background: var(--sl-accent-400); color: var(--sl-chrome); }
 .site-nav form { margin: 0; }
 .site-nav a.switch { color: var(--sl-chrome-fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--sl-chrome-line); }
-/* Menu desktop lengkap (12 tautan) tetap satu baris di kontainer 1200px. */
+/* Menu "Lainnya": daftar turun di desktop, tergabung ke menu di ponsel. */
+.nav-more { position: relative; }
+.nav-more summary { display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: var(--sl-radius-sm); color: var(--sl-chrome-muted); font-size: .875rem; font-weight: 500; line-height: 1.4; list-style: none; cursor: pointer; }
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.nav-more summary:hover, .nav-more[open] summary { background: var(--sl-chrome-raised); color: var(--sl-chrome-fg); }
+.nav-more summary.active { color: var(--sl-chrome-fg); font-weight: 650; box-shadow: inset 0 -2px 0 var(--sl-accent-500); }
+/* Menu desktop lengkap tetap satu baris di kontainer 1200px. */
 @media (min-width: 1181px) {
   .site-header .container { gap: 12px; }
   .site-nav { flex-wrap: nowrap; }
   .site-nav a, .site-nav button { padding: 7px 8px; white-space: nowrap; }
   .site-nav .cta { margin-left: 2px; }
+  .nav-more summary { padding: 7px 8px; }
+  .nav-more-list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 190px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--sl-chrome-line); border-radius: var(--sl-radius); background: var(--sl-chrome); box-shadow: var(--sl-shadow-lg); }
+  .site-nav .nav-more-list a { padding: 9px 12px; }
+  .site-nav .nav-more-list a.active { box-shadow: inset 3px 0 0 var(--sl-accent-500); border-radius: 0 var(--sl-radius-sm) var(--sl-radius-sm) 0; }
 }
 @media (max-width: 1180px) {
   .nav-toggle { display: inline-flex; }
@@ -122,10 +133,13 @@ h3 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin: 1.
   .site-nav a, .site-nav button { padding: 11px 12px; font-size: 1rem; text-align: left; }
   .site-nav .cta { margin: 6px 0 0; text-align: center; }
   .site-nav form button { width: 100%; }
+  .nav-more summary { display: none; }
+  .nav-more-list { display: grid; gap: 2px; }
 }
 
 /* ------------------------------------------------------------ Tata letak */
-main { padding: 28px 0 56px; min-height: 60vh; }
+main { padding-bottom: 56px; min-height: 60vh; }
+main > .container { padding-top: 28px; }
 /* Pembuka halaman: lembar peta "laut" dengan garis kontur pantai dan batas
    bidang tanah (kadaster) beserta titik patok, digambar di sisi kanan. */
 .hero {
@@ -227,6 +241,8 @@ form.inline { display: inline; }
 .field { margin-bottom: 16px; min-width: 0; }
 .field label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; color: var(--sl-gray-800); }
 .field.required > label::after { content: " *"; color: var(--danger); }
+.field.checkbox.required > label::after { content: none; }
+.field.checkbox.required > label > span::after { content: " *"; color: var(--danger); }
 .field.checkbox label { display: flex; gap: 10px; font-weight: 400; align-items: flex-start; }
 .field.choice-chips > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .field.choice-chips > div > div { display: contents; }
@@ -289,7 +305,7 @@ form.inline { display: inline; }
 /* Dokumen & perizinan */
 .badge-terverifikasi { background: var(--sl-success-100); color: #1a6600; }
 .badge-kedaluwarsa { background: var(--sl-danger-100); color: #991b1b; }
-.badge-tidak_wajib, .badge-draf { background: var(--sl-gray-100); color: var(--sl-gray-700); }
+.badge-tidak_wajib, .badge-draf, .badge-info { background: var(--sl-gray-100); color: var(--sl-gray-700); }
 .badge-menunggu_persetujuan { background: #ede9fe; color: #5b21b6; }
 .badge-dikirim, .badge-dilihat { background: var(--sl-info-100); color: #1e40af; }
 .badge-menunggu { background: var(--sl-warning-100); color: #92400e; }
@@ -354,6 +370,37 @@ dl.props dd { margin: 0; font-weight: 500; }
 details.panel { background: #fff; border: 1px solid var(--border); border-radius: var(--sl-radius); padding: 14px 18px; margin-bottom: 10px; box-shadow: var(--sl-shadow-xs); }
 details.panel summary { cursor: pointer; font-weight: 600; }
 details.panel[open] summary { margin-bottom: 8px; }
+
+/* ------------------------------------------------------------ Halaman akun */
+.ik { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.akun { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 32px; align-items: start; }
+.akun-sisi { position: sticky; top: 88px; display: grid; gap: 2px; }
+.akun-sisi a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: var(--sl-radius-sm); color: var(--sl-gray-700); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+.akun-sisi a:hover { background: var(--sl-gray-200); color: var(--sl-gray-950); }
+.akun-sisi a[aria-current] { background: var(--sl-chrome); color: #fff; box-shadow: inset 4px 0 0 var(--sl-accent-500); }
+.akun-isi { min-width: 0; }
+@media (max-width: 960px) {
+  .akun { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .akun-sisi { position: static; display: flex; gap: 6px; margin: 0 -20px; padding: 0 20px 6px; overflow-x: auto; scrollbar-width: thin; }
+  .akun-sisi a { flex: none; padding: 8px 14px 8px 10px; border: 1px solid var(--border); background: #fff; }
+  .akun-sisi a[aria-current] { box-shadow: none; }
+}
+
+/* ------------------------------------------------------------ Pintu masuk */
+.pintu { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.pintu-isi { padding: clamp(18px, 3vw, 32px); }
+.pintu-isi h1 { margin-top: 24px; font-size: 1.625rem; }
+.pintu-tab { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.pintu-tab a { padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--sl-gray-700); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+@media (max-width: 480px) { .pintu-tab { flex-wrap: nowrap; justify-content: space-between; column-gap: 10px; } .pintu-tab a { font-size: .875rem; white-space: nowrap; } }
+.pintu-tab a:hover { color: var(--sl-primary-strong); }
+.pintu-tab a[aria-current] { color: var(--sl-gray-950); border-color: var(--sl-accent-500); }
+.pintu-tombol { width: 100%; min-height: 46px; }
+.pintu-tautan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin: 16px 0 0; }
+.pintu-info h2 { margin-top: 0; }
+.pintu-info dt { font-weight: 700; }
+.pintu-info dd { margin: 2px 0 16px; color: var(--muted); max-width: 34em; }
+@media (max-width: 860px) { .pintu { grid-template-columns: minmax(0, 1fr); } }
 
 /* ------------------------------------------------------------ Pengumuman, formulir, kontak */
 .pinned-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); margin-bottom: 20px; }

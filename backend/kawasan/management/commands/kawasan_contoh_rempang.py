@@ -8,8 +8,8 @@ untuk tautan permintaan & anggota direktorat, akun contoh (``pengguna_contoh``).
 Membuat wilayah & zona ``CONTOH-…``, profil lot untuk setiap lahan contoh di
 berbagai tahap kerja sama (riwayat, jalur HPL/PL/C&C), register perusahaan
 ``[CONTOH] …`` (LoI dan booking), surat lot, dan tugas tim. Status lahan di
-modul alokasi tidak diubah; satu lahan tambahan ``CONTOH-RMP-09`` (tahap
-"Tersedia", terbuka untuk LoI) dibuat dan dihapus oleh perintah ini.
+modul alokasi tidak diubah; lahan tambahan ``CONTOH-RMP-09`` s.d. ``-11``
+(tahap "Tersedia", terbuka untuk LoI) dibuat dan dihapus oleh perintah ini.
 """
 
 import datetime
@@ -56,7 +56,30 @@ def _box(x1, y1, x2, y2):
 
 
 # Lahan milik data contoh ini: lot "Tersedia" agar alur LoI di portal bisa dicoba.
-OWN_PLOT = ("09", "Kawasan Industri Rempang Blok C", (104.162, 0.830, 104.165, 0.833))
+# (kode, nama, kotak, peruntukan, lahan contoh yang ditiru sektor/kawasan/tarifnya)
+OWN_PLOTS = [
+    (
+        "09",
+        "Kawasan Industri Rempang Blok C",
+        (104.162, 0.830, 104.165, 0.833),
+        "Industri",
+        "01",
+    ),
+    (
+        "10",
+        "Kawasan Logistik Rempang Blok D",
+        (104.150, 0.842, 104.154, 0.846),
+        "Pelabuhan & Logistik",
+        "07",
+    ),
+    (
+        "11",
+        "Resor Teluk Rempang",
+        (104.180, 0.802, 104.185, 0.806),
+        "Pariwisata",
+        "08",
+    ),
+]
 
 REGIONS = [
     (
@@ -151,6 +174,8 @@ LOTS = {
         "building_plan": "Gudang berpendingin 1 lantai",
     },
     "09": {"use": "Industri", "sublot": "C-09", "stage": 0},
+    "10": {"use": "Pelabuhan & Logistik", "sublot": "C-10", "stage": 0},
+    "11": {"use": "Pariwisata", "sublot": "C-11", "stage": 0},
     "08": {
         "use": "Pariwisata",
         "sublot": "C-08",
@@ -258,7 +283,9 @@ class Command(BaseCommand):
             "register": _delete(sample_registers()),
             "lot": _delete(sample_lots()),
             "lahan": _delete(
-                LandPlot.objects.filter(code=alokasi_samples.PREFIX + OWN_PLOT[0])
+                LandPlot.objects.filter(
+                    code__in=[alokasi_samples.PREFIX + row[0] for row in OWN_PLOTS]
+                )
             ),
             "zona": _delete(Zone.objects.filter(code__startswith=CODE_PREFIX)),
             "wilayah": _delete(Region.objects.filter(code__startswith=CODE_PREFIX)),
@@ -288,7 +315,8 @@ class Command(BaseCommand):
         User = get_user_model()
         actor = User.objects.filter(username=ACTOR).first()
         with transaction.atomic():
-            plots[OWN_PLOT[0]] = self._own_plot(plots.get("01"))
+            for code, name, box, use, template in OWN_PLOTS:
+                plots[code] = self._own_plot(code, name, box, use, plots.get(template))
             regions = self._regions()
             lots = self._lots(plots, actor)
             spatial.assign_areas(Lot.objects.filter(pk__in=[lot.pk for lot in lots]))
@@ -305,8 +333,7 @@ class Command(BaseCommand):
             )
         )
 
-    def _own_plot(self, template) -> LandPlot:
-        code, name, box = OWN_PLOT
+    def _own_plot(self, code, name, box, use, template) -> LandPlot:
         geometry = _box(*box)
         plot, _created = LandPlot.objects.update_or_create(
             code=alokasi_samples.PREFIX + code,
@@ -315,20 +342,27 @@ class Command(BaseCommand):
                 "allocation_type": alokasi_enums.AllocationType.REGULAR,
                 "status": alokasi_enums.PlotStatus.AVAILABLE,
                 "district": "Galang",
-                "village": "Rempang Cate",
+                "village": template.village if template else "Rempang Cate",
                 "area_m2": area_m2(geometry),
-                "zoning": "Industri",
-                "intended_use": "Industri",
+                "zoning": use,
+                "intended_use": use,
                 "description": "Data fiktif untuk uji coba kerja sama kawasan. "
                 "Hapus dengan kawasan_contoh_rempang --hapus.",
                 "geometry": geometry,
                 "is_published": True,
                 "offer_allocation": True,
+                "offer_lease": template.offer_lease if template else False,
+                "lease_rate_per_m2_year": (
+                    template.lease_rate_per_m2_year if template else Decimal("0")
+                ),
+                "lease_min_years": template.lease_min_years if template else None,
+                "lease_max_years": template.lease_max_years if template else None,
                 "sector": template.sector if template else None,
                 "zone": template.zone if template else None,
                 "uwt_rate_per_m2_year": (
-                    template.uwt_rate_per_m2_year if template else Decimal("0")
-                ),
+                    template.uwt_rate_per_m2_year if template else None
+                )
+                or Decimal("1500"),
                 "has_road_access": True,
                 "has_power": True,
                 "has_water": True,

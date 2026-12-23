@@ -1,0 +1,122 @@
+{% load static l10n %}<!DOCTYPE html>
+<html lang="id" data-tema="gelap">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Peta Kawasan · {{ portal_config.authority_short_name }}</title>
+  <meta name="description" content="Peta ketersediaan lot kawasan: status, peruntukan, luas, kapasitas ruang, estimasi biaya, dan pengajuan Letter of Intent.">
+  <meta name="theme-color" content="#0f2b46">
+  <link rel="icon" type="image/svg+xml" href="{% static 'simlahan/logo-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'simlahan/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'kawasan/vendor/maplibre/maplibre-gl.css' %}">
+  <link rel="stylesheet" href="{% static 'kawasan/satupeta.css' %}">
+</head>
+<body class="sp sp-publik" data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}" data-zoom="{{ map_center.2|unlocalize }}">
+{% include "kawasan/_ikon.html" %}
+<a class="sp-lewati" href="#panel-lot">Lewati ke daftar lot</a>
+<header class="sp-bilah">
+  <a class="sp-merek" href="{% url 'portal:home' %}"><img src="{% static 'simlahan/logo-mark.svg' %}" alt="Beranda portal"><span>Peta Kawasan<small>{{ portal_config.authority_short_name }}</small></span></a>
+  <div class="sp-cari" role="search">
+    <svg class="ik" aria-hidden="true"><use href="#ik-cari"></use></svg>
+    <input id="cari" type="search" placeholder="Cari lot, zona, atau peruntukan" aria-label="Cari lot, zona, atau peruntukan" role="combobox" aria-expanded="false" aria-controls="cari-hasil" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+    <ul class="sp-hasil" id="cari-hasil" role="listbox" aria-label="Hasil pencarian" hidden></ul>
+  </div>
+  <nav class="sp-nav" aria-label="Navigasi portal">
+    <a href="{% url 'portal:plot_list' %}" title="Daftar lahan"><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg><span class="teks">Daftar lahan</span></a>
+    <a href="{% url 'kawasan-track' %}" title="Lacak permohonan"><svg class="ik" aria-hidden="true"><use href="#ik-lacak"></use></svg><span class="teks">Lacak</span></a>
+    {% if portal_applicant %}<a class="utama" href="{% url 'portal:dashboard' %}" title="Akun saya"><svg class="ik" aria-hidden="true"><use href="#ik-orang"></use></svg><span class="teks">Akun saya</span></a>
+    {% elif user.is_authenticated and app_links.0.key != "portal" %}<a href="{{ app_links.0.url }}" title="Aplikasi petugas"><svg class="ik" aria-hidden="true"><use href="#ik-pindah"></use></svg><span class="teks">Aplikasi petugas</span></a>
+    {% else %}<a class="utama" href="{% url 'portal:login' %}" title="Masuk"><svg class="ik" aria-hidden="true"><use href="#ik-orang"></use></svg><span class="teks">Masuk</span></a>{% endif %}
+    <button type="button" data-tema-tombol aria-label="Ganti tema"></button>
+  </nav>
+</header>
+{{ urls|json_script:"peta-urls" }}
+<main class="sp-panggung" id="panggung">
+  <h1 class="sp-hanya-baca">Peta kawasan dan ketersediaan lot</h1>
+  {# Pembaca layar dan aplikasi HP memakai daftar lahan sebagai pengganti peta. #}
+  <a class="sp-lewati" href="{% url 'portal:plot_list' %}">Buka daftar lahan tanpa peta</a>
+  <div class="sp-peta" id="peta" role="region" aria-label="Peta kawasan"></div>
+  <div class="sp-muat" id="muat" role="status">Memuat peta kawasan…</div>
+
+  <aside class="sp-panel kiri" id="panel-lot" tabindex="-1" aria-label="Ketersediaan lot">
+    <button type="button" class="sp-pegangan" aria-label="Perbesar atau perkecil panel"></button>
+    <div class="sp-panel-kepala">
+      <div><h2>Ketersediaan lot</h2><p class="sp-redup sp-kecil" id="ringkas-lot"></p></div>
+      <button type="button" class="sp-ikon-tombol" id="tutup-panel" aria-label="Tutup panel" hidden><svg class="ik" aria-hidden="true"><use href="#ik-tutup"></use></svg></button>
+    </div>
+    <div class="sp-panel-isi">
+      <section class="sp-seksi">
+        <div class="sp-tumpuk" id="tumpuk" aria-hidden="true"></div>
+        <div class="sp-saring" id="saring-status" role="group" aria-label="Saring menurut ketersediaan" style="margin-top:8px"></div>
+      </section>
+      <section class="sp-seksi">
+        <div class="sp-seksi-kepala"><h3>Warna lot</h3></div>
+        <div class="sp-ruas" id="mode-warna" role="group" aria-label="Warna lot">
+          <button type="button" data-warna="status" aria-pressed="true">Ketersediaan</button><button type="button" data-warna="guna" aria-pressed="false">Peruntukan</button>
+        </div>
+      </section>
+      <section class="sp-seksi">
+        <div class="sp-seksi-kepala"><h3>Peruntukan</h3><button type="button" class="sp-tautan sp-kecil" id="atur-ulang" hidden>Tampilkan semua</button></div>
+        <div class="sp-saring" id="saring-guna" role="group" aria-label="Saring menurut peruntukan"></div>
+      </section>
+      <section class="sp-seksi" id="seksi-zona" hidden>
+        <h3><label for="pilih-zona">Zona</label></h3>
+        <select class="sp-kolom" id="pilih-zona"><option value="">Semua zona</option></select>
+      </section>
+      <section class="sp-seksi">
+        <h3>Daftar lot <span class="sp-redup" id="jumlah-lot"></span></h3>
+        <ul class="sp-daftar" id="daftar-lot"></ul>
+      </section>
+    </div>
+    <div class="sp-panel-kaki sp-baris">
+      <a class="sp-tombol kecil" id="unduh-zona" href="{% url 'kawasan-zones-kml' %}" download><svg class="ik" aria-hidden="true"><use href="#ik-unduh"></use></svg>Batas semua zona (KML)</a>
+    </div>
+  </aside>
+
+  <div class="sp-alat" id="alat" role="toolbar" aria-label="Alat peta" aria-orientation="vertical">
+    <div class="kelompok">
+      <button type="button" id="buka-panel" aria-label="Ketersediaan dan penyaring" title="Ketersediaan dan penyaring" hidden><svg class="ik" aria-hidden="true"><use href="#ik-saring"></use></svg></button>
+      <button type="button" id="buka-lapisan" aria-expanded="false" aria-controls="lapisan" aria-label="Lapisan dan peta dasar" title="Lapisan dan peta dasar"><svg class="ik" aria-hidden="true"><use href="#ik-lapisan"></use></svg></button>
+      <button type="button" data-alat="tiga" aria-pressed="false" aria-label="Tampilan 3D" title="Tampilan 3D dan simulasi bangunan">3D</button>
+      <button type="button" data-alat="ukur" aria-pressed="false" aria-label="Ukur jarak dan luas" title="Ukur jarak dan luas"><svg class="ik" aria-hidden="true"><use href="#ik-ukur"></use></svg></button>
+      <button type="button" data-alat="lokasi" aria-label="Lokasi saya" title="Lokasi saya"><svg class="ik" aria-hidden="true"><use href="#ik-lokasi"></use></svg></button>
+    </div>
+    <div class="kelompok opsional">
+      <button type="button" data-alat="besar" aria-label="Perbesar" title="Perbesar"><svg class="ik" aria-hidden="true"><use href="#ik-besar"></use></svg></button>
+      <button type="button" data-alat="kecil" aria-label="Perkecil" title="Perkecil"><svg class="ik" aria-hidden="true"><use href="#ik-kecil"></use></svg></button>
+      <button type="button" data-alat="utara" aria-label="Kembalikan arah utara" title="Arah utara"><svg class="ik" aria-hidden="true"><use href="#ik-kompas"></use></svg></button>
+      <button type="button" data-alat="penuh" aria-label="Layar penuh" title="Layar penuh"><svg class="ik" aria-hidden="true"><use href="#ik-penuh"></use></svg></button>
+    </div>
+  </div>
+  <div class="sp-lapisan" id="lapisan" hidden>
+    <section class="sp-seksi">
+      <div class="sp-seksi-kepala"><h3>Peta dasar</h3><button type="button" class="sp-ikon-tombol" id="tutup-lapisan" aria-label="Tutup lapisan"><svg class="ik" aria-hidden="true"><use href="#ik-tutup"></use></svg></button></div>
+      <div class="sp-ruas" role="group" aria-label="Peta dasar">
+        <button type="button" data-dasar="satelit" aria-pressed="true">Satelit</button><button type="button" data-dasar="jalan" aria-pressed="false">Jalan</button><button type="button" data-dasar="polos" aria-pressed="false">Polos</button>
+      </div>
+    </section>
+    <section class="sp-seksi" id="daftar-lapisan">
+      <h3>Lapisan</h3>
+      <label class="sp-lapis"><input type="checkbox" data-lapis="batas" checked><span>Batas wilayah kerja</span></label>
+      <label class="sp-lapis"><input type="checkbox" data-lapis="wilayah" checked><span>Wilayah</span></label>
+      <label class="sp-lapis"><input type="checkbox" data-lapis="zona" checked><span>Zona</span></label>
+      <label class="sp-lapis"><input type="checkbox" data-lapis="label" checked><span>Kode lot</span></label>
+    </section>
+  </div>
+
+  <aside class="sp-panel kanan" id="kartu" aria-label="Rincian lot" tabindex="-1" hidden></aside>
+
+  <div class="sp-baki" id="baki" role="region" aria-label="Lot terpilih" hidden></div>
+  <div class="sp-bawah">
+    <div id="sp-ukur" role="status" hidden></div>
+    <div class="sp-hud"><span class="sp-skala" id="sp-skala"></span><button type="button" id="sp-koordinat" title="Klik untuk menyalin koordinat"></button></div>
+    <div class="sp-catatan" role="note"><details><summary>Bukan aplikasi resmi pemerintah</summary><p>{{ official_disclaimer }}</p></details><a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a></div>
+  </div>
+  <noscript><div class="sp-gagal"><p>Peta memerlukan JavaScript. Lihat <a href="{% url 'portal:plot_list' %}">daftar lahan</a>.</p></div></noscript>
+</main>
+<script src="{% static 'kawasan/vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'kawasan/satupeta.js' %}"></script>
+<script src="{% static 'kawasan/peta-publik.js' %}"></script>
+</body>
+</html>

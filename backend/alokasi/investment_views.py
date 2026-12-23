@@ -6,6 +6,7 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Count, Prefetch, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,12 +18,14 @@ from django.views.decorators.http import require_POST
 
 from alokasi import documents, enums
 from alokasi import investment_services as inv
+from alokasi.forms import GuestAccountForm
 from alokasi.investment_forms import (
+    MAX_PLOTS_PER_REQUEST,
     CancelRequestForm,
     DeclineOfferForm,
     InvestmentMessageForm,
     InvestmentRequestForm,
-    available_plots,
+    interest_plots,
 )
 from alokasi.models import (
     AllocationSettings,
@@ -35,9 +38,11 @@ from alokasi.models import (
 )
 from alokasi.views import (
     _form_errors,
+    _send_activation,
     _throttled,
     _too_many,
     applicant_required,
+    create_account,
     register,
     serve_file,
 )
@@ -74,8 +79,12 @@ def _public_plots():
 
 
 def _investable(plots):
-    return plots.filter(status=enums.PlotStatus.AVAILABLE).filter(
-        Q(offer_allocation=True) | Q(offer_lease=True)
+    from kawasan.services import loi_closed_plot_ids
+
+    return (
+        plots.filter(status=enums.PlotStatus.AVAILABLE)
+        .filter(Q(offer_allocation=True) | Q(offer_lease=True))
+        .exclude(pk__in=loi_closed_plot_ids())
     )
 
 
@@ -99,10 +108,7 @@ def investment_home(request):
         .annotate(
             plot_count=Count(
                 "plots",
-                filter=Q(
-                    plots__is_published=True,
-                    plots__status=enums.PlotStatus.AVAILABLE,
-                ),
+                filter=Q(plots__in=plots),
             )
         )
         .prefetch_related("sectors")
@@ -298,6 +304,9 @@ def compare(request):
         "alokasi/portal/investasi/compare.html",
         {
             "plots": plots,
+            "open_codes": [
+                p.code for p in _investable(_public_plots().filter(code__in=codes))
+            ],
             "max_compare": MAX_COMPARE,
             "config": AllocationSettings.load(),
         },
@@ -368,12 +377,17 @@ def _initial_from_profile(applicant) -> dict:
     return initial
 
 
+def _query_codes(params) -> list[str]:
+    codes = [code.strip() for code in params.get("lahan", "").split(",")]
+    return list(dict.fromkeys(filter(None, codes)))[:MAX_PLOTS_PER_REQUEST]
+
+
 def _initial_from_query(params) -> dict:
     """Isi awal formulir minat dari tautan peta/kartu lahan/kawasan."""
     initial = {}
-    codes = [c for c in params.get("lahan", "").split(",") if c.strip()]
+    codes = _query_codes(params)
     if codes:
-        chosen = list(available_plots().filter(code__in=codes[:10]))
+        chosen = list(interest_plots().filter(code__in=codes))
         initial["plots"] = chosen
         sectors = {p.sector_id for p in chosen if p.sector_id}
         if len(sectors) == 1:
@@ -399,23 +413,87 @@ def _initial_from_query(params) -> dict:
     return initial
 
 
-@applicant_required
+def _plot_options(field) -> list[dict]:
+    """Pilihan lahan formulir LoI: lahan terpilih di atas, dengan tarif IPL lot."""
+    from kawasan.models import Lot
+
+    plots = list(field.field.queryset)
+    selected = {str(value) for value in (field.value() or [])}
+    rates = {
+        lot.plot_id: lot.effective_ipl_rate
+        for lot in Lot.objects.filter(plot__in=plots).select_related("land_use")
+    }
+    options = [
+        {
+            "pk": p.pk,
+            "selected": str(p.pk) in selected,
+            "code": p.code,
+            "name": p.name,
+            "area_m2": p.area_m2,
+            "ipl_rate": rates.get(p.pk, 0),
+            "is_lot": p.pk in rates,
+            "sector": p.sector.name if p.sector else "",
+            "schemes": [label for _value, label in p.schemes],
+        }
+        for p in plots
+    ]
+    options.sort(key=lambda option: not option["selected"])
+    return options
+
+
+@transaction.atomic
+def _submit_as_guest(account, form) -> InvestmentRequest:
+    """Akun (belum aktif) dan permintaannya tersimpan bersama atau tidak sama sekali."""
+    return inv.submit_request(create_account(account), form)
+
+
+def _submitted(request, investment, *, loi_address: str):
+    """Bukti kirim bagi yang belum punya akun: nomor + PIN pelacakan."""
+    return render(
+        request,
+        "alokasi/portal/investasi/submitted.html",
+        {
+            "investment": investment,
+            "plots": investment.plots.all(),
+            "email": investment.applicant.user.email,
+            "loi_address": loi_address,
+        },
+    )
+
+
 def request_create(request):
+    """Formulir LoI. Bisa diisi tanpa akun: data perusahaan di formulir menjadi
+    akun yang aktif setelah surelnya dikonfirmasi."""
+    from kawasan.models import KawasanSettings
+
+    applicant = _current_applicant(request)
+    if applicant is None and request.user.is_authenticated:
+        return render(request, "alokasi/portal/not_applicant.html", status=403)
     initial = {
-        **_initial_from_profile(request.applicant),
+        **(_initial_from_profile(applicant) if applicant else {}),
         **_initial_from_query(request.GET),
     }
     form = InvestmentRequestForm(
         request.POST or None, request.FILES or None, initial=initial
     )
-    from kawasan.models import KawasanSettings
-
-    loi_address = KawasanSettings.load().loi_original_address.strip()
+    account = (
+        None if applicant else GuestAccountForm(request.POST or None, prefix="akun")
+    )
+    config = KawasanSettings.load()
+    loi_address = config.loi_original_address.strip()
     if request.method == "POST":
-        if _throttled(request, "investasi-ajukan", limit=10, window=3600):
+        if _throttled(request, "investasi-ajukan", limit=10, window=3600) or (
+            account and _throttled(request, "register", limit=5, window=300)
+        ):
             return _too_many(request)
-        if form.is_valid():
-            investment = inv.submit_request(request.applicant, form)
+        # Kedua formulir diperiksa agar semua kesalahan tampil sekaligus.
+        valid = [part.is_valid() for part in (form, account) if part is not None]
+        if all(valid) and account:
+            investment = _submit_as_guest(account, form)
+            _send_activation(request, investment.applicant.user)
+            return _submitted(request, investment, loi_address=loi_address)
+        if all(valid):
+            investment = inv.submit_request(applicant, form)
             messages.success(
                 request,
                 _(
@@ -431,25 +509,14 @@ def request_create(request):
                     % " ".join(loi_address.split()),
                 )
             return redirect("portal:investment_request", number=investment.number)
-    plots = form.fields["plots"].queryset
-    selected = {str(value) for value in (form["plots"].value() or [])}
-    options = [
-        {
-            "pk": p.pk,
-            "selected": str(p.pk) in selected,
-            "code": p.code,
-            "name": p.name,
-            "area_m2": p.area_m2,
-            "sector": p.sector.name if p.sector else "",
-            "schemes": [label for _value, label in p.schemes],
-        }
-        for p in plots
-    ]
-    # Lahan yang sudah dipilih tampil paling atas.
-    options.sort(key=lambda option: not option["selected"])
+    asked = _query_codes(request.GET)
+    chosen = {plot.code for plot in initial.get("plots", [])}
     context = {
         "form": form,
-        "plot_options": options,
+        "account": account,
+        "closed_codes": [code for code in asked if code not in chosen],
+        "plot_options": _plot_options(form["plots"]),
+        "loi_files_required": config.require_loi_files,
         "loi_address": loi_address,
         **_map_context(),
     }

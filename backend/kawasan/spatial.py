@@ -266,6 +266,56 @@ def assign_areas(queryset=None, overwrite: bool = False) -> int:  # noqa: C901
     return count
 
 
+def dissolve(geometries):
+    """Gabungan beberapa bidang menjadi satu batas (celah digitasi tipis di
+    antara lot yang berimpit ditutup); None bila tidak ada bidang."""
+    from asetlahan.geo import as_multipolygon
+
+    parts = [g for g in (_valid(item) for item in geometries) if g is not None]
+    if not parts:
+        return None
+    flat = [p for g in parts for p in (g if isinstance(g, MultiPolygon) else [g])]
+    # ±3 m: cukup menutup serpihan antar-lot tanpa menelan jalan/sungai.
+    gap = 0.00003
+    try:
+        merged = MultiPolygon(*flat, srid=4326).buffer(gap, 2).buffer(-gap, 2)
+        merged = merged.simplify(0.00001, preserve_topology=True)
+    except GEOSException:
+        logger.warning("Gabungan batas gagal dihitung.", exc_info=True)
+        return None
+    merged = _polygonal(merged)
+    return as_multipolygon(merged) if merged is not None else None
+
+
+def area_shapes(items, lots, key) -> list[tuple]:
+    """(wilayah/zona, batas) untuk peta: batas resmi, atau gabungan lot-nya
+    bila batas belum digambar. Yang tanpa keduanya dilewati."""
+    groups: dict[int, list] = {}
+    for lot in lots:
+        value = getattr(lot, key)
+        if value is not None:
+            groups.setdefault(value, []).append(lot.plot.geometry)
+    result = []
+    for item in items:
+        shape = item.geometry or dissolve(groups.get(item.pk, []))
+        if shape is not None and not shape.empty:
+            result.append((item, shape))
+    return result
+
+
+def work_boundary(config=None):
+    """Lapisan batas wilayah kerja (dipilih di pengaturan atau dikenali dari
+    namanya); None bila belum ada."""
+    from asetlahan.models import MapOverlay
+
+    config = config or KawasanSettings.load()
+    if config.boundary_overlay_id and config.boundary_overlay.is_active:
+        return config.boundary_overlay
+    return MapOverlay.objects.filter(
+        is_active=True, name__icontains="Batas Kawasan"
+    ).first()
+
+
 def envelope(area, land_use) -> dict | None:
     """Kapasitas bangunan indikatif dari ketentuan peruntukan.
 

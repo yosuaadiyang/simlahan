@@ -1,0 +1,20 @@
+{% load l10n alokasi_tags %}{# Lembar peta lot dari home_data(); ``own`` = kode lot yang ditonjolkan. #}
+<figure class="bd-lembar{% if own %} milik{% endif %}" id="lembar">
+  <div class="bd-bingkai">
+    <a class="bd-peta" href="{% url 'kawasan-public-map' %}" aria-label="{{ label }}">
+      <svg viewBox="0 0 {{ area.width|unlocalize }} {{ area.height|unlocalize }}" aria-hidden="true" focusable="false">
+        <g class="kisi">{% for t in area.ticks.x %}<path d="M{{ t.at|unlocalize }} 0V{{ area.height|unlocalize }}"/>{% endfor %}{% for t in area.ticks.y %}<path d="M0 {{ t.at|unlocalize }}H{{ area.width|unlocalize }}"/>{% endfor %}</g>
+        <g class="lot">{% for lot in area.lots %}<path d="{{ lot.d }}" pathLength="1" data-i="{{ forloop.counter0 }}" data-status="{{ lot.status }}"{% if lot.code in own %} class="punya"{% endif %} style="--c:{{ lot.fill }};--n:{{ forloop.counter0 }}"/>{% endfor %}</g>
+        {% if own %}<g class="patok">{% for lot in area.lots %}{% if lot.code in own %}<g transform="translate({{ lot.x|unlocalize }} {{ lot.y|unlocalize }})"><circle class="denyut" r="13"/><circle r="8"/></g>{% endif %}{% endfor %}</g>{% endif %}
+      <g class="angka">{% for t in area.ticks.x %}<text x="{{ t.at|unlocalize }}" y="{{ area.height|unlocalize }}" dx="5" dy="-8">{{ t.label }}</text>{% endfor %}{% for t in area.ticks.y %}<text x="8" y="{{ t.at|unlocalize }}" dy="-6">{{ t.label }}</text>{% endfor %}</g>
+      </svg>
+      <span class="bd-label" id="lembar-label" hidden></span>
+    </a>
+  </div>
+  <figcaption>
+    <div class="bd-status" id="lembar-status" role="group" aria-label="Sorot lot menurut ketersediaan">
+      {% for s in area.statuses %}<button type="button" data-status="{{ s.key }}" aria-pressed="false" style="--c:{{ s.color }}">{{ s.label }} <b>{{ s.count }}</b></button>{% endfor %}
+    </div>
+    <span>{{ area.lots|length }} lot, {{ area.area_m2|hektare }}{% if area.regions %}, {{ area.regions }} wilayah{% endif %}{% if area.zones %}, {{ area.zones }} zona{% endif %}</span>
+  </figcaption>
+</figure>

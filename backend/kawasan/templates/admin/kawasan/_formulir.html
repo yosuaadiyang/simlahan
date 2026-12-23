@@ -1,0 +1,5 @@
+{# Isi formulir di dalam dialog ruang kerja (ubah lot, tugas baru). #}
+{% if form.non_field_errors %}<p class="sp-info" style="--c:var(--sp-bahaya)">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+<div class="sp-isian dua">
+{% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}<label{% if field.name in form.WIDE %} class="penuh"{% endif %}>{{ field.label }}{% if field.field.required %}<span class="sp-hanya-baca"> (wajib)</span>{% endif %}{{ field }}{% if field.errors %}<small class="galat">{{ field.errors|join:" " }}</small>{% elif field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>{% endif %}
+{% endfor %}</div>

@@ -7,7 +7,8 @@
     dipesan: "#d97706",
     dialokasikan: "#7c3aed",
     disewa: "#db2777",
-    ditutup: "#64748b"
+    ditutup: "#64748b",
+    info: "#64748b"
   };
 
   function baseLayers() {
@@ -143,6 +144,25 @@
           nav.classList.remove("open");
           toggle.setAttribute("aria-expanded", "false");
           toggle.focus();
+        }
+      });
+    }
+
+    // "Lainnya": selalu terbuka di menu ponsel; di desktop tertutup lagi saat
+    // pengguna mengeklik di luar atau menekan Esc.
+    var more = document.querySelector(".nav-more");
+    if (more) {
+      var narrow = window.matchMedia("(max-width: 1180px)");
+      var syncMore = function () { more.open = narrow.matches; };
+      syncMore();
+      narrow.addEventListener("change", syncMore);
+      document.addEventListener("click", function (event) {
+        if (!narrow.matches && more.open && !more.contains(event.target)) { more.open = false; }
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !narrow.matches && more.open) {
+          more.open = false;
+          more.querySelector("summary").focus();
         }
       });
     }

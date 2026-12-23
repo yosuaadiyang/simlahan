@@ -34,18 +34,13 @@
         {
           "url": "/admin/kawasan/peta/",
           "name": "peta",
+          "tinggi": 900,
           "actions": [
             {
-              "click": "#toggle-nav-sidebar"
+              "waitFor": "#isi-panel [data-lot]"
             },
             {
-              "wait": 500
-            },
-            {
-              "click": "[data-base=polos]"
-            },
-            {
-              "waitFor": "#kw-list [data-open]"
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
             },
             {
               "wait": 2500
@@ -53,178 +48,275 @@
           ],
           "mark": [
             [
-              "#kw-summary",
+              ".sp-cari",
               "1"
             ],
             [
-              "#kw-cari",
+              "[data-buka=papan]",
               "2"
             ],
             [
-              "#kw-warna",
+              "#rel",
               "3"
             ],
             [
-              "#kw-count",
+              ".sp-kpi",
               "4"
             ],
             [
-              ".kw-seg",
+              "#isi-panel .sp-ruas",
               "5"
             ],
             [
-              "#kw-3d",
+              "#alat",
               "6"
-            ],
-            [
-              ".kw-layers summary",
-              "7"
             ]
-          ],
-          "tinggi": 1200,
-          "full": true
+          ]
         },
         {
           "url": "/admin/kawasan/peta/",
           "name": "peta-rincian",
+          "tinggi": 900,
           "actions": [
             {
-              "click": "[data-base=polos]"
+              "waitFor": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-list [data-open]"
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
             },
             {
-              "click": "#kw-list [data-open]"
+              "click": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-d-body .kw-mini"
+              "waitFor": "#kartu [data-kartu=ubah]"
             },
             {
-              "wait": 1500
+              "wait": 2500
             }
           ],
           "mark": [
             [
-              "#kw-drawer .kw-tabs",
+              "#kartu .sp-aksi",
               "1"
             ],
             [
-              "#kw-d-body .kw-mini",
+              "#kartu .sp-tab",
               "2"
+            ],
+            [
+              "#kartu .sp-panel-kaki",
+              "3"
             ]
-          ],
-          "tinggi": 1200
+          ]
         },
         {
           "url": "/admin/kawasan/peta/",
           "name": "peta-progres",
+          "tinggi": 1250,
           "actions": [
             {
-              "click": "[data-base=polos]"
+              "waitFor": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-list [data-open]"
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
             },
             {
-              "click": "#kw-list [data-open]"
+              "click": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-d-body .kw-mini"
+              "waitFor": "#kartu [data-kartu=ubah]"
             },
             {
-              "click": "#kw-drawer [data-tab=progres]"
+              "click": "#kartu [data-tab-lot=progres]"
             },
             {
-              "wait": 800
+              "wait": 2000
             }
           ],
           "mark": [
             [
-              "#kw-d-body .kw-timeline",
+              "#kartu .rk-tahap",
               "1"
             ],
             [
-              "#kw-d-body [data-form=tahap]",
+              "#kartu .rk-langkah >> nth=0",
               "2"
             ]
-          ],
-          "tinggi": 1200
+          ]
         },
         {
           "url": "/admin/kawasan/peta/",
           "name": "peta-pilih",
+          "tinggi": 900,
           "actions": [
             {
-              "click": "[data-base=polos]"
+              "waitFor": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-list [data-pick]"
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
             },
             {
-              "click": "#kw-list li:nth-child(1) [data-pick]"
+              "click": "#mode-pilih"
             },
             {
-              "wait": 400
+              "click": "#isi-panel .sp-daftar li:nth-child(1) [data-lot]"
             },
             {
-              "click": "#kw-list li:nth-child(2) [data-pick]"
+              "wait": 300
             },
             {
-              "wait": 400
+              "click": "#isi-panel .sp-daftar li:nth-child(2) [data-lot]"
             },
             {
-              "click": "#kw-list li:nth-child(3) [data-pick]"
+              "wait": 300
             },
             {
-              "wait": 1500
+              "click": "#isi-panel .sp-daftar li:nth-child(3) [data-lot]"
+            },
+            {
+              "wait": 2000
             }
           ],
           "mark": [
             [
-              "#kw-selection",
+              "#mode-pilih",
               "1"
+            ],
+            [
+              "#baki",
+              "2"
             ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-lapisan",
+          "tinggi": 1000,
+          "actions": [
+            {
+              "waitFor": "#isi-panel [data-lot]"
+            },
+            {
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
+            },
+            {
+              "wait": 2500
+            },
+            {
+              "click": "#tab-lapisan"
+            },
+            {
+              "wait": 600
+            }
           ],
-          "tinggi": 1200
+          "mark": [
+            [
+              "#isi-panel [data-buka=impor]",
+              "1"
+            ],
+            [
+              "#isi-panel [data-dasar=satelit] >> xpath=..",
+              "2"
+            ],
+            [
+              "#isi-panel h3:text-is('Data kawasan')",
+              "3"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "peta-impor",
+          "tinggi": 900,
+          "actions": [
+            {
+              "waitFor": "#isi-panel [data-lot]"
+            },
+            {
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
+            },
+            {
+              "wait": 2500
+            },
+            {
+              "click": "#tab-lapisan"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "#isi-panel [data-buka=impor]"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "dialog [data-tujuan=lot]"
+            },
+            {
+              "wait": 400
+            }
+          ],
+          "mark": [
+            [
+              "dialog .sp-ruas",
+              "1"
+            ],
+            [
+              "#letak",
+              "2"
+            ],
+            [
+              "dialog input[name=awalan]",
+              "3"
+            ],
+            [
+              "#periksa-impor",
+              "4"
+            ],
+            [
+              "#simpan-impor",
+              "5"
+            ]
+          ]
         },
         {
           "url": "/admin/kawasan/peta/",
           "name": "peta-3d",
+          "tinggi": 900,
           "actions": [
             {
-              "click": "[data-base=polos]"
+              "waitFor": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-list [data-open]"
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
             },
             {
-              "click": "#kw-list [data-open]"
+              "click": "#isi-panel [data-lot]"
             },
             {
-              "waitFor": "#kw-d-body .kw-mini"
+              "waitFor": "#kartu [data-kartu=ubah]"
             },
             {
-              "click": "#kw-drawer [data-tab=ruang]"
+              "click": "#kartu [data-tab-lot=ruang]"
             },
             {
-              "click": "#kw-fly3d"
+              "click": "#kartu .sp-panel-isi [data-kartu=tiga]"
             },
             {
-              "wait": 3500
+              "wait": 4000
             }
           ],
           "mark": [
             [
-              "#kw-drawer [data-tab=ruang]",
+              "#kartu [data-tab-lot=ruang]",
               "1"
             ],
             [
-              "#kw-fly3d",
+              "#kartu .sp-panel-isi [data-kartu=tiga]",
               "2"
             ]
-          ],
-          "tinggi": 1200
+          ]
         },
         {
           "url": "/admin/kawasan/papan/",
@@ -242,6 +334,44 @@
             [
               ".kw-forward",
               "3"
+            ]
+          ]
+        },
+        {
+          "url": "/admin/kawasan/peta/",
+          "name": "ruang-papan",
+          "tinggi": 900,
+          "actions": [
+            {
+              "waitFor": "#isi-panel [data-lot]"
+            },
+            {
+              "js": "(()=>{const K=window.RuangKerja;if(K&&K.peta)K.peta.aturDasar('polos')})()"
+            },
+            {
+              "wait": 2500
+            },
+            {
+              "click": ".sp-nav [data-buka=papan]"
+            },
+            {
+              "waitFor": "dialog .rk-papan"
+            },
+            {
+              "js": "document.activeElement.blur()"
+            },
+            {
+              "wait": 600
+            }
+          ],
+          "mark": [
+            [
+              "dialog .rk-alat-dialog",
+              "1"
+            ],
+            [
+              "dialog .rk-papan article >> nth=0",
+              "2"
             ]
           ]
         },
@@ -320,6 +450,53 @@
       "user": "investor@contoh.simlahan.invalid",
       "items": [
         {
+          "url": "/portal/kawasan/peta/?lot=CONTOH-RMP-09",
+          "name": "portal-peta",
+          "tinggi": 900,
+          "actions": [
+            {
+              "waitFor": "#daftar-lot button"
+            },
+            {
+              "click": "#buka-lapisan"
+            },
+            {
+              "click": "[data-dasar=polos]"
+            },
+            {
+              "click": "#tutup-lapisan"
+            },
+            {
+              "waitFor": "#kartu .sp-panel-kaki"
+            },
+            {
+              "wait": 2500
+            }
+          ],
+          "mark": [
+            [
+              ".sp-cari",
+              "1"
+            ],
+            [
+              "#saring-status",
+              "2"
+            ],
+            [
+              "#kartu .sp-panel-kepala",
+              "3"
+            ],
+            [
+              "#kartu .sp-panel-kaki a.utama",
+              "4"
+            ],
+            [
+              "#alat .kelompok >> nth=0",
+              "5"
+            ]
+          ]
+        },
+        {
           "url": "/portal/lahan/CONTOH-RMP-09/",
           "name": "portal-lot",
           "actions": [
@@ -338,7 +515,7 @@
               "2"
             ],
             [
-              "section[aria-label='Status kerja sama kawasan'] a[download]",
+              "a:text-is('Lihat di peta kawasan')",
               "3"
             ]
           ]
@@ -346,12 +523,49 @@
         {
           "url": "/portal/investasi/ajukan/?lahan=CONTOH-RMP-09",
           "name": "portal-loi",
+          "tinggi": 1000,
           "actions": [
             {
-              "scroll": "button[formaction$='draf-loi/']"
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "js": "(()=>{const s=document.querySelector('#id_sector');s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));})()"
+            },
+            {
+              "fill": "#id_project_name",
+              "value": "Pabrik Pengolahan Hasil Laut"
+            },
+            {
+              "fill": "#id_activity",
+              "value": "Pengolahan dan pengemasan hasil laut untuk ekspor."
+            },
+            {
+              "fill": "#id_investment_value",
+              "value": "25000000000"
+            },
+            {
+              "js": "(()=>{for(const id of ['id_capital_origin']){const s=document.getElementById(id);if(!s.value){s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));}}})()"
+            },
+            {
+              "js": "(()=>{const r=document.querySelector('input[name=scheme]');if(!document.querySelector('input[name=scheme]:checked'))r.click();})()"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
             }
           ],
-          "el": "section.form-section:has(button[formaction$='draf-loi/'])",
+          "el": "#langkah-4",
           "mark": [
             [
               "button[formaction$='draf-loi/']",
@@ -372,7 +586,7 @@
           ]
         },
         {
-          "url": "/portal/kawasan/lacak/",
+          "url": "/portal/lacak/",
           "name": "portal-lacak",
           "actions": [
             {
@@ -389,7 +603,8 @@
               "wait": 1500
             }
           ],
-          "full": true
+          "full": true,
+          "tinggi": 1900
         }
       ]
     }

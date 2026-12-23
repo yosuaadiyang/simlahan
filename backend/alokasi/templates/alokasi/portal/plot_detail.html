@@ -5,7 +5,7 @@
 <p class="small"><a href="{% url 'portal:investment_map' %}?lahan={{ plot.code|urlencode }}">‹ Peta investasi</a> · <a href="{% url 'portal:plot_list' %}">Peta lahan</a></p>
 <div class="actions-row" style="justify-content:space-between;align-items:flex-start">
   <div>
-    <h1 style="margin-bottom:4px">{{ plot.name }} <span class="badge badge-{{ plot.status }}">{{ plot.get_status_display }}</span></h1>
+    <h1 style="margin-bottom:4px">{{ plot.name }} {% status_lahan plot %}</h1>
     <p class="muted" style="margin:0">{{ plot.code }} · {{ plot.get_allocation_type_display }}{% if plot.zone and plot.zone.is_published %} · <a href="{% url 'portal:investment_zone' plot.zone.slug %}">{{ plot.zone.name }}</a>{% endif %}</p>
     <div class="chips" style="margin-top:8px">
       {% if plot.sector and plot.sector.is_active %}<span class="chip chip-sector" style="--c:{{ plot.sector.color }}">{{ plot.sector.icon }} {{ plot.sector.name }}</span>{% endif %}
@@ -31,7 +31,7 @@
   <div class="metric"><div class="label">Kesiapan</div><div class="value">{{ plot.land_preparation_done|yesno:"Siap bangun,Perlu pematangan" }}</div><div class="small muted">Dok. teknis {{ plot.has_technical_documents|yesno:"tersedia,belum" }}</div></div>
 </div>
 
-{% if plot.is_available and plot.schemes and not own_investment %}
+{% if can_interest and not own_investment %}
 <div class="mobile-cta">
   <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}?lahan={{ plot.code|urlencode }}">Ajukan minat investasi</a>
   {% if sim_schemes %}<a class="btn btn-outline" href="#simulasi">Simulasi biaya</a>{% endif %}
@@ -39,7 +39,7 @@
 {% endif %}
 <div class="split">
   <div>
-    <div class="map" data-map="shape" data-status="{{ plot.status }}" data-geometry="{{ geometry }}" role="region" aria-label="Peta batas lahan"></div>
+    <div class="map" data-map="shape" data-status="{{ map_status }}" data-geometry="{{ geometry }}" role="region" aria-label="Peta batas lahan"></div>
     {% if plot.photo %}<p><img src="{% url 'portal:plot_photo' plot.code %}" alt="Foto lahan {{ plot.code }}" loading="lazy" style="border-radius:8px;margin-top:16px"></p>{% endif %}
     {% if plot.highlight_list %}<h2>Keunggulan lokasi</h2><ul class="check-list">{% for item in plot.highlight_list %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
     {% if plot.distances %}<h2>Jarak ke fasilitas utama</h2><div class="distance-list">{% for label, km in plot.distances %}<div><span class="small muted">{{ label }}</span><strong>{{ km|angka:1 }} km</strong></div>{% endfor %}</div>{% endif %}
@@ -103,7 +103,7 @@
       {% if own_investment %}
         <p>Anda sudah memiliki permintaan investasi <strong>{{ own_investment.number }}</strong> ({{ own_investment.get_status_display }}) untuk lahan ini.</p>
         <a class="btn" href="{% url 'portal:investment_request' own_investment.number %}">Buka permintaan</a>
-      {% elif plot.is_available and plot.schemes %}
+      {% elif can_interest %}
         <h2>Tertarik dengan lahan ini?</h2>
         <p class="small muted">Ajukan minat sewa, alokasi, atau kerja sama. Petugas meninjau rencana usaha Anda dan mengirim penawaran di portal.</p>
         <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}?lahan={{ plot.code|urlencode }}">Ajukan minat investasi</a>
@@ -111,21 +111,21 @@
       {% if own_application %}
         <p style="margin-top:12px">Anda sudah memiliki permohonan <strong>{{ own_application.number }}</strong> ({{ own_application.get_status_display }}) untuk lahan ini.</p>
         <a class="btn" href="{% url 'portal:application_detail' own_application.number %}">Buka permohonan</a>
-      {% elif plot.is_open_for_application %}
+      {% elif can_apply %}
         {% if is_applicant %}
           <form method="post" action="{% url 'portal:application_create' plot.code %}" style="margin-top:12px">{% csrf_token %}
             <button class="btn btn-outline" type="submit">Langsung ajukan permohonan alokasi</button>
           </form>
           <p class="small muted">Draf dibuat lebih dulu; lahan baru dipesan setelah permohonan diajukan.</p>
         {% else %}
-          <p style="margin-top:12px">Masuk atau daftar sebagai pemohon untuk mengajukan minat atau permohonan alokasi.</p>
+          <p style="margin-top:12px">Permohonan alokasi langsung membutuhkan akun. Masuk, atau daftar bila belum punya.</p>
           <div class="actions-row">
             <a class="btn" href="{% url 'portal:login' %}?next={{ request.get_full_path|urlencode }}">Masuk</a>
             <a class="btn btn-outline" href="{% url 'portal:register' %}">Daftar</a>
             <a class="btn btn-outline" href="{% url 'portal:investor_register' %}">Daftar sebagai investor</a>
           </div>
         {% endif %}
-      {% elif not plot.is_available %}
+      {% elif not can_interest and not own_investment %}
         <p class="muted">Lahan ini sedang tidak menerima permohonan. <a href="{% url 'portal:investment_map' %}">Cari lahan lain</a>.</p>
       {% endif %}
     </div>

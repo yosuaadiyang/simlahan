@@ -1,0 +1,12 @@
+{% with s=r.status %}
+{% if s != 'ditolak' and s != 'dibatalkan' %}
+<ol class="status-track" aria-label="Tahapan">
+  <li class="{% if s == 'diajukan' %}current{% else %}done{% endif %}">Diajukan</li>
+  <li class="{% if s == 'ditinjau' %}current{% elif s == 'diajukan' %}{% else %}done{% endif %}">Ditinjau</li>
+  <li class="{% if s == 'konsultasi' %}current{% elif s == 'ditawarkan' or s == 'diterima' or s == 'selesai' %}done{% endif %}">Konsultasi</li>
+  <li class="{% if s == 'ditawarkan' %}current{% elif s == 'diterima' or s == 'selesai' %}done{% endif %}">Penawaran</li>
+  <li class="{% if s == 'diterima' %}current{% elif s == 'selesai' %}done{% endif %}">Diterima</li>
+  <li class="{% if s == 'selesai' %}current done{% endif %}">Selesai</li>
+</ol>
+{% endif %}
+{% endwith %}

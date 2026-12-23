@@ -1,0 +1,5 @@
+<nav class="pintu-tab" aria-label="Masuk atau daftar">
+  <a href="{% url 'portal:login' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}"{% if aktif == "masuk" %} aria-current="page"{% endif %}>Masuk</a>
+  <a href="{% url 'portal:investor_register' %}"{% if aktif == "investor" %} aria-current="page"{% endif %}>Daftar investor</a>
+  <a href="{% url 'portal:register' %}"{% if aktif == "pemohon" %} aria-current="page"{% endif %}>Daftar pemohon</a>
+</nav>

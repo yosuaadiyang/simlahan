@@ -1,7 +1,7 @@
-{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% extends "alokasi/portal/akun_base.html" %}{% load static alokasi_tags %}
 {% block title %}Lahan Tersimpan{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
-{% block content %}
+{% block akun %}
 <div class="actions-row" style="justify-content:space-between">
   <h1 style="margin:0">Lahan tersimpan</h1>
   <a class="btn btn-outline" href="{% url 'portal:investment_map' %}?simpan=1">Lihat di peta</a>

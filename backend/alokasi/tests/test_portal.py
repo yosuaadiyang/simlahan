@@ -14,6 +14,7 @@ from alokasi.models import (
     InfoPage,
     RequirementDocType,
 )
+from utils.app_links import officer_home
 
 from .conftest import PASSWORD, pdf_file
 from .test_workflow import approve_and_pay
@@ -153,7 +154,7 @@ def test_register_activate_login(client, seeded):
         reverse("portal:login"),
         {"username": "baru@contoh.id", "password": "SandiSalah#2026"},
     )
-    assert "Surel atau kata sandi salah" in response.content.decode()
+    assert "Surel/nama pengguna atau kata sandi salah" in response.content.decode()
     link = re.search(r"https?://\S+/portal/aktivasi/\S+/", mail.outbox[-1].body).group(
         0
     )
@@ -191,19 +192,39 @@ def test_register_validation(client, applicant):
     assert "nik" in form.errors
 
 
-def test_officer_cannot_use_portal_login(client, officer):
-    response = client.post(
-        reverse("portal:login"), {"username": officer.email, "password": PASSWORD}
+def _sign_in(client, username, **extra):
+    return client.post(
+        reverse("portal:login"), {"username": username, "password": PASSWORD, **extra}
     )
+
+
+def test_officer_signs_in_at_portal_and_goes_to_work(client, officer):
+    """Satu pintu masuk: petugas langsung diarahkan ke aplikasi kerjanya."""
+    response = _sign_in(client, officer.username)
+    assert response.status_code == 302
+    assert response.url == officer_home(officer) and response.url != "/portal/akun/"
+    assert "_auth_user_id" in client.session
+    # Halaman masuk tidak ditampilkan lagi; halaman pemohon tetap tertutup.
+    assert client.get(reverse("portal:login")).url == officer_home(officer)
+    assert client.get(reverse("portal:dashboard")).status_code == 403
+
+
+def test_officer_next_page_is_kept_only_outside_portal(client, officer):
+    response = _sign_in(client, officer.username, next="/admin/kawasan/peta/")
+    assert response.url == "/admin/kawasan/peta/"
+    client.logout()
+    response = _sign_in(client, officer.username, next="/portal/akun/")
+    assert response.url == officer_home(officer)
+    client.logout()
+    response = _sign_in(client, officer.username, next="https://lain.example/admin/")
+    assert response.url == officer_home(officer)
+
+
+def test_account_without_any_access_cannot_sign_in(client, seeded, django_user_model):
+    django_user_model.objects.create_user(username="kosong", password=PASSWORD)
+    response = _sign_in(client, "kosong")
     assert response.status_code == 200
-    assert "_auth_user_id" not in client.session
-    # Petugas yang nama penggunanya berupa surel pun ditolak.
-    officer.username = officer.email
-    officer.save()
-    response = client.post(
-        reverse("portal:login"), {"username": officer.email, "password": PASSWORD}
-    )
-    assert "bukan akun pemohon" in response.content.decode()
+    assert "belum diberi akses ke aplikasi mana pun" in response.content.decode()
     assert "_auth_user_id" not in client.session
 
 
@@ -616,10 +637,11 @@ def test_logout_by_typed_address_redirects_without_logging_out(client, applicant
 
 @pytest.mark.django_db
 def test_login_redirect_keeps_full_query(client):
-    response = client.get("/portal/investasi/ajukan/?lahan=A-1&skema=sewa")
+    response = client.get("/portal/investasi/permintaan/?status=baru&hal=2")
     assert response.status_code == 302
     assert response.url == (
-        "/portal/masuk/?next=%2Fportal%2Finvestasi%2Fajukan%2F%3Flahan%3DA-1%26skema%3Dsewa"
+        "/portal/masuk/"
+        "?next=%2Fportal%2Finvestasi%2Fpermintaan%2F%3Fstatus%3Dbaru%26hal%3D2"
     )
 
 

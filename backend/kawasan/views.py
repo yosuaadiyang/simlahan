@@ -47,6 +47,8 @@ S = alokasi_enums.InvestmentStatus
 LIVE_CACHE_SECONDS = 120
 LIVE_MAX_BYTES = 8 * 1024 * 1024
 LIVE_MAX_FEATURES = 2000
+# Penanda sumber lapisan yang diimpor dari ruang kerja (boleh dihapus di sana).
+IMPORT_SOURCE = "Impor peta kawasan"
 
 
 def officer_view(view):
@@ -86,6 +88,11 @@ LIVE_TOPICS = {
         "kawasan.landuse,kawasan.livelayer,operasi.landplot,operasi.korwil,"
         "asetlahan.mapoverlay,asetlahan.mapoverlayfeature"
     ),
+    "kawasan-work": (
+        "alokasi.investmentrequest,kawasan.requestroute,kawasan.routeevent,"
+        "kawasan.kawasantask,kawasan.companyregister,operasi.korwil,"
+        "operasi.landplot,operasi.resident"
+    ),
     "kawasan-board": "alokasi.investmentrequest,kawasan.requestroute,kawasan.routeevent",
     "kawasan-tasks": "kawasan.kawasantask",
     "kawasan-registers": "kawasan.companyregister",
@@ -118,6 +125,22 @@ def _errors(error: ValidationError) -> str:
 def _json_error(error, status=400):
     message = _errors(error) if isinstance(error, ValidationError) else str(error)
     return JsonResponse({"error": message}, status=status)
+
+
+def _wants_json(request) -> bool:
+    """Ruang kerja (satu layar) meminta JSON; formulir halaman biasa dialihkan."""
+    return request.headers.get("Accept", "").startswith("application/json")
+
+
+def _done(request, message: str, back: str, error: bool = False):
+    """Akhiri aksi: JSON untuk ruang kerja, pesan + pengalihan untuk halaman."""
+    if _wants_json(request):
+        if error:
+            return JsonResponse({"error": message}, status=400)
+        return JsonResponse({"message": message})
+    if message:
+        (messages.error if error else messages.success)(request, message)
+    return redirect(back)
 
 
 def _num(value) -> float:
@@ -187,6 +210,7 @@ def _lot_properties(lot: Lot, pending, config, stage_last: int) -> dict:
         "height": env["height_m"] if env else 0,
         "bw": env["building_w"] if env else 0,
         "bd": env["building_d"] if env else 0,
+        "envelope": env,
         "published": lot.plot.is_published,
     }
 
@@ -197,29 +221,6 @@ def _features(items):
 
 def _geometry_feature(geom, properties):
     return aset_geo.display_feature(geom, properties)
-
-
-@officer_view
-def map_page(request):
-    return render_page(
-        request,
-        "admin/kawasan/map.html",
-        _("Peta kawasan"),
-        {
-            "map_center": _map_center(),
-            "urls": {
-                "data": reverse("kawasan-map-data"),
-                "lot": reverse("kawasan-lot", args=[0]),
-                "new": reverse("kawasan-new-requests"),
-                "overlay": reverse("kawasan-overlay", args=[0]),
-                "live": reverse("kawasan-live", args=[0]),
-                "admin_lot": reverse("admin:kawasan_lot_changelist"),
-                "recap_print": reverse("kawasan-recap-print"),
-            },
-            "can_edit": services.can_edit_lots(request.user),
-            "can_stage": services.can_change_stage(request.user),
-        },
-    )
 
 
 def _map_center():
@@ -234,20 +235,24 @@ def map_data(request):
     pending = services.open_request_plot_ids()
     stages = list(Stage.objects.all())
     stage_last = stages[-1].order if stages else 0
-    lots = []
-    for lot in _lot_queryset():
-        props = _lot_properties(lot, pending, config, stage_last)
-        lots.append(_geometry_feature(lot.plot.geometry, props))
+    items = list(_lot_queryset())
+    lots = [
+        _geometry_feature(
+            lot.plot.geometry, _lot_properties(lot, pending, config, stage_last)
+        )
+        for lot in items
+    ]
     regions = [
-        _geometry_feature(r.geometry, {"id": r.pk, "name": r.name, "code": r.code})
-        for r in Region.objects.exclude(geometry__isnull=True)
+        _geometry_feature(shape, {"id": r.pk, "name": r.name, "code": r.code})
+        for r, shape in spatial.area_shapes(Region.objects.all(), items, "region_id")
     ]
     zones = [
-        _geometry_feature(
-            z.geometry, {"id": z.pk, "name": str(z), "region": z.region.name}
+        _geometry_feature(shape, {"id": z.pk, "name": str(z), "region": z.region.name})
+        for z, shape in spatial.area_shapes(
+            Zone.objects.select_related("region"), items, "zone_id"
         )
-        for z in Zone.objects.exclude(geometry__isnull=True).select_related("region")
     ]
+    boundary = spatial.work_boundary(config)
     registers = []
     for register in CompanyRegister.objects.exclude(geometry__isnull=True):
         registers.append(
@@ -285,6 +290,10 @@ def map_data(request):
         "lots": _features(lots),
         "regions": _features(regions),
         "zones": _features(zones),
+        "boundary": _features(
+            _geometry_feature(f.geometry, {"name": boundary.name})
+            for f in (boundary.features.all()[:50] if boundary else [])
+        ),
         "registers": _features(registers),
         "delineations": _features(delineations),
         "korwil": _features(_korwil_features(request.user)),
@@ -388,6 +397,7 @@ def _overlay_list(user):
             "name": overlay.name,
             "kind": overlay.get_kind_display(),
             "color": overlay.display_color,
+            "removable": overlay.source.startswith(f"{IMPORT_SOURCE}:"),
         }
         for overlay in _overlays_for(user).order_by("kind", "name")
     ]
@@ -812,8 +822,7 @@ def forward(request, number):
     if raw != "selesai":
         target = get_object_or_404(RouteStep, pk=raw) if raw.isdigit() else None
         if target is None:
-            messages.error(request, _("Pilih langkah tujuan."))
-            return redirect(_back(request))
+            return _done(request, _("Pilih langkah tujuan."), _back(request), True)
     try:
         # Alur yang baru dibuat ikut dibatalkan bila pengguna ternyata tidak
         # berhak meneruskan (audit OBS-03): tidak ada tugas/notifikasi liar.
@@ -823,17 +832,16 @@ def forward(request, number):
                 investment, request.user, target, request.POST.get("catatan", "")
             )
     except ValidationError as error:
-        messages.error(request, _errors(error))
-    else:
-        messages.success(
-            request,
-            _("%(number)s diteruskan ke %(step)s.")
-            % {
-                "number": investment.number,
-                "step": target.label if target else _("selesai"),
-            },
-        )
-    return redirect(_back(request))
+        return _done(request, _errors(error), _back(request), True)
+    return _done(
+        request,
+        _("%(number)s diteruskan ke %(step)s.")
+        % {
+            "number": investment.number,
+            "step": target.label if target else _("selesai"),
+        },
+        _back(request),
+    )
 
 
 def _back(request, fallback="kawasan-board"):
@@ -900,14 +908,16 @@ def accept_loi(request, number):
                 investment, request.user, request.POST.get("catatan", "")
             )
         except ValidationError as error:
+            if _wants_json(request):
+                return _json_error(error)
             messages.error(request, _errors(error))
         else:
-            messages.success(
+            return _done(
                 request,
                 _("LoI %(number)s diterima; %(count)d lot dipesan.")
                 % {"number": investment.number, "count": len(lots)},
+                back,
             )
-            return redirect(back)
     plots = list(investment.plots.order_by("code"))
     weights = [p.area_m2 or Decimal("0") for p in plots]
     values = services._split(investment.investment_value, weights, "0.01")
@@ -987,7 +997,9 @@ def task_status(request, pk):
     try:
         services.set_task_status(task, request.user, request.POST.get("status", ""))
     except ValidationError as error:
-        messages.error(request, _errors(error))
+        return _done(request, _errors(error), _back(request, "kawasan-tasks"), True)
+    if _wants_json(request):
+        return JsonResponse({"message": _("Status tugas disimpan.")})
     return redirect(_back(request, "kawasan-tasks"))
 
 
@@ -1026,8 +1038,11 @@ def registers(request):
             register.status = status
         register.note = (request.POST.get("catatan", "") or "")[:500]
         register.save()
-        messages.success(request, _("Register %s disimpan.") % register.name)
-        return redirect(reverse("kawasan-registers"))
+        return _done(
+            request,
+            _("Register %s disimpan.") % register.name,
+            reverse("kawasan-registers"),
+        )
     rows = _register_rows()
     totals = {
         key: sum((r["area"] for r in rows if r["register"].status == key), Decimal("0"))

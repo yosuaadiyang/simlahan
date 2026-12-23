@@ -684,6 +684,29 @@
     var drawing = false;
     var line = null;
     var polygon = null;
+    var layers = {};
+
+    // Peta bisa sempat tersembunyi (langkah formulir di ponsel).
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { map.invalidateSize({ pan: false }); }).observe(el);
+    }
+
+    function boxFor(code) {
+      return document.querySelector('.plot-option input[data-code="' + CSS.escape(code) + '"]');
+    }
+
+    // Lahan yang dicentang tampil menonjol di peta.
+    function paintSelection() {
+      Object.keys(layers).forEach(function (code) {
+        var item = layers[code];
+        var box = boxFor(code);
+        var on = Boolean(box && box.checked);
+        item.layer.setStyle(on
+          ? { color: "#0f2b46", weight: 3.5, fillColor: "#f5b700", fillOpacity: 0.65 }
+          : { color: item.color, weight: 1.5, fillColor: item.color, fillOpacity: 0.25 });
+        if (on) { item.layer.bringToFront(); }
+      });
+    }
 
     function setStatus(html) { if (status) { status.innerHTML = html; } }
 
@@ -709,6 +732,7 @@
       ring.push(ring[0]);
       input.value = JSON.stringify({ type: "Polygon", coordinates: [ring] });
       var area = geodesicArea(points);
+      input.dataset.luas = String(area);
       setStatus("Usulan lokasi tergambar: sekitar <strong>" + (area / 10000).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " ha</strong>. Kebutuhan luas diisi otomatis dari gambar bila dikosongkan.");
     }
 
@@ -764,20 +788,31 @@
           var p = feature.properties;
           if (!feature.geometry) { return; }
           var color = p.available ? p.color : "#99a5b5";
-          L.geoJSON(feature, { style: { color: color, weight: 1.5, fillColor: color, fillOpacity: 0.25 } })
+          var layer = L.geoJSON(feature, { style: { color: color, weight: 1.5, fillColor: color, fillOpacity: 0.25 } })
             .bindTooltip(escapeHtml(p.code + " · " + p.name + (p.available ? "" : " (" + p.status_label + ")")), { sticky: true })
             .on("click", function (event) {
               if (drawing) { points.push(event.latlng); redraw(); return; }
-              var box = document.querySelector('.plot-option input[data-code="' + CSS.escape(p.code) + '"]');
+              var box = boxFor(p.code);
               if (box && !box.disabled) {
                 box.checked = !box.checked;
                 box.dispatchEvent(new Event("change", { bubbles: true }));
               }
             })
             .addTo(reference);
+          layers[p.code] = { layer: layer, color: color };
         });
-        if (!points.length && reference.getBounds().isValid()) {
-          map.fitBounds(reference.getBounds(), { padding: [20, 20], maxZoom: 15 });
+        paintSelection();
+        document.addEventListener("change", function (event) {
+          if (event.target.closest(".plot-option")) { paintSelection(); }
+        });
+        // Lahan yang sudah dipilih didekatkan; selain itu tampilkan semuanya.
+        var chosen = L.featureGroup(Object.keys(layers).filter(function (code) {
+          var box = boxFor(code);
+          return box && box.checked;
+        }).map(function (code) { return layers[code].layer; }));
+        var target = chosen.getLayers().length ? chosen : reference;
+        if (!points.length && target.getBounds().isValid()) {
+          map.fitBounds(target.getBounds(), { padding: [30, 30], maxZoom: 15 });
         }
       }).catch(function () { /* peta dasar tetap tampil */ });
     }

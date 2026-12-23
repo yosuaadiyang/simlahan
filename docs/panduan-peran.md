@@ -31,7 +31,7 @@ Panduan yang sama tersedia di aplikasi (`/akun/panduan/`) dan hanya menampilkan 
 
 ## Dasar penggunaan
 
-- **Masuk.** Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel admin, pusat komando, dan aplikasi lapangan sesuai hak Anda.
+- **Masuk.** Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel admin, pusat komando, dan aplikasi lapangan sesuai hak Anda. Halaman masuk portal (`/portal/masuk/`) juga menerima akun petugas dan langsung membawa Anda ke aplikasi kerja.
 - **Pusat komando.** Pusat komando adalah aplikasi tersendiri dengan halaman masuk sendiri di `/komando/masuk/` (seperti portal). Pindah tanpa masuk ulang: tombol **Pusat Komando** di bilah atas aplikasi utama dan panel admin, dan tombol **⇄ Utama** di bilah atas pusat komando. **Keluar** di salah satunya mengakhiri keduanya di perangkat itu.
 - **Pindah aplikasi.** Setiap halaman (aplikasi utama, panel admin, pusat komando, aplikasi lapangan, portal, dan halaman akun) punya tombol **⇄** ke aplikasi lain yang boleh Anda buka. Halaman masuk dan halaman galat menautkan ke halaman masuk aplikasi lain.
 - **Kode OTP.** Bila instansi mengaktifkan OTP, masukkan kode yang dikirim ke surel Anda setiap kali masuk.
@@ -256,7 +256,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Alokasi Lahan: Permohonan & verifikasi, Tagihan & pembayaran, Alokasi & lahan tidur, Data lahan, Portal investasi (permintaan investasi, sektor, kawasan), Portal publik (termasuk tarif UWT per wilayah dan pesan Kontak Kami)
 - Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi lahan, Laporan & asisten AI, Aplikasi lapangan
 - Pusat Komando: Buka Pusat Komando (aplikasi tersendiri, juga lewat tombol **Pusat Komando** di bilah atas), Korwil, warga & laporan, temuan ilegal, patroli Taman Buru, jejak patroli SMART (impor .json), pengaturan poin usaha, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang, bidang penguasaan lahan, zona ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), uji tanah PLTS (titik, foto, riwayat, unduh Excel)
-- Kerja Sama Kawasan: Peta kawasan (lot per tahap/status/peruntukan, 3D, pilih banyak lot), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (cetak/PDF), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
+- Kerja Sama Kawasan: Peta kawasan (ruang kerja satu layar: lot per tahap/ketersediaan/peruntukan, 3D, permohonan LoI, tugas, lapisan, dan impor berkas peta), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (CSV/cetak), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
 - Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, Dokumen tanda tangan, Templat dokumen, Permintaan unduh
 - Persuratan: Tambah Data (tulis surat), Surat Saya, Persetujuan (menunggu saya & riwayat), Antrean Terbit (Document Control), Semua Surat (Administrator & Document Control), Profil & tanda tangan
 - Kontak
@@ -276,7 +276,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Mengatur data master (jenis, kategori, tarif, aturan tenggat, konten portal) dan pengaturan modul di panel admin.
 - Dokumen & perizinan: mengatur jenis dokumen wajib, templat, dan pengaturan modul; menyetujui dokumen tanda tangan sebelum dikirim; menyetujui permintaan unduh, termasuk dokumen rahasia.
 - Dokumen tanda tangan: kolom isian penerima (`{{ kolom.<kunci> }}`: teks, tanggal, angka, centang, pilihan, paraf, lampiran), kode akses tambahan, tanda tangan langsung di hadapan petugas (bukti identitas tercatat), ganti penerima yang belum bertindak, cap tanda tangan pada posisi PDF, dan kirim massal dari daftar Pemanfaatan lahan (aksi **Kirim dokumen tanda tangan massal**).
-- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
+- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), mengubah data lot, mengimpor lot dan batas wilayah/zona dari KMZ/KML/SHP/GeoJSON, membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
 - Kerja sama kawasan: mengatur wilayah, zona, peruntukan & intensitas ruang, tahap, direktorat & alur internal, lapisan langsung ArcGIS, dan pengaturan modul (interval notifikasi permohonan baru).
 - Persuratan: mengatur kategori, jenis & template surat (termasuk isian khusus dan impor .docx), kop PT, pengguna & pejabat (wewenang menyetujui, Document Control, unggah TTD), jalur persetujuan baku, format nomor surat, dan domain surel pendaftaran; menyetujui pendaftaran akun pegawai; melihat semua surat.
 - Memblokir dan membuka blokir penetapan lokasi alokasi.
@@ -391,7 +391,7 @@ Memproses permohonan alokasi lahan dari portal sampai terbit.
 
 - Panel admin, Alokasi lahan: Permohonan, Tagihan, Alokasi, Data lahan (termasuk impor peta dan profil investasi), Pemohon, Laporan pembangunan, konten portal, Wilayah & tarif UWT, Pesan Kontak Kami
 - Panel admin, Alokasi lahan: Permintaan investasi, Sektor investasi, Kawasan investasi
-- Panel admin, Kerja Sama Kawasan: Peta kawasan (lot per tahap/status/peruntukan, 3D, pilih banyak lot), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (cetak/PDF), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
+- Panel admin, Kerja Sama Kawasan: Peta kawasan (ruang kerja satu layar: lot per tahap/ketersediaan/peruntukan, 3D, permohonan LoI, tugas, lapisan, dan impor berkas peta), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (CSV/cetak), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
 - Panel admin, Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, Dokumen tanda tangan, Templat dokumen, Permintaan unduh, Jenis dokumen, Riwayat unduhan
 
 **Yang bisa dilakukan**
@@ -401,7 +401,7 @@ Memproses permohonan alokasi lahan dari portal sampai terbit.
 - Mengelola data lahan (termasuk tarif sewa, sektor, kawasan, insentif) dan konten portal.
 - Mencatat pemanfaatan lahan, menentukan dokumen perizinan wajib, mengunggah/mengimpor templat (Word, PDF, HTML), memverifikasi atau meminta revisi dokumen, dan mengirim dokumen untuk ditandatangani (berurutan, OTP surel, sertifikat & kode QR verifikasi).
 - Dokumen tanda tangan: kolom isian penerima (`{{ kolom.<kunci> }}`: teks, tanggal, angka, centang, pilihan, paraf, lampiran), kode akses tambahan, tanda tangan langsung di hadapan petugas (bukti identitas tercatat), ganti penerima yang belum bertindak, cap tanda tangan pada posisi PDF, dan kirim massal dari daftar Pemanfaatan lahan (aksi **Kirim dokumen tanda tangan massal**).
-- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
+- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), mengubah data lot, mengimpor lot dan batas wilayah/zona dari KMZ/KML/SHP/GeoJSON, membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
 - Memblokir dan membuka blokir penetapan lokasi alokasi; mengelola tarif UWT per wilayah (simulasi di portal) dan menjawab pesan Kontak Kami.
 - Menyetujui atau menolak permintaan unduh dokumen biasa.
 - Menerima ringkasan pemantauan mingguan lewat surel.
@@ -431,7 +431,7 @@ Memberi penilaian teknis atas permohonan alokasi lahan.
 - Membaca permohonan, tagihan, alokasi, dan permintaan investasi.
 - Mengisi penilaian teknis per kriteria.
 - Memverifikasi atau meminta revisi dokumen perizinan.
-- Kerja sama kawasan: membaca peta, papan, register, dan rekap; mengunggah surat lot; membuat tugas tim dan memperbarui status tugas yang ditujukan kepadanya atau direktoratnya.
+- Kerja sama kawasan: membaca peta, papan, register, dan rekap; mencatat surat lot dan memperbarui status tugas tim.
 - Mengajukan permintaan unduh dokumen. Mengunduh dokumen selalu lewat permintaan unduh yang disetujui orang lain; setiap unduhan diberi tanda air dan tercatat.
 
 **Batas akses**
@@ -600,7 +600,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 **Menu**
 
-- Portal: Layanan, Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan minat), Lelang, Pengaduan, Lacak, Verifikasi dokumen, Bantuan, Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
 - Layanan & informasi: Formulir permohonan, Pemenang alokasi terbuka, Simulasi biaya UWT (per lahan atau per wilayah dengan denda), Buku panduan; Bantuan → Kontak kami
 - Akun saya → Dokumen & perizinan (`/portal/dokumen/`): pemanfaatan lahan, dokumen tanda tangan, permintaan unduh, tanda tangan saya
 
@@ -621,23 +621,22 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa/alokasi/kerja sama, dan menanggapi penawaran petugas.
 
-- **Masuk:** Portal (`/portal/masuk/`) dengan alamat surel; daftar sendiri di `/portal/investasi/daftar/`. Pemohon yang mengajukan minat investasi pertamanya otomatis menjadi investor.
+- **Masuk:** Portal (`/portal/masuk/`) dengan alamat surel; daftar sendiri di `/portal/investasi/daftar/`, atau langsung kirim LoI: akunnya dibuat dari formulir itu dan aktif lewat surel. Pemohon yang mengajukan minat investasi pertamanya otomatis menjadi investor.
 - **Halaman awal:** Portal → Akun saya (dasbor investor).
 - **Akun contoh:** `investor@contoh.simlahan.invalid`
 
 **Menu**
 
-- Portal: Investasi (beranda peluang, peta, kawasan, bandingkan, ajukan minat), Peta Lahan, Layanan, Informasi, Bantuan → Panduan investor
-- Lacak permintaan (`/portal/kawasan/lacak/`): posisi permohonan di alur internal dan progres lot (tahap, HPL/PL/C&C)
-- Dasbor investor: penawaran menunggu jawaban, jadwal konsultasi, permintaan aktif dengan langkah berikutnya, lahan tersimpan, lahan sesuai sektor minat, dokumen & perizinan
-- Akun saya → Ubah profil (profil investor: sektor minat, asal modal, negara asal, situs web), Ubah kata sandi
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
+- Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI di alur internal dan progres lot (tahap, HPL/PL/C&C)
+- Akun saya, menu samping: Dasbor (permintaan berjalan dan peta lot Anda, penawaran, jadwal konsultasi, lahan sesuai minat), Buat permohonan, Data dan riwayat, Lahan tersimpan, Dokumen, Pengaturan akun (sektor minat, asal modal, negara asal, situs web, kata sandi)
 
 **Yang bisa dilakukan**
 
 - Semua yang bisa dilakukan pemohon portal.
 - Menyimpan dan membandingkan hingga 4 lahan, mengunduh profil lahan (PDF), dan menghitung simulasi biaya.
-- Mengajukan minat dengan memilih lahan atau menggambar usulan lokasi; formulir terisi otomatis dari profil investor.
-- Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh draf LoI (PDF), lalu melampirkan LoI bertanda tangan dan peta area saat mengajukan minat.
+- Mengirim Letter of Intent dalam lima langkah dengan memilih lahan atau menggambar usulan lokasi; data perusahaan diambil dari profil investor.
+- Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh surat LoI (PDF), lalu melampirkan surat bertanda tangan dan peta area di formulir yang sama.
 - Berkirim pesan dan lampiran dengan petugas, menerima atau menolak penawaran, serta membatalkan permintaan sebelum penawaran diterima.
 - Setelah selesai: melengkapi draf permohonan alokasi atau mengelola dokumen perizinan kontrak sewa/kerja sama.
 

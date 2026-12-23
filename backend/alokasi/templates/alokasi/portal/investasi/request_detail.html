@@ -1,8 +1,7 @@
-{% extends "alokasi/portal/base.html" %}{% load kawasan_tags static alokasi_tags %}
+{% extends "alokasi/portal/akun_base.html" %}{% load kawasan_tags static alokasi_tags %}
 {% block title %}Permintaan {{ investment.number }}{% endblock %}
 {% block head %}{% include "alokasi/portal/_leaflet.html" %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
-{% block content %}
-<p class="small"><a href="{% url 'portal:investment_requests' %}">‹ Permintaan investasi saya</a></p>
+{% block akun %}
 <div class="actions-row" style="justify-content:space-between;align-items:flex-start">
   <div>
     <h1 style="margin-bottom:4px">{{ investment.project_name }}</h1>
@@ -11,18 +10,7 @@
   <span class="badge badge-{{ investment.status }}" style="font-size:.875rem">{{ investment.get_status_display }}</span>
 </div>
 
-{% with s=investment.status %}
-{% if s != 'ditolak' and s != 'dibatalkan' %}
-<ol class="status-track" aria-label="Tahapan">
-  <li class="{% if s == 'diajukan' %}current{% else %}done{% endif %}">Diajukan</li>
-  <li class="{% if s == 'ditinjau' %}current{% elif s == 'diajukan' %}{% else %}done{% endif %}">Ditinjau</li>
-  <li class="{% if s == 'konsultasi' %}current{% elif s == 'ditawarkan' or s == 'diterima' or s == 'selesai' %}done{% endif %}">Konsultasi</li>
-  <li class="{% if s == 'ditawarkan' %}current{% elif s == 'diterima' or s == 'selesai' %}done{% endif %}">Penawaran</li>
-  <li class="{% if s == 'diterima' %}current{% elif s == 'selesai' %}done{% endif %}">Diterima</li>
-  <li class="{% if s == 'selesai' %}current done{% endif %}">Selesai</li>
-</ol>
-{% endif %}
-{% endwith %}
+{% include "alokasi/portal/investasi/_status_track.html" with r=investment %}
 
 <div class="split">
   <div>
@@ -122,7 +110,7 @@
       </dl>
       {% if plots %}
       <h3>Lahan diminati</h3>
-      <ul>{% for p in plots %}<li><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a> {{ p.name }} <span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></li>{% endfor %}</ul>
+      <ul>{% for p in plots %}<li><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a> {{ p.name }} {% status_lahan p %}</li>{% endfor %}</ul>
       {% endif %}
     </div>
     {% kawasan_progress investment as prog %}

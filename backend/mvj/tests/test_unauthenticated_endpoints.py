@@ -63,13 +63,15 @@ PUBLIC_SESSION_PAGES = (
         r"|sumber-informasi/"
         r"|investasi/|investasi/peta/|investasi/daftar/|investasi/kawasan/[^/]+/"
         r"|investasi/kawasan/[^/]+/foto/|investasi/bandingkan/"
+        # Surat minat boleh dikirim tanpa akun (akun aktif lewat surel).
+        r"|investasi/ajukan/"
         # Penanda tangan tanpa akun memakai token + kode surel; verifikasi keaslian publik.
         r"|dokumen/ttd/[^/]+/|dokumen/ttd/[^/]+/pdf/|dokumen/verifikasi/|dokumen/verifikasi/[^/]+/"
         # Verifikasi keaslian surat persuratan (token acak di URL).
         r"|persuratan/verifikasi/[^/]+/"
         # Kerja sama kawasan: lampiran peta lot terbit, draf LoI dari isian
-        # formulir sendiri, dan lacak permintaan (nomor + surel pemilik).
-        r"|kawasan/lampiran-peta/|kawasan/draf-loi/|kawasan/lacak/"
+        # formulir sendiri, dan lacak permintaan (nomor + PIN).
+        r"|kawasan/peta/|kawasan/lampiran-peta/|kawasan/draf-loi/|kawasan/lacak/"
         r")$"
     ),
     # Daftar akun & aktivasi (buat sandi pertama lewat token surel) persuratan.

@@ -79,15 +79,15 @@
        "2"
       ],
       [
-       "form button[type=submit]",
+       "main form button[type=submit]",
        "3"
       ],
       [
-       "text=Lupa kata sandi?",
+       "main a:text-is('Lupa kata sandi')",
        "4"
       ],
       [
-       "text=Daftar akun baru",
+       "main a:text-is('Daftar pemohon')",
        "5"
       ]
      ]

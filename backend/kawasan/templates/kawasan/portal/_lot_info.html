@@ -10,8 +10,8 @@
     {% if kawasan.lot.land_use %}<dt>Peruntukan</dt><dd>{{ kawasan.lot.land_use }}</dd>{% endif %}
     {% if kawasan.lot.island %}<dt>Pulau</dt><dd>{{ kawasan.lot.island }}</dd>{% endif %}
     {% if kawasan.envelope %}
-    <dt>Intensitas ruang (indikatif)</dt><dd>KDB {{ kawasan.envelope.kdb }}% · KLB {{ kawasan.envelope.klb }} · KDH {{ kawasan.envelope.kdh }}% · maks. {{ kawasan.envelope.max_floors }} lantai</dd>
-    <dt>Kapasitas indikatif</dt><dd>tapak ±{{ kawasan.envelope.footprint_m2|floatformat:"0g" }} m² · luas lantai ±{{ kawasan.envelope.gfa_effective_m2|floatformat:"0g" }} m² · {{ kawasan.envelope.floors }} lantai · RTH min. {{ kawasan.envelope.rth_min_m2|floatformat:"0g" }} m²</dd>
+    <dt>Intensitas ruang (indikatif)</dt><dd>KDB {{ kawasan.envelope.kdb }}%, KLB {{ kawasan.envelope.klb }}, KDH {{ kawasan.envelope.kdh }}%, maksimal {{ kawasan.envelope.max_floors }} lantai</dd>
+    <dt>Kapasitas indikatif</dt><dd>tapak {{ kawasan.envelope.footprint_m2|floatformat:"0g" }} m², luas lantai {{ kawasan.envelope.gfa_effective_m2|floatformat:"0g" }} m² dalam {{ kawasan.envelope.floors }} lantai, ruang hijau minimal {{ kawasan.envelope.rth_min_m2|floatformat:"0g" }} m²</dd>
     {% endif %}
   </dl>
   {% if kawasan.loi_open %}
@@ -20,5 +20,5 @@
   {% elif kawasan.status == 'info' %}
   <p class="small muted">Hubungi pengelola kawasan untuk informasi lot ini.</p>
   {% endif %}
-  <p class="small" style="margin-top:12px"><a href="{% url 'kawasan-zones-kml' %}" download>⬇ Batas semua zona (KML)</a> · <a href="{% url 'kawasan-track' %}">Lacak permintaan LoI</a></p>
+  <p class="small actions-row" style="margin-top:12px;column-gap:20px"><a href="{% url 'kawasan-public-map' %}?lot={{ plot.code|urlencode }}">Lihat di peta kawasan</a> <a href="{% url 'kawasan-zones-kml' %}" download>Unduh batas semua zona (KML)</a> <a href="{% url 'kawasan-track' %}">Lacak permintaan LoI</a></p>
 </section>

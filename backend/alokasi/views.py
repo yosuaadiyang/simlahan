@@ -67,6 +67,7 @@ from alokasi.models import (
 from alokasi.monitoring import report_deadline
 from file_operations.errors import FileScanError, FileScanPendingError, FileUnsafeError
 from utils import ratelimit
+from utils.app_links import officer_home
 from utils.client_ip import client_ip
 
 User = get_user_model()
@@ -183,9 +184,22 @@ def _form_errors(error: ValidationError) -> list[str]:
 # --------------------------------------------------------------------------
 
 
+def _light_lots(area: dict) -> list[dict]:
+    """Data lot untuk skrip halaman (label, simulasi IPL), tanpa bentuk bidang."""
+    return [
+        {key: value for key, value in lot.items() if key != "d"} for lot in area["lots"]
+    ]
+
+
 def home(request):
+    from kawasan.public_views import home_data
+    from kawasan.services import held_plots
+
+    area = home_data()
     plots = LandPlot.objects.filter(is_published=True)
-    available = plots.filter(status=enums.PlotStatus.AVAILABLE)
+    available = plots.filter(status=enums.PlotStatus.AVAILABLE).exclude(
+        pk__in=held_plots()
+    )
     stats = available.aggregate(total=Count("pk"), area=Sum("area_m2"))
     by_type = {
         row["allocation_type"]: row["n"]
@@ -208,8 +222,25 @@ def home(request):
             is_published=True, category=enums.InfoCategory.TUTORIAL
         )[:3],
         "latest_plots": available.order_by("-created_at")[:6],
+        "area": area,
+        "area_lots": _light_lots(area),
     }
     return render(request, "alokasi/portal/home.html", context)
+
+
+def _status_filter(status: str) -> Q:
+    """Saringan status daftar lahan; lot kawasan yang sudah dipesan ikut
+    "Dalam proses permohonan" walau lahannya sendiri belum ditandai."""
+    from kawasan.enums import PublicStatus
+    from kawasan.services import held_plots
+
+    held = held_plots()
+    if status == enums.PlotStatus.AVAILABLE:
+        return Q(status=status) & ~Q(pk__in=held)
+    if status == enums.PlotStatus.RESERVED:
+        taken = [pk for pk, value in held.items() if value != PublicStatus.INFO]
+        return Q(status=status) | Q(pk__in=taken)
+    return Q(status=status)
 
 
 def _plot_queryset(request):
@@ -234,7 +265,7 @@ def _plot_queryset(request):
     if filters["jenis"] in enums.AllocationType.values:
         plots = plots.filter(allocation_type=filters["jenis"])
     if filters["status"] in enums.PlotStatus.values:
-        plots = plots.filter(status=filters["status"])
+        plots = plots.filter(_status_filter(filters["status"]))
     if filters["kecamatan"]:
         plots = plots.filter(district=filters["kecamatan"])
     return plots, filters
@@ -267,9 +298,13 @@ def plot_list(request):
 
 
 def plot_geojson(request):
+    from kawasan.services import held_plots, plot_badge
+
     plots, _filters = _plot_queryset(request)
+    held = held_plots()
     features = []
     for plot in plots.exclude(geometry__isnull=True):
+        status, status_label = plot_badge(plot, held)
         features.append(
             {
                 "type": "Feature",
@@ -277,8 +312,8 @@ def plot_geojson(request):
                 "properties": {
                     "code": plot.code,
                     "name": plot.name,
-                    "status": plot.status,
-                    "status_label": plot.get_status_display(),
+                    "status": status,
+                    "status_label": status_label,
                     "allocation_type": plot.get_allocation_type_display(),
                     "area_m2": float(plot.area_m2),
                     "intended_use": plot.intended_use,
@@ -335,9 +370,20 @@ def plot_detail(request, code):
         "sim_schemes": sim_schemes,
         "is_applicant": applicant is not None,
     }
+    from kawasan.enums import LOI_OPEN_STATUSES, PublicStatus
     from kawasan.public_views import directions_url, lot_public_info
+    from kawasan.services import held_plots, plot_badge
 
-    context["kawasan"] = lot_public_info(plot)
+    context["kawasan"] = kawasan = lot_public_info(plot)
+    context["map_status"] = plot_badge(plot, held_plots())[0]
+    # Tombol pengajuan mengikuti peta kawasan: lot yang sudah dipesan tidak
+    # menawarkan pengajuan baru walau lahannya sendiri masih "Tersedia".
+    context["can_interest"] = bool(
+        plot.is_available and plot.schemes and (not kawasan or kawasan["loi_open"])
+    )
+    context["can_apply"] = plot.is_open_for_application and (
+        not kawasan or kawasan["status"] in (*LOI_OPEN_STATUSES, PublicStatus.INFO)
+    )
     context["directions"] = directions_url(plot)
     return render(request, "alokasi/portal/plot_detail.html", context)
 
@@ -601,36 +647,37 @@ def uwt_calculator(request):
 
 
 def track_application(request):
-    """Lacak permohonan publik: nomor + PIN, tanpa login."""
-    form = TrackApplicationForm(request.POST or None)
-    application = None
-    public_events = []
+    """Lacak permohonan alokasi atau LoI: nomor + PIN, tanpa login."""
+    from kawasan.public_views import find_tracked_investment, tracked_context
+
+    form = TrackApplicationForm(
+        request.POST or None, initial={"number": request.GET.get("nomor", "")[:32]}
+    )
+    context = {"form": form, "application": None, "investment": None}
     if request.method == "POST" and form.is_valid():
         if _throttled(request, "lacak", limit=10, window=60):
             return _too_many(request)
+        number = form.cleaned_data["number"].strip()
+        pin = form.cleaned_data["pin"].strip()
         application = (
-            Application.objects.filter(
-                number__iexact=form.cleaned_data["number"].strip(),
-                tracking_pin__iexact=form.cleaned_data["pin"].strip(),
-            )
+            Application.objects.filter(number__iexact=number, tracking_pin__iexact=pin)
+            .exclude(tracking_pin="")
             .select_related("plot", "source_allocation__plot")
             .first()
         )
-        if application is None:
-            form.add_error(None, _("Nomor atau PIN pelacakan tidak ditemukan."))
-        else:
-            # Rincian hanya nomor, layanan, status, dan riwayat — tanpa data
+        investment = None if application else find_tracked_investment(number, pin)
+        if application is not None:
+            # Rincian hanya nomor, layanan, status, dan riwayat, tanpa data
             # pribadi pemohon.
-            public_events = list(application.events.order_by("created_at", "pk"))
-    return render(
-        request,
-        "alokasi/portal/track.html",
-        {
-            "form": form,
-            "application": application,
-            "public_events": public_events,
-        },
-    )
+            context["application"] = application
+            context["public_events"] = list(
+                application.events.order_by("created_at", "pk")
+            )
+        elif investment is not None:
+            context.update(tracked_context(investment))
+        else:
+            form.add_error(None, _("Nomor atau PIN pelacakan tidak cocok."))
+    return render(request, "alokasi/portal/track.html", context)
 
 
 def official_sources_page(request):
@@ -784,6 +831,27 @@ def _send_activation(request, user) -> None:
     )
 
 
+@transaction.atomic
+def create_account(form, *, investor: bool = False):
+    """Akun pemohon nonaktif dari formulir pendaftaran yang sudah valid; aktif
+    setelah tautan di surel dibuka."""
+    email = form.cleaned_data["email"]
+    user = User(
+        username=email,
+        email=email,
+        first_name=form.cleaned_data["pic_name"][:150],
+        is_active=False,
+    )
+    user.set_password(form.cleaned_data["password1"])
+    user.save()
+    applicant = form.save(commit=False)
+    applicant.user = user
+    applicant.is_investor = investor
+    applicant.save()
+    form.save_m2m()
+    return applicant
+
+
 def register(request, investor=False):
     if request.user.is_authenticated and hasattr(request.user, "pemohon"):
         return redirect("portal:dashboard")
@@ -792,21 +860,7 @@ def register(request, investor=False):
         if _throttled(request, "register", limit=5, window=300):
             return _too_many(request)
         if form.is_valid():
-            with transaction.atomic():
-                email = form.cleaned_data["email"]
-                user = User(
-                    username=email,
-                    email=email,
-                    first_name=form.cleaned_data["pic_name"][:150],
-                    is_active=False,
-                )
-                user.set_password(form.cleaned_data["password1"])
-                user.save()
-                applicant = form.save(commit=False)
-                applicant.user = user
-                applicant.is_investor = investor
-                applicant.save()
-                form.save_m2m()
+            user = create_account(form, investor=investor).user
             _send_activation(request, user)
             return render(
                 request, "alokasi/portal/register_done.html", {"email": user.email}
@@ -867,13 +921,29 @@ class PortalLoginView(auth_views.LoginView):
     authentication_form = PortalLoginForm
     redirect_authenticated_user = False
 
+    def get(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and (
+            hasattr(user, "pemohon") or officer_home(user) is not None
+        ):
+            return redirect(self.get_success_url())
+        return super().get(request, *args, **kwargs)
+
     def post(self, request, *args, **kwargs):
         if _throttled(request, "login", limit=10, window=60):
             return _too_many(request)
         return super().post(request, *args, **kwargs)
 
-    def get_default_redirect_url(self):
-        return reverse("portal:dashboard")
+    def get_success_url(self):
+        """Pemohon ke halaman yang diminta atau dasbornya; petugas ke aplikasi
+        petugas (halaman pemohon di portal bukan untuk petugas)."""
+        target = self.get_redirect_url()
+        user = self.request.user
+        if hasattr(user, "pemohon"):
+            return target or reverse("portal:dashboard")
+        if target and not target.startswith(reverse("portal:home")):
+            return target
+        return officer_home(user) or reverse("portal:home")
 
 
 def logout_view(request):
@@ -954,6 +1024,18 @@ def _report_due(allocation: Allocation, config: AllocationSettings) -> bool:
     return timezone.localdate() >= report_deadline(last, config.report_interval_months)
 
 
+def _own_lots(requests) -> dict:
+    """Lembar peta kawasan dengan lot permintaan berjalan ditonjolkan."""
+    from kawasan.public_views import home_data
+
+    codes = {plot.code for r in requests for plot in r.plots.all()}
+    area = home_data() if codes else {"lots": []}
+    own = codes & {lot["code"] for lot in area["lots"]}
+    if not own:
+        return {}
+    return {"area": area, "area_lots": _light_lots(area), "own_codes": own}
+
+
 @applicant_required
 def dashboard(request):
     from alokasi.investment_views import investment_summary, recommended_plots
@@ -986,6 +1068,10 @@ def dashboard(request):
     if applicant.is_investor:
         context["recommended"] = recommended_plots(applicant, context["saved_codes"])
         context["interest_sectors"] = applicant.interest_sectors.filter(is_active=True)
+        context["running_requests"] = running = [
+            r for r in context["investment_requests"] if not r.is_final
+        ]
+        context.update(_own_lots(running))
         return render(request, "alokasi/portal/dashboard_investor.html", context)
     return render(request, "alokasi/portal/dashboard.html", context)
 
@@ -1037,7 +1123,13 @@ def _own_application(request, number, *, allow_recipient=False) -> Application:
 @applicant_required
 @require_POST
 def application_create(request, code):
+    from kawasan.enums import PublicStatus
+    from kawasan.services import held_plots
+
     plot = get_object_or_404(LandPlot, code=code, is_published=True)
+    if held_plots().get(plot.pk, PublicStatus.INFO) != PublicStatus.INFO:
+        messages.error(request, _("Lot ini sudah dipesan dalam kerja sama kawasan."))
+        return redirect("portal:plot_detail", code=code)
     try:
         application = services.create_allocation_application(request.applicant, plot)
     except ValidationError as error:
