@@ -105,7 +105,7 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 
 - Hapus akun: **Akun → Hapus akun**, isi kata sandi dan alasan (opsional), lalu **Kunci & hapus akun**. Akun langsung dikunci dan penghapusan diselesaikan pengelola sistem.
 
-CI menyertakan screenshot simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests`; screenshot toko ada di `mobile/store/screenshots/`.
+CI menyertakan screenshot simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests-macos-15` dan `ios-native-tests-xcode-27`; screenshot toko ada di `mobile/store/screenshots/`.
 
 ## Menjelajahi foto 360°
 

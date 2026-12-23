@@ -90,7 +90,12 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    runs-on: macos-15
+    # macos-15 menjalankan iOS 18, xcode-27 menjalankan SDK dan tampilan yang dipakai untuk rilis.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, xcode-27]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -107,6 +112,7 @@ jobs:
           data=json.load(open('/tmp/simlahan-simulators.json'))
           phones=[d for group in data['devices'].values() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
           if not phones: raise SystemExit('No available iPhone simulator')
+          print(phones[0]['name'], phones[0].get('dataPath',''), sorted(name.rsplit('.',1)[-1] for name, group in data['devices'].items() if group))
           with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phones[0]['udid']+'\n')
           PY
       - name: Build and test SwiftUI
@@ -160,7 +166,7 @@ jobs:
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with:
-          name: ios-native-tests
+          name: ios-native-tests-${{ matrix.runner }}
           path: |
             mobile/ios/build/NativeTests.xcresult
             mobile/ios/build/xcode-*.log
@@ -169,6 +175,6 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: ios-native-archive-unsigned
+          name: ios-native-archive-unsigned-${{ matrix.runner }}
           path: mobile/ios/build/SimLahan-UNSIGNED.xcarchive
           retention-days: 14
