@@ -106,7 +106,7 @@ jobs:
           - { runner: macos-26-intel, simulator: true }
           - { runner: xcode-27, simulator: false }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -153,19 +153,26 @@ jobs:
         if: matrix.simulator
         timeout-minutes: 10
         run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+      # 75 = simulatornya tidak menjawab, misalnya karena kartu grafis mesin restart. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
       - name: Test SwiftUI
         if: matrix.simulator
-        timeout-minutes: 30
+        timeout-minutes: 50
         working-directory: mobile/ios
         run: |
           set +e
-          python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
-            xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
-            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-            -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
-            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
-          result=$?
+          for try in 1 2; do
+            rm -rf build/NativeTests.xcresult
+            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+              xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+              -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+              -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+            result=$?
+            if [ "$result" != 75 ]; then break; fi
+            xcrun simctl shutdown '${{ steps.simulator.outputs.id }}'
+            xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+          done
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"

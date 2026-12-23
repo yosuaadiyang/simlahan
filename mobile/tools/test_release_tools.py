@@ -122,6 +122,17 @@ class WatchSimulatorTests(unittest.TestCase):
             self.assertEqual(late.returncode, 1)
             self.assertIn("::error::Tes iPhone dihentikan", late.stdout)
 
+    def test_tells_a_silent_simulator_from_a_failed_test(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tool = [sys.executable, watch_simulator.__file__, "--every", "0.2", "--quiet-minutes", "0.02"]
+            tool += ["--log", str(Path(folder) / "log")]
+            silent = subprocess.run([*tool, "--", "sh", "-c", "echo mulai; sleep 30"], capture_output=True, text=True)
+            self.assertEqual(silent.returncode, watch_simulator.SIMULATOR_SILENT)
+            self.assertIn("::warning::Tes iPhone dihentikan: simulator tidak menjawab", silent.stdout)
+            steps = "for i in 1 2 3 4 5 6; do echo $i; sleep 0.4; done; exit 65"
+            busy = subprocess.run([*tool, "--", "sh", "-c", steps], capture_output=True)
+            self.assertEqual(busy.returncode, 65)
+
 
 class ReleaseCheckTests(unittest.TestCase):
     def test_valid_inputs_pass(self):

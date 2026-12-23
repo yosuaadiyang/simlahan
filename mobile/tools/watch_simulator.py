@@ -5,6 +5,11 @@ A phone ends an app that uses too much memory. The simulator does not, so one ru
 whole Mac down and the CI log with it. This wrapper writes down what is busy, records where the app is
 stuck, and ends the run in time, so a failure always leaves its reason behind.
 
+Exit status 75 means the simulator stopped answering, for example because the Mac's graphics driver
+restarted. Xcode prints a line for every step of a test and ends a slow test itself, so minutes of silence
+come from the simulator and not from a failed test. The caller may start the simulator again and repeat
+the run once. A failed test keeps the exit status of the command.
+
     python3 watch_simulator.py --log build/test.log --minutes 25 -- xcodebuild test-without-building ...
 """
 
@@ -17,6 +22,7 @@ import sys
 import threading
 import time
 
+SIMULATOR_SILENT = 75
 UNITS = {"B": 1 / 1048576, "K": 1 / 1024, "M": 1, "G": 1024}
 
 
@@ -48,7 +54,7 @@ def output_of(*command):
 class Watcher:
     def __init__(self, app, app_limit, any_limit):
         self.app, self.app_limit, self.any_limit = app, app_limit, any_limit
-        self.busy, self.reason = 0, ""
+        self.busy = 0
 
     def stack(self, pid):
         """Where the app spends its time, from the busiest branch down."""
@@ -86,6 +92,7 @@ def main():
     parser.add_argument("--app-limit", type=int, default=2048, help="megabytes")
     parser.add_argument("--any-limit", type=int, default=3500, help="megabytes, for every other process")
     parser.add_argument("--minutes", type=float, default=25)
+    parser.add_argument("--quiet-minutes", type=float, default=6, help="longest silence; keep it above the time one test may take")
     parser.add_argument("--every", type=float, default=15, help="seconds")
     parser.add_argument("--log", required=True)
     parser.add_argument("command", nargs=argparse.REMAINDER)
@@ -95,18 +102,24 @@ def main():
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True
     )
 
+    heard = [time.monotonic()]
+
     def copy():
         with open(args.log, "w") as log:
             for line in test.stdout:
+                heard[0] = time.monotonic()
                 log.write(line)
                 print(line, end="", flush=True)
 
     printer = threading.Thread(target=copy, daemon=True)
     printer.start()
-    watcher, deadline, reason = Watcher(args.app, args.app_limit, args.any_limit), time.monotonic() + args.minutes * 60, ""
+    watcher, deadline = Watcher(args.app, args.app_limit, args.any_limit), time.monotonic() + args.minutes * 60
+    reason, status = "", 1
     while test.poll() is None and not reason:
         memory, processes = last_sample(output_of("top", "-l", "2", "-s", "2", "-stats", "pid,mem,cpu,command"))
         reason = watcher.check(memory, processes)
+        if not reason and time.monotonic() - heard[0] > args.quiet_minutes * 60:
+            reason, status = f"simulator tidak menjawab selama {args.quiet_minutes:g} menit", SIMULATOR_SILENT
         if not reason and time.monotonic() > deadline:
             reason = f"tes belum selesai setelah {args.minutes:g} menit"
             pid = watcher.app_pid(processes)
@@ -118,7 +131,8 @@ def main():
             except subprocess.TimeoutExpired:
                 pass
     if reason:
-        print(f"::error::Tes iPhone dihentikan: {reason}.", flush=True)
+        level = "warning" if status == SIMULATOR_SILENT else "error"
+        print(f"::{level}::Tes iPhone dihentikan: {reason}.", flush=True)
         for stop in (signal.SIGINT, signal.SIGKILL):
             try:
                 os.killpg(test.pid, stop)
@@ -126,7 +140,7 @@ def main():
             except (ProcessLookupError, subprocess.TimeoutExpired):
                 pass
     printer.join(10)
-    return 1 if reason else test.returncode
+    return status if reason else test.returncode
 
 
 if __name__ == "__main__":
