@@ -23,9 +23,11 @@ def _request(user):
 
 
 def test_vat_add_without_start_date_is_a_form_error(admin_client):
+    # Basis data tes CI bisa sudah memuat tarif PPN dari migrasi/fikstur.
+    before = Vat.objects.count()
     response = admin_client.post(reverse("admin:leasing_vat_add"), {"percent": "11"})
     assert response.status_code == 200
-    assert Vat.objects.count() == 0
+    assert Vat.objects.count() == before
     assert response.context["adminform"].form.errors["start_date"]
 
 
