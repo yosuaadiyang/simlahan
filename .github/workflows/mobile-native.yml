@@ -116,11 +116,13 @@ jobs:
           data=json.load(open('/tmp/simlahan-simulators.json'))
           phones=[(runtime.rsplit('.',1)[-1],d) for runtime,group in data['devices'].items() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
           if not phones: raise SystemExit('No available iPhone simulator')
-          wanted='iOS-'+os.environ['sdk'].replace('.','-')
-          # Versi iOS yang sama dengan SDK-nya, dan ponsel biasa (bukan ponsel lipat).
-          phones.sort(key=lambda p: (p[0]!=wanted, p[0].split('-')[1]!=wanted.split('-')[1], p[1]['name'] not in ('iPhone 16 Pro','iPhone 17 Pro','iPhone 18 Pro')))
+          sdk=[int(part) for part in os.environ['sdk'].split('.')[:2]]
+          def order(entry): # iOS seperti SDK-nya, lalu ponsel biasa (bukan ponsel lipat), lalu iOS terbaru
+              version=[int(part) for part in entry[0].split('-')[1:3]]
+              return version[0]!=sdk[0], version>sdk, entry[1]['name'] not in ('iPhone 16 Pro','iPhone 17 Pro','iPhone 18 Pro'), [-part for part in version]
+          phones.sort(key=order)
           runtime,phone=phones[0]
-          print(phone['name'], runtime, 'SDK', os.environ['sdk'], sorted({r for r,_ in phones}))
+          print(phone['name'], runtime, 'SDK', os.environ['sdk'], sorted((r,d['name']) for r,d in phones))
           with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phone['udid']+'\n')
           PY
       # Dibangun sebelum simulatornya menyala, supaya memori mesin tidak terbagi dua.
