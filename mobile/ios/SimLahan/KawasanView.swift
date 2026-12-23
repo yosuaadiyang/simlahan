@@ -52,13 +52,14 @@ struct KawasanView: View {
     @StateObject private var location = NativeLocation()
     @State private var expanded = false
     @State private var headHeight: CGFloat = 100
+    @State private var actionsHeight: CGFloat = 0
     @State private var choosingLayers = false
     @State private var layers: [KawasanLayerContent] = []
     @State private var document: SharedDocument?
 
     private var mode: KawasanMode? { data.mode(view.mode) }
     private func panel(_ shown: [KawasanLot]) -> some View {
-        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, download: { path in Task { await download(path) } })
+        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, actionsHeight: $actionsHeight, download: { path in Task { await download(path) } })
     }
     var body: some View {
         let shown = data.filter(query: view.query, mode: mode, keys: view.keys, zone: view.zone)
@@ -70,7 +71,10 @@ struct KawasanView: View {
                     map(shown, covered: 0)
                 }
             } else {
-                let peek = min(KawasanSheet<EmptyView>.handle + headHeight, proxy.size.height * 0.66)
+                // Baris tindakan ikut terlihat selama petanya masih kebagian sepertiga layar; kalau tidak, panel berhenti di tombol utama.
+                let whole = KawasanSheet<EmptyView>.handle + headHeight
+                let hasActions = view.selected != nil && !view.picking
+                let peek = whole <= proxy.size.height * 0.66 ? whole : min(whole - (hasActions ? actionsHeight + 14 : 0), proxy.size.height * 0.8)
                 ZStack(alignment: .bottom) {
                     // Peta berhenti di tepi panel ringkas, jadi lot yang dituju tidak pernah tertutup panel.
                     map(shown, covered: KawasanSheet<EmptyView>.corner).padding(.bottom, max(0, peek - KawasanSheet<EmptyView>.corner))
@@ -309,6 +313,7 @@ private struct KawasanPanel: View {
     let mode: KawasanMode?
     let shown: [KawasanLot]
     @Binding var headHeight: CGFloat
+    @Binding var actionsHeight: CGFloat
     let download: (String) -> Void
 
     var body: some View {
@@ -399,6 +404,7 @@ private struct KawasanPanel: View {
                 }
             }
             .buttonStyle(.plain)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
     }
     @ViewBuilder private func lotActions(_ lot: KawasanLot) -> some View {

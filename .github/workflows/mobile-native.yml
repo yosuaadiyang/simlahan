@@ -8,6 +8,9 @@ on:
     paths: ['mobile/**', 'backend/users/mobile_*.py', 'backend/users/tests/api/test_mobile.py', 'backend/mvj/urls.py', '.github/workflows/mobile-native.yml', '.github/workflows/mobile-release.yml']
 permissions:
   contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   android:
     runs-on: ubuntu-24.04
@@ -97,7 +100,7 @@ jobs:
       matrix:
         runner: [macos-15, xcode-27]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
@@ -113,10 +116,15 @@ jobs:
           data=json.load(open('/tmp/simlahan-simulators.json'))
           phones=[d for group in data['devices'].values() for d in group if 'iPhone' in d['name'] and d.get('isAvailable')]
           if not phones: raise SystemExit('No available iPhone simulator')
-          print(phones[0]['name'], phones[0].get('dataPath',''), sorted(name.rsplit('.',1)[-1] for name, group in data['devices'].items() if group))
+          phones.sort(key=lambda d: d['name'] not in ('iPhone 16 Pro','iPhone 18 Pro')) # bukan ponsel lipat
+          print(phones[0]['name'], sorted(name.rsplit('.',1)[-1] for name, group in data['devices'].items() if group))
           with open(os.environ['GITHUB_OUTPUT'],'a') as stream: stream.write('id='+phones[0]['udid']+'\n')
           PY
+      - name: Boot the simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Build and test SwiftUI
+        timeout-minutes: 30
         working-directory: mobile/ios
         run: |
           mkdir -p build
@@ -124,6 +132,7 @@ jobs:
           xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
             -resultBundlePath build/NativeTests.xcresult \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 240 \
             -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-test.log
           result=${PIPESTATUS[0]}
           set -e

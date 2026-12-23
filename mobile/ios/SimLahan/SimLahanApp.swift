@@ -468,7 +468,7 @@ struct UnofficialBar: View {
             HStack(spacing: 6) {
                 Image(systemName: "info.circle").font(.footnote).foregroundStyle(SlColor.textMuted)
                 (Text(lead).foregroundColor(SlColor.textMuted) + Text("· ").foregroundColor(SlColor.textMuted) + Text("Sumber resmi ↗").foregroundColor(SlColor.link).fontWeight(.semibold))
-                    .font(.footnote).lineLimit(2).multilineTextAlignment(.leading)
+                    .font(.footnote).lineLimit(4).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16).padding(.vertical, 8)

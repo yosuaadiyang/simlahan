@@ -434,9 +434,10 @@ struct SlListIntro<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         Section {} header: {
-            content.frame(maxWidth: .infinity, alignment: .leading).textCase(nil)
+            content.frame(maxWidth: .infinity, alignment: .leading)
                 .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
         }
+        .textCase(nil) // harus pada bagiannya; pada isinya saja iOS 18 tetap memakai huruf kapital
     }
 }
 
