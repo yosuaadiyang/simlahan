@@ -142,21 +142,36 @@ jobs:
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-build.log --status "$result" --title 'Xcode simulator build'
           exit "$result"
+      # Mesin arm64 GitHub hanya punya 7 GB. Indeks Spotlight dimatikan, dan tes menunggu simulator selesai menyiapkan diri.
       - name: Boot the simulator
-        timeout-minutes: 10
-        run: xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+        timeout-minutes: 15
+        run: |
+          sudo mdutil -a -i off > /dev/null || true
+          xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+          for try in $(seq 1 20); do
+            idle=$(top -l 2 -s 3 -n 0 | awk '/^CPU usage/{idle=int($7)} END{print idle+0}')
+            echo "CPU menganggur ${idle}%"
+            if [ "$idle" -ge 70 ]; then break; fi
+            sleep 8
+          done
       - name: Test SwiftUI
         timeout-minutes: 30
         working-directory: mobile/ios
         run: |
           set +e
-          python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
-            xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
-            -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-            -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
-            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
-          result=$?
+          # 70 = layanan simulator belum menjawab, jadi perangkatnya tidak ditemukan; dicoba sekali lagi.
+          for try in 1 2; do
+            rm -rf build/NativeTests.xcresult
+            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+              xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
+              -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
+              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+              -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+            result=$?
+            if [ "$result" != 70 ]; then break; fi
+            xcrun simctl list devices booted
+          done
           set -e
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status "$result" --title 'Xcode simulator tests'
           exit "$result"
