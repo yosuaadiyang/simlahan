@@ -286,6 +286,11 @@ struct NativeFormField: View {
                     }
                 }
             }
+        case "email", "url", "tel":
+            TextField("", text: text, prompt: Text(field.raw["placeholder"].text))
+                .keyboardType(field.kind == "email" ? .emailAddress : field.kind == "url" ? .URL : .phonePad)
+                .textContentType(field.kind == "email" ? .emailAddress : field.kind == "url" ? .URL : .telephoneNumber)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel(field.title)
         case "multiline":
             TextField("", text: text, prompt: Text("Tulis di sini"), axis: .vertical).lineLimit(3...10).accessibilityLabel(field.title)
         case "number":

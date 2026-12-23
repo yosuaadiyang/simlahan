@@ -227,7 +227,7 @@ class InvestmentRequestForm(forms.ModelForm):
             ),
             "area_map": _(
                 "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). "
-                "Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF."
+                "Belum punya? Buat dengan tombol peta area di atas."
             ),
         }
 

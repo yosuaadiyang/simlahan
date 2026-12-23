@@ -48,7 +48,10 @@ class KawasanViewState(val base: String) {
     var center: GeoPoint? = null
     var zoom = 0.0
 
+    private var opened = false
+
     fun open(data: KawasanData, focus: String) {
+        if (!opened) { opened = true; layers = data.layers.filter { it.visible }.map { it.url }.toSet() }
         if (data.mode(mode)?.key != mode) { mode = data.modes.firstOrNull()?.key.orEmpty(); keys = emptySet() }
         if (data.zones.none { it.key == zone }) zone = ""
         picked = picked.filter { data.lot(it) != null }
@@ -229,9 +232,21 @@ class KawasanOverlay(private val density: Float) : Overlay() {
     AndroidView(factory = { map }, modifier = modifier.clipToBounds(), update = {
         overlay.items = items; overlay.lines = lines
         overlay.selected = view.selected; overlay.picked = view.picked.toSet(); overlay.device = device
-        overlay.onTap = { code -> if (!view.picking) view.select(code) else if (code != null) view.togglePicked(code) }
+        overlay.onTap = { code -> if (!view.picking) { view.select(code); keepVisible(map, data, view) } else if (code != null) view.togglePicked(code) }
         it.invalidate()
     })
+}
+
+/** Lembar rincian meninggi setelah lot diketuk; geser peta hanya bila titik lotnya jadi tertutup atau di luar layar. */
+private fun keepVisible(map: MapView, data: KawasanData, view: KawasanViewState) {
+    val lot = data.lot(view.selected) ?: return
+    val center = GeoPoint(lot.latitude ?: return, lot.longitude ?: return)
+    map.postDelayed({
+        if (view.selected != lot.code || !map.isAttachedToWindow) return@postDelayed
+        val point = map.projection.toPixels(center, null); val margin = (24 * map.resources.displayMetrics.density).toInt()
+        // Tepi atas ditempati deretan saringan, tepi bawah sudut lembar.
+        if (point.x !in margin..map.width - margin || point.y !in 2 * margin..map.height - 2 * margin) map.controller.animateTo(center)
+    }, 400)
 }
 
 /** Arahkan kamera: ke lot yang dipilih, ke posisi terakhir, atau ke semua lot. */

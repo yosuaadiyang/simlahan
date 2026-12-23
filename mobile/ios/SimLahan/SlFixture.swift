@@ -20,11 +20,11 @@ enum SlFixture {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let path = (components?.path ?? "").replacingOccurrences(of: "/v1/mobile/", with: "")
         let target = components?.queryItems?.first { $0.name == "path" }?.value ?? ""
-        if method != "GET" { return #"{"detail": "Data contoh tersimpan."}"# }
+        if method != "GET" { return target.hasPrefix("/portal/investasi/ajukan/") ? sent : #"{"detail": "Data contoh tersimpan."}"# }
         if path == "catalog/" { return catalog }
         if path == "command/" { return command }
         if path.hasPrefix("rpc/") { return target.contains("chat") ? chat : tasks }
-        if path.hasPrefix("workflow/") { return workflow }
+        if path.hasPrefix("workflow/") { return page(target) }
         if path.hasPrefix("resources/") {
             if path.hasSuffix("/new/") { return record(new: true) }
             return path.split(separator: "/").count >= 3 ? record(new: false) : list
@@ -32,10 +32,28 @@ enum SlFixture {
         return "{}"
     }
 
+    /// Peta kawasan dan LoI memakai kontrak bersama di mobile/contracts; uji UI menunjuk foldernya lewat variabel lingkungan.
+    private static func contract(_ name: String) -> JSONValue {
+        guard let folder = ProcessInfo.processInfo.environment["SIMLAHAN_CONTRACTS_DIR"],
+              let data = try? Data(contentsOf: URL(fileURLWithPath: folder).appendingPathComponent(name)) else { return .null }
+        return (try? JSONDecoder().decode(JSONValue.self, from: data)) ?? .null
+    }
+    private static func page(_ target: String) -> String {
+        for (path, key) in [("/portal/kawasan/peta/", "public"), ("/admin/kawasan/peta/", "staff")] where target.hasPrefix(path) {
+            if target.contains("isi=layar") { return JSONValue.object(["data": contract("kawasan-screen.json")[key]]).text }
+            return #"{"title": "Peta kawasan", "paragraphs": [], "links": [], "forms": [], "screen": {"name": "kawasan-map", "data": "\#(path)?isi=layar", "focus": ""}}"#
+        }
+        return target.hasPrefix("/portal/investasi/ajukan/") ? contract("loi-form.json").text : workflow
+    }
+
+    private static let sent = #"""
+    {"title": "Permintaan terkirim", "paragraphs": ["Nomor permohonan INV-CONTOH-0001. Data contoh fiktif."], "links": [], "forms": []}
+    """#
+
     private static let catalog = #"""
     {"user": {"id": "1", "name": "Contoh Petugas Aset", "roles": ["Petugas Aset Lahan"]},
      "has_command": true,
-     "workspaces": [{"label": "Panduan layanan publik", "path": "/portal/"}],
+     "workspaces": [{"label": "Panduan layanan publik", "path": "/portal/"}, {"label": "Peta kawasan", "path": "/portal/kawasan/peta/"}, {"label": "Ruang kerja kawasan", "path": "/admin/kawasan/peta/"}],
      "resources": [
        {"key": "asetlahan.landasset", "label": "Aset lahan (bank tanah)", "module": "Aset lahan", "can_add": true},
        {"key": "asetlahan.fieldreport", "label": "Laporan lapangan", "module": "Aset lahan", "can_add": true},

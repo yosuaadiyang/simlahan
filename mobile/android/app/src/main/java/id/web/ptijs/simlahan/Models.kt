@@ -29,6 +29,8 @@ data class NativeResource(val key: String, val label: String, val module: String
 class ApiException(val status: Int, val payload: JSONObject) : Exception(
     payload.text("detail").ifBlank { payload.text("error") }.ifBlank {
         payload.optJSONObject("errors")?.let { errors -> errors.keys().asSequence().joinToString("\n") { key -> "$key: ${errors.opt(key)}" } }
+            // Halaman portal yang menolak (mis. batas percobaan) menjelaskan sebabnya di paragrafnya.
+            ?: payload.optJSONArray("paragraphs")?.let { lines -> (0 until lines.length()).joinToString("\n") { lines.optString(it) } }?.ifBlank { null }
             ?: if (status == 404) "Data atau layanan tidak ditemukan. Periksa pembaruan backend jika aplikasi baru dipasang." else "Permintaan gagal ($status)."
     }
 )

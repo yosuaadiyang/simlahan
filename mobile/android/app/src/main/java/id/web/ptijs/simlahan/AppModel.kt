@@ -94,7 +94,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     private fun clearPrivateViews() {
         catalog = JSONObject(); resources = emptyList(); records = JSONObject(); schema = JSONObject()
         commandConfig = JSONObject(); commandResult = JSONObject(); commandFiles = emptyMap(); chatMessages = emptyList(); commandNetwork = ""
-        workflowPage = JSONObject(); workflowForm = JSONObject(); workflowHistory.clear()
+        workflowPage = JSONObject(); workflowForm = JSONObject(); workflowHistory.clear(); submittedPages.clear()
         kawasan = null; kawasanView = KawasanViewState("")
         values.clear(); attachments.clear(); fields = emptyList(); inlines.clear(); selected = null; downloaded = null; outboxCount = 0
         panoramaFile = null; panoramaTitle = ""
@@ -241,12 +241,18 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         api.rememberTokens(json); notice = "Kata sandi diperbarui. Sesi lama telah dicabut."
     }
 
+    /** Halaman hasil kiriman tanpa alamat sendiri: nomor dan PIN pelacakan hanya diberikan server sekali. */
+    private val submittedPages = mutableMapOf<String, JSONObject>()
+
     /** Buka satu halaman layanan. Mengembalikan false bila hasilnya berkas unduhan (layar tidak berpindah). */
     private suspend fun workflowNow(target: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()): Boolean {
+        submittedPages[target]?.let { workflowTarget = target; workflowPage = it; screen = "workflow"; return true }
         var current = target
         var result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", method, data, files, authenticated = api.hasSession)
         var remaining = 6
+        var submitted = method == "POST"
         while (result.has("redirect") && remaining-- > 0) {
+            submitted = false
             current = result.getString("redirect")
             result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", authenticated = api.hasSession)
         }
@@ -258,7 +264,11 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         when {
             content != null -> showKawasan(content, current, map.text("focus"))
             guided != null -> showForm(guided, direct = true, rejected = method == "POST" && guided.optBoolean("has_errors"))
-            else -> { if (method == "POST" && hasSteps) removeWorkflowDraft(); screen = "workflow" }
+            else -> {
+                if (method == "POST" && hasSteps) removeWorkflowDraft()
+                if (submitted) { workflowTarget = "hasil:${submittedPages.size}"; submittedPages[workflowTarget] = result }
+                screen = "workflow"
+            }
         }
         return true
     }
@@ -276,7 +286,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     private fun currentTarget() = kawasanView.selected?.takeIf { screen == "kawasan" }?.let { "${kawasanView.base}?lot=${URLEncoder.encode(it, "UTF-8")}" } ?: workflowTarget
     fun openWorkflow(target: String) = task {
         val previous = if (screen == "workflow" || screen == "kawasan") currentTarget() else null
-        if (workflowNow(target)) { if (previous == null) workflowHistory.clear() else workflowHistory.add(previous) }
+        if (workflowNow(target)) { if (previous == null) { workflowHistory.clear(); submittedPages.clear() } else workflowHistory.add(previous) }
     }
     fun workflowBack() {
         if (busy) return

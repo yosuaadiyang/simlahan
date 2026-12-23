@@ -1,30 +1,59 @@
 import SwiftUI
 
-/// Halaman layanan (alur portal) sebagai daftar bergrup native.
+extension JSONValue {
+    /// Formulir bertahap satu-satunya di halaman (LoI): langsung dibuka tanpa daftar pengantar.
+    var guidedForm: JSONValue? {
+        let guided = self["forms"].items.filter { !$0["steps"].items.isEmpty }
+        return guided.count == 1 ? guided[0] : nil
+    }
+}
+
+/// Halaman layanan (alur portal) sebagai daftar bergrup native, atau layar khusus bila server menandainya
+/// (peta kawasan, formulir bertahap).
 struct WorkflowView: View {
     @EnvironmentObject private var model: AppModel
-    let path: String
     var initial: JSONValue = .null
+    @State private var path: String
     @State private var page: JSONValue = .null
+    @State private var kawasan: KawasanData?
     @State private var document: SharedDocument?
     @State private var mapOpen=false
+    init(path: String, initial: JSONValue = .null) { _path = State(initialValue: path); self.initial = initial }
     private func load() async {
         if initial != .null && page == .null { page = initial; return }
-        await model.performWhenIdle {
-            var target = path
-            for _ in 0..<6 {
-                var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: target)]
-                let result = try await model.api.call("workflow/?" + (c.percentEncodedQuery ?? ""), authenticated: model.authenticated)
-                if !result["redirect"].text.isEmpty { target = result["redirect"].text; continue }
-                if !result["download"].text.isEmpty { document = SharedDocument(url: try await model.api.download(result["download"].text)) }
-                else { page = result }
-                return
+        // Isian yang sedang dikerjakan tidak dimuat ulang saat layarnya tampil kembali, begitu juga
+        // hasil kiriman tanpa alamat: nomor dan PIN pelacakan hanya diberikan server sekali.
+        if page.guidedForm != nil || path.isEmpty { return }
+        await model.performWhenIdle { try await show(try await model.openPage(path)) }
+    }
+    private func show(_ result: AppModel.Page) async throws {
+        switch result {
+        case .file(let url): document = SharedDocument(url: url)
+        case .content(let content, let target):
+            var map: KawasanData?
+            if content["screen"]["name"].text == "kawasan-map" {
+                // Tanpa lot (atau server lama) halaman ringkasnya yang tampil.
+                do { let data = KawasanData(try await model.pageData(content["screen"]["data"].text)); map = data.lots.isEmpty ? nil : data }
+                catch is APIError { map = nil }
             }
-            throw URLError(.httpTooManyRedirects)
+            path = target; page = content; kawasan = map
         }
     }
     private var title: String { page["title"].text.isEmpty ? "SimLahan" : page["title"].text }
     var body: some View {
+        // ZStack, bukan Group: pemuatan di bawah harus sekali saja walau isi layarnya berganti.
+        ZStack {
+            if let kawasan { KawasanView(data: kawasan, focus: page["screen"]["focus"].text) }
+            else if let form = page.guidedForm {
+                WorkflowStepsView(form: form) { result in Task { await model.performWhenIdle { try await show(result) } } }
+            } else { content }
+        }
+        .task { await load() }
+        .sheet(item: $document) { FileShare(url: $0.url) }
+    }
+    /// Tindakan samping formulir bertahap tidak berdiri sendiri sebagai formulir.
+    private var forms: [JSONValue] { page["forms"].items.filter { !$0["extra"].flag } }
+    private var content: some View {
         List {
             Section {
                 Text(title).font(.title3.weight(.semibold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader)
@@ -58,9 +87,9 @@ struct WorkflowView: View {
                     .scrollIndicators(.visible)
                 }
             }
-            if !page["forms"].items.isEmpty {
+            if !forms.isEmpty {
                 Section {
-                    ForEach(Array(page["forms"].items.enumerated()), id: \.offset) { _, form in
+                    ForEach(Array(forms.enumerated()), id: \.offset) { _, form in
                         NavigationLink { WorkflowFormView(form: form) } label: { Label(form["title"].text.isEmpty ? "Lanjutkan" : form["title"].text, systemImage: "square.and.pencil") }
                     }
                 }
@@ -88,10 +117,29 @@ struct WorkflowView: View {
         .overlay { if page == .null && document == nil && !model.busy && !model.error.isEmpty { ContentUnavailableView("Halaman belum dapat dimuat", systemImage: "wifi.exclamationmark", description: Text("Tarik ke bawah untuk mencoba lagi.")) } }
         .overlay { if page == .null && model.busy { ProgressView() } }
         .slChrome(page["title"].text.isEmpty ? "Layanan" : page["title"].text)
-        .task { await load() }
         .refreshable { await load() }
-        .sheet(item: $document) { FileShare(url: $0.url) }
         .fullScreenCover(isPresented: $mapOpen) { NativeMapWorkspace(config: page["map"]) }
+    }
+}
+
+let extraAttachedNotice = "Berkas dibuat dan dilampirkan ke isian."
+
+/// Tombol tindakan samping di dalam formulir.
+struct WorkflowExtras: View {
+    @EnvironmentObject private var model: AppModel
+    let extras: [JSONValue]
+    let run: (JSONValue) -> Void
+    var body: some View {
+        if !extras.isEmpty {
+            Section {
+                ForEach(Array(extras.enumerated()), id: \.offset) { _, extra in
+                    Button { run(extra) } label: {
+                        Label(extra["label"].text.isEmpty ? extra["title"].text : extra["label"].text, systemImage: extra["attach"].text.isEmpty ? "arrow.down.doc" : "paperclip")
+                    }
+                    .disabled(model.busy)
+                }
+            }
+        }
     }
 }
 
@@ -108,6 +156,14 @@ struct WorkflowFormView: View {
     @State private var finished = false
     @State private var document: SharedDocument?
     private var fields: [NativeField] { form["fields"].items.map { NativeField(raw: $0) } }
+    /// Tindakan samping (unduh surat, buat peta): formulir tetap terbuka.
+    private func run(_ extra: JSONValue) async {
+        await model.perform {
+            let file = try await model.runExtra(extra, fields: form["fields"].items, values: values)
+            let target = extra["attach"].text
+            if target.isEmpty { document = SharedDocument(url: file) } else { attachments[target] = file; model.notice = extraAttachedNotice }
+        }
+    }
     private func submit() async {
         await model.perform {
             var data = NativePayload.build(fields: form["fields"].items, values: values).dictionary
@@ -135,7 +191,7 @@ struct WorkflowFormView: View {
             }
             catch let e as APIError where !e.payload["paragraphs"].items.isEmpty { result = e.payload }
             if !result["download"].text.isEmpty { document = SharedDocument(url: try await model.api.download(result["download"].text)) }
-            else { resultPath = result["redirect"].text.isEmpty ? target : result["redirect"].text; finished = true }
+            else { resultPath = result["redirect"].text.isEmpty ? (method == "POST" ? "" : target) : result["redirect"].text; finished = true }
         }
     }
     private var emergency: Bool { form["emergency"].flag }
@@ -150,6 +206,7 @@ struct WorkflowFormView: View {
                         .disabled(field.raw["disabled"].flag)
                 }
             }
+            WorkflowExtras(extras: form["extras"].items) { extra in Task { await run(extra) } }
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
