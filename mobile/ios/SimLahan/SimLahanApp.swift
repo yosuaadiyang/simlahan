@@ -476,7 +476,8 @@ struct UnofficialBar: View {
             .padding(.horizontal, 16).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(.bar)
-            .overlay(alignment: .top) { Divider() }
+            // Divider di sini ikut arah HStack dan tergambar tegak menembus teks.
+            .overlay(alignment: .top) { Color(.separator).frame(height: 0.5) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

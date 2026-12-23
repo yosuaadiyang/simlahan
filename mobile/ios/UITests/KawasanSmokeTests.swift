@@ -42,7 +42,8 @@ final class KawasanSmokeTests: XCTestCase {
         search.tap(); search.typeText(code + "\n")
         let handle = app.buttons["kawasan.handle"]
         if handle.exists { handle.tap() }
-        let row = button(app, containing: code + ",")
+        // Lot yang sama juga ada di peta, jadi dicari di dalam panel.
+        let row = app.otherElements["kawasan.panel"].buttons.matching(NSPredicate(format: "label CONTAINS %@", code + ",")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
         XCTAssertTrue(app.buttons["kawasan.main"].waitForExistence(timeout: 5))

@@ -73,6 +73,7 @@ struct KawasanView: View {
                 ZStack(alignment: .bottom) {
                     // Peta berhenti di tepi panel ringkas, jadi lot yang dituju tidak pernah tertutup panel.
                     map(shown, covered: KawasanSheet<EmptyView>.corner).padding(.bottom, max(0, peek - KawasanSheet<EmptyView>.corner))
+                        .accessibilityHidden(expanded) // tertutup panel
                     KawasanSheet(peek: peek, full: proxy.size.height * 0.9, expanded: $expanded) { panel(shown) }
                 }
             }
