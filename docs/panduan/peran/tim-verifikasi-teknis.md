@@ -64,7 +64,7 @@ Memberi penilaian teknis atas permohonan alokasi lahan.
 - Membaca permohonan, tagihan, alokasi, dan permintaan investasi.
 - Mengisi penilaian teknis per kriteria.
 - Memverifikasi atau meminta revisi dokumen perizinan.
-- Kerja sama kawasan: membaca peta, papan, register, dan rekap; mengunggah surat lot; membuat tugas tim dan memperbarui status tugas yang ditujukan kepadanya atau direktoratnya.
+- Kerja sama kawasan: membaca peta, papan, register, dan rekap; mencatat surat lot dan memperbarui status tugas tim.
 - Mengajukan permintaan unduh dokumen. Mengunduh dokumen selalu lewat permintaan unduh yang disetujui orang lain; setiap unduhan diberi tanda air dan tercatat.
 
 ### Batas akses
@@ -81,7 +81,7 @@ Memberi penilaian teknis atas permohonan alokasi lahan.
 2. Beri nilai per kriteria beserta catatan, lalu simpan ([5.3 Menilai verifikasi teknis (Tim Verifikasi)](#53-menilai-verifikasi-teknis-tim-verifikasi)). Petugas Alokasi memutuskan setelah semua anggota menilai.
 3. Periksa dokumen perizinan di antrean verifikasi: **Verifikasi** atau **Minta perbaikan** ([7.3 Dokumen perizinan](#73-dokumen-perizinan)).
 4. Bila perlu berkas asli, ajukan permintaan unduh ([7.7 Permintaan unduh](#77-permintaan-unduh)).
-5. Kerja sama kawasan: periksa lot di peta kawasan, catat surat lot, dan kerjakan tugas tim direktorat Anda ([18.3 Peta kawasan](#183-peta-kawasan), [18.6 Tugas tim](#186-tugas-tim)).
+5. Kerja sama kawasan: periksa lot di peta kawasan, catat surat lot, dan kerjakan tugas tim direktorat Anda ([18.3 Ruang kerja kawasan (peta)](#183-ruang-kerja-kawasan-peta), [18.6 Tugas tim](#186-tugas-tim)).
 
 ## Bagian A – Menilai permohonan alokasi
 
@@ -267,64 +267,75 @@ Permintaan Anda sendiri harus diputuskan pejabat lain. Dokumen **rahasia** hanya
 
 ## Bagian C – Kerja sama kawasan
 
-<!-- sisip: 71-kerja-sama-kawasan.md#183-peta-kawasan -->
+<!-- sisip: 71-kerja-sama-kawasan.md#183-ruang-kerja-kawasan-peta -->
 
-### 18.3 Peta kawasan
+### 18.3 Ruang kerja kawasan (peta)
 
-![Peta kawasan](../gambar/kawasan/peta.png)
+![Ruang kerja kawasan](../gambar/kawasan/peta.png)
 
-1. Kartu ringkasan (nomor 1) menampilkan jumlah dan luas lot, kawasan hutan yang perlu HPL, luas Clean & Clear terukur, rencana investasi, dan sebaran lot per kelompok tahap.
-2. Cari lot dengan kode, nama, atau investor (nomor 2). Saring per wilayah, zona, tahap, dan peruntukan di bawahnya.
-3. Pilih pewarnaan lot (nomor 3): **Tahap kerja sama**, **Status publik**, **Peruntukan**, atau **Polos**. Legenda di peta mengikuti pilihan ini.
-4. Daftar lot (nomor 4) mengikuti saringan. Klik baris untuk membuka rinciannya.
-5. Ganti peta dasar (nomor 5): **Satelit**, **Jalan**, atau **Polos**.
-6. **3D massa bangunan** (nomor 6) menampilkan massa bangunan indikatif setiap lot sesuai peruntukannya.
-7. **Lapisan** (nomor 7) menyalakan wilayah, zona, Korwil, bidang pusat komando, register perusahaan, delineasi, lapisan referensi (misalnya tata ruang dan kawasan hutan), dan lapisan langsung ArcGIS.
+1. **Cari** (nomor 1) menemukan lot, permohonan, perusahaan, dan perintah (misalnya "rekap"). Tekan `/` untuk langsung mengetik.
+2. **Papan alur**, **Rekap**, dan **Register** (nomor 2) terbuka di atas peta. Lonceng di sebelahnya menunjukkan jumlah permohonan baru.
+3. Menu samping (nomor 3) mengganti isi panel: **Kawasan**, **Permohonan**, **Tugas**, **Lapisan**, dan **Korwil** (Administrator). Klik menu yang sama sekali lagi untuk menutup panel.
+4. Panel **Kawasan** (nomor 4) menjumlahkan luas, nilai investasi, tenaga kerja, dan lahan yang sudah dikuasai dari lot yang sedang tampil.
+5. Pilih warna lot (nomor 5): **Tahap**, **Ketersediaan**, atau **Peruntukan**. Klik baris di bawahnya, misalnya satu tahap, untuk menyembunyikan atau menampilkan lotnya. **Tampilkan semua** menghapus saringan.
+6. Alat peta (nomor 6): tampilan **3D**, pilih banyak lot, ukur jarak dan luas, lokasi saya, perbesar, perkecil, arah utara, dan layar penuh.
+
+Saring per wilayah atau zona, lalu klik baris di **Daftar lot** untuk membuka rinciannya. Matahari atau bulan di kanan atas mengganti tema terang dan gelap. Di HP, menu samping pindah ke bawah layar dan panel bisa ditarik ke atas.
 
 #### Rincian lot
 
 ![Rincian lot](../gambar/kawasan/peta-rincian.png)
 
-Klik lot di peta atau di daftar. Laci rincian terbuka di kanan dengan empat tab (nomor 1): **Ringkasan**, **Tata ruang & 3D**, **Progres**, dan **Surat**.
+Klik lot di peta atau di daftar. Rinciannya terbuka di kanan.
 
-Tab **Ringkasan** (nomor 2) berisi wilayah dan zona, luas, status lahan, investor dan permintaan LoI, rencana usaha, PIC, harga IPL, perusahaan/booking, irisan kawasan hutan (dan luas yang perlu HPL), serta irisan penguasaan lahan (Clean & Clear). Tombol di bawahnya:
+1. Tombol cepat (nomor 1): **Lokasi**, **Pilih**, **Ubah** (formulir data lot: wilayah, zona, peruntukan, tarif IPL, investor, PIC, catatan), **KML**, dan **Arah** (petunjuk jalan di Google Maps).
+2. Empat tab (nomor 2): **Ringkasan**, **Ruang dan 3D**, **Progres**, dan **Surat**. Tab **Ringkasan** berisi data lot, investor dan rencana usaha, IPL per tahun, irisan kawasan hutan (dan luas yang perlu HPL), serta penguasaan lahan. **Hitung ulang** memperbarui irisan setelah lapisan berubah.
+3. Di kaki panel (nomor 3): **Buka untuk LoI** atau **Tutup untuk LoI** mengatur apakah investor bisa mengajukan LoI, **Batas lahan** membuka batas bidang di panel admin, dan **Lihat di portal** membuka halaman publiknya.
 
-- **Ubah data lot** dan **Ubah batas / lahan** membuka formulir di panel admin.
-- **Buka untuk LoI** atau **Tutup untuk LoI** mengatur apakah investor bisa mengajukan LoI untuk lot ini.
-- **Hitung ulang hutan & C&C** menghitung ulang irisan setelah lapisan berubah.
-- **Lihat di portal** dan **Tambah ke pilihan**.
+#### Ruang dan 3D
 
-#### Tata ruang dan 3D
+![Ruang dan simulasi bangunan 3D](../gambar/kawasan/peta-3d.png)
 
-![Tata ruang dan 3D](../gambar/kawasan/peta-3d.png)
-
-Tab **Tata ruang & 3D** (nomor 1) menampilkan ketentuan indikatif peruntukan lot (KDB, KLB, KDH, jumlah dan tinggi lantai, GSB) dan kapasitas yang dihitung dari luas lot: luas tapak, luas lantai (GFA), jumlah lantai, tinggi bangunan, dan RTH minimum. **Lihat 3D lot ini** (nomor 2) memperbesar peta ke lot dengan tampilan 3D. Ketentuan per peruntukan diubah Administrator di **Peruntukan & intensitas ruang**.
+Tab **Ruang dan 3D** (nomor 1) menampilkan ketentuan indikatif peruntukan lot (KDB, KLB, KDH, jumlah dan tinggi lantai, garis sempadan) dan kapasitas yang dihitung dari luas lot: tapak, luas lantai, jumlah lantai, tinggi, dan ruang hijau minimum. **Lihat simulasi bangunan 3D** (nomor 2) memiringkan peta dan menampilkan massa bangunan indikatifnya. Ketentuan per peruntukan diubah di **Peruntukan & intensitas ruang**.
 
 #### Mengubah tahap dan progres
 
 ![Progres lot](../gambar/kawasan/peta-progres.png)
 
 1. Buka tab **Progres**. Garis waktu (nomor 1) menampilkan semua tahap kerja sama dengan tanggal tahap yang sudah dilalui. Tanggal diambil dari surat lot paling awal untuk tahap itu, atau dari saat tahap pertama kali dicapai.
-2. Di **Ubah tahap** (nomor 2), pilih tahap baru, isi **Catatan** bila perlu, lalu **Simpan**.
-3. Di bawahnya, perbarui langkah **HPL**, **PL**, dan **Clean & Clear** dengan cara yang sama.
-4. **Riwayat** mencatat setiap perubahan (dari, menjadi, waktu, petugas, catatan). Tugas tim untuk lot ini tampil paling bawah.
+2. Klik tahap tujuan, isi **Catatan** bila perlu, lalu **Simpan tahap**.
+3. Di bawahnya, klik langkah **Hak pengelolaan (HPL)** (nomor 2), **PL otoritas kawasan**, atau **Clean & Clear** dengan cara yang sama.
+4. **Riwayat** di bawahnya mencatat setiap perubahan (dari, menjadi, waktu, petugas, catatan).
 
 Perubahan dari formulir lot di panel admin juga tercatat di riwayat yang sama.
 
 #### Surat lot
 
-Di tab **Surat**, daftar surat masuk dan keluar lot tampil berurutan. Untuk mencatat surat baru, isi **Tanggal**, **Arah**, **Nomor**, **Dari / kepada**, **Perihal**, **Tahap** (opsional), **Tautan** atau **Berkas** (PDF/JPG/PNG paling besar 10 MB), lalu **Simpan surat**. Berkas surat hanya bisa dibuka petugas kawasan.
+Di tab **Surat**, daftar surat masuk dan keluar lot tampil berurutan. Untuk mencatat surat baru, isi **Tanggal**, **Arah**, **Perihal**, **Nomor**, **Dari atau kepada**, **Tahap** (opsional), **Tautan** atau **Berkas** (PDF/JPG/PNG paling besar 10 MB), lalu **Simpan surat**. Berkas surat hanya bisa dibuka petugas kawasan.
 
 #### Memilih banyak lot
 
 ![Memilih banyak lot](../gambar/kawasan/peta-pilih.png)
 
-Centang lot di daftar, atau tahan Shift/Ctrl sambil mengklik lot di peta. Kotak pilihan (nomor 1) menjumlahkan luas, hutan perlu HPL, C&C terukur, dan investasi lot terpilih. Tombolnya:
+1. Klik **Pilih banyak lot** (nomor 1), lalu klik lot di peta atau di daftar. Tanpa tombol ini, tahan Shift sambil mengklik lot di peta.
+2. Kotak di bawah peta (nomor 2) menjumlahkan luas, investasi, tenaga kerja, luas yang perlu HPL, luas yang dikuasai, dan jumlah perusahaan. **Lihat** mengarahkan peta ke lot terpilih, **KML** mengunduh batasnya, **Lampiran** membuka peta siap cetak, dan **✕** mengosongkan pilihan.
 
-- **KML**: unduh batas lot terpilih.
-- **Lampiran peta**: halaman peta lot terpilih yang siap dicetak atau disimpan sebagai PDF.
-- **Perbesar**: arahkan peta ke lot terpilih.
-- **Bersihkan**: kosongkan pilihan.
+#### Lapisan peta dan impor berkas
+
+![Lapisan peta](../gambar/kawasan/peta-lapisan.png)
+
+1. **Impor KMZ, SHP, atau GeoJSON** (nomor 1) membuka dialog impor. Tombol ini tampil bila Anda berhak mengimpor.
+2. Ganti **Peta dasar** (nomor 2): **Satelit**, **Jalan**, atau **Polos**, dan atur kepekatan warna lot.
+3. Centang **Data kawasan** (nomor 3): batas wilayah kerja, wilayah, zona, register perusahaan, delineasi permohonan, dan kode lot. Lapisan referensi (misalnya tata ruang dan kawasan hutan) dan lapisan langsung ada di bawahnya.
+
+![Impor berkas peta](../gambar/kawasan/peta-impor.png)
+
+1. Pilih tujuan impor (nomor 1): **Lapisan** (Administrator), **Lot**, atau **Wilayah atau zona**.
+2. Letakkan berkas di kotak (nomor 2) atau klik untuk memilih. Yang diterima: KMZ, KML, GeoJSON, atau SHP dalam ZIP, paling besar 50 MB.
+3. Untuk lot, isi **Awalan kode** (nomor 3) bila berkas hanya berisi nomor. Kode berpola `KR 1.5.9` (wilayah.zona.lot) sekaligus mengisi wilayah dan zonanya.
+4. Klik **Periksa dulu** (nomor 4) untuk melihat lot mana yang baru dan mana yang diperbarui tanpa menyimpan apa pun, lalu klik **Impor** (nomor 5).
+
+Lot yang bidangnya sama diperbarui, bukan digandakan, walau kodenya berubah. Status, investor, dan tahap kerja sama yang sudah ada tidak tersentuh. Lot baru dibuat tertutup untuk LoI sampai Anda membukanya.
 
 <!-- akhir sisip -->
 
@@ -337,6 +348,8 @@ Centang lot di daftar, atau tahan Shift/Ctrl sambil mengklik lot di peta. Kotak 
 1. Saring (nomor 1): **Tugas saya & direktorat saya** atau **Semua tugas tim**, status, dan direktorat. Tugas yang lewat tenggat ditandai merah.
 2. Klik **Mulai** atau **Selesai** di baris tugas (nomor 2). Tugas tanpa penerima diambil oleh orang yang memulainya.
 3. Untuk tugas baru, buka **Tambah tugas tim** (nomor 3), isi judul, lot (opsional), direktorat atau penerima, tenggat, dan catatan, lalu **Simpan tugas**.
+
+Menu **Tugas** di ruang kerja kawasan menampilkan tugas yang sama. Ganti statusnya langsung di baris tugas, atau klik **Tugas baru**.
 
 <!-- akhir sisip -->
 

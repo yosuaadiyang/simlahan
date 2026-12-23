@@ -40,6 +40,7 @@
   </div>
   <dl class="props" style="margin-top:12px">
     <dt>Proyek</dt><dd>{{ investment.project_name }}</dd>
+    {% if investment_plots %}<dt>Lahan</dt><dd>{{ investment_plots|join:", " }}</dd>{% endif %}
     {% if investment.sector %}<dt>Sektor</dt><dd>{{ investment.sector }}</dd>{% endif %}
     <dt>Diajukan</dt><dd>{{ investment.submitted_at|tanggal }}</dd>
   </dl>

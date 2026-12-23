@@ -70,6 +70,7 @@ body.sp { font-family: var(--sl-font); font-size: 14px; line-height: 1.45; color
 .sp-cari .ik { position: absolute; left: 12px; top: 9px; color: var(--sl-chrome-muted); pointer-events: none; }
 .sp-cari input { width: 100%; height: 38px; padding: 0 44px 0 40px; border: 1px solid var(--sl-chrome-line); border-radius: 10px; background: rgba(255, 255, 255, .09); color: #fff; }
 .sp-cari input::placeholder { color: var(--sl-chrome-muted); opacity: 1; }
+.sp-cari input:placeholder-shown { text-overflow: ellipsis; }
 .sp-cari input::-webkit-search-cancel-button { filter: invert(1); }
 .sp-cari kbd { position: absolute; right: 10px; top: 9px; min-width: 20px; padding: 0 6px; border: 1px solid var(--sl-chrome-line); border-radius: 5px; font: 600 .75rem/18px var(--sl-font); color: var(--sl-chrome-muted); text-align: center; pointer-events: none; }
 .sp-cari input:focus ~ kbd, .sp-cari input:not(:placeholder-shown) ~ kbd { display: none; }
@@ -213,6 +214,7 @@ body.sp { font-family: var(--sl-font); font-size: 14px; line-height: 1.45; color
 .sp-isian label { display: grid; align-content: start; gap: 4px; font-weight: 600; font-size: .8125rem; }
 .sp-isian label.centang { display: flex; align-items: flex-start; gap: 9px; font-weight: 550; }
 .sp-isian input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="radio"]), .sp-isian select, .sp-isian textarea, .sp-kolom { width: 100%; min-height: 38px; padding: 8px 11px; border: 1px solid var(--sp-garis); border-radius: 9px; background: var(--sp-naik); color: var(--sp-teks); font-weight: 500; }
+.sp-isian ::placeholder, .sp-kolom::placeholder { color: var(--sp-teks-2); opacity: 1; }
 .sp-isian select option, .sp-kolom option { background: var(--sp-panel-pekat); color: var(--sp-teks); }
 .sp-isian textarea { min-height: 72px; resize: vertical; }
 .sp-isian input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--sp-aksen); flex: none; }
@@ -241,7 +243,7 @@ body.sp { font-family: var(--sl-font); font-size: 14px; line-height: 1.45; color
 .sp-hud button { padding: 0; border: 0; background: none; font-weight: 600; cursor: copy; }
 .sp-skala { display: inline-grid; justify-items: center; width: var(--panjang, 80px); padding-bottom: 5px; border: 2px solid currentColor; border-top: 0; border-width: 0 2px 2px; font-weight: 650; line-height: 1; }
 .sp-panggung.ada-kanan .sp-bawah { right: 400px; }
-.sp-panggung.ada-kanan .maplibregl-ctrl-bottom-right { right: 410px; }
+.sp-panggung.ada-kanan .maplibregl-ctrl-bottom-right { right: 410px; bottom: 74px; }
 .sp-catatan summary { cursor: pointer; font-weight: 600; }
 .sp-catatan details[open] { flex-basis: 100%; }
 .sp-catatan p { margin-top: 4px; }
@@ -307,7 +309,7 @@ dialog .sp-pesan { bottom: auto; top: 14px; }
   .sp-nav .utama .teks { display: none; }
   .sp-nav .utama { padding: 0 10px; }
   .sp-panggung.ada-kanan .sp-bawah { right: 12px; }
-  .sp-panel, .sp-panel.kanan { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 58dvh; max-height: none; border-radius: 18px 18px 0 0; border-width: 1px 0 0; background: var(--sp-panel-pekat); backdrop-filter: none; -webkit-backdrop-filter: none; transition: height .24s var(--sl-ease); z-index: 20; }
+  .sp-panel, .sp-panel.kiri, .sp-panel.kanan { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 58dvh; max-height: none; border-radius: 18px 18px 0 0; border-width: 1px 0 0; background: var(--sp-panel-pekat); backdrop-filter: none; -webkit-backdrop-filter: none; transition: height .24s var(--sl-ease); z-index: 20; }
   .sp-panel.tinggi { height: calc(100dvh - var(--sp-atas) - 12px); }
   .sp-panel.kiri:not(.buka) { display: none; }
   .sp-panel.kanan:not([hidden]) { animation-name: sp-naik-lembar; z-index: 21; }
@@ -323,7 +325,10 @@ dialog .sp-pesan { bottom: auto; top: 14px; }
   .sp-bawah { left: 12px; right: 12px; bottom: 14px; flex-direction: column; align-items: stretch; }
   .sp-hud { display: none; }
   .sp-catatan { max-width: none; background: var(--sp-panel-pekat); }
-  .sp-peta .maplibregl-ctrl-bottom-right { right: 6px; bottom: auto; top: 0; display: none; }
+  /* Keterangan "bukan aplikasi resmi" tetap terlihat di atas lembar yang terbuka. */
+  .sp-panggung.ada-kanan .sp-bawah, .sp-panggung:has(> .sp-panel.kiri.buka) .sp-bawah { right: 70px; bottom: calc(58dvh + 8px); }
+  .sp-peta .maplibregl-ctrl-bottom-right, .sp-panggung.ada-kanan .maplibregl-ctrl-bottom-right { right: auto; left: 14px; bottom: auto; top: 14px; }
+  .sp-peta .maplibregl-ctrl-attrib { margin: 0; }
   .sp-baki { bottom: 14px; left: 10px; right: 10px; max-width: none; flex-wrap: wrap; transform: none; z-index: 19; }
   .sp-dialog, .sp-dialog.luas { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .sp-dialog-isi { padding: 14px; }

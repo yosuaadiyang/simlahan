@@ -112,6 +112,7 @@ def permissions(user) -> dict:
         "hapus_lapisan": can_delete_layer(user),
         "impor_lot": can_import_lots(user),
         "impor_batas": can_import_areas(user),
+        "korwil": user.has_perm("operasi.view_korwil"),
     }
 
 
@@ -147,6 +148,7 @@ def map_page(request):
         "import": reverse("kawasan-import"),
         "layer_delete": reverse("kawasan-layer-delete", args=[0]),
         "lots_kml": reverse("kawasan-lots-kml"),
+        "attachment": reverse("kawasan-map-attachment"),
     }
     return TemplateResponse(
         request,
@@ -475,6 +477,8 @@ def request_payload(investment, user) -> dict:
                 "email": applicant.user.email,
                 "phone": applicant.phone,
                 "address": ", ".join(filter(None, [applicant.address, applicant.city])),
+                # LoI bisa dikirim sebelum surel akunnya dikonfirmasi.
+                "active": applicant.user.is_active,
             },
             "assigned": _person(investment.assigned_to),
             "files": _files(investment),
@@ -727,10 +731,7 @@ def _import_layer(request, data, filename) -> dict:
 
 def _import_lots(request, data, filename, dry_run: bool) -> dict:
     prefix = (request.POST.get("awalan") or "KR-").strip()[:8]
-    try:
-        rows = impor_lot.read_file(data, filename, prefix)
-    except impor_lot.LotImportError as error:
-        raise ValidationError(str(error))
+    rows = impor_lot.read_file(data, filename, prefix)
     if dry_run:
         return {"preview": impor_lot.preview(rows)}
     result = impor_lot.apply(rows)
@@ -746,10 +747,7 @@ def _import_lots(request, data, filename, dry_run: bool) -> dict:
 
 def _import_areas(request, data, filename, dry_run: bool) -> dict:
     target = request.POST.get("jenis_batas", "zona")
-    try:
-        rows = impor_lot.read_areas(data, filename, target)
-    except impor_lot.LotImportError as error:
-        raise ValidationError(str(error))
+    rows = impor_lot.read_areas(data, filename, target)
     if dry_run:
         return {"preview": impor_lot.preview_areas(rows, target)}
     result = impor_lot.apply_areas(rows, target)
@@ -785,6 +783,8 @@ def import_file(request):
             body = _import_areas(request, data, filename, dry_run)
     except ValidationError as error:
         return JsonResponse({"error": " ".join(error.messages)}, status=400)
+    except impor_lot.LotImportError as error:
+        return JsonResponse({"error": str(error)}, status=400)
     return JsonResponse(body)
 
 

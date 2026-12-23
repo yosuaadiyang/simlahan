@@ -4,7 +4,7 @@
       <div class="code">{{ plot.code }}</div>
       <h3><a href="{% url 'portal:plot_detail' plot.code %}">{{ plot.name }}</a></h3>
     </div>
-    <span class="badge badge-{{ plot.status }}">{{ plot.get_status_display }}</span>
+    {% status_lahan plot %}
   </div>
   <div class="chips">
     {% if plot.sector and plot.sector.is_active %}<span class="chip chip-sector" style="--c:{{ plot.sector.color }}">{{ plot.sector.icon }} {{ plot.sector.name }}</span>{% endif %}

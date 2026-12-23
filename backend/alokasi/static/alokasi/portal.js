@@ -7,7 +7,8 @@
     dipesan: "#d97706",
     dialokasikan: "#7c3aed",
     disewa: "#db2777",
-    ditutup: "#64748b"
+    ditutup: "#64748b",
+    info: "#64748b"
   };
 
   function baseLayers() {

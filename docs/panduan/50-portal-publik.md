@@ -12,25 +12,25 @@ Buka alamat portal (misalnya `https://simlahan.example.com/portal/`).
 
 Nomor pada gambar:
 
-1. **Menu atas**: Beranda, Peta Lahan, Investasi, Layanan, Informasi, Cek Dokumen, Lacak, Bantuan, Lelang, Pengaduan. Menu yang sedang dibuka diberi garis bawah kuning.
-2. **Lihat ketersediaan lahan** membuka peta lahan ([12.2](#122-peta-lahan-dan-detail-lahan)).
-3. **Peluang investasi & sewa** membuka beranda investasi ([12.3](#123-investasi)).
-4. **Daftar akun pemohon** membuka formulir pendaftaran ([12.11](#1211-mendaftar-akun)). Setelah Anda masuk, tombol ini berganti menjadi **Akun saya**.
-5. **Masuk** untuk pemohon atau investor yang sudah punya akun.
-6. **Daftar** sama dengan nomor 4.
+1. **Menu atas**: Beranda, Peta Kawasan, Daftar Lahan, Investasi, Layanan, Informasi, Lacak, dan **Lainnya** (Cek Dokumen, Bantuan, Lelang, Pengaduan). Menu yang sedang dibuka diberi garis bawah kuning.
+2. **Buka peta kawasan** menampilkan ketersediaan setiap lot di peta ([Bab 18.10](71-kerja-sama-kawasan.md#1810-lot-kawasan-di-portal-investor)). Bila belum ada lot kawasan, tombol ini membuka daftar lahan ([12.2](#122-daftar-lahan-dan-detail-lahan)).
+3. **Ajukan Letter of Intent** membuka formulir surat minat; tidak perlu punya akun ([Bab 14.4](52-portal-investor.md#144-mengajukan-letter-of-intent)).
+4. **Lembar peta** menggambarkan lot kawasan menurut ketersediaannya. Arahkan ke satu lot untuk melihat kode dan luasnya, klik untuk membukanya di peta kawasan.
+5. **Masuk** untuk pemohon, investor, dan petugas. Setelah Anda masuk, tombol ini berganti menjadi **Akun saya**.
+6. **Daftar** membuka formulir pendaftaran ([12.11](#1211-mendaftar-akun)).
 
-Di bawah tombol ada angka **Lahan tersedia**, **Total luas tersedia**, **Lahan sudah dialokasikan**, dan **Layanan daring**. Gulir ke bawah untuk bagian berikutnya:
+Di bawahnya, **Mau mengurus apa hari ini?** berisi pintasan ke layanan yang paling sering dipakai. Gulir ke bawah untuk bagian berikutnya:
 
 ![Beranda bagian bawah](gambar/portal/beranda-bawah.png)
 
-1. **Buka peta investasi** membuka peta khusus investor.
-2. **Pelajari skema** menjelaskan pilihan sewa, alokasi, dan kerja sama.
-3. **Jenis alokasi tanah**: lima jenis alokasi beserta jumlah lahan yang tersedia untuk masing-masing.
-4. **Tahapan permohonan**: urutan Daftar akun → Pilih lahan → Ajukan & unggah dokumen → Verifikasi teknis → Bayar tagihan → KPT & PPT terbit → Lapor progres.
+1. **Berapa iuran lahannya per tahun?** menghitung perkiraan iuran pemeliharaan lingkungan (IPL). Pilih **Peruntukan** (nomor 1).
+2. Isi atau geser **Luas yang dibutuhkan** (nomor 2) dalam hektare atau meter persegi.
+3. Hasilnya (nomor 3) langsung berubah, lengkap dengan lot yang luasnya paling mendekati. Klik kode lot untuk membukanya di peta kawasan.
+4. **Tahapannya, dari memilih sampai membangun** (nomor 4): pilih **Letter of Intent** atau **Alokasi tanah** untuk melihat urutan langkahnya. Jumlah lahan per jenis alokasi ada di jalur **Alokasi tanah**.
 
 Paling bawah ada **Pengumuman**, **Lahan terbaru**, dan **Video tutorial**.
 
-Di atas isi setiap halaman portal ada kotak keterangan bahwa SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah, dengan tautan **Sumber informasi resmi** ([12.12](#1212-sumber-informasi-resmi-privasi-dan-hapus-akun)).
+Di setiap halaman portal ada keterangan bahwa SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah, dengan tautan **Sumber informasi resmi** ([12.12](#1212-sumber-informasi-resmi-privasi-dan-hapus-akun)).
 
 **Di HP**, menu atas disembunyikan:
 
@@ -40,13 +40,13 @@ Ketuk **Menu** (nomor 1) untuk membukanya. Daftar menu lalu tampil memanjang ke 
 
 ![Menu portal di HP](gambar/portal/hp-menu.png)
 
-Ketuk nama halaman, misalnya **Peta Lahan** (nomor 1). **Masuk** (nomor 2) dan **Daftar** (nomor 3) ada di paling bawah. Ketuk **✕ Menu** untuk menutup.
+Ketuk nama halaman, misalnya **Peta Kawasan** (nomor 1). **Masuk** (nomor 2) dan **Daftar** (nomor 3) ada di paling bawah. Ketuk **✕ Menu** untuk menutup.
 
-## 12.2 Peta lahan dan detail lahan
+## 12.2 Daftar lahan dan detail lahan
 
-Klik **Peta Lahan** di menu atas.
+Klik **Daftar Lahan** di menu atas.
 
-![Peta lahan](gambar/portal/peta-lahan.png)
+![Daftar lahan](gambar/portal/peta-lahan.png)
 
 1. Ketik kode, nama, kelurahan, atau peruntukan di kotak **Cari** (nomor 1). Boleh dikosongkan.
 2. Bila perlu, pilih **Jenis alokasi** (nomor 2), **Status** (nomor 3), dan **Kecamatan** (nomor 4).
@@ -56,7 +56,7 @@ Klik **Peta Lahan** di menu atas.
 
 Di HP, kotak saringan tersusun ke bawah. Cara pakainya sama: isi, lalu ketuk **Terapkan**.
 
-![Peta lahan di HP](gambar/portal/hp-peta-lahan.png)
+![Daftar lahan di HP](gambar/portal/hp-peta-lahan.png)
 
 Halaman detail lahan:
 
@@ -73,7 +73,7 @@ Di bagian atas juga ada label (misalnya **Dapat disewa**, **Alokasi (UWT)**) dan
 ![Detail lahan bagian bawah](gambar/portal/lahan-detail-bawah.png)
 
 1. **Tertarik dengan lahan ini?** adalah tempat mengajukan minat atau permohonan.
-2. **Ajukan minat investasi** (untuk investor, perlu masuk dulu; lihat [Bab 14](52-portal-investor.md)).
+2. **Ajukan minat investasi** membuka formulir Letter of Intent untuk lahan ini; tidak perlu punya akun ([Bab 14.4](52-portal-investor.md#144-mengajukan-letter-of-intent)).
 3. **Masuk** bila sudah punya akun. Setelah masuk, di sini muncul juga tombol **Langsung ajukan permohonan alokasi** ([Bab 13](51-portal-pemohon.md)).
 4. **Daftar** untuk membuat akun pemohon.
 5. **Daftar sebagai investor** untuk membuat akun investor.
@@ -139,7 +139,7 @@ Halaman detail layanan berisi syarat, alur, durasi, tarif, dokumen yang terbit, 
 
 ![Detail layanan](gambar/portal/layanan-detail.png)
 
-**Ketentuan umum** menjelaskan tahapan dan **kriteria penilaian** verifikasi teknis beserta bobotnya. Tombol **Cari lahan** membuka peta lahan.
+**Ketentuan umum** menjelaskan tahapan dan **kriteria penilaian** verifikasi teknis beserta bobotnya. Tombol **Cari lahan** membuka daftar lahan.
 
 ![Ketentuan umum](gambar/portal/ketentuan-umum.png)
 
@@ -175,7 +175,7 @@ Klik **Informasi** di menu atas.
 
 ## 12.6 Lelang
 
-Klik **Lelang** di menu atas.
+Klik **Lainnya → Lelang** di menu atas.
 
 ![Daftar lelang](gambar/portal/lelang.png)
 
@@ -189,7 +189,7 @@ Klik **Lelang** di menu atas.
 
 ## 12.7 Pengaduan masyarakat
 
-Klik **Pengaduan** di menu atas.
+Klik **Lainnya → Pengaduan** di menu atas.
 
 ![Formulir pengaduan](gambar/portal/pengaduan.png)
 
@@ -212,12 +212,12 @@ Klik **Pengaduan** di menu atas.
 
 ## 12.8 Lacak permohonan
 
-Pemohon bisa melihat status permohonan tanpa masuk. Klik **Lacak** di menu atas.
+Pemohon dan investor bisa melihat status permohonan tanpa masuk. Klik **Lacak** di menu atas.
 
 ![Lacak permohonan](gambar/portal/lacak.png)
 
-1. Isi **Nomor permohonan** (nomor 1), misalnya `ALK-2026-00001`.
-2. Isi **PIN pelacakan** (nomor 2). PIN tercantum di halaman permohonan Anda di portal, bagian **Lacak tanpa login**.
+1. Isi **Nomor permohonan atau LoI** (nomor 1), misalnya `ALK-2026-00001` atau `INV-2026-00001`.
+2. Isi **PIN pelacakan** (nomor 2). PIN tampil setelah LoI terkirim dan tercantum di halaman permohonan Anda di portal, bagian **Lacak tanpa login**.
 3. Klik **Lacak** (nomor 3). Tampil layanan, lahan, status, tanggal diajukan, dan riwayat. Rincian lengkap, dokumen, dan tagihan hanya terlihat setelah masuk.
 
 ## 12.9 Cek keaslian dokumen
@@ -226,7 +226,7 @@ Ada dua halaman pemeriksaan. Pilih sesuai jenis dokumen yang Anda pegang.
 
 **A. Cek Dokumen** untuk dokumen terbit alokasi: KPT, PPT, Penetapan Lokasi, Surat Izin Peralihan Hak, dan surat layanan lain.
 
-Cara tercepat: pindai kode QR pada dokumen dengan kamera HP; hasilnya langsung terbuka. Cara manual: klik **Cek Dokumen** di menu atas.
+Cara tercepat: pindai kode QR pada dokumen dengan kamera HP; hasilnya langsung terbuka. Cara manual: klik **Lainnya → Cek Dokumen** di menu atas.
 
 ![Cek keaslian dokumen terbit](gambar/portal/verifikasi.png)
 
@@ -259,7 +259,7 @@ Cara tercepat: pindai kode QR pada dokumen dengan kamera HP; hasilnya langsung t
 
 ## 12.10 Bantuan dan kontak
 
-Klik **Bantuan** di menu atas.
+Klik **Lainnya → Bantuan** di menu atas.
 
 ![Bantuan](gambar/portal/bantuan.png)
 
@@ -294,7 +294,7 @@ Klik **Daftar** di menu atas. Calon investor sebaiknya memakai **Daftar sebagai 
 10. Buka kotak surel Anda dan klik tautan aktivasi (berlaku 3 hari), lalu tekan tombol **Aktifkan akun** di halaman yang terbuka. Tidak menerima surel? Periksa folder spam, atau klik **Kirim ulang** di bawah tombol Daftar.
 11. Setelah aktif, klik **Masuk** dan isi surel serta kata sandi.
 
-**Lupa kata sandi:** di halaman **Masuk**, klik **Lupa kata sandi?**.
+**Lupa kata sandi:** di halaman **Masuk**, klik **Lupa kata sandi**.
 
 ![Lupa kata sandi](gambar/portal/lupa-sandi.png)
 
@@ -308,7 +308,7 @@ SimLahan dikelola pihak swasta dan bukan aplikasi resmi pemerintah. Ringkasan pe
 
 ![Sumber informasi resmi](gambar/portal/sumber-resmi.png)
 
-1. Kotak keterangan (nomor 1) tampil di atas isi setiap halaman portal. Klik **Sumber informasi resmi** untuk membuka halaman ini.
+1. Keterangan ini (nomor 1) tampil di setiap halaman portal. Klik **Sumber informasi resmi** untuk membuka halaman ini.
 2. **Status aplikasi** (nomor 2) menjelaskan siapa pengelola SimLahan.
 3. Di bawahnya ada daftar situs resmi per topik (nomor 3), misalnya peraturan perundang-undangan di JDIH BPK RI, pertanahan, tata ruang, dan perizinan berusaha. Klik alamatnya untuk membuka teks resmi. Halaman yang membahas topik itu (misalnya Regulasi atau detail lahan) juga menampilkan kotak **Sumber resmi terkait** di bagian bawah.
 

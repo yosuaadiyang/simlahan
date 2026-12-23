@@ -9,19 +9,19 @@
           "name": "beranda",
           "mark": [
             [
-              ".site-nav",
+              "#site-nav",
               1
             ],
             [
-              ".hero a.btn >> nth=0",
+              ".bd-hero a.btn >> nth=0",
               2
             ],
             [
-              ".hero a.btn >> nth=1",
+              ".bd-hero a.btn >> nth=1",
               3
             ],
             [
-              ".hero a.btn >> nth=2",
+              "#lembar",
               4
             ],
             [
@@ -37,22 +37,30 @@
         {
           "url": "/portal/",
           "name": "beranda-bawah",
-          "js": "window.scrollTo(0,560)",
+          "tinggi": 1150,
+          "actions": [
+            {
+              "scroll": "#simulasi"
+            },
+            {
+              "wait": 600
+            }
+          ],
           "mark": [
             [
-              "a:text-is('Buka peta investasi')",
+              "#sim-guna",
               1
             ],
             [
-              "a:text-is('Pelajari skema')",
+              "#sim-luas",
               2
             ],
             [
-              "h2:text-is('Jenis alokasi tanah')",
+              "#sim-hasil",
               3
             ],
             [
-              "h2:text-is('Tahapan permohonan')",
+              "#ruas-tahap",
               4
             ]
           ]
@@ -111,7 +119,7 @@
           ]
         },
         {
-          "url": "/portal/lahan/CONTOH-RMP-01/",
+          "url": "/portal/lahan/CONTOH-RMP-10/",
           "name": "lahan-detail",
           "delay": 2000,
           "mark": [
@@ -135,10 +143,11 @@
               "output[data-sim=total]",
               5
             ]
-          ]
+          ],
+          "tinggi": 1180
         },
         {
-          "url": "/portal/lahan/CONTOH-RMP-01/",
+          "url": "/portal/lahan/CONTOH-RMP-10/",
           "name": "lahan-detail-bawah",
           "js": "window.scrollTo(0,1000)",
           "mark": [
@@ -456,7 +465,7 @@
               1
             ],
             [
-              "summary >> nth=0",
+              "main summary >> nth=0",
               2
             ],
             [
@@ -468,7 +477,7 @@
               4
             ]
           ],
-          "tinggi": 1250
+          "tinggi": 1600
         },
         {
           "url": "/portal/bantuan/kontak/",
@@ -687,6 +696,66 @@
           "name": "inv-daftar"
         },
         {
+          "url": "/portal/investasi/ajukan/",
+          "name": "ajukan-perusahaan",
+          "tinggi": 1500,
+          "actions": [
+            {
+              "check": "input[name=plots] >> nth=0"
+            },
+            {
+              "check": "input[name=plots] >> nth=1"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "js": "(()=>{const s=document.querySelector('#id_sector');s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));})()"
+            },
+            {
+              "fill": "#id_project_name",
+              "value": "Pabrik Pengolahan Hasil Laut"
+            },
+            {
+              "fill": "#id_activity",
+              "value": "Pengolahan dan pengemasan hasil laut untuk ekspor."
+            },
+            {
+              "fill": "#id_investment_value",
+              "value": "25000000000"
+            },
+            {
+              "js": "(()=>{for(const id of ['id_capital_origin']){const s=document.getElementById(id);if(!s.value){s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));}}})()"
+            },
+            {
+              "js": "(()=>{const r=document.querySelector('input[name=scheme]');if(!document.querySelector('input[name=scheme]:checked'))r.click();})()"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            }
+          ],
+          "mark": [
+            [
+              "#id_akun-email",
+              1
+            ],
+            [
+              "#id_akun-password1",
+              2
+            ],
+            [
+              "#id_akun-password2",
+              3
+            ]
+          ]
+        },
+        {
           "url": "/aset/peta/7def6811-168f-4bd4-bf4a-6bfa6761d973/",
           "name": "peta-berbagi",
           "delay": 2500
@@ -795,7 +864,7 @@
           ],
           "mark": [
             [
-              "#site-nav a:text-is('Peta Lahan')",
+              "#site-nav a:text-is('Peta Kawasan')",
               1
             ],
             [
@@ -806,7 +875,8 @@
               "#site-nav a.cta",
               3
             ]
-          ]
+          ],
+          "tinggi": 900
         },
         {
           "url": "/portal/lahan/",
@@ -848,7 +918,8 @@
               "h2:text-is('Alokasi lahan saya')",
               6
             ]
-          ]
+          ],
+          "tinggi": 1080
         },
         {
           "url": "/portal/akun/",
@@ -963,7 +1034,7 @@
         {
           "url": "/portal/alokasi/1/",
           "name": "alokasi",
-          "tinggi": 1040,
+          "tinggi": 1080,
           "mark": [
             [
               "a.btn:text-is('Kelola dokumen')",
@@ -1474,41 +1545,29 @@
         {
           "url": "/portal/akun/",
           "name": "akun",
+          "tinggi": 1000,
           "mark": [
             [
-              "main a.btn:text-is('Ubah profil')",
+              ".akun-sisi",
               1
             ],
             [
-              "main a.btn:text-is('Jelajahi peta')",
+              "main a.btn:text-is('Ajukan Letter of Intent')",
               2
             ],
             [
-              "main a.btn:text-is('Ajukan minat investasi')",
+              ".investor-kpis",
               3
             ],
             [
-              ".investor-kpis a >> nth=0",
+              "#judul-berjalan",
               4
-            ],
-            [
-              ".investor-kpis a >> nth=1",
-              5
-            ],
-            [
-              ".investor-kpis a >> nth=2",
-              6
-            ],
-            [
-              "h2:text-is('Permintaan investasi saya')",
-              7
             ]
           ]
         },
         {
           "url": "/portal/akun/",
           "name": "akun-bawah",
-          "js": "window.scrollTo(0,960)",
           "mark": [
             [
               "h2:text-is('Lahan tersimpan')",
@@ -1530,30 +1589,28 @@
               "h2:text-is('Lahan sesuai minat Anda')",
               5
             ]
-          ]
+          ],
+          "tinggi": 1000,
+          "js": "window.scrollBy(0,[...document.querySelectorAll('main h2')].find(h=>h.textContent.trim()==='Lahan tersimpan').getBoundingClientRect().top-110)"
         },
         {
           "url": "/portal/investasi/permintaan/",
           "name": "permintaan",
           "mark": [
             [
-              "main a.btn:text-is('Lahan tersimpan')",
+              "main a.btn:text-is('Ajukan LoI baru')",
               1
             ],
             [
-              "main a.btn:text-is('Ajukan minat baru')",
-              2
-            ],
-            [
               "table tbody tr:first-child td:first-child a",
-              3
+              2
             ]
           ]
         },
         {
           "url": "/portal/investasi/permintaan/INV-2026-00002/",
           "name": "permintaan-ditawarkan",
-          "tinggi": 1060,
+          "tinggi": 1300,
           "js": "document.querySelectorAll('details').forEach(x=>{if(x.textContent.includes('minta penyesuaian'))x.open=true})",
           "mark": [
             [
@@ -1589,7 +1646,7 @@
         {
           "url": "/portal/investasi/permintaan/INV-2026-00002/",
           "name": "permintaan-pesan",
-          "js": "(()=>{document.querySelectorAll('details').forEach(x=>{if(x.textContent.includes('Batalkan permintaan'))x.open=true});window.scrollTo(0,830)})()",
+          "js": "(()=>{document.querySelectorAll('details').forEach(x=>{if(x.textContent.includes('Batalkan permintaan'))x.open=true});window.scrollTo(0,760)})()",
           "mark": [
             [
               "h2:text-is('Pesan dengan petugas')",
@@ -1620,7 +1677,7 @@
               7
             ]
           ],
-          "tinggi": 1300
+          "tinggi": 1500
         },
         {
           "url": "/portal/investasi/permintaan/INV-2026-00001/",
@@ -1643,7 +1700,21 @@
         {
           "url": "/portal/investasi/ajukan/",
           "name": "ajukan",
-          "tinggi": 1300,
+          "tinggi": 1250,
+          "actions": [
+            {
+              "check": "input[name=plots] >> nth=0"
+            },
+            {
+              "check": "input[name=plots] >> nth=1"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            }
+          ],
           "mark": [
             [
               "#id_scheme_0",
@@ -1654,64 +1725,51 @@
               2
             ],
             [
-              "#id_zone",
+              "#id_project_name",
               3
             ],
             [
-              "#id_project_name",
+              "#id_activity",
               4
             ],
             [
-              "#id_activity",
+              "#id_investment_value",
               5
             ],
             [
-              "#id_investment_value",
+              "#id_workforce",
               6
             ],
             [
-              "#id_workforce",
-              7
-            ],
-            [
               "#id_capital_origin",
-              8
-            ],
-            [
-              "#id_target_start",
-              9
-            ],
-            [
-              "#id_term_years",
-              10
-            ],
-            [
-              "#id_power_kva",
-              11
-            ],
-            [
-              "#id_water_m3_day",
-              12
+              7
             ]
           ]
         },
         {
           "url": "/portal/investasi/ajukan/",
           "name": "ajukan-lokasi",
-          "tinggi": 1500,
+          "tinggi": 1150,
           "delay": 2000,
-          "js": "window.scrollTo(0,1170)",
+          "actions": [
+            {
+              "check": "input[name=plots] >> nth=0"
+            },
+            {
+              "check": "input[name=plots] >> nth=1"
+            }
+          ],
           "mark": [
             [
-              "h2:text-is('Lokasi yang diminati')",
+              ".plot-picker input[type=search]",
               1
             ],
             [
-              "main input[type=search]",
+              "input[name=plots] >> nth=0",
               2
             ],
             [
-              "input[name=plots] >> nth=0",
+              "#loi-ringkas",
               3
             ],
             [
@@ -1719,42 +1777,81 @@
               4
             ],
             [
-              "[data-draw=undo]",
+              "#id_requested_area_m2",
               5
             ],
             [
-              "[data-draw=finish]",
+              "#loi-lanjut",
               6
-            ],
-            [
-              "[data-draw=clear]",
-              7
-            ],
-            [
-              "#id_requested_area_m2",
-              8
             ]
           ]
         },
         {
           "url": "/portal/investasi/ajukan/",
           "name": "ajukan-lampiran",
-          "js": "window.scrollTo(0,2300)",
+          "tinggi": 1000,
+          "actions": [
+            {
+              "check": "input[name=plots] >> nth=0"
+            },
+            {
+              "check": "input[name=plots] >> nth=1"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "js": "(()=>{const s=document.querySelector('#id_sector');s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));})()"
+            },
+            {
+              "fill": "#id_project_name",
+              "value": "Pabrik Pengolahan Hasil Laut"
+            },
+            {
+              "fill": "#id_activity",
+              "value": "Pengolahan dan pengemasan hasil laut untuk ekspor."
+            },
+            {
+              "fill": "#id_investment_value",
+              "value": "25000000000"
+            },
+            {
+              "js": "(()=>{for(const id of ['id_capital_origin']){const s=document.getElementById(id);if(!s.value){s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));}}})()"
+            },
+            {
+              "js": "(()=>{const r=document.querySelector('input[name=scheme]');if(!document.querySelector('input[name=scheme]:checked'))r.click();})()"
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "#loi-lanjut"
+            },
+            {
+              "wait": 500
+            }
+          ],
           "mark": [
             [
-              "h2:text-is('Lampiran & pernyataan')",
+              "#id_signer_name",
               1
             ],
             [
-              "#id_attachment",
+              "button[formaction$='draf-loi/']",
               2
             ],
             [
-              "#id_agree",
+              "button[formaction$='lampiran-peta/']",
               3
             ],
             [
-              "button:text-is('Kirim permintaan')",
+              "#id_signed_loi",
               4
             ]
           ]
@@ -1778,7 +1875,7 @@
           ]
         },
         {
-          "url": "/portal/lahan/CONTOH-RMP-01/",
+          "url": "/portal/lahan/CONTOH-RMP-10/",
           "name": "lahan-detail",
           "delay": 2000,
           "mark": [
@@ -1802,7 +1899,8 @@
               "output[data-sim=total]",
               5
             ]
-          ]
+          ],
+          "tinggi": 1180
         },
         {
           "url": "/portal/akun/profil/",
@@ -1974,7 +2072,7 @@
       "prefix": "pemohon-",
       "items": [
         {
-          "url": "/portal/lahan/CONTOH-RMP-01/",
+          "url": "/portal/lahan/CONTOH-RMP-10/",
           "name": "lahan-detail",
           "js": "window.scrollTo(0,1000)",
           "mark": [

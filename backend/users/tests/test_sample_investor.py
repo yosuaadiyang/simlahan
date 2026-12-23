@@ -103,7 +103,7 @@ def test_demo_investor_works_end_to_end_and_stays_private(investor):
         == 302
     )
     page = client.get(reverse("portal:dashboard"))
-    assert "Dasbor investor" in page.content.decode()
+    assert "Dasbor Investor" in page.content.decode()
     assert len(page.context["pending_offers"]) == 1
     offered = investor.investment_requests.get(status=IS.OFFERED)
     response = client.post(

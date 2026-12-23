@@ -60,7 +60,7 @@
     <button type="button" role="tab" id="tab-kawasan" data-panel="kawasan" aria-controls="panel-kerja" aria-selected="true"><svg class="ik" aria-hidden="true"><use href="#ik-lot"></use></svg><span>Kawasan</span></button>
     <button type="button" role="tab" id="tab-permohonan" data-panel="permohonan" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-surat"></use></svg><span>Permohonan</span><i class="sp-lencana" hidden></i></button>
     <button type="button" role="tab" id="tab-tugas" data-panel="tugas" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-tugas"></use></svg><span>Tugas</span><i class="sp-lencana" hidden></i></button>
-    <button type="button" role="tab" id="tab-korwil" data-panel="korwil" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-tim"></use></svg><span>Korwil</span></button>
+    {% if permissions.korwil %}<button type="button" role="tab" id="tab-korwil" data-panel="korwil" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-tim"></use></svg><span>Korwil</span></button>{% endif %}
     <button type="button" role="tab" id="tab-lapisan" data-panel="lapisan" aria-controls="panel-kerja" aria-selected="false"><svg class="ik" aria-hidden="true"><use href="#ik-lapisan"></use></svg><span>Lapisan</span></button>
   </div>
   <aside class="sp-panel kiri buka" id="panel-kerja" role="tabpanel" aria-labelledby="tab-kawasan" tabindex="-1">

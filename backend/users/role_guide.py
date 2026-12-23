@@ -61,15 +61,17 @@ PERSURATAN_MENU = (
     "Surat (Administrator & Document Control), Profil & tanda tangan"
 )
 KAWASAN_MENU = (
-    "Kerja Sama Kawasan: Peta kawasan (lot per tahap/status/peruntukan, 3D, "
-    "pilih banyak lot), Papan permohonan (alur antar direktorat, terima LoI), "
-    "Tugas tim, Register perusahaan, Rekap status kawasan (cetak/PDF), Lot "
+    "Kerja Sama Kawasan: Peta kawasan (ruang kerja satu layar: lot per "
+    "tahap/ketersediaan/peruntukan, 3D, permohonan LoI, tugas, lapisan, dan "
+    "impor berkas peta), Papan permohonan (alur antar direktorat, terima "
+    "LoI), Tugas tim, Register perusahaan, Rekap status kawasan (CSV/cetak), Lot "
     "kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, "
     "Direktorat & alur internal"
 )
 KAWASAN_WORK = (
     "Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat "
-    "di riwayat), membuka/menutup penerimaan LoI, mengunggah surat lot, "
+    "di riwayat), mengubah data lot, mengimpor lot dan batas wilayah/zona dari "
+    "KMZ/KML/SHP/GeoJSON, membuka/menutup penerimaan LoI, mengunggah surat lot, "
     "meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis "
     "dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas "
     "tim, serta mencetak rekap status kawasan."
@@ -471,8 +473,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Mengisi penilaian teknis per kriteria.",
             "Memverifikasi atau meminta revisi dokumen perizinan.",
             "Kerja sama kawasan: membaca peta, papan, register, dan rekap; "
-            "mengunggah surat lot; membuat tugas tim dan memperbarui status tugas "
-            "yang ditujukan kepadanya atau direktoratnya.",
+            "mencatat surat lot dan memperbarui status tugas tim.",
             "Mengajukan permintaan unduh dokumen. " + DOWNLOAD_RULE,
         ),
         limits=(
@@ -697,10 +698,11 @@ APPLICANT_GUIDE = RoleGuide(
     ),
     home="Portal → Akun saya.",
     menus=(
-        "Portal: Layanan, Lahan, Investasi (peta peluang, kawasan, bandingkan, "
-        "ajukan minat), Lelang, Pengaduan, Lacak, Verifikasi dokumen, Bantuan, "
-        "Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, "
-        "profil, sandi)",
+        "Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar "
+        "Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), "
+        "Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, "
+        "Pengaduan), Akun saya (permohonan, permintaan investasi, lahan "
+        "tersimpan, tagihan, profil, sandi)",
         "Layanan & informasi: Formulir permohonan, Pemenang alokasi terbuka, "
         "Simulasi biaya UWT (per lahan atau per wilayah dengan denda), Buku "
         "panduan; Bantuan → Kontak kami",
@@ -740,31 +742,32 @@ INVESTOR_GUIDE = RoleGuide(
     ),
     login=(
         "Portal (`/portal/masuk/`) dengan alamat surel; daftar sendiri di "
-        "`/portal/investasi/daftar/`. Pemohon yang mengajukan minat investasi "
-        "pertamanya otomatis menjadi investor."
+        "`/portal/investasi/daftar/`, atau langsung kirim LoI: akunnya dibuat "
+        "dari formulir itu dan aktif lewat surel. Pemohon yang mengajukan minat "
+        "investasi pertamanya otomatis menjadi investor."
     ),
     home="Portal → Akun saya (dasbor investor).",
     menus=(
-        "Portal: Investasi (beranda peluang, peta, kawasan, bandingkan, ajukan "
-        "minat), Peta Lahan, Layanan, Informasi, Bantuan → Panduan investor",
-        "Lacak permintaan (`/portal/kawasan/lacak/`): posisi permohonan di alur "
-        "internal dan progres lot (tahap, HPL/PL/C&C)",
-        "Dasbor investor: penawaran menunggu jawaban, jadwal konsultasi, "
-        "permintaan aktif dengan langkah berikutnya, lahan tersimpan, lahan "
-        "sesuai sektor minat, dokumen & perizinan",
-        "Akun saya → Ubah profil (profil investor: sektor minat, asal modal, "
-        "negara asal, situs web), Ubah kata sandi",
+        "Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan "
+        "LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, "
+        "bandingkan), Layanan, Informasi, Bantuan → Panduan investor",
+        "Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI "
+        "di alur internal dan progres lot (tahap, HPL/PL/C&C)",
+        "Akun saya, menu samping: Dasbor (permintaan berjalan dan peta lot Anda, "
+        "penawaran, jadwal konsultasi, lahan sesuai minat), Buat permohonan, Data "
+        "dan riwayat, Lahan tersimpan, Dokumen, Pengaturan akun (sektor minat, "
+        "asal modal, negara asal, situs web, kata sandi)",
     ),
     can=(
         "Semua yang bisa dilakukan pemohon portal.",
         "Menyimpan dan membandingkan hingga 4 lahan, mengunduh profil lahan "
         "(PDF), dan menghitung simulasi biaya.",
-        "Mengajukan minat dengan memilih lahan atau menggambar usulan lokasi; "
-        "formulir terisi otomatis dari profil investor.",
+        "Mengirim Letter of Intent dalam lima langkah dengan memilih lahan atau "
+        "menggambar usulan lokasi; data perusahaan diambil dari profil investor.",
         "Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), "
         "mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh "
-        "draf LoI (PDF), lalu melampirkan LoI bertanda tangan dan peta area saat "
-        "mengajukan minat.",
+        "surat LoI (PDF), lalu melampirkan surat bertanda tangan dan peta area di "
+        "formulir yang sama.",
         "Berkirim pesan dan lampiran dengan petugas, menerima atau menolak "
         "penawaran, serta membatalkan permintaan sebelum penawaran diterima.",
         "Setelah selesai: melengkapi draf permohonan alokasi atau mengelola "
@@ -786,7 +789,9 @@ GENERAL_STEPS = (
         "Masuk",
         "Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa "
         "ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel "
-        "admin, pusat komando, dan aplikasi lapangan sesuai hak Anda.",
+        "admin, pusat komando, dan aplikasi lapangan sesuai hak Anda. Halaman "
+        "masuk portal (`/portal/masuk/`) juga menerima akun petugas dan langsung "
+        "membawa Anda ke aplikasi kerja.",
     ),
     (
         "Pusat komando",

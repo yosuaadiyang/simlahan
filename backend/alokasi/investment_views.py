@@ -20,11 +20,12 @@ from alokasi import documents, enums
 from alokasi import investment_services as inv
 from alokasi.forms import GuestAccountForm
 from alokasi.investment_forms import (
+    MAX_PLOTS_PER_REQUEST,
     CancelRequestForm,
     DeclineOfferForm,
     InvestmentMessageForm,
     InvestmentRequestForm,
-    available_plots,
+    interest_plots,
 )
 from alokasi.models import (
     AllocationSettings,
@@ -78,8 +79,12 @@ def _public_plots():
 
 
 def _investable(plots):
-    return plots.filter(status=enums.PlotStatus.AVAILABLE).filter(
-        Q(offer_allocation=True) | Q(offer_lease=True)
+    from kawasan.services import loi_closed_plot_ids
+
+    return (
+        plots.filter(status=enums.PlotStatus.AVAILABLE)
+        .filter(Q(offer_allocation=True) | Q(offer_lease=True))
+        .exclude(pk__in=loi_closed_plot_ids())
     )
 
 
@@ -103,10 +108,7 @@ def investment_home(request):
         .annotate(
             plot_count=Count(
                 "plots",
-                filter=Q(
-                    plots__is_published=True,
-                    plots__status=enums.PlotStatus.AVAILABLE,
-                ),
+                filter=Q(plots__in=plots),
             )
         )
         .prefetch_related("sectors")
@@ -302,6 +304,9 @@ def compare(request):
         "alokasi/portal/investasi/compare.html",
         {
             "plots": plots,
+            "open_codes": [
+                p.code for p in _investable(_public_plots().filter(code__in=codes))
+            ],
             "max_compare": MAX_COMPARE,
             "config": AllocationSettings.load(),
         },
@@ -372,12 +377,17 @@ def _initial_from_profile(applicant) -> dict:
     return initial
 
 
+def _query_codes(params) -> list[str]:
+    codes = [code.strip() for code in params.get("lahan", "").split(",")]
+    return list(dict.fromkeys(filter(None, codes)))[:MAX_PLOTS_PER_REQUEST]
+
+
 def _initial_from_query(params) -> dict:
     """Isi awal formulir minat dari tautan peta/kartu lahan/kawasan."""
     initial = {}
-    codes = [c for c in params.get("lahan", "").split(",") if c.strip()]
+    codes = _query_codes(params)
     if codes:
-        chosen = list(available_plots().filter(code__in=codes[:10]))
+        chosen = list(interest_plots().filter(code__in=codes))
         initial["plots"] = chosen
         sectors = {p.sector_id for p in chosen if p.sector_id}
         if len(sectors) == 1:
@@ -499,9 +509,12 @@ def request_create(request):
                     % " ".join(loi_address.split()),
                 )
             return redirect("portal:investment_request", number=investment.number)
+    asked = _query_codes(request.GET)
+    chosen = {plot.code for plot in initial.get("plots", [])}
     context = {
         "form": form,
         "account": account,
+        "closed_codes": [code for code in asked if code not in chosen],
         "plot_options": _plot_options(form["plots"]),
         "loi_files_required": config.require_loi_files,
         "loi_address": loi_address,

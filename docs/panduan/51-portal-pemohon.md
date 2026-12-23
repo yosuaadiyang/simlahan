@@ -10,16 +10,16 @@ Klik **Masuk** di menu atas portal.
 
 ![Halaman masuk portal](gambar/dasar/masuk-portal.png)
 
-1. Isi surel akun Anda (nomor 1).
+1. Isi surel akun Anda (nomor 1). Petugas mengisi nama pengguna.
 2. Isi kata sandi (nomor 2).
 3. Klik **Masuk** (nomor 3). Anda diarahkan ke **Akun saya** ([13.2](#132-akun-saya)).
-4. **Lupa kata sandi?** (nomor 4) dan **Daftar akun baru** (nomor 5) ada di bawah tombol.
+4. **Lupa kata sandi** (nomor 4) ada di bawah tombol, dan **Daftar pemohon** (nomor 5) di atas formulir.
 
 ### Lupa kata sandi
 
 ![Lupa kata sandi](gambar/portal/lupa-sandi.png)
 
-1. Di halaman masuk, klik **Lupa kata sandi?**.
+1. Di halaman masuk, klik **Lupa kata sandi**.
 2. Isi **Surel** akun Anda (nomor 1), lalu klik **Kirim tautan** (nomor 2).
 3. Buka surel dari SimLahan dan klik tautan atur ulang sandi.
 4. Di halaman **Atur kata sandi baru**, isi kata sandi baru dua kali, lalu klik **Simpan kata sandi**. Masuk dengan kata sandi baru. Bila tautan sudah tidak berlaku, klik **Minta tautan baru**.
@@ -31,7 +31,7 @@ Klik **Masuk** di menu atas portal.
 ![Akun saya](gambar/portal/pemohon-akun.png)
 
 1. **Ubah profil** (nomor 1): ubah data pemohon ([13.10](#1310-profil-dan-kata-sandi)).
-2. **Ajukan alokasi baru** (nomor 2): membuka peta lahan untuk memilih lahan ([13.3](#133-mengajukan-permohonan-alokasi)).
+2. **Ajukan alokasi baru** (nomor 2): membuka daftar lahan untuk memilih lahan ([13.3](#133-mengajukan-permohonan-alokasi)).
 3. **Ajukan minat investasi** (nomor 3): lihat [Bab 14](52-portal-investor.md).
 4. Kotak biru dan kuning di bawah judul adalah **pemberitahuan**, misalnya dokumen yang menunggu tanda tangan Anda atau dokumen perizinan yang perlu diperbaiki. Klik tautan di dalamnya.
 5. **Dokumen & perizinan** (nomor 4): ringkasan dokumen perizinan wajib. Klik **Buka ›** ([Bab 15](53-portal-dokumen.md)).
@@ -53,8 +53,8 @@ Di bawahnya ada **Permintaan investasi saya**, **Lahan tersimpan**, dan (bila ad
 
 ![Detail lahan bagi pemohon](gambar/portal/pemohon-lahan-detail.png)
 
-1. Klik **Ajukan alokasi baru** di **Akun saya** (atau **Peta Lahan** di menu atas), lalu klik kode lahan yang diinginkan.
-2. Periksa data lahan, tarif, dan **Dokumen persyaratan permohonan alokasi** (lihat [Bab 12.2](50-portal-publik.md#122-peta-lahan-dan-detail-lahan)).
+1. Klik **Ajukan alokasi baru** di **Akun saya** (atau **Daftar Lahan** di menu atas), lalu klik kode lahan yang diinginkan.
+2. Periksa data lahan, tarif, dan **Dokumen persyaratan permohonan alokasi** (lihat [Bab 12.2](50-portal-publik.md#122-daftar-lahan-dan-detail-lahan)).
 3. Gulir ke kotak **Tertarik dengan lahan ini?** (nomor 1).
 4. Klik **Langsung ajukan permohonan alokasi** (nomor 3). Sistem membuat **draf**; lahan baru dipesan setelah permohonan diajukan. (**Ajukan minat investasi**, nomor 2, dipakai bila Anda ingin berkonsultasi dulu atau memilih skema sewa; lihat [Bab 14](52-portal-investor.md).)
 

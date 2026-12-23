@@ -185,6 +185,8 @@
   .sp-dialog.sedang { width: 100vw; }
   .sp-dialog.rk-kecil { width: calc(100vw - 24px); height: auto; max-height: calc(100dvh - 24px); margin: auto; border: 1px solid var(--sp-garis); border-radius: 16px; }
   .sp-dialog-kepala { flex-wrap: wrap; }
+  .sp-dialog-kepala h2 { flex-basis: calc(100% - 60px); }
+  .sp-dialog-kepala > .sp-chip { order: 3; }
   .rk-alat-dialog { order: 3; flex: 1 1 100%; }
   .rk-alat-dialog .sp-kolom { flex: 1; width: 50%; min-width: 0; }
   .rk-kolom { flex-basis: min(84vw, 300px); }

@@ -12,7 +12,7 @@
 <table class="data compare-table">
   <thead><tr><th scope="col">Lahan</th>{% for p in plots %}<th scope="col"><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a><br><span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--sl-gray-800)">{{ p.name }}</span></th>{% endfor %}</tr></thead>
   <tbody>
-    <tr><th scope="row">Status</th>{% for p in plots %}<td><span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></td>{% endfor %}</tr>
+    <tr><th scope="row">Status</th>{% for p in plots %}<td>{% status_lahan p %}</td>{% endfor %}</tr>
     <tr><th scope="row">Sektor</th>{% for p in plots %}<td>{% if p.sector %}{{ p.sector.icon }} {{ p.sector.name }}{% else %}-{% endif %}</td>{% endfor %}</tr>
     <tr><th scope="row">Kawasan</th>{% for p in plots %}<td>{% if p.zone and p.zone.is_published %}<a href="{% url 'portal:investment_zone' p.zone.slug %}">{{ p.zone.name }}</a>{% else %}-{% endif %}</td>{% endfor %}</tr>
     <tr><th scope="row">Lokasi</th>{% for p in plots %}<td>{{ p.village|default:"-" }}{% if p.district %}, {{ p.district }}{% endif %}</td>{% endfor %}</tr>
@@ -30,11 +30,11 @@
     <tr><th scope="row">Dokumen teknis</th>{% for p in plots %}<td>{{ p.has_technical_documents|yesno:"Tersedia,Belum" }}</td>{% endfor %}</tr>
     <tr><th scope="row">Utilitas</th>{% for p in plots %}<td>{{ p.utilities|join:", "|default:"-" }}</td>{% endfor %}</tr>
     <tr><th scope="row">Jarak</th>{% for p in plots %}<td>{% for label, km in p.distances %}{{ label }}: {{ km|angka:1 }} km{% if not forloop.last %}<br>{% endif %}{% empty %}-{% endfor %}</td>{% endfor %}</tr>
-    <tr><th scope="row"></th>{% for p in plots %}<td><div class="actions-row">{% if p.is_available %}<a class="btn btn-small btn-accent" href="{% url 'portal:investment_request_create' %}?lahan={{ p.code }}">Ajukan minat</a>{% endif %}<button type="button" class="btn-icon" data-compare="{{ p.code }}" aria-pressed="true">Hapus</button></div></td>{% endfor %}</tr>
+    <tr><th scope="row"></th>{% for p in plots %}<td><div class="actions-row">{% if p.code in open_codes %}<a class="btn btn-small btn-accent" href="{% url 'portal:investment_request_create' %}?lahan={{ p.code }}">Ajukan minat</a>{% endif %}<button type="button" class="btn-icon" data-compare="{{ p.code }}" aria-pressed="true">Hapus</button></div></td>{% endfor %}</tr>
   </tbody>
 </table>
 </div>
-{% if plots|length > 1 %}<p class="actions-row" style="margin-top:16px"><a class="btn" href="{% url 'portal:investment_request_create' %}?lahan={% for p in plots %}{% if p.is_available %}{{ p.code }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}">Ajukan minat untuk semua lahan ini</a></p>{% endif %}
+{% if open_codes|length > 1 %}<p class="actions-row" style="margin-top:16px"><a class="btn" href="{% url 'portal:investment_request_create' %}?lahan={{ open_codes|join:","|urlencode }}">Ajukan minat untuk semua lahan ini</a></p>{% endif %}
 {% endif %}
 {% include "alokasi/portal/investasi/_compare_bar.html" %}
 {% endblock %}

@@ -22,7 +22,7 @@ from kawasan.models import (
 from utils.group_permissions import UserGroup
 
 from .conftest import PASSWORD
-from .test_services import _files, _form_data, submit
+from .test_services import _files, _form_data, open_for_loi, submit
 
 PDF = b"%PDF-1.4\n%uji\n"
 
@@ -84,7 +84,8 @@ def test_map_data_and_lot_detail(client, lot, officer, investment):
     data = client.get(reverse("kawasan-map-data")).json()
     feature = data["lots"]["features"][0]
     assert feature["properties"]["code"] == lot.code
-    assert feature["properties"]["status"] == enums.PublicStatus.INFO
+    # Lot tersedia dengan satu LoI yang belum diputuskan.
+    assert feature["properties"]["status"] == enums.PublicStatus.VERIFYING
     assert len(data["stages"]) == 13 and data["tracks"]["hpl"]
     detail = client.get(reverse("kawasan-lot", args=[lot.pk])).json()
     assert detail["can_stage"] and detail["envelope"]["floors"] >= 1
@@ -366,6 +367,7 @@ def test_plot_page_shows_kawasan_info(client, lot):
 
 def test_portal_submission_with_loi_files(client, lot, applicant, kawasan):
     client.login(username=applicant.user.username, password=PASSWORD)
+    open_for_loi([lot.plot])
     data = _form_data([lot.plot])
     data.update(_files())
     response = client.post(reverse("portal:investment_request_create"), data)

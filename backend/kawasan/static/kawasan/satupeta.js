@@ -271,7 +271,15 @@ window.SatuPeta = (function () {
       });
     } catch (galat) { return null; }
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+    // Sumber citra terbaca dulu, lalu menciut menjadi tombol "i".
+    setTimeout(() => {
+      const sumber = wadah.querySelector(".maplibregl-ctrl-attrib");
+      if (sumber) { sumber.classList.remove("maplibregl-compact-show"); sumber.removeAttribute("open"); }
+    }, 6000);
     map.touchZoomRotate.enableRotation();
+    // Siap diisi lapisan begitu gaya terbaca. Bukan "load", karena itu menunggu
+    // semua ubin satelit; di jaringan lambat datanya ikut tertahan.
+    const siap = new Promise((lanjut) => { map.once("style.load", lanjut); });
 
     const lapisan = document.createElement("canvas");
     lapisan.className = "sp-bingkai";
@@ -279,7 +287,7 @@ window.SatuPeta = (function () {
     wadah.appendChild(lapisan);
     const g = lapisan.getContext("2d");
 
-    const peta = { map, dasar: "satelit", tiga: false, label: true, labelLot: [], labelZona: [], sibuk: false };
+    const peta = { map, siap, dasar: "satelit", tiga: false, label: true, labelLot: [], labelZona: [], sibuk: false };
 
     // -------------------------------------------------- peta dasar
 
@@ -372,6 +380,8 @@ window.SatuPeta = (function () {
         if (t.x < tepi || t.y < tepi || t.x > lebar - tepi || t.y > tinggi - tepi) { return; }
         g.font = `${l.utama ? 800 : 700} ${l.utama ? 13 : 11}px 'Plus Jakarta Sans Variable', system-ui, sans-serif`;
         const setengah = g.measureText(l.teks).width / 2 + 5;
+        // Nama di dekat tepi layar digeser masuk supaya tidak terpotong.
+        if (setengah * 2 < lebar - tepi * 2) { t.x = Math.min(Math.max(t.x, tepi + setengah), lebar - tepi - setengah); }
         if (!l.utama && l.kotak && map.project([l.kotak[1][0], l.titik[1]]).x - map.project([l.kotak[0][0], l.titik[1]]).x < setengah * 1.7) { return; }
         const kotak = [t.x - setengah, t.y - 9, t.x + setengah, t.y + 9];
         if (!l.utama && terpakai.some((o) => kotak[0] < o[2] && kotak[2] > o[0] && kotak[1] < o[3] && kotak[3] > o[1])) { return; }
@@ -555,7 +565,8 @@ window.SatuPeta = (function () {
       let titik = null;
       const tulis = () => { const c = titik || map.getCenter(); papan.textContent = koordinat(c.lng, c.lat); papan.dataset.salin = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`; };
       map.on("mousemove", (kejadian) => { titik = kejadian.lngLat; tulis(); });
-      map.on("move", () => { if (window.matchMedia("(hover: none)").matches) { titik = null; tulis(); } });
+      map.on("mouseout", () => { titik = null; tulis(); });
+      map.on("move", (kejadian) => { if (!kejadian.originalEvent || window.matchMedia("(hover: none)").matches) { titik = null; } if (!titik) { tulis(); } });
       tulis();
       papan.addEventListener("click", () => salin(papan.dataset.salin, "Koordinat disalin."));
     }
@@ -573,7 +584,7 @@ window.SatuPeta = (function () {
       map.on("move", tulis); tulis();
     }
 
-    map.on("load", () => warnaiDasar(tema()));
+    siap.then(() => warnaiDasar(tema()));
     pendengarTema.push((nilai) => { if (map.isStyleLoaded() || map.getLayer("latar")) { warnaiDasar(nilai); map.triggerRepaint(); } });
     // Panel dibuka/ditutup atau HP diputar: ukuran peta mengikuti wadahnya.
     if (window.ResizeObserver) { new ResizeObserver(() => map.resize()).observe(wadah); }

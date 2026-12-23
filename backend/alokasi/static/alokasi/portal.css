@@ -138,7 +138,8 @@ h3 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin: 1.
 }
 
 /* ------------------------------------------------------------ Tata letak */
-main { padding: 28px 0 56px; min-height: 60vh; }
+main { padding-bottom: 56px; min-height: 60vh; }
+main > .container { padding-top: 28px; }
 /* Pembuka halaman: lembar peta "laut" dengan garis kontur pantai dan batas
    bidang tanah (kadaster) beserta titik patok, digambar di sisi kanan. */
 .hero {
@@ -304,7 +305,7 @@ form.inline { display: inline; }
 /* Dokumen & perizinan */
 .badge-terverifikasi { background: var(--sl-success-100); color: #1a6600; }
 .badge-kedaluwarsa { background: var(--sl-danger-100); color: #991b1b; }
-.badge-tidak_wajib, .badge-draf { background: var(--sl-gray-100); color: var(--sl-gray-700); }
+.badge-tidak_wajib, .badge-draf, .badge-info { background: var(--sl-gray-100); color: var(--sl-gray-700); }
 .badge-menunggu_persetujuan { background: #ede9fe; color: #5b21b6; }
 .badge-dikirim, .badge-dilihat { background: var(--sl-info-100); color: #1e40af; }
 .badge-menunggu { background: var(--sl-warning-100); color: #92400e; }
@@ -391,6 +392,7 @@ details.panel[open] summary { margin-bottom: 8px; }
 .pintu-isi h1 { margin-top: 24px; font-size: 1.625rem; }
 .pintu-tab { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
 .pintu-tab a { padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--sl-gray-700); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+@media (max-width: 480px) { .pintu-tab { flex-wrap: nowrap; justify-content: space-between; column-gap: 10px; } .pintu-tab a { font-size: .875rem; white-space: nowrap; } }
 .pintu-tab a:hover { color: var(--sl-primary-strong); }
 .pintu-tab a[aria-current] { color: var(--sl-gray-950); border-color: var(--sl-accent-500); }
 .pintu-tombol { width: 100%; min-height: 46px; }

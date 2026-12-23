@@ -148,6 +148,21 @@ class OfficialSourcesNode(template.Node):
         return mark_safe(content + box)
 
 
+@register.simple_tag(takes_context=True)
+def status_lahan(context, plot):
+    """Lencana status lahan yang sama di semua halaman portal."""
+    from kawasan.services import held_plots, plot_badge
+
+    request = context.get("request")
+    held = getattr(request, "_held_plots", None)
+    if held is None:
+        held = held_plots()
+        if request is not None:
+            request._held_plots = held
+    css, label = plot_badge(plot, held)
+    return format_html('<span class="badge badge-{}">{}</span>', css, label)
+
+
 @register.tag("sumber_resmi")
 def official_sources_box(parser, token):
     """``{% sumber_resmi %}…{% endsumber_resmi %}``: kotak sumber resmi terkait."""

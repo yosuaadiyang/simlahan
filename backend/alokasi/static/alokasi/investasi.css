@@ -245,14 +245,13 @@ label.plot-option { display: flex !important; gap: 10px; align-items: flex-start
 @media (max-width: 1080px) { .dasbor-utama.berpeta { grid-template-columns: minmax(0, 1fr); } }
 .dasbor-utama .section-head { margin-top: 12px; }
 .berjalan { padding: 18px 20px 16px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
-.berjalan header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-.berjalan header { flex-wrap: wrap; }
-.berjalan header > div { flex: 1 1 210px; min-width: 0; }
+.berjalan-kepala { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
+.berjalan-kepala > div { flex: 1 1 210px; min-width: 0; }
 .berjalan .status-track li { min-width: 0; }
 .berjalan h3 { margin: 0; }
 .berjalan h3 a { color: var(--sl-gray-950); text-decoration: none; }
 .berjalan h3 a:hover { color: var(--sl-primary-strong); text-decoration: underline; }
-.berjalan header p { margin: 2px 0 0; }
+.berjalan-kepala p { margin: 2px 0 0; }
 .berjalan .status-track { margin: 12px 0 10px; }
 .langkah-berikut { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: .9375rem; }
 .dasbor-lain { margin-top: 32px; }

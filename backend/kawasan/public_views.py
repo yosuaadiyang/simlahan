@@ -357,21 +357,22 @@ def home_payload() -> dict:
         info = _public_lot(lot, pending, config)
         shapes.append(light)
         centers.append(info["center"])
-        rows.append(
-            {
-                key: info[key]
-                for key in (
-                    "code",
-                    "use",
-                    "color",
-                    "status",
-                    "area_m2",
-                    "rate",
-                    "loi",
-                    "zone",
-                )
-            }
-        )
+        row = {
+            key: info[key]
+            for key in (
+                "code",
+                "use",
+                "color",
+                "status",
+                "area_m2",
+                "rate",
+                "loi",
+                "zone",
+            )
+        }
+        # Warna lot di lembar sama dengan keterangan ketersediaan di bawahnya.
+        row["fill"] = enums.PUBLIC_STATUS_COLORS[info["status"]]
+        rows.append(row)
     sheet = _sheet(shapes, centers)
     counts: dict[str, int] = {}
     for row, path, pin in zip(rows, sheet["paths"], sheet["pins"]):
@@ -522,7 +523,7 @@ def map_attachment(request):
     codes = _codes(data.get("lahan", ""))
     ids = [int(v) for v in data.getlist("plots") if str(v).isdigit()][:MAX_KML_LOTS]
     plots = list(
-        LandPlot.objects.filter(is_published=True)
+        _visible_plots(request.user)
         .filter(Q(code__in=codes) | Q(pk__in=ids))
         .select_related("kawasan__region", "kawasan__zone", "kawasan__land_use")
         .order_by("code")
@@ -608,6 +609,9 @@ def find_tracked_investment(number: str, pin: str):
 def tracked_context(investment) -> dict:
     return {
         "investment": investment,
+        "investment_plots": list(
+            investment.plots.order_by("code").values_list("code", flat=True)
+        ),
         "investment_events": list(investment.events.order_by("created_at", "pk")),
         "timeline": kawasan_progress(investment),
     }

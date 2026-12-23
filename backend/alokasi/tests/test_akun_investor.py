@@ -238,7 +238,7 @@ def test_regular_applicant_keeps_applicant_dashboard(client, applicant, plots):
     login(client, applicant)
     response = client.get(reverse("portal:dashboard"))
     assert [t.name for t in response.templates][0] == "alokasi/portal/dashboard.html"
-    assert "Dasbor investor" not in response.content.decode()
+    assert "Dasbor Investor" not in response.content.decode()
 
 
 def test_investor_dashboard(client, make_applicant, officer, plots, industry):
@@ -279,11 +279,14 @@ def test_investor_dashboard(client, make_applicant, officer, plots, industry):
     # Rekomendasi: sektor minat saja, tanpa lahan tersimpan/sedang diminta.
     assert [p.code for p in ctx["recommended"]] == []
     page = response.content.decode()
-    assert "Dasbor investor" in page
+    assert "Dasbor Investor" in page and investor.name in page
     assert "Tinjau penawaran" in page
     assert "Ruang rapat 1" in page
     assert "Milik orang lain" not in page
-    assert "Batal C" in page and "Ditutup." in page
+    # Yang sudah ditutup pindah ke riwayat.
+    assert "Batal C" not in page
+    history = client.get(reverse("portal:investment_requests")).content.decode()
+    assert "Batal C" in history and "Milik orang lain" not in history
     # Bagian alokasi/permohonan disembunyikan bila kosong.
     assert "Alokasi lahan saya" not in page
 

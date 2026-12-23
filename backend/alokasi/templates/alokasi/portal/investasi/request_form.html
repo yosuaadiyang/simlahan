@@ -10,6 +10,7 @@
   {% if account %}<p class="loi-akun">Sudah punya akun? <a href="{% url 'portal:login' %}?next={{ request.get_full_path|urlencode:'' }}">Masuk agar data perusahaan terisi</a></p>{% endif %}
 </div>
 {% if form.errors or account.errors %}<div class="alert alert-danger" role="alert" id="loi-galat">Belum terkirim. Periksa kembali isian yang ditandai.{% for e in form.non_field_errors %}<br>{{ e }}{% endfor %}{% if account %}{% for e in account.non_field_errors %}<br>{{ e }}{% endfor %}{% endif %} Berkas yang tadi dipilih perlu dipilih ulang.</div>{% endif %}
+{% if closed_codes %}<div class="alert alert-warn" role="status">{{ closed_codes|join:", " }} sedang tidak menerima LoI. Pilih lahan lain di daftar, gambar usulan lokasi, atau isi kebutuhan luas saja.</div>{% endif %}
 <form method="post" enctype="multipart/form-data" class="loi" id="loi" data-langkah="1" data-wajib-surat="{% if loi_files_required %}1{% else %}0{% endif %}" novalidate>{% csrf_token %}
   {{ form.requested_area_geojson }}
   <ol class="loi-langkah" id="loi-langkah">

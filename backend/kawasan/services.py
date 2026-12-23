@@ -648,6 +648,51 @@ def loi_open(lot: Lot, status: str) -> bool:
     )
 
 
+def _held_lots(config):
+    """Lot yang lahannya "Tersedia" di modul alokasi, tetapi menurut kerja sama
+    kawasan sudah dipesan, sudah ada kegiatan, atau belum dibuka."""
+    lots = (
+        Lot.objects.filter(
+            plot__is_published=True,
+            plot__status=alokasi_enums.PlotStatus.AVAILABLE,
+        )
+        .select_related("plot", "stage", "land_use")
+        .defer("plot__geometry")
+    )
+    for lot in lots:
+        # Pengajuan yang masih diperiksa tidak menutup lot: abaikan di sini.
+        yield lot, public_status(lot, frozenset(), config)
+
+
+def held_plots(config=None) -> dict[int, str]:
+    """``{id lahan: status publik}`` untuk lahan "Tersedia" yang sebenarnya
+    tidak sedang ditawarkan, agar semua halaman portal sama dengan peta."""
+    config = config or KawasanSettings.load()
+    return {
+        lot.plot_id: status
+        for lot, status in _held_lots(config)
+        if status not in enums.LOI_OPEN_STATUSES
+    }
+
+
+def plot_badge(plot, held: dict[int, str]) -> tuple[str, str]:
+    """``(kelas, label)`` status lahan untuk publik. Lot kawasan yang tidak
+    sedang ditawarkan (``held_plots``) memakai status di peta kawasan."""
+    status = held.get(plot.pk)
+    if status is None:
+        return plot.status, plot.get_status_display()
+    css = "info" if status == enums.PublicStatus.INFO else "dipesan"
+    return css, str(enums.PublicStatus(status).label)
+
+
+def loi_closed_plot_ids(config=None) -> set[int]:
+    """Lahan lot kawasan yang tidak menerima LoI (lihat ``loi_open``)."""
+    config = config or KawasanSettings.load()
+    return {
+        lot.plot_id for lot, status in _held_lots(config) if not loi_open(lot, status)
+    }
+
+
 def public_lots(config=None):
     """Lot yang boleh terlihat di peta publik.
 

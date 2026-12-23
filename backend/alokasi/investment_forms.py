@@ -36,6 +36,14 @@ def available_plots():
     )
 
 
+def interest_plots():
+    """Lahan yang menerima LoI dari investor: lot kawasan mengikuti peta publik,
+    jadi yang sudah dipesan atau belum dibuka tidak ikut."""
+    from kawasan.services import loi_closed_plot_ids
+
+    return available_plots().exclude(pk__in=loi_closed_plot_ids())
+
+
 def _load_geojson(value: str):
     if len(value) > 200_000:
         raise forms.ValidationError(_("Gambar lokasi terlalu rumit."))
@@ -209,11 +217,11 @@ class InvestmentRequestForm(forms.ModelForm):
             ),
             "signed_loi": _(
                 "Surat minat (LoI) yang sudah ditandatangani dan dicap (PDF, JPG, PNG; "
-                "maks. 10 MB). Belum punya? Pakai tombol «Unduh draf LoI» di atas."
+                "maks. 10 MB). Belum punya? Pakai tombol «Unduh surat LoI (PDF)» di atas."
             ),
             "area_map": _(
                 "Peta area yang dimohon (PDF/JPG/PNG, atau KML/KMZ/GeoJSON; maks. 10 MB). "
-                "Bisa memakai tombol «Lampiran peta» di atas, lalu simpan sebagai PDF."
+                "Bisa memakai tombol «Buka peta area siap cetak» di atas, lalu simpan sebagai PDF."
             ),
         }
 
@@ -224,7 +232,7 @@ class InvestmentRequestForm(forms.ModelForm):
         self.fields["sector"].empty_label = _("— pilih sektor usaha —")
         self.fields["zone"].queryset = InvestmentZone.objects.filter(is_published=True)
         self.fields["zone"].empty_label = _("— semua kawasan —")
-        self.fields["plots"].queryset = available_plots()
+        self.fields["plots"].queryset = interest_plots()
         # Pilihan "belum ditentukan" di akhir, sebagai bawaan.
         self.fields["scheme"].choices = list(enums.InvestmentScheme.choices)
         self.fields["investment_value"].required = True

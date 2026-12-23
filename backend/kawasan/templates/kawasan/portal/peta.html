@@ -34,13 +34,15 @@
 {{ urls|json_script:"peta-urls" }}
 <main class="sp-panggung" id="panggung">
   <h1 class="sp-hanya-baca">Peta kawasan dan ketersediaan lot</h1>
+  {# Pembaca layar dan aplikasi HP memakai daftar lahan sebagai pengganti peta. #}
+  <a class="sp-lewati" href="{% url 'portal:plot_list' %}">Buka daftar lahan tanpa peta</a>
   <div class="sp-peta" id="peta" role="region" aria-label="Peta kawasan"></div>
   <div class="sp-muat" id="muat" role="status">Memuat peta kawasan…</div>
 
   <aside class="sp-panel kiri" id="panel-lot" tabindex="-1" aria-label="Ketersediaan lot">
     <button type="button" class="sp-pegangan" aria-label="Perbesar atau perkecil panel"></button>
     <div class="sp-panel-kepala">
-      <div><h2>Ketersediaan lot</h2><p class="sp-redup sp-kecil" id="ringkas-lot">Memuat data…</p></div>
+      <div><h2>Ketersediaan lot</h2><p class="sp-redup sp-kecil" id="ringkas-lot"></p></div>
       <button type="button" class="sp-ikon-tombol" id="tutup-panel" aria-label="Tutup panel" hidden><svg class="ik" aria-hidden="true"><use href="#ik-tutup"></use></svg></button>
     </div>
     <div class="sp-panel-isi">

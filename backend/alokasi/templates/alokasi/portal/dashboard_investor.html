@@ -29,11 +29,11 @@
     <div class="section-head"><h2 id="judul-berjalan">Permintaan berjalan</h2><a href="{% url 'portal:investment_requests' %}">Semua riwayat</a></div>
     {% for r in running_requests %}
     <article class="berjalan">
-      <header>
+      <div class="berjalan-kepala">
         <div><h3><a href="{% url 'portal:investment_request' r.number %}">{{ r.project_name }}</a></h3>
         <p class="small muted">{{ r.number }}, {{ r.get_scheme_display|lower }}, {% for p in r.plots.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% empty %}{% if r.requested_area_m2 %}{{ r.requested_area_m2|hektare }}{% else %}usulan lokasi{% endif %}{% endfor %}</p></div>
         <span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>
-      </header>
+      </div>
       {% include "alokasi/portal/investasi/_status_track.html" %}
       {% kawasan_progress r as prog %}{% if prog %}{% include "kawasan/portal/_progress.html" with prog=prog compact=1 %}{% endif %}
       <p class="langkah-berikut"><strong>Berikutnya:</strong> {% include "alokasi/portal/dashboard/_next_step.html" %}</p>

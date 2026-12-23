@@ -50,8 +50,8 @@
     </nav>
   </div>
 </header>
-{% block hero %}{% endblock %}
 <main id="konten">
+  {% block hero %}{% endblock %}
   <div class="container">
     {% block disclaimer %}<p class="official-disclaimer" role="note">{{ official_disclaimer }} <a href="{% url 'portal:official_sources' %}">Sumber informasi resmi</a></p>{% endblock %}
     {% if messages %}

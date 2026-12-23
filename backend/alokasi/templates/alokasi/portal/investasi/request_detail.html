@@ -110,7 +110,7 @@
       </dl>
       {% if plots %}
       <h3>Lahan diminati</h3>
-      <ul>{% for p in plots %}<li><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a> {{ p.name }} <span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></li>{% endfor %}</ul>
+      <ul>{% for p in plots %}<li><a href="{% url 'portal:plot_detail' p.code %}">{{ p.code }}</a> {{ p.name }} {% status_lahan p %}</li>{% endfor %}</ul>
       {% endif %}
     </div>
     {% kawasan_progress investment as prog %}

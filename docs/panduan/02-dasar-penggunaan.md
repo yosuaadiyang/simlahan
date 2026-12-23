@@ -50,15 +50,15 @@ Di HP, halaman masuk tampil seperti ini:
 
 Nomornya sama: **Nama pengguna** (nomor 1), **Kata sandi** (nomor 2), **Lihat** (nomor 3), dan **Masuk** (nomor 4).
 
-### D. Portal (pemohon dan investor)
+### D. Portal (pemohon, investor, dan petugas)
 
 ![Halaman masuk portal](gambar/dasar/masuk-portal.png)
 
 1. Buka alamat SimLahan diikuti `/portal/masuk/`, atau klik **Masuk** di menu atas portal.
-2. Isi **Surel** (nomor 1) dengan alamat surel akun Anda dan **Sandi** (nomor 2).
-3. Klik **Masuk** (nomor 3).
+2. Isi **Surel atau nama pengguna** (nomor 1) dan **Kata sandi** (nomor 2). Pemohon dan investor memakai alamat surel; petugas memakai nama pengguna.
+3. Klik **Masuk** (nomor 3). Pemohon dan investor dibawa ke **Akun saya**; petugas langsung dibawa ke aplikasi kerjanya.
 
-Lupa sandi? Klik **Lupa kata sandi?** (nomor 4). Belum punya akun? Klik **Daftar akun baru** (nomor 5); caranya ada di [Bab 12.11](50-portal-publik.md#1211-mendaftar-akun).
+Lupa sandi? Klik **Lupa kata sandi** (nomor 4). Belum punya akun? Klik **Daftar pemohon** (nomor 5) atau **Daftar investor** di sebelahnya; caranya ada di [Bab 12.11](50-portal-publik.md#1211-mendaftar-akun).
 
 > **Kode OTP.** Bila pengelola sistem mengaktifkan OTP, setelah mengisi sandi Anda diminta memasukkan kode 6 angka yang dikirim ke surel Anda. Buka surel, salin kodenya, lalu klik lanjut. Kode hanya berlaku sebentar; minta kode baru bila kedaluwarsa.
 

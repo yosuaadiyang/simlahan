@@ -33,6 +33,13 @@ S = alokasi_enums.InvestmentStatus
 P = enums.PublicStatus
 
 
+def open_for_loi(plots):
+    """Hanya lot di tahap "Tersedia" yang menerima LoI dari portal."""
+    Lot.objects.filter(plot__in=plots, stage=None).update(
+        stage=Stage.objects.get(order=0)
+    )
+
+
 def _form_data(plots=(), **overrides):
     data = {
         "scheme": alokasi_enums.InvestmentScheme.ALLOCATION,
@@ -56,6 +63,7 @@ def _files():
 
 
 def submit(applicant, plots, **overrides):
+    open_for_loi(plots)
     form = InvestmentRequestForm(_form_data(plots, **overrides), _files())
     assert form.is_valid(), form.errors
     return inv.submit_request(applicant, form)
@@ -254,6 +262,7 @@ def test_admin_form_changes_are_logged(lot, officer):
 
 
 def test_kawasan_lot_requires_loi_files(lot, applicant, kawasan):
+    open_for_loi([lot.plot])
     form = InvestmentRequestForm(_form_data([lot.plot], signer_name=""))
     assert not form.is_valid()
     for name in ("signed_loi", "area_map", "signer_name"):

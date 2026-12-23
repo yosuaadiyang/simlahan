@@ -20,7 +20,9 @@ Daftar sebagai investor (14.1). Setelah akun aktif, masuk lewat 13.1.
 
 ![Daftar sebagai investor](../gambar/portal/inv-daftar.png)
 
-Sudah punya akun pemohon? Tidak perlu mendaftar lagi: centang **Akun investor** di **Ubah profil** ([14.8](../52-portal-investor.md#148-profil)).
+Belum sempat mendaftar? Langsung kirim LoI ([14.4](../52-portal-investor.md#144-mengajukan-letter-of-intent)): akun dibuat dari formulir itu.
+
+Sudah punya akun pemohon? Tidak perlu mendaftar lagi: centang **Akun investor** di **Pengaturan akun** ([14.8](../52-portal-investor.md#148-profil)).
 
 <!-- akhir sisip -->
 
@@ -32,16 +34,16 @@ Klik **Masuk** di menu atas portal.
 
 ![Halaman masuk portal](../gambar/dasar/masuk-portal.png)
 
-1. Isi surel akun Anda (nomor 1).
+1. Isi surel akun Anda (nomor 1). Petugas mengisi nama pengguna.
 2. Isi kata sandi (nomor 2).
 3. Klik **Masuk** (nomor 3). Anda diarahkan ke **Akun saya** ([13.2](../51-portal-pemohon.md#132-akun-saya)).
-4. **Lupa kata sandi?** (nomor 4) dan **Daftar akun baru** (nomor 5) ada di bawah tombol.
+4. **Lupa kata sandi** (nomor 4) ada di bawah tombol, dan **Daftar pemohon** (nomor 5) di atas formulir.
 
 #### Lupa kata sandi
 
 ![Lupa kata sandi](../gambar/portal/lupa-sandi.png)
 
-1. Di halaman masuk, klik **Lupa kata sandi?**.
+1. Di halaman masuk, klik **Lupa kata sandi**.
 2. Isi **Surel** akun Anda (nomor 1), lalu klik **Kirim tautan** (nomor 2).
 3. Buka surel dari SimLahan dan klik tautan atur ulang sandi.
 4. Di halaman **Atur kata sandi baru**, isi kata sandi baru dua kali, lalu klik **Simpan kata sandi**. Masuk dengan kata sandi baru. Bila tautan sudah tidak berlaku, klik **Minta tautan baru**.
@@ -56,23 +58,22 @@ Klik **Masuk** di menu atas portal.
 
 Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa/alokasi/kerja sama, dan menanggapi penawaran petugas.
 
-- **Cara masuk:** Portal (`/portal/masuk/`) dengan alamat surel; daftar sendiri di `/portal/investasi/daftar/`. Pemohon yang mengajukan minat investasi pertamanya otomatis menjadi investor.
+- **Cara masuk:** Portal (`/portal/masuk/`) dengan alamat surel; daftar sendiri di `/portal/investasi/daftar/`, atau langsung kirim LoI: akunnya dibuat dari formulir itu dan aktif lewat surel. Pemohon yang mengajukan minat investasi pertamanya otomatis menjadi investor.
 - **Halaman awal:** Portal → Akun saya (dasbor investor).
 - **Akun latihan** (hanya di sistem latihan berisi data contoh): `investor@contoh.simlahan.invalid`
 
 ### Menu yang Anda lihat
 
-- Portal: Investasi (beranda peluang, peta, kawasan, bandingkan, ajukan minat), Peta Lahan, Layanan, Informasi, Bantuan → Panduan investor
-- Lacak permintaan (`/portal/kawasan/lacak/`): posisi permohonan di alur internal dan progres lot (tahap, HPL/PL/C&C)
-- Dasbor investor: penawaran menunggu jawaban, jadwal konsultasi, permintaan aktif dengan langkah berikutnya, lahan tersimpan, lahan sesuai sektor minat, dokumen & perizinan
-- Akun saya → Ubah profil (profil investor: sektor minat, asal modal, negara asal, situs web), Ubah kata sandi
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
+- Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI di alur internal dan progres lot (tahap, HPL/PL/C&C)
+- Akun saya, menu samping: Dasbor (permintaan berjalan dan peta lot Anda, penawaran, jadwal konsultasi, lahan sesuai minat), Buat permohonan, Data dan riwayat, Lahan tersimpan, Dokumen, Pengaturan akun (sektor minat, asal modal, negara asal, situs web, kata sandi)
 
 ### Yang bisa Anda lakukan
 
 - Semua yang bisa dilakukan pemohon portal.
 - Menyimpan dan membandingkan hingga 4 lahan, mengunduh profil lahan (PDF), dan menghitung simulasi biaya.
-- Mengajukan minat dengan memilih lahan atau menggambar usulan lokasi; formulir terisi otomatis dari profil investor.
-- Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh draf LoI (PDF), lalu melampirkan LoI bertanda tangan dan peta area saat mengajukan minat.
+- Mengirim Letter of Intent dalam lima langkah dengan memilih lahan atau menggambar usulan lokasi; data perusahaan diambil dari profil investor.
+- Untuk lot kawasan: melihat status lot (tersedia, dipesan, proses), mengunduh KML lot/zona, mencetak lampiran peta lot terpilih, mengunduh surat LoI (PDF), lalu melampirkan surat bertanda tangan dan peta area di formulir yang sama.
 - Berkirim pesan dan lampiran dengan petugas, menerima atau menolak penawaran, serta membatalkan permintaan sebelum penawaran diterima.
 - Setelah selesai: melengkapi draf permohonan alokasi atau mengelola dokumen perizinan kontrak sewa/kerja sama.
 
@@ -88,10 +89,10 @@ Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa
 
 1. Daftar sebagai investor ([14.1 Mendaftar sebagai investor](#141-mendaftar-sebagai-investor)), lalu masuk ([13.1 Masuk ke portal](#131-masuk-ke-portal)).
 2. Cari lahan di peta investasi, simpan, dan bandingkan ([14.3 Mencari, menyimpan, dan membandingkan lahan](#143-mencari-menyimpan-dan-membandingkan-lahan)).
-3. Ajukan minat investasi: skema, sektor, rencana usaha, dan lokasi ([14.4 Mengajukan minat investasi](#144-mengajukan-minat-investasi)).
+3. Kirim Letter of Intent: lokasi, rencana usaha, data perusahaan, dan surat minat ([14.4 Mengajukan Letter of Intent](#144-mengajukan-letter-of-intent)).
 4. Pantau jadwal konsultasi dan pesan petugas ([14.5 Memantau permintaan](#145-memantau-permintaan)); terima atau tolak penawaran ([14.6 Menjawab penawaran](#146-menjawab-penawaran)).
 5. Setelah penawaran diterima, lanjutkan ke kontrak atau permohonan alokasi ([14.7 Setelah penawaran diterima](#147-setelah-penawaran-diterima)) dan kelola dokumen perizinan (Bagian B).
-6. Untuk lot kawasan: lampirkan LoI bertanda tangan dan peta area saat mengajukan minat, lalu lacak progresnya ([18.10 Lot kawasan di portal (investor)](#1810-lot-kawasan-di-portal-investor)).
+6. Untuk lot kawasan: lampirkan surat LoI bertanda tangan dan peta area di langkah Surat minat, lalu lacak progresnya ([18.10 Lot kawasan di portal (investor)](#1810-lot-kawasan-di-portal-investor)).
 
 ## Bagian A – Investasi
 
@@ -103,17 +104,18 @@ Setelah masuk, **Akun Saya** menampilkan dasbor investor.
 
 ![Dasbor investor](../gambar/portal/investor-akun.png)
 
-1. **Ubah profil** (nomor 1), **Jelajahi peta** (nomor 2), dan **Ajukan minat investasi** (nomor 3).
-2. Kotak biru di bawahnya memberi tahu hal yang perlu Anda tindak lanjuti, misalnya **Penawaran menunggu jawaban** (klik **Tinjau penawaran**) atau **Jadwal konsultasi** (klik **Rincian**).
-3. Kartu ringkasan: **Permintaan aktif** (nomor 4), **Penawaran menunggu jawaban** (nomor 5), **Konsultasi terjadwal** (nomor 6), dan **Lahan tersimpan**. Klik kartu untuk membuka daftarnya.
-4. **Permintaan investasi saya** (nomor 7): nomor, proyek, skema, lahan, status, dan **Langkah berikutnya** yang harus terjadi. Klik nomor permintaan untuk membukanya.
+1. **Menu akun** (nomor 1) sama di semua halaman akun: Dasbor, Buat permohonan, Data dan riwayat, Lahan tersimpan, Dokumen, dan Pengaturan akun.
+2. **Ajukan Letter of Intent** (nomor 2) membuka formulir LoI ([14.4](../52-portal-investor.md#144-mengajukan-letter-of-intent)).
+3. Kotak biru memberi tahu hal yang perlu Anda tindak lanjuti, misalnya **Penawaran menunggu jawaban** (klik **Tinjau penawaran**) atau **Jadwal konsultasi** (klik **Rincian**).
+4. Kartu ringkasan (nomor 3): **Permintaan aktif**, **Penawaran menunggu jawaban**, **Konsultasi terjadwal**, dan **Lahan tersimpan**. Klik kartu untuk membuka daftarnya.
+5. **Permintaan berjalan** (nomor 4): tahapan setiap permintaan dan apa yang terjadi **berikutnya**. Klik nama proyek untuk membukanya. Permintaan yang sudah ditutup ada di **Semua riwayat**.
 
-Gulir ke bawah:
+Di sebelahnya tampil **Lot Anda di kawasan**, yaitu peta kecil dengan penanda di lot yang Anda minati (bila permintaan Anda memuat lot kawasan). Gulir ke bawah:
 
 ![Dasbor investor bagian bawah](../gambar/portal/investor-akun-bawah.png)
 
 1. **Lahan tersimpan** (nomor 1): lahan yang Anda simpan.
-2. **Bandingkan** (nomor 2) membandingkan lahan tersimpan berdampingan; **Ajukan minat** (nomor 3) membuka formulir minat untuk lahan-lahan itu sekaligus.
+2. **Bandingkan** (nomor 2) membandingkan lahan tersimpan berdampingan; **Ajukan minat** (nomor 3) membuka formulir LoI untuk lahan-lahan itu sekaligus.
 3. Tombol **Tersimpan** (nomor 4) di kartu lahan menghapus lahan dari daftar simpan.
 4. **Lahan sesuai minat Anda** (nomor 5): lahan baru di sektor yang Anda pilih di profil.
 
@@ -125,7 +127,7 @@ Di bawahnya ada **Dokumen & perizinan** ([Bab 15](../53-portal-dokumen.md)), **P
 
 ### 14.3 Mencari, menyimpan, dan membandingkan lahan
 
-1. Klik **Jelajahi peta**. Cara menyaring (skema, sektor, **Filter lainnya**, **Urutkan**) dijelaskan di [Bab 12.3](../50-portal-publik.md#123-investasi). Investor juga mendapat centang **Hanya lahan tersimpan** di **Filter lainnya**.
+1. Klik **Investasi** di menu atas, lalu **Jelajahi peta**. Cara menyaring (skema, sektor, **Filter lainnya**, **Urutkan**) dijelaskan di [Bab 12.3](../50-portal-publik.md#123-investasi). Investor juga mendapat centang **Hanya lahan tersimpan** di **Filter lainnya**.
 2. Klik kartu lahan untuk membuka detailnya.
 
 ![Detail lahan bagi investor](../gambar/portal/investor-lahan-detail.png)
@@ -135,7 +137,7 @@ Di bawahnya ada **Dokumen & perizinan** ([Bab 15](../53-portal-dokumen.md)), **P
 5. Di **Simulasi biaya**, pilih **Skema** (nomor 3) dan isi **Jangka (tahun)** (nomor 4); **Perkiraan total** (nomor 5) langsung dihitung.
 6. Di bawah halaman, kotak **Tertarik dengan lahan ini?** berisi **Ajukan minat investasi** (atau **Buka permintaan** bila Anda sudah mengajukan minat untuk lahan ini) dan **Langsung ajukan permohonan alokasi**.
 
-Semua lahan yang disimpan ada di **Lahan tersimpan** (dari kartu dasbor atau tombol di **Permintaan investasi saya**):
+Semua lahan yang disimpan ada di **Lahan tersimpan** (dari menu akun atau kartu dasbor):
 
 ![Lahan tersimpan](../gambar/portal/investor-tersimpan.png)
 
@@ -147,42 +149,54 @@ Di halaman **Bandingkan lahan**, klik **Ajukan minat** per lahan atau **Ajukan m
 
 <!-- akhir sisip -->
 
-<!-- sisip: 52-portal-investor.md#144-mengajukan-minat-investasi -->
+<!-- sisip: 52-portal-investor.md#144-mengajukan-letter-of-intent -->
 
-### 14.4 Mengajukan minat investasi
+### 14.4 Mengajukan Letter of Intent
 
-Klik **Ajukan minat investasi** (dari dasbor, detail lahan, kawasan, atau perbandingan). Formulirnya panjang dan terbagi empat bagian. Tombol **Kirim permintaan** selalu tampil di bawah layar.
+Klik **Ajukan Letter of Intent** di beranda atau dasbor, **Ajukan LoI lot ini** di peta kawasan, atau **Ajukan minat investasi** di detail lahan. Anda boleh mengisinya tanpa akun. Formulir terbagi lima langkah; **Lanjut** memeriksa isian langkah itu, **Kembali** tidak menghapus apa pun, dan nama langkah di atas bisa diklik untuk meloncat ke langkah yang sudah diisi.
 
-**Bagian 1 dan 2 – Skema, sektor, dan rencana usaha**
+**Langkah 1 – Lokasi**
 
-![Formulir minat investasi](../gambar/portal/investor-ajukan.png)
+![Langkah lokasi](../gambar/portal/investor-ajukan-lokasi.png)
 
-1. Pilih **Skema yang diminati** (nomor 1 dan pilihan di sebelahnya): **Sewa lahan**, **Alokasi lahan (UWT)**, **Kerja sama pemanfaatan**, atau **Belum ditentukan, minta saran petugas**.
-2. Pilih **Sektor usaha** (nomor 2) dan, bila ada, **Kawasan yang diminati** (nomor 3).
-3. Isi **Nama proyek** (nomor 4) dan **Rencana kegiatan usaha** (nomor 5): jenis usaha, produk atau layanan, tahapan pembangunan, dan manfaatnya.
-4. Isi **Rencana nilai investasi (Rp)** (nomor 6), **Rencana tenaga kerja (orang)** (nomor 7), **Asal modal** (nomor 8), dan **Rencana mulai pembangunan** (nomor 9).
-5. Isi **Jangka waktu yang diinginkan (tahun)** (nomor 10), **Kebutuhan listrik (kVA)** (nomor 11), dan **Kebutuhan air (m³/hari)** (nomor 12) bila sudah diketahui.
+1. Ketik di kotak pencarian (nomor 1) untuk menyaring daftar lahan, lalu centang lahan yang Anda minati (nomor 2), hingga 10 lahan. Anda juga bisa mengklik lahan berwarna di peta.
+2. Luas dan perkiraan IPL per tahun dari lahan yang dipilih tampil di bawah peta (nomor 3).
+3. Lahan yang cocok belum ada? Klik **Gambar lokasi sendiri** (nomor 4), klik titik-titik sudutnya di peta, lalu **Selesai**. **Batalkan titik** menghapus titik terakhir dan **Hapus gambar** mengulang dari awal. Punya berkas batas (GeoJSON, KML, KMZ)? Unggah di bagian bawah langkah ini.
+4. Atau cukup isi **Kebutuhan luas (m²)** (nomor 5).
+5. Klik **Lanjut** (nomor 6).
 
-**Bagian 3 – Lokasi yang diminati**
+**Langkah 2 – Rencana usaha**
 
-![Lokasi yang diminati](../gambar/portal/investor-ajukan-lokasi.png)
+![Langkah rencana usaha](../gambar/portal/investor-ajukan.png)
 
-6. Di **Lokasi yang diminati** (nomor 1), ketik di kotak pencarian (nomor 2) untuk menyaring daftar lahan.
-7. Centang lahan yang Anda minati (nomor 3), hingga 10 lahan. Anda juga bisa mengklik lahan berwarna di peta.
-8. Lahan yang cocok belum ada? Gambar usulan lokasi di peta:
-   - Klik **Mulai gambar** (nomor 4).
-   - Klik titik-titik sudut lokasi di peta satu per satu.
-   - Salah klik? **Batalkan titik** (nomor 5) menghapus titik terakhir.
-   - Klik **Selesai** (nomor 6) setelah titik terakhir. **Hapus gambar** (nomor 7) mengulang dari awal.
-9. Atau cukup isi **Kebutuhan luas (m²)** (nomor 8).
+1. Pilih **Skema yang diminati** (nomor 1): **Sewa lahan**, **Alokasi lahan (UWT)**, **Kerja sama pemanfaatan**, atau **Belum ditentukan, minta saran petugas**.
+2. Pilih **Sektor usaha** (nomor 2), lalu isi **Nama proyek** (nomor 3) dan **Rencana kegiatan usaha** (nomor 4): jenis usaha, produk atau layanan, tahapan pembangunan, dan manfaatnya.
+3. Isi **Rencana nilai investasi (Rp)** (nomor 5), **Rencana tenaga kerja (orang)** (nomor 6), dan **Asal modal** (nomor 7).
+4. Rencana mulai pembangunan, jangka waktu, serta kebutuhan listrik, air, dan pengelolaan limbah boleh diisi bila sudah diketahui.
 
-**Bagian 4 – Lampiran dan pernyataan**
+**Langkah 3 – Perusahaan**
 
-![Lampiran dan pernyataan](../gambar/portal/investor-ajukan-lampiran.png)
+Setelah masuk, data perusahaan diambil dari profil Anda. Tanpa akun, isi data perusahaan dan buat kata sandi di sini:
 
-10. Di **Lampiran & pernyataan** (nomor 1), lampirkan **Proposal / profil perusahaan** (nomor 2) bila ada (PDF, JPG, atau PNG; maksimal 10 MB).
-11. Centang pernyataan (nomor 3).
-12. Klik **Kirim permintaan** (nomor 4). Nomor permintaan (misalnya `INV-2026-00003`) muncul di **Permintaan investasi saya**.
+![Langkah perusahaan tanpa akun](../gambar/portal/ajukan-perusahaan.png)
+
+1. Isi nama, NIB, alamat, penanggung jawab, telepon, dan **Surel** (nomor 1). Nomor permintaan, balasan petugas, dan tautan aktivasi dikirim ke surel ini.
+2. Buat **Kata sandi** (nomor 2) dan ulangi (nomor 3). Akun aktif setelah tautan di surel dibuka; LoI tetap diproses sejak terkirim.
+
+**Langkah 4 – Surat minat**
+
+![Langkah surat minat](../gambar/portal/investor-ajukan-lampiran.png)
+
+1. Isi nama dan jabatan penanda tangan (nomor 1).
+2. **Unduh surat LoI (PDF)** (nomor 2) menyusun surat dari isian Anda. **Buka peta area siap cetak** (nomor 3) menampilkan peta lahan yang dipilih.
+3. Unggah surat yang sudah ditandatangani (nomor 4) dan peta areanya. Keduanya wajib untuk lot kawasan ([Bab 18.10](../71-kerja-sama-kawasan.md#1810-lot-kawasan-di-portal-investor)).
+4. Lampirkan **Proposal / profil perusahaan** bila ada (PDF, JPG, atau PNG; paling besar 10 MB).
+
+**Langkah 5 – Periksa dan kirim**
+
+Baca ringkasannya, tulis catatan bila perlu, centang pernyataan, lalu klik **Kirim Letter of Intent**. Setelah masuk, nomor permintaan (misalnya `INV-2026-00003`) muncul di **Data dan riwayat**. Tanpa akun, halaman bukti menampilkan nomor dan **PIN pelacakan**: simpan keduanya, lalu buka tautan aktivasi di surel Anda.
+
+Selama belum terkirim, isian disimpan di tab peramban Anda (kecuali kata sandi dan berkas), jadi memuat ulang halaman tidak menghapusnya. Menutup tab menghapus simpanan itu.
 
 <!-- akhir sisip -->
 
@@ -190,16 +204,16 @@ Klik **Ajukan minat investasi** (dari dasbor, detail lahan, kawasan, atau perban
 
 ### 14.5 Memantau permintaan
 
-Buka **Permintaan investasi saya** (dari dasbor atau menu **Investasi**).
+Buka **Data dan riwayat** di menu akun.
 
-![Permintaan investasi saya](../gambar/portal/investor-permintaan.png)
+![Data dan riwayat permohonan](../gambar/portal/investor-permintaan.png)
 
-1. **Lahan tersimpan** (nomor 1) dan **Ajukan minat baru** (nomor 2).
-2. Klik **nomor permintaan** (nomor 3) untuk membukanya.
+1. **Ajukan LoI baru** (nomor 1).
+2. Klik **nomor permintaan** (nomor 2) untuk membukanya.
 
 Halaman permintaan menampilkan tahapan (**Diajukan → Ditinjau → Konsultasi → Penawaran → Diterima → Selesai**), **Ringkasan**, **Lahan diminati**, **Rencana usaha**, **Usulan lokasi**, dan **Riwayat**.
 
-Kotak **Lacak tanpa login** di halaman permintaan berisi **Nomor** dan **PIN** pelacakan. Dengan keduanya, status permintaan bisa dipantau tanpa masuk di **Lacak permintaan LoI** ([Bab 18.10](../71-kerja-sama-kawasan.md#1810-lot-kawasan-di-portal-investor)). Jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya.
+Kotak **Lacak tanpa login** di halaman permintaan berisi **Nomor** dan **PIN** pelacakan. Dengan keduanya, status permintaan bisa dipantau tanpa masuk lewat **Lacak** di menu atas ([Bab 12.8](../50-portal-publik.md#128-lacak-permohonan)). Jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya.
 
 **Konsultasi:** bila petugas menjadwalkan konsultasi atau kunjungan lapangan, Anda menerima surel.
 
@@ -251,7 +265,7 @@ Petugas menyelesaikan permintaan:
 
 ### 14.8 Profil
 
-Klik **Ubah profil** di dasbor. Bagian atas sama dengan profil pemohon ([Bab 13.10](../51-portal-pemohon.md#1310-profil-dan-kata-sandi)). Gulir ke bawah:
+Klik **Pengaturan akun** di menu akun. Bagian atas sama dengan profil pemohon ([Bab 13.10](../51-portal-pemohon.md#1310-profil-dan-kata-sandi)). Gulir ke bawah:
 
 ![Profil investor](../gambar/portal/investor-profil.png)
 
@@ -397,30 +411,47 @@ Klik tab **Cek keaslian dokumen** untuk memeriksa dokumen bertanda tangan elektr
 
 ### 18.10 Lot kawasan di portal (investor)
 
+#### Peta kawasan publik
+
+![Peta kawasan di portal](../gambar/kawasan/portal-peta.png)
+
+Klik **Peta Kawasan** di menu portal. Halaman ini terbuka untuk siapa saja, tanpa akun.
+
+1. Cari lot, zona, atau peruntukan (nomor 1).
+2. Saring menurut ketersediaan (nomor 2): **Tersedia**, **Sedang diverifikasi**, **Sudah dipesan**, **Sudah ada kegiatan**, atau **Hubungi pengelola**. Peruntukan dan zona bisa disaring di bawahnya.
+3. Klik lot di peta atau di daftar untuk membuka rinciannya (nomor 3): luas, status, ketentuan ruang, kapasitas bangunan indikatif, dan perkiraan IPL per tahun.
+4. **Ajukan LoI lot ini** (nomor 4) tampil bila lot terbuka untuk LoI. Beberapa lot bisa digabung: klik **Gabung dengan lot lain** di tiap lot, lalu ajukan dari kotak di bawah peta.
+5. Alat peta (nomor 5): lapisan dan peta dasar, tampilan **3D**, ukur jarak dan luas, dan lokasi saya.
+
+**Batas semua zona (KML)** di bawah daftar mengunduh batas zona. Lot yang belum dibuka tampil dengan data dasar saja (kode, peruntukan, wilayah, zona, luas); investornya tidak pernah ditampilkan.
+
+#### Lot di halaman lahan
+
 ![Status lot di portal](../gambar/kawasan/portal-lot.png)
 
 Di halaman lahan portal, kotak **Kerja sama kawasan** menampilkan:
 
-1. Status lot (nomor 1): **Tersedia**, **Sedang diverifikasi**, **Sudah dipesan**, **Sudah ada kegiatan**, atau **Hubungi pengelola**.
+1. Status lot (nomor 1).
 2. Wilayah, zona, nomor lot, peruntukan, intensitas ruang, dan kapasitas bangunan indikatif.
 3. **Ajukan LoI untuk lot ini** (nomor 2) bila lot terbuka untuk LoI.
-4. **Batas semua zona (KML)** (nomor 3) dan **Lacak permintaan LoI**. Batas satu lot diunduh dengan tombol **Batas (KML)** di atas halaman.
+4. **Lihat di peta kawasan** (nomor 3), **Unduh batas semua zona (KML)**, dan **Lacak permintaan LoI**. Batas satu lot diunduh dengan tombol **Batas (KML)** di atas halaman.
 
 #### Mengajukan LoI
 
 ![Surat minat di formulir](../gambar/kawasan/portal-loi.png)
 
-1. Isi formulir minat investasi seperti biasa (Bab 14), termasuk nama dan jabatan penanda tangan.
-2. Klik **⬇ Unduh draf LoI (PDF)** (nomor 1). Draf terisi dari formulir Anda. Cetak, tanda tangani, dan pindai.
-3. Klik **🗺 Lampiran peta (cetak)** (nomor 2) untuk peta lot yang Anda pilih, lalu simpan sebagai PDF.
-4. Unggah **LoI bertanda tangan** (nomor 3) dan **Peta area** (nomor 4), lalu kirim permintaan.
-5. Bila pengelola meminta, kirim juga surat LoI asli ke alamat yang tampil setelah permintaan terkirim.
+Formulir **Ajukan Letter of Intent** dijelaskan langkah demi langkah di [Bab 14.4](../52-portal-investor.md#144-mengajukan-letter-of-intent). Untuk lot kawasan, langkah **Surat minat** wajib dilengkapi:
+
+1. Isi nama dan jabatan penanda tangan, lalu klik **Unduh surat LoI (PDF)** (nomor 1). Surat terisi dari formulir Anda. Cetak, tanda tangani, dan pindai.
+2. Klik **Buka peta area siap cetak** (nomor 2) untuk peta lot yang Anda pilih, lalu simpan sebagai PDF.
+3. Unggah **LoI bertanda tangan** (nomor 3) dan **Peta area** (nomor 4), lalu lanjutkan sampai terkirim.
+4. Bila pengelola meminta, kirim juga surat LoI asli ke alamat yang tampil setelah permintaan terkirim.
 
 #### Melacak permintaan
 
 ![Lacak permintaan](../gambar/kawasan/portal-lacak.png)
 
-Buka **Lacak permintaan LoI** (`/portal/kawasan/lacak/`), isi nomor permintaan (INV-…) dan **PIN pelacakan**, lalu **Lacak**. Nomor dan PIN tercantum di halaman permintaan Anda di portal, kotak **Lacak tanpa login**; jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya. Tanpa perlu masuk, Anda melihat status permintaan, progres tahap kerja sama lotnya, dan riwayat permintaan. Setelah masuk, progres yang sama tampil di **Akun saya** dan di halaman permintaan.
+Buka **Lacak** di menu portal, isi nomor permintaan (INV-…) dan **PIN pelacakan**, lalu klik **Lacak**. Nomor dan PIN tampil setelah LoI terkirim, dan juga ada di halaman permintaan Anda di portal, kotak **Lacak tanpa login**; jangan bagikan PIN bila Anda tidak ingin orang lain melihat statusnya. Tanpa perlu masuk, Anda melihat status permintaan, progres tahap kerja sama lotnya, dan riwayat permintaan. Setelah masuk, progres yang sama tampil di **Akun saya** dan di halaman permintaan.
 
 <!-- akhir sisip -->
 

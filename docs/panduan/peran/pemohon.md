@@ -28,7 +28,7 @@ Klik **Daftar** di menu atas. Calon investor sebaiknya memakai **Daftar sebagai 
 10. Buka kotak surel Anda dan klik tautan aktivasi (berlaku 3 hari), lalu tekan tombol **Aktifkan akun** di halaman yang terbuka. Tidak menerima surel? Periksa folder spam, atau klik **Kirim ulang** di bawah tombol Daftar.
 11. Setelah aktif, klik **Masuk** dan isi surel serta kata sandi.
 
-**Lupa kata sandi:** di halaman **Masuk**, klik **Lupa kata sandi?**.
+**Lupa kata sandi:** di halaman **Masuk**, klik **Lupa kata sandi**.
 
 ![Lupa kata sandi](../gambar/portal/lupa-sandi.png)
 
@@ -46,16 +46,16 @@ Klik **Masuk** di menu atas portal.
 
 ![Halaman masuk portal](../gambar/dasar/masuk-portal.png)
 
-1. Isi surel akun Anda (nomor 1).
+1. Isi surel akun Anda (nomor 1). Petugas mengisi nama pengguna.
 2. Isi kata sandi (nomor 2).
 3. Klik **Masuk** (nomor 3). Anda diarahkan ke **Akun saya** ([13.2](../51-portal-pemohon.md#132-akun-saya)).
-4. **Lupa kata sandi?** (nomor 4) dan **Daftar akun baru** (nomor 5) ada di bawah tombol.
+4. **Lupa kata sandi** (nomor 4) ada di bawah tombol, dan **Daftar pemohon** (nomor 5) di atas formulir.
 
 #### Lupa kata sandi
 
 ![Lupa kata sandi](../gambar/portal/lupa-sandi.png)
 
-1. Di halaman masuk, klik **Lupa kata sandi?**.
+1. Di halaman masuk, klik **Lupa kata sandi**.
 2. Isi **Surel** akun Anda (nomor 1), lalu klik **Kirim tautan** (nomor 2).
 3. Buka surel dari SimLahan dan klik tautan atur ulang sandi.
 4. Di halaman **Atur kata sandi baru**, isi kata sandi baru dua kali, lalu klik **Simpan kata sandi**. Masuk dengan kata sandi baru. Bila tautan sudah tidak berlaku, klik **Minta tautan baru**.
@@ -76,7 +76,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 ### Menu yang Anda lihat
 
-- Portal: Layanan, Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan minat), Lelang, Pengaduan, Lacak, Verifikasi dokumen, Bantuan, Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
 - Layanan & informasi: Formulir permohonan, Pemenang alokasi terbuka, Simulasi biaya UWT (per lahan atau per wilayah dengan denda), Buku panduan; Bantuan → Kontak kami
 - Akun saya → Dokumen & perizinan (`/portal/dokumen/`): pemanfaatan lahan, dokumen tanda tangan, permintaan unduh, tanda tangan saya
 
@@ -115,7 +115,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 ![Akun saya](../gambar/portal/pemohon-akun.png)
 
 1. **Ubah profil** (nomor 1): ubah data pemohon ([13.10](../51-portal-pemohon.md#1310-profil-dan-kata-sandi)).
-2. **Ajukan alokasi baru** (nomor 2): membuka peta lahan untuk memilih lahan ([13.3](../51-portal-pemohon.md#133-mengajukan-permohonan-alokasi)).
+2. **Ajukan alokasi baru** (nomor 2): membuka daftar lahan untuk memilih lahan ([13.3](../51-portal-pemohon.md#133-mengajukan-permohonan-alokasi)).
 3. **Ajukan minat investasi** (nomor 3): lihat [Bab 14](../52-portal-investor.md).
 4. Kotak biru dan kuning di bawah judul adalah **pemberitahuan**, misalnya dokumen yang menunggu tanda tangan Anda atau dokumen perizinan yang perlu diperbaiki. Klik tautan di dalamnya.
 5. **Dokumen & perizinan** (nomor 4): ringkasan dokumen perizinan wajib. Klik **Buka ›** ([Bab 15](../53-portal-dokumen.md)).
@@ -141,8 +141,8 @@ Di bawahnya ada **Permintaan investasi saya**, **Lahan tersimpan**, dan (bila ad
 
 ![Detail lahan bagi pemohon](../gambar/portal/pemohon-lahan-detail.png)
 
-1. Klik **Ajukan alokasi baru** di **Akun saya** (atau **Peta Lahan** di menu atas), lalu klik kode lahan yang diinginkan.
-2. Periksa data lahan, tarif, dan **Dokumen persyaratan permohonan alokasi** (lihat [Bab 12.2](../50-portal-publik.md#122-peta-lahan-dan-detail-lahan)).
+1. Klik **Ajukan alokasi baru** di **Akun saya** (atau **Daftar Lahan** di menu atas), lalu klik kode lahan yang diinginkan.
+2. Periksa data lahan, tarif, dan **Dokumen persyaratan permohonan alokasi** (lihat [Bab 12.2](../50-portal-publik.md#122-daftar-lahan-dan-detail-lahan)).
 3. Gulir ke kotak **Tertarik dengan lahan ini?** (nomor 1).
 4. Klik **Langsung ajukan permohonan alokasi** (nomor 3). Sistem membuat **draf**; lahan baru dipesan setelah permohonan diajukan. (**Ajukan minat investasi**, nomor 2, dipakai bila Anda ingin berkonsultasi dulu atau memilih skema sewa; lihat [Bab 14](../52-portal-investor.md).)
 
@@ -369,7 +369,7 @@ Halaman detail layanan berisi syarat, alur, durasi, tarif, dokumen yang terbit, 
 
 ![Detail layanan](../gambar/portal/layanan-detail.png)
 
-**Ketentuan umum** menjelaskan tahapan dan **kriteria penilaian** verifikasi teknis beserta bobotnya. Tombol **Cari lahan** membuka peta lahan.
+**Ketentuan umum** menjelaskan tahapan dan **kriteria penilaian** verifikasi teknis beserta bobotnya. Tombol **Cari lahan** membuka daftar lahan.
 
 ![Ketentuan umum](../gambar/portal/ketentuan-umum.png)
 
@@ -389,12 +389,12 @@ Halaman detail layanan berisi syarat, alur, durasi, tarif, dokumen yang terbit, 
 
 ### 12.8 Lacak permohonan
 
-Pemohon bisa melihat status permohonan tanpa masuk. Klik **Lacak** di menu atas.
+Pemohon dan investor bisa melihat status permohonan tanpa masuk. Klik **Lacak** di menu atas.
 
 ![Lacak permohonan](../gambar/portal/lacak.png)
 
-1. Isi **Nomor permohonan** (nomor 1), misalnya `ALK-2026-00001`.
-2. Isi **PIN pelacakan** (nomor 2). PIN tercantum di halaman permohonan Anda di portal, bagian **Lacak tanpa login**.
+1. Isi **Nomor permohonan atau LoI** (nomor 1), misalnya `ALK-2026-00001` atau `INV-2026-00001`.
+2. Isi **PIN pelacakan** (nomor 2). PIN tampil setelah LoI terkirim dan tercantum di halaman permohonan Anda di portal, bagian **Lacak tanpa login**.
 3. Klik **Lacak** (nomor 3). Tampil layanan, lahan, status, tanggal diajukan, dan riwayat. Rincian lengkap, dokumen, dan tagihan hanya terlihat setelah masuk.
 
 <!-- akhir sisip -->
@@ -420,7 +420,7 @@ Pemohon bisa melihat status permohonan tanpa masuk. Klik **Lacak** di menu atas.
 
 ### 12.7 Pengaduan masyarakat
 
-Klik **Pengaduan** di menu atas.
+Klik **Lainnya → Pengaduan** di menu atas.
 
 ![Formulir pengaduan](../gambar/portal/pengaduan.png)
 
@@ -447,7 +447,7 @@ Klik **Pengaduan** di menu atas.
 
 ### 12.10 Bantuan dan kontak
 
-Klik **Bantuan** di menu atas.
+Klik **Lainnya → Bantuan** di menu atas.
 
 ![Bantuan](../gambar/portal/bantuan.png)
 

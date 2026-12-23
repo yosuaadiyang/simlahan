@@ -64,7 +64,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Alokasi Lahan: Permohonan & verifikasi, Tagihan & pembayaran, Alokasi & lahan tidur, Data lahan, Portal investasi (permintaan investasi, sektor, kawasan), Portal publik (termasuk tarif UWT per wilayah dan pesan Kontak Kami)
 - Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi lahan, Laporan & asisten AI, Aplikasi lapangan
 - Pusat Komando: Buka Pusat Komando (aplikasi tersendiri, juga lewat tombol **Pusat Komando** di bilah atas), Korwil, warga & laporan, temuan ilegal, patroli Taman Buru, jejak patroli SMART (impor .json), pengaturan poin usaha, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang, bidang penguasaan lahan, zona ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), uji tanah PLTS (titik, foto, riwayat, unduh Excel)
-- Kerja Sama Kawasan: Peta kawasan (lot per tahap/status/peruntukan, 3D, pilih banyak lot), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (cetak/PDF), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
+- Kerja Sama Kawasan: Peta kawasan (ruang kerja satu layar: lot per tahap/ketersediaan/peruntukan, 3D, permohonan LoI, tugas, lapisan, dan impor berkas peta), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (CSV/cetak), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
 - Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, Dokumen tanda tangan, Templat dokumen, Permintaan unduh
 - Persuratan: Tambah Data (tulis surat), Surat Saya, Persetujuan (menunggu saya & riwayat), Antrean Terbit (Document Control), Semua Surat (Administrator & Document Control), Profil & tanda tangan
 - Kontak
@@ -84,7 +84,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Mengatur data master (jenis, kategori, tarif, aturan tenggat, konten portal) dan pengaturan modul di panel admin.
 - Dokumen & perizinan: mengatur jenis dokumen wajib, templat, dan pengaturan modul; menyetujui dokumen tanda tangan sebelum dikirim; menyetujui permintaan unduh, termasuk dokumen rahasia.
 - Dokumen tanda tangan: kolom isian penerima (`{{ kolom.<kunci> }}`: teks, tanggal, angka, centang, pilihan, paraf, lampiran), kode akses tambahan, tanda tangan langsung di hadapan petugas (bukti identitas tercatat), ganti penerima yang belum bertindak, cap tanda tangan pada posisi PDF, dan kirim massal dari daftar Pemanfaatan lahan (aksi **Kirim dokumen tanda tangan massal**).
-- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
+- Kerja sama kawasan: memperbarui tahap lot dan progres HPL/PL/C&C (tercatat di riwayat), mengubah data lot, mengimpor lot dan batas wilayah/zona dari KMZ/KML/SHP/GeoJSON, membuka/menutup penerimaan LoI, mengunggah surat lot, meneruskan permohonan ke direktorat berikutnya, menerima LoI (lot otomatis dipesan dan masuk register perusahaan), membuat dan menyelesaikan tugas tim, serta mencetak rekap status kawasan.
 - Kerja sama kawasan: mengatur wilayah, zona, peruntukan & intensitas ruang, tahap, direktorat & alur internal, lapisan langsung ArcGIS, dan pengaturan modul (interval notifikasi permohonan baru).
 - Persuratan: mengatur kategori, jenis & template surat (termasuk isian khusus dan impor .docx), kop PT, pengguna & pejabat (wewenang menyetujui, Document Control, unggah TTD), jalur persetujuan baku, format nomor surat, dan domain surel pendaftaran; menyetujui pendaftaran akun pegawai; melihat semua surat.
 - Memblokir dan membuka blokir penetapan lokasi alokasi.
@@ -204,18 +204,18 @@ Di **Panel admin → Kerja Sama Kawasan**:
 | Menu | Isi |
 |---|---|
 | **Wilayah**, **Zona** | Batas wilayah dan zona kawasan (gambar di peta). Lot otomatis masuk wilayah dan zona dengan irisan terluas. |
-| **Peruntukan & intensitas ruang** | Warna, KDB, KLB, KDH, lantai, tinggi lantai, GSB, ukuran bangunan contoh, dan apakah peruntukan itu boleh menerima LoI. |
+| **Peruntukan & intensitas ruang** | Warna, KDB, KLB, KDH, lantai, tinggi lantai, GSB, ukuran bangunan contoh, tarif IPL indikatif per m² per tahun, dan apakah peruntukan itu boleh menerima LoI. |
 | **Tahap kerja sama** | Nama, keterangan, kelompok, dan warna tiap tahap. |
 | **Lot kawasan** | Profil lot. Aksi daftar: hitung ulang hutan & C&C, isi wilayah & zona dari batas, buka/tutup LoI. |
 | **Direktorat**, **Alur internal antar direktorat** | Anggota direktorat (penerima surel) dan urutan langkah alur permohonan. |
 | **Lapisan langsung (ArcGIS)** | Layanan fitur ArcGIS yang dibaca langsung saat ditampilkan di peta kawasan. |
-| **Pengaturan kerja sama kawasan** | Alamat pengiriman LoI asli, wajib unggah LoI & peta area, tahap mulai "Sudah ada kegiatan", kelas hutan yang perlu HPL, lapisan hutan dan penguasaan lahan untuk perhitungan, interval pemeriksaan permohonan baru, dan templat draf LoI. |
+| **Pengaturan kerja sama kawasan** | **Tampilkan semua lot di peta publik** (matikan agar peta publik hanya memuat lot yang sudah tampil di portal), lapisan batas wilayah kerja, alamat pengiriman LoI asli, wajib unggah LoI & peta area, tahap mulai "Sudah ada kegiatan", kelas hutan yang perlu HPL, lapisan hutan dan penguasaan lahan untuk perhitungan, interval pemeriksaan permohonan baru, dan templat draf LoI. |
 
 Perintah server (petugas TI), dijalankan dengan `docker compose exec backend python manage.py <perintah>`:
 
 | Perintah | Kegunaan |
 |---|---|
-| `kawasan_impor_lot [berkas]` | Membuat atau memperbarui lot dari berkas KMZ/KML/GeoJSON lot, atau dari lapisan referensi lot hasil `impor_peta_rempang` bila tanpa berkas. Poligon dengan nomor lot yang sama digabung. `--coba` untuk pratinjau, `--awalan` untuk awalan kode lahan (bawaan `KR-`). Aman diulang. |
+| `kawasan_impor_lot [berkas]` | Sama dengan **Impor → Lot** di ruang kerja ([18.3](../71-kerja-sama-kawasan.md#183-ruang-kerja-kawasan-peta)), untuk berkas besar. Membuat atau memperbarui lot dari berkas KMZ/KML/GeoJSON lot, atau dari lapisan referensi lot hasil `impor_peta_rempang` bila tanpa berkas. Poligon dengan nomor lot yang sama digabung. `--coba` untuk pratinjau, `--awalan` untuk awalan kode lahan (bawaan `KR-`). Aman diulang. |
 | `kawasan_hitung` | Mengisi wilayah & zona lot dan menghitung ulang irisan hutan dan C&C semua lot. `--timpa-wilayah` mengisi ulang wilayah & zona yang sudah terisi. |
 | `kawasan_contoh_rempang` | Data contoh fiktif kerja sama kawasan (bagian dari `data_contoh`). `--hapus` menghapusnya. |
 

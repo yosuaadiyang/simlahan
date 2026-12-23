@@ -193,10 +193,13 @@ def _light_lots(area: dict) -> list[dict]:
 
 def home(request):
     from kawasan.public_views import home_data
+    from kawasan.services import held_plots
 
     area = home_data()
     plots = LandPlot.objects.filter(is_published=True)
-    available = plots.filter(status=enums.PlotStatus.AVAILABLE)
+    available = plots.filter(status=enums.PlotStatus.AVAILABLE).exclude(
+        pk__in=held_plots()
+    )
     stats = available.aggregate(total=Count("pk"), area=Sum("area_m2"))
     by_type = {
         row["allocation_type"]: row["n"]
@@ -225,6 +228,21 @@ def home(request):
     return render(request, "alokasi/portal/home.html", context)
 
 
+def _status_filter(status: str) -> Q:
+    """Saringan status daftar lahan; lot kawasan yang sudah dipesan ikut
+    "Dalam proses permohonan" walau lahannya sendiri belum ditandai."""
+    from kawasan.enums import PublicStatus
+    from kawasan.services import held_plots
+
+    held = held_plots()
+    if status == enums.PlotStatus.AVAILABLE:
+        return Q(status=status) & ~Q(pk__in=held)
+    if status == enums.PlotStatus.RESERVED:
+        taken = [pk for pk, value in held.items() if value != PublicStatus.INFO]
+        return Q(status=status) | Q(pk__in=taken)
+    return Q(status=status)
+
+
 def _plot_queryset(request):
     plots = LandPlot.objects.filter(is_published=True).exclude(
         status=enums.PlotStatus.CLOSED
@@ -247,7 +265,7 @@ def _plot_queryset(request):
     if filters["jenis"] in enums.AllocationType.values:
         plots = plots.filter(allocation_type=filters["jenis"])
     if filters["status"] in enums.PlotStatus.values:
-        plots = plots.filter(status=filters["status"])
+        plots = plots.filter(_status_filter(filters["status"]))
     if filters["kecamatan"]:
         plots = plots.filter(district=filters["kecamatan"])
     return plots, filters
@@ -280,9 +298,13 @@ def plot_list(request):
 
 
 def plot_geojson(request):
+    from kawasan.services import held_plots, plot_badge
+
     plots, _filters = _plot_queryset(request)
+    held = held_plots()
     features = []
     for plot in plots.exclude(geometry__isnull=True):
+        status, status_label = plot_badge(plot, held)
         features.append(
             {
                 "type": "Feature",
@@ -290,8 +312,8 @@ def plot_geojson(request):
                 "properties": {
                     "code": plot.code,
                     "name": plot.name,
-                    "status": plot.status,
-                    "status_label": plot.get_status_display(),
+                    "status": status,
+                    "status_label": status_label,
                     "allocation_type": plot.get_allocation_type_display(),
                     "area_m2": float(plot.area_m2),
                     "intended_use": plot.intended_use,
@@ -348,9 +370,20 @@ def plot_detail(request, code):
         "sim_schemes": sim_schemes,
         "is_applicant": applicant is not None,
     }
+    from kawasan.enums import LOI_OPEN_STATUSES, PublicStatus
     from kawasan.public_views import directions_url, lot_public_info
+    from kawasan.services import held_plots, plot_badge
 
-    context["kawasan"] = lot_public_info(plot)
+    context["kawasan"] = kawasan = lot_public_info(plot)
+    context["map_status"] = plot_badge(plot, held_plots())[0]
+    # Tombol pengajuan mengikuti peta kawasan: lot yang sudah dipesan tidak
+    # menawarkan pengajuan baru walau lahannya sendiri masih "Tersedia".
+    context["can_interest"] = bool(
+        plot.is_available and plot.schemes and (not kawasan or kawasan["loi_open"])
+    )
+    context["can_apply"] = plot.is_open_for_application and (
+        not kawasan or kawasan["status"] in (*LOI_OPEN_STATUSES, PublicStatus.INFO)
+    )
     context["directions"] = directions_url(plot)
     return render(request, "alokasi/portal/plot_detail.html", context)
 
@@ -1090,7 +1123,13 @@ def _own_application(request, number, *, allow_recipient=False) -> Application:
 @applicant_required
 @require_POST
 def application_create(request, code):
+    from kawasan.enums import PublicStatus
+    from kawasan.services import held_plots
+
     plot = get_object_or_404(LandPlot, code=code, is_published=True)
+    if held_plots().get(plot.pk, PublicStatus.INFO) != PublicStatus.INFO:
+        messages.error(request, _("Lot ini sudah dipesan dalam kerja sama kawasan."))
+        return redirect("portal:plot_detail", code=code)
     try:
         application = services.create_allocation_application(request.applicant, plot)
     except ValidationError as error:

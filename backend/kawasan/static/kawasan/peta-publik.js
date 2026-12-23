@@ -328,9 +328,8 @@
     });
   }
 
-  const siap = peta ? new Promise((lanjut) => { peta.map.once("load", lanjut); }) : Promise.resolve();
   const selesai = () => { const el = $("muat"); if (el) { el.classList.add("lepas"); setTimeout(() => el.remove(), 400); } };
-  Promise.all([S.api(url.data), siap]).then(([awal]) => {
+  Promise.all([S.api(url.data), peta && peta.siap]).then(([awal]) => {
     awal.lots.features.forEach((f) => { f.properties.warna_status = (awal.statuses.find((s) => s.key === f.properties.status) || {}).color || "#8c9aa8"; });
     data = awal;
     data.lots.features.forEach((f) => { ada[f.properties.code] = f; });

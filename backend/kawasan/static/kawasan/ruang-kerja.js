@@ -55,7 +55,9 @@ window.RuangKerja = (function () {
     K.ada = {};
     segar.lots.features.forEach((f) => { K.ada[f.properties.id] = f; });
     [...pilihan].forEach((id) => { if (!K.ada[id]) { pilihan.delete(id); } });
-    gambarPeta(); gambarPanel(); gambarBaki(); waktu();
+    gambarPanel(); waktu();
+    if (peta) { await peta.siap; }
+    gambarPeta(); gambarBaki();
   }
   async function muatKerja(diam) {
     const lama = K.kerja ? new Set(K.kerja.requests.map((r) => r.number)) : null;
@@ -302,7 +304,7 @@ window.RuangKerja = (function () {
         <section class="sp-seksi"><h3>Peta dasar</h3><div class="sp-ruas" role="group" aria-label="Peta dasar">${Object.entries(S.DASAR).map(([v, x]) => h`<button type="button" data-dasar="${v}" aria-pressed="${peta ? peta.dasar === v : false}">${x.nama}</button>`)}</div>
           <div class="sp-isian" style="margin-top:12px"><label>Kepekatan warna lot<input type="range" id="pekat" min="10" max="90" value="${pekat}"></label></div></section>
         <section class="sp-seksi"><h3>Data kawasan</h3>
-          ${LAPISAN.map(([kunci, nama]) => baris(kunci, nama, nyala[kunci], "", d[kunci].features.length))}
+          ${LAPISAN.filter(([kunci]) => K.hak.korwil || !["korwil", "command_plots"].includes(kunci)).map(([kunci, nama]) => baris(kunci, nama, nyala[kunci], "", d[kunci].features.length))}
           ${baris("label", "Kode lot di peta", peta ? peta.label : true, "")}</section>
         ${[...jenis].map(([nama, daftar]) => h`<section class="sp-seksi"><h3>${nama}</h3>${daftar.map((o) => h`<div class="rk-lapis">${baris(`ref-${o.id}`, o.name, tambahan[`ref-${o.id}`], o.color)}${o.removable && K.hak.hapus_lapisan && h`<button type="button" class="sp-ikon-tombol" data-hapus-lapisan="${o.id}" data-nama="${o.name}" aria-label="Hapus lapisan ${o.name}">${ikon("tutup")}</button>`}</div>`)}</section>`)}
         ${d.live.length > 0 && h`<section class="sp-seksi"><h3>Lapisan langsung</h3>${d.live.map((o) => baris(`live-${o.id}`, o.name, tambahan[`live-${o.id}`], o.color))}<p class="sp-redup sp-kecil">Diambil dari server penyedianya mengikuti area yang terlihat.</p></section>`}
@@ -568,7 +570,7 @@ window.RuangKerja = (function () {
     const t = jumlahkan(daftar), hutan = Object.entries(t.hutan).sort((a, b) => b[1] - a[1]);
     pasang(kotak, h`<div class="rk-baki-isi"><b>${daftar.length} lot, ${ha(t.luas)}</b><span class="sp-redup sp-kecil kode">${daftar.map((p) => p.code).join(", ")}</span></div>
       <dl class="rk-baki-angka"><div><dt>Investasi</dt><dd title="${rp(t.investasi)}">${rpRingkas(t.investasi)}</dd></div><div><dt>Tenaga kerja</dt><dd>${angka(t.pekerja)}</dd></div><div><dt>Perlu HPL</dt><dd title="${hutan.map(([k, v]) => `${k} ${ha(v)}`).join(", ")}">${ha(t.hpl)}</dd></div><div><dt>Dikuasai</dt><dd>${ha(t.bebas)}</dd></div><div><dt>Perusahaan</dt><dd title="${[...t.perusahaan].join(", ")}">${t.perusahaan.size}</dd></div></dl>
-      <div class="sp-baris"><button type="button" class="sp-tombol kecil" data-baki="lihat">${ikon("bidik")}Lihat</button><a class="sp-tombol kecil" download href="${K.url.lots_kml}?lahan=${encodeURIComponent(daftar.map((p) => p.code).join(","))}">${ikon("unduh")}KML</a><button type="button" class="sp-ikon-tombol" data-baki="kosong" aria-label="Kosongkan pilihan">${ikon("tutup")}</button></div>`);
+      <div class="sp-baris"><button type="button" class="sp-tombol kecil" data-baki="lihat">${ikon("bidik")}Lihat</button><a class="sp-tombol kecil" download href="${K.url.lots_kml}?lahan=${encodeURIComponent(daftar.map((p) => p.code).join(","))}">${ikon("unduh")}KML</a><a class="sp-tombol kecil" target="_blank" rel="noopener" href="${K.url.attachment}?lahan=${encodeURIComponent(daftar.map((p) => p.code).join(","))}">${ikon("cetak")}Lampiran</a><button type="button" class="sp-ikon-tombol" data-baki="kosong" aria-label="Kosongkan pilihan">${ikon("tutup")}</button></div>`);
   }
   $("baki").addEventListener("click", (kejadian) => {
     const t = kejadian.target.closest("[data-baki]");
@@ -591,7 +593,7 @@ window.RuangKerja = (function () {
   if (peta) {
     peta.tepi = () => {
       if (S.sempit()) { return { top: 40, left: 26, right: 70, bottom: kartu.hidden ? 100 : Math.round(wadah.clientHeight * 0.62) }; }
-      const lebar = wadah.clientWidth, kiri = panel.classList.contains("buka") ? 470 : 130, kanan = kartu.hidden ? 110 : 480;
+      const lebar = wadah.clientWidth, kiri = panel.classList.contains("buka") ? 510 : 130, kanan = kartu.hidden ? 110 : 480;
       return lebar - kiri - kanan > 160 ? { top: 70, bottom: 90, left: kiri, right: kanan } : { top: 60, bottom: 80, left: 60, right: 60 };
     };
     document.addEventListener("click", (kejadian) => { if (kejadian.target.closest("[data-alat=tiga]") && !peta.tiga && K.data) { isiMassa(); } }, true);
@@ -642,13 +644,11 @@ window.RuangKerja = (function () {
 
   // ------------------------------------------------------------ mulai
 
-  const siap = peta ? new Promise((lanjut) => { peta.map.once("load", lanjut); }) : Promise.resolve();
   const selesai = () => { const el = $("muat"); if (el) { el.classList.add("lepas"); setTimeout(() => el.remove(), 400); } };
   K.mulai = async () => {
     if (S.sempit()) { tutupPanel(); } else { panggung.classList.add("ada-kiri"); }
     gambarPanel();
     try {
-      await siap;
       const awal = muatPeta().then(() => {
         // Tahap kebanyakan lot belum diisi: warna peruntukan lebih bercerita.
         const lot = semuaLot();
