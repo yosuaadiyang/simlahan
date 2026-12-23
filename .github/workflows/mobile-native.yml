@@ -94,13 +94,13 @@ jobs:
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
           "$tools/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -q "versionCode='4'"
   ios:
-    # macos-15 menjalankan iOS 18, xcode-27 menjalankan SDK dan tampilan yang dipakai untuk rilis.
+    # iOS 18, 26, dan 27 (SDK rilis). Dua yang pertama memakai mesin Intel karena mesin arm64 GitHub sering habis; Xcode 27 hanya ada di arm64.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel, xcode-27]
+        runner: [macos-15-intel, macos-26-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Verify generated Xcode project
