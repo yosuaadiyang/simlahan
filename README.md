@@ -103,10 +103,21 @@ latar), `batchrun` (penjadwal), `frontend` (nginx + SPA, sekaligus reverse proxy
    dan nomor KK dienkripsi di basis data; tanpa kunci ini data tersebut tidak
    dapat dibaca kembali.
 3. Isi `EMAIL_URL` (SMTP) agar pengingat tenggat & laporan terkirim.
-4. Cadangkan volume `db_data`, `private_files`, dan `media` (unggahan pengguna)
-   secara berkala, mis.
-   `docker compose exec -T db pg_dump -U simlahan simlahan > cadangan.sql`
-   (`-T` wajib: tanpa itu keluaran melewati TTY dan berkas cadangan bisa rusak).
+4. Cadangkan basis data, `private_files`, `media` (unggahan pengguna), dan
+   `.env` setiap malam dan sebelum setiap pembaruan:
+
+   ```bash
+   sudo install -m 755 scripts/simlahan-backup.sh /usr/local/bin/simlahan-backup
+   echo '30 1 * * * root /usr/local/bin/simlahan-backup >> /var/log/simlahan-backup.log 2>&1' | sudo tee /etc/cron.d/simlahan-backup
+   ```
+
+   Hasilnya di `/var/backups/simlahan`, disimpan 14 hari. Salin juga ke luar
+   server. Disk penuh menghentikan basis data, jadi skrip ini menghapus
+   cadangan lama lebih dulu dan menolak jalan bila ruang kosong tidak cukup.
+   Setelah setiap pembaruan, bersihkan juga sisa build Docker:
+   `docker image prune -f && docker builder prune -f --filter until=168h`.
+   Pantau `/readiness`, bukan `/healthz`: hanya `/readiness` yang memeriksa
+   basis data.
 5. Perbarui daftar hari libur setiap tahun di **Pengadaan Tanah → Kalender &
    aturan tenggat** sesuai SKB 3 Menteri.
 6. **Sebelum dibuka untuk publik**, hapus akun & data contoh lalu periksa
