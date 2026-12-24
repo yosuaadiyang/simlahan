@@ -249,10 +249,10 @@ class PlotSearchTarget(models.Model):
         return super(PlotSearchTarget, self).save(*args, **kwargs)
 
     def clean(self):
-        if self.plan_unit is not None and self.custom_detailed_plan is not None:
-            raise ValidationError
-        if self.plan_unit is None and self.custom_detailed_plan is None:
-            raise ValidationError
+        if (self.plan_unit is None) == (self.custom_detailed_plan is None):
+            raise ValidationError(
+                _("Choose either a plan unit or a custom detailed plan, not both.")
+            )
 
 
 class InformationCheck(models.Model):
@@ -650,9 +650,7 @@ class AreaSearch(models.Model):
 
     def clean(self):
         if not self.description_area and not self.geometry:
-            raise ValidationError(
-                "Fields description_area and geometry may not be null or blank at the same time."
-            )
+            raise ValidationError(_("Describe the area or draw it on the map."))
 
     def save(self, *args, **kwargs):
         self.clean()

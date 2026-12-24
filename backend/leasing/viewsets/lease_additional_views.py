@@ -460,7 +460,7 @@ class LeaseSetInvoicingStateView(APIView):
             if invoicing_enabled_new_status is True:
                 # We don't want to raise validation errors when disabling invoicing,
                 # only when trying to enable it.
-                raise DrfValidationError(str(e.args))
+                raise DrfValidationError(" ".join(e.messages))
         except Exception as e:
             logger.error(
                 f"Error setting invoicing state for lease {lease.pk}: {str(e)}"
@@ -506,7 +506,7 @@ class LeaseSetRentInfoCompletionStateView(APIView):
                 lease.validate_rents()
             except DjangoValidationError as e:
                 raise DrfValidationError(
-                    _("Cannot complete rent info: {}").format(str(e.args))
+                    _("Cannot complete rent info: {}").format(" ".join(e.messages))
                 )
 
         lease.set_rent_info_complete(rent_info_new_status)

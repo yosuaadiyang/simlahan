@@ -758,6 +758,9 @@ class PlotSearchCreateSerializer(PlotSearchUpdateSerializer):
         decisions = None
         if "decisions" in validated_data:
             decisions = validated_data.pop("decisions")
+        # Jenis pencarian mengikuti subjenisnya (bukan kolom PlotSearch), tetapi
+        # aplikasi utama tetap mengirimnya.
+        validated_data.pop("type", None)
 
         plot_search = PlotSearch.objects.create(**validated_data)
 
@@ -1423,15 +1426,13 @@ class RelatedPlotApplicationCreateDeleteSerializer(serializers.ModelSerializer):
         super().validate(data)
         content_type_model = data.get("content_type_model")
         object_id = data.get("object_id")
-        content_type = ContentType.objects.get(
-            model=content_type_model, app_label="plotsearch"
-        )
         try:
+            content_type = ContentType.objects.get(
+                model=content_type_model, app_label="plotsearch"
+            )
             content_type.model_class().objects.get(pk=object_id)
         except ObjectDoesNotExist:
-            raise ValidationError(
-                "Related object not found with object_id and content_type_model"
-            )
+            raise ValidationError(_("The related object was not found."))
         return data
 
     def create(self, validated_data):

@@ -1,12 +1,12 @@
 from auditlog.registry import auditlog
 from django.contrib.gis.db import models
+from django.core.exceptions import ValidationError
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from enumfields import EnumField
 from model_utils.tracker import FieldTracker
-from rest_framework.exceptions import ValidationError
 from safedelete.models import SafeDeleteModel
 
 from field_permissions.registry import field_permissions
@@ -70,25 +70,34 @@ class MasterLandItemMixin(models.Model):
         # Workaround for Tracker issue: https://github.com/jazzband/django-model-utils/pull/80
         return self.tracker
 
+    def _validate_single_master(self):
+        """Only one master item can be per lease area and identifier"""
+        if (
+            self.is_master
+            and self._meta.model.objects.filter(
+                lease_area=self.lease_area,
+                identifier=self.identifier,
+                is_master=True,
+            )
+            .exclude(id=self.id)
+            .exists()
+        ):
+            raise ValidationError(
+                _(
+                    "The master land item has already created. "
+                    "There can be only one master land item per lease area and identifier."
+                )
+            )
+
+    def clean(self):
+        super().clean()
+        # Dilaporkan di formulir; di save() saja akan menjadi galat 500.
+        if self.lease_area_id:
+            self._validate_single_master()
+
     def save(self, *args, **kwargs):
         if self.is_master:
-            # Only one master item can be per lease area and identifier
-            master_item_count = (
-                self._meta.model.objects.filter(
-                    lease_area=self.lease_area,
-                    identifier=self.identifier,
-                    is_master=True,
-                )
-                .exclude(id=self.id)
-                .count()
-            )
-            if master_item_count:
-                raise Exception(
-                    _(
-                        "The master land item has already created. "
-                        "There can be only one master land item per lease area and identifier."
-                    )
-                )
+            self._validate_single_master()
 
             # If the master item's data has been update, then update the timestamp
             if self.get_tracker().changed():
@@ -687,10 +696,10 @@ class UsageDistribution(models.Model):
         return super(UsageDistribution, self).save(*args, **kwargs)
 
     def clean(self):
-        if self.plan_unit is not None and self.custom_detailed_plan is not None:
-            raise ValidationError
-        if self.plan_unit is None and self.custom_detailed_plan is None:
-            raise ValidationError
+        if (self.plan_unit is None) == (self.custom_detailed_plan is None):
+            raise ValidationError(
+                _("Choose either a plan unit or a custom detailed plan, not both.")
+            )
 
 
 auditlog.register(LeaseArea)

@@ -1,6 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
 from dateutil import parser
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -21,7 +22,9 @@ def get_values_from_credit_request(data):
     receivable_type = None
 
     if amount is not None and not receivable_type_id:
-        raise ValidationError("receivable_type is required if amount is provided.")
+        raise ValidationError(
+            _("Receivable type is required if an amount is provided.")
+        )
 
     if amount is not None:
         try:
@@ -36,9 +39,7 @@ def get_values_from_credit_request(data):
         try:
             receivable_type = ReceivableType.objects.get(pk=receivable_type_id)
         except ReceivableType.DoesNotExist:
-            raise ValidationError(
-                'Receivable_type "{}" not found'.format(receivable_type_id)
-            )
+            raise ValidationError(_("The selected receivable type was not found."))
 
     return amount, receivable_type, notes
 
@@ -47,14 +48,12 @@ def get_object_from_query_params(object_type, query_params):
     assert object_type in ["invoice", "invoice_row", "invoice_set"]
 
     object_type_map = {
-        "invoice": {"name": "Invoice", "class": Invoice, "param_name": "invoice"},
+        "invoice": {"class": Invoice, "param_name": "invoice"},
         "invoice_row": {
-            "name": "Invoice",
             "class": InvoiceRow,
             "param_name": "invoice_row",
         },
         "invoice_set": {
-            "name": "Invoice",
             "class": InvoiceSet,
             "param_name": "invoice_set",
         },
@@ -62,9 +61,8 @@ def get_object_from_query_params(object_type, query_params):
 
     if not query_params.get(object_type_map[object_type]["param_name"]):
         raise ValidationError(
-            "{} parameter is mandatory".format(
-                object_type_map[object_type]["param_name"]
-            )
+            _("The parameter %(name)s is mandatory.")
+            % {"name": object_type_map[object_type]["param_name"]}
         )
 
     try:
@@ -72,14 +70,10 @@ def get_object_from_query_params(object_type, query_params):
         return object_type_map[object_type]["class"].objects.get(
             pk=int(query_params.get(object_type_map[object_type]["param_name"]))
         )
-    except Invoice.DoesNotExist:
-        raise ValidationError(
-            "{} does not exist".format(object_type_map[object_type]["name"])
-        )
-    except ValueError:
-        raise ValidationError(
-            "Invalid {} id".format(object_type_map[object_type]["name"])
-        )
+    except (ObjectDoesNotExist, ValueError):
+        # ObjectDoesNotExist: berlaku juga untuk InvoiceRow dan InvoiceSet
+        # (sebelumnya hanya Invoice, sehingga dua lainnya galat 500).
+        raise ValidationError(_("The invoice was not found."))
 
 
 class InvoiceCalculatePenaltyInterestView(APIView):
@@ -97,7 +91,10 @@ class InvoiceCalculatePenaltyInterestView(APIView):
 
         end_date = timezone.now().date()
         if request.query_params.get("end_date"):
-            end_date = parser.parse(request.query_params["end_date"]).date()
+            try:
+                end_date = parser.parse(request.query_params["end_date"]).date()
+            except (ValueError, OverflowError):
+                raise ValidationError(_("Start date or end date is invalid"))
 
         return Response(invoice.calculate_penalty_interest(calculation_date=end_date))
 

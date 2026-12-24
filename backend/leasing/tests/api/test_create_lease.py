@@ -2,10 +2,11 @@ import json
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import reverse
 
-from leasing.models import Lease, ServiceUnit
+from leasing.models import Lease, LeaseArea, ServiceUnit
 
 
 @pytest.mark.django_db
@@ -282,3 +283,50 @@ def test_create_lease_should_validate_service_unit(
                 response.status_code,
                 response.data,
             )
+
+
+@pytest.mark.django_db
+def test_create_lease_with_intended_use_of_another_service_unit(
+    django_db_setup, admin_client, intended_use_factory, lease_data_dict_with_contacts
+):
+    # Aturan ini diperiksa Lease.save(); dulu berakhir galat 500.
+    other_unit = ServiceUnit.objects.exclude(
+        pk=lease_data_dict_with_contacts["service_unit"]
+    ).first()
+    intended_use = intended_use_factory(name="Unit lain", service_unit=other_unit)
+    count = Lease.objects.count()
+
+    response = admin_client.post(
+        reverse("v1:lease-list"),
+        data=json.dumps(
+            {**lease_data_dict_with_contacts, "intended_use": intended_use.pk},
+            cls=DjangoJSONEncoder,
+        ),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400, response.content
+    assert "unit layanan sewa" in str(response.json())
+    assert Lease.objects.count() == count
+
+
+@pytest.mark.django_db
+def test_rejected_lease_is_not_saved_partially(
+    django_db_setup, admin_client, lease_data_dict_with_contacts, monkeypatch
+):
+    # Sewa tersimpan lebih dulu, lalu bagian lahannya ditolak: sewanya tidak
+    # boleh tertinggal setengah jadi.
+    def reject(self, *args, **kwargs):
+        raise ValidationError("Ditolak.")
+
+    monkeypatch.setattr(LeaseArea, "save", reject)
+    count = Lease.objects.count()
+
+    response = admin_client.post(
+        reverse("v1:lease-list"),
+        data=json.dumps(lease_data_dict_with_contacts, cls=DjangoJSONEncoder),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400, response.content
+    assert Lease.objects.count() == count

@@ -54,11 +54,7 @@ class InvoiceSet(models.Model):
         all_invoices = self.invoices.filter(type=InvoiceType.CHARGE)
 
         if not all_invoices:
-            raise ValidationError(
-                'No refundable invoices found (no invoices with the type "{}" found)'.format(
-                    InvoiceType.CHARGE.value
-                )
-            )
+            raise ValidationError(_("No refundable invoices found."))
 
         credit_invoiceset = InvoiceSet.objects.create(
             lease=self.lease,
@@ -79,16 +75,14 @@ class InvoiceSet(models.Model):
         self, amount=None, receivable_type=None, notes=""
     ):
         if amount and not receivable_type:
-            raise ValidationError("receivable_type is required if amount is provided.")
+            raise ValidationError(
+                _("Receivable type is required if an amount is provided.")
+            )
 
         all_invoices = self.invoices.filter(type=InvoiceType.CHARGE)
 
         if not all_invoices:
-            raise ValidationError(
-                'No refundable invoices found (no invoices with the type "{}" found)'.format(
-                    InvoiceType.CHARGE.value
-                )
-            )
+            raise ValidationError(_("No refundable invoices found."))
 
         shares = {}
         all_shares = Fraction()
@@ -106,15 +100,22 @@ class InvoiceSet(models.Model):
             == total_row_count
         )
 
+        # Tanpa baris berjenis ini, jumlahnya None dan perbandingan di bawah
+        # berakhir galat 500.
+        if not total_row_count:
+            raise ValidationError(_("There are no invoice rows to credit."))
+
         total_row_amount = InvoiceRow.objects.filter(
             invoice__in=all_invoices, receivable_type=receivable_type
         ).aggregate(total_row_amount=Sum("amount"))["total_row_amount"]
 
         if amount > total_row_amount:
             raise ValidationError(
-                'Credit amount "{}" is more that total row amount "{}"!'.format(
-                    amount, total_row_amount
+                _(
+                    "The credit amount %(amount)s is more than the total row "
+                    "amount %(total)s."
                 )
+                % {"amount": amount, "total": total_row_amount}
             )
 
         for invoice in all_invoices:
@@ -131,7 +132,7 @@ class InvoiceSet(models.Model):
             all_shares += shares[invoice]
 
         if all_shares != 1:
-            raise ValidationError("Shares together do not equal 1/1")
+            raise ValidationError(_("Shares together do not equal 1/1"))
 
         credit_invoiceset = InvoiceSet.objects.create(
             lease=self.lease,
@@ -455,10 +456,7 @@ class Invoice(TimeStampedSafeDeleteModel):
         """Create a credit note for this invoice"""
         if self.type != InvoiceType.CHARGE:
             raise ValidationError(
-                'Can not credit invoice with the type "{}". Only type "{}" allowed.'.format(
-                    self.type.value if self.type else self.type,
-                    InvoiceType.CHARGE.value,
-                )
+                _("Only invoices of the type Charge can be credited.")
             )
 
         if self.state == InvoiceState.REFUNDED:
@@ -474,7 +472,7 @@ class Invoice(TimeStampedSafeDeleteModel):
         row_count = row_queryset.count()
 
         if not row_count:
-            raise ValidationError("No rows to credit")
+            raise ValidationError(_("There are no invoice rows to credit."))
 
         total_row_amount = row_queryset.aggregate(sum=Sum("amount"))["sum"]
 
@@ -488,13 +486,18 @@ class Invoice(TimeStampedSafeDeleteModel):
 
         if amount:
             if total_row_amount.compare(amount) == Decimal(-1):
-                raise ValidationError("Cannot credit more than invoice row amount")
+                raise ValidationError(
+                    _("Cannot credit more than the invoice row amount.")
+                )
 
             non_credited_amount = total_row_amount - previously_credited_amount
 
             if non_credited_amount.compare(amount) == Decimal(-1):
                 raise ValidationError(
-                    "Cannot credit more than total amount minus already credited amount"
+                    _(
+                        "Cannot credit more than the total amount minus the "
+                        "already credited amount."
+                    )
                 )
         elif previously_credited_amount:
             # If crediting fully but there are previous credits, use the remaining amount

@@ -596,6 +596,14 @@ class InvoiceAdmin(FieldPermissionsModelAdmin):
     inlines = [InvoiceRowInline, InvoicePaymentInline]
     raw_id_fields = ("lease", "invoiceset", "credited_invoice", "interest_invoice_for")
     readonly_fields = ("service_unit",)
+    autofilled_fields = ("service_unit",)
+
+    def save_model(self, request, obj, form, change):
+        # Unit layanan tagihan selalu mengikuti sewanya (sama seperti tagihan
+        # yang dibuat sistem), jadi tidak ditanyakan di formulir.
+        if not obj.service_unit_id:
+            obj.service_unit = obj.lease.service_unit
+        super().save_model(request, obj, form, change)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

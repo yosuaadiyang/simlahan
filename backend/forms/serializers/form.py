@@ -779,6 +779,11 @@ class AnswerSerializer(serializers.ModelSerializer):
         self._check_attachments(value or [])
         return value
 
+    def validate_entries(self, value):
+        if value is not None and not isinstance(value, dict):
+            raise serializers.ValidationError(_("Invalid answer."))
+        return value
+
     def validate_area_search(self, value):
         own_answer = getattr(self.instance, "pk", None)
         if (
