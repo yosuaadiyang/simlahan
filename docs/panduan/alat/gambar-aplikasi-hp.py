@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Buat gambar Bab 19 (aplikasi HP) dari screenshot store Android.
+"""Buat gambar Bab 19 (aplikasi HP) dari tangkapan layar aplikasi Android.
 
-Sumber: mobile/store/screenshots/android-phone/*.png (UI asli dengan data
-contoh fiktif, 1080 x 1920). Script ini menggambar kotak merah bernomor dengan
-gaya yang sama seperti ambil-gambar.js, memperkecil ke lebar 540 px, lalu
-menyimpan ke gambar/aplikasi-hp/. Jalankan lagi setelah screenshot store
-diperbarui, lalu periksa apakah kotak masih tepat di atas tombolnya.
+Sumber (UI asli dengan data contoh fiktif, 1080 x 1920):
+- STORE: mobile/store/screenshots/android-phone/*.png, sama dengan gambar toko;
+- LAIN: sumber-aplikasi-hp/*.png, layar yang tidak ada di toko.
+
+Script ini menggambar kotak merah bernomor dengan gaya yang sama seperti
+ambil-gambar.js, memperkecil ke lebar 540 px, lalu menyimpan ke
+gambar/aplikasi-hp/. Jalankan lagi setelah gambar sumber diperbarui, lalu
+periksa apakah kotak masih tepat di atas tombolnya.
 
     python3 gambar-aplikasi-hp.py      # butuh Pillow; pngquant opsional
 """
@@ -17,7 +20,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
-SRC = ROOT / "mobile/store/screenshots/android-phone"
+STORE = ROOT / "mobile/store/screenshots/android-phone"
+LAIN = Path(__file__).resolve().parent / "sumber-aplikasi-hp"
 OUT = Path(__file__).resolve().parent.parent / "gambar/aplikasi-hp"
 RED = (225, 29, 72)
 FONT_FILES = (
@@ -25,71 +29,100 @@ FONT_FILES = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 )
 
-# Koordinat kotak (x1, y1, x2, y2) pada gambar asli 1080 x 1920.
+# Koordinat kotak (x1, y1, x2, y2) pada gambar asli 1080 x 1920; nomor urut dari 1.
 SHOTS = {
     "pemberitahuan": (
-        "01-beranda.png",
+        LAIN / "pemberitahuan.png",
         [
-            ((180, 880, 900, 1610), "1"),
-            ((195, 1665, 500, 1790), "2"),
-            ((530, 1665, 900, 1790), "3"),
+            (165, 885, 915, 1605),
+            (270, 1682, 565, 1778),
+            (605, 1682, 885, 1778),
+        ],
+    ),
+    "beranda": (
+        STORE / "01-beranda.png",
+        [
+            (4, 508, 1076, 634),
+            (42, 1024, 1038, 1170),
+            (42, 1223, 1038, 1412),
+            (950, 140, 1062, 248),
+            (4, 1660, 1076, 1840),
         ],
     ),
     "aset-lahan": (
-        "02-aset-lahan.png",
+        STORE / "05-aset-lahan.png",
         [
-            ((0, 270, 1080, 360), "1"),
-            ((45, 585, 1035, 700), "2"),
-            ((45, 875, 1035, 1085), "3"),
-            ((890, 1510, 1040, 1660), "4"),
-            ((945, 130, 1060, 245), "5"),
+            (42, 663, 1038, 809),
+            (42, 927, 1038, 1158),
+            (717, 1458, 1038, 1606),
+            (28, 146, 122, 240),
         ],
     ),
     "detail-aset": (
-        "03-detail-aset.png",
+        LAIN / "detail-aset.png",
         [
-            ((45, 595, 1035, 1230), "1"),
-            ((45, 1270, 1035, 1665), "2"),
+            (42, 642, 1038, 1420),
+            (28, 1442, 1052, 1846),
+            (766, 146, 934, 242),
+            (962, 146, 1052, 242),
+            (28, 146, 122, 242),
         ],
     ),
     "pusat-komando": (
-        "04-pusat-komando.png",
+        STORE / "04-pusat-komando.png",
         [
-            ((45, 695, 1035, 1005), "1"),
-            ((45, 1040, 1035, 1160), "2"),
-            ((45, 1290, 1035, 1415), "3"),
-            ((45, 1440, 1035, 1565), "4"),
-            ((0, 1705, 1080, 1845), "5"),
+            (42, 780, 1038, 1033),
+            (42, 1281, 1038, 1450),
+            (42, 1466, 1038, 1612),
+            (4, 1660, 1076, 1840),
         ],
     ),
     "laporan-kegiatan": (
-        "05-laporan-kegiatan.png",
+        LAIN / "laporan-kegiatan.png",
         [
-            ((45, 585, 1035, 700), "1"),
-            ((45, 875, 1035, 1145), "2"),
+            (42, 452, 1038, 602),
+            (42, 1688, 1038, 1828),
         ],
     ),
     "peta": (
-        "06-peta-bidang.png",
+        STORE / "06-peta-bidang.png",
         [
-            ((60, 415, 330, 490), "1"),
-            ((350, 415, 610, 490), "2"),
-            ((45, 1730, 200, 1800), "3"),
+            (785, 1688, 890, 1792),
+            (905, 1685, 1022, 1796),
+            (28, 146, 122, 240),
         ],
     ),
     "grafik-wilayah": (
-        "07-grafik-wilayah.png",
+        STORE / "07-grafik-wilayah.png",
         [
-            ((45, 520, 1035, 1150), "1"),
-            ((45, 1180, 1035, 1500), "2"),
+            (42, 445, 1038, 1132),
+            (60, 1160, 1038, 1280),
+            (60, 1295, 1038, 1550),
         ],
     ),
     "permohonan": (
-        "08-portal-pemohon.png",
+        STORE / "08-portal-pemohon.png",
         [
-            ((45, 585, 1035, 700), "1"),
-            ((45, 875, 1035, 1040), "2"),
-            ((890, 1510, 1040, 1660), "3"),
+            (42, 663, 1038, 809),
+            (42, 927, 1038, 1113),
+            (717, 1458, 1038, 1606),
+        ],
+    ),
+    "peta-kawasan": (
+        STORE / "02-peta-kawasan.png",
+        [
+            (146, 112, 923, 273),
+            (28, 438, 1066, 532),
+            (950, 140, 1062, 248),
+            (52, 1508, 1030, 1638),
+            (805, 1684, 1012, 1832),
+        ],
+    ),
+    "loi-langkah": (
+        STORE / "03-loi-langkah.png",
+        [
+            (28, 430, 1052, 552),
+            (42, 1688, 1038, 1828),
         ],
     ),
 }
@@ -105,18 +138,18 @@ def font(size):
 def draw_marks(image, marks):
     draw = ImageDraw.Draw(image)
     badge = font(40)
-    for (x1, y1, x2, y2), label in marks:
+    for number, (x1, y1, x2, y2) in enumerate(marks, 1):
         draw.rounded_rectangle((x1, y1, x2, y2), radius=22, outline=RED, width=9)
         r = 34
         cx, cy = min(max(x2 - 8, r + 4), image.width - r - 4), max(y1 + 6, r + 4)
         draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED)
-        draw.text((cx, cy + 1), label, fill="white", font=badge, anchor="mm")
+        draw.text((cx, cy + 1), str(number), fill="white", font=badge, anchor="mm")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (source, marks) in SHOTS.items():
-        image = Image.open(SRC / source).convert("RGB")
+        image = Image.open(source).convert("RGB")
         draw_marks(image, marks)
         image = image.resize((540, round(image.height * 540 / image.width)), Image.LANCZOS)
         target = OUT / f"{name}.png"

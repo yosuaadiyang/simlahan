@@ -5,9 +5,9 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 ## Mulai menggunakan
 
 1. Pasang **SimLahan** dari Google Play (Android 8.0 atau lebih baru) atau App Store (iOS/iPadOS 17 atau lebih baru). Build uji (APK/TestFlight) hanya untuk tim pengembang.
-2. Buka **SimLahan**. Jika alamat server perlu diubah, buka **Akun & koneksi** dan isi `https://rempang.ptijs.web.id`, kemudian **Simpan alamat**.
+2. Buka **SimLahan**. Jika alamat server perlu diubah, buka **Pengaturan koneksi** di layar masuk dan isi `https://rempang.ptijs.web.id`, kemudian **Simpan alamat**.
 3. Masukkan nama pengguna/surel dan password akun sistem. Tekan **Masuk**.
-4. Jika diminta OTP, buka surel akun, masukkan kode yang masih berlaku, kemudian lanjutkan. Jika kode kedaluwarsa atau ingin memakai akun lain, tekan **Ulangi login**, masukkan kembali nama pengguna dan sandi untuk meminta kode baru. Jangan bagikan kode kepada orang lain.
+4. Jika diminta OTP, buka surel akun, masukkan kode yang masih berlaku, kemudian tekan **Verifikasi & masuk**. Jika kode kedaluwarsa atau ingin memakai akun lain, tekan **Ulangi login**, masukkan kembali nama pengguna dan sandi untuk meminta kode baru. Jangan bagikan kode kepada orang lain.
 5. Menu yang muncul mengikuti izin akun dari server. Menu yang tidak terlihat perlu diperiksa administrator; memasang aplikasi tidak menambah hak akses.
 
 ## Mengenali menu
@@ -22,14 +22,14 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 ## Melihat dan mengisi data
 
 1. Pilih modul, misalnya pengadaan, aset, operasi, dokumen, persuratan, atau Kerja Sama Kawasan.
-2. Gunakan pencarian; gunakan tombol halaman untuk data berikutnya. Pencarian hanya menampilkan data dalam cakupan akun.
+2. Gunakan pencarian; data berikutnya dimuat sendiri saat daftar digulir ke bawah. Tarik daftar ke bawah untuk memuat ulang. Pencarian hanya menampilkan data dalam cakupan akun.
 3. Pilih record untuk melihat detail. Akun baca saja tidak memperoleh tombol simpan/hapus.
-4. Untuk menambah record, gunakan **Tambah** bila tersedia. Isi kolom bertanda `*`. Kolom pilihan dapat dibuka lalu dicari; beberapa kolom memperbolehkan lebih dari satu pilihan.
+4. Untuk menambah record, gunakan **+ Tambah** (iPhone: **+** di kanan atas) bila tersedia. Isi kolom bertanda `*`. Kolom pilihan dapat dibuka lalu dicari; beberapa kolom memperbolehkan lebih dari satu pilihan.
 5. Gunakan pemilih tanggal/waktu untuk kolom tanggal. Periksa zona waktu perangkat dan waktu laporan sebelum dikirim.
 6. Gunakan **Tambah** pada bagian data terkait bila tersedia. Jangan mengganti ID tersembunyi atau mengisi data milik wilayah lain.
 7. Untuk lampiran, pilih berkas atau kamera. Laporan kegiatan mendukung hingga lima foto. Lepaskan berkas bila salah memilih. Ikuti batas ukuran/format yang ditetapkan server.
-8. Tekan **Simpan**. Jika ada pesan merah, perbaiki kolom yang ditandai dan kirim lagi. Penolakan server tidak berarti data berhasil tersimpan.
-9. Gunakan **Simpan draf** pada form record bila ingin melanjutkan nanti. Draf disimpan pada akun/perangkat ini; lampiran form record tidak ikut menjadi draf otomatis.
+8. Tekan **Simpan** di kanan atas. Jika ada pesan merah, perbaiki kolom yang ditandai dan kirim lagi. Penolakan server tidak berarti data berhasil tersimpan.
+9. Gunakan **Simpan draf di perangkat** (Android: menu titik tiga; iPhone: bagian bawah formulir) bila ingin melanjutkan nanti. Draf disimpan pada akun/perangkat ini; lampiran form record tidak ikut menjadi draf otomatis.
 
 ## Persuratan dan Kerja Sama Kawasan
 
@@ -63,7 +63,7 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 
 1. Hanya form yang ditandai aman untuk antrean—laporan kegiatan, uji tanah, dan SOS—yang disimpan setelah pengiriman gagal karena jaringan. Pembayaran, persetujuan, absensi, dan perubahan data umum tidak dikirim ulang otomatis.
 2. Pesan **belum terkirim** berarti server belum dikonfirmasi menerima laporan. Buka Pusat komando untuk melihat antrean.
-3. Setelah jaringan tersedia, pilih **Kirim laporan ini** atau **Kirim antrean**. ID laporan tetap sama saat pengiriman ulang untuk mencegah duplikasi.
+3. Setelah jaringan tersedia, kirim satu laporan (**Kirim laporan ini**; iPhone: geser laporan ke kiri lalu **Kirim**) atau semuanya (**Kirim semua**; iPhone: **Kirim semua antrean**). ID laporan tetap sama saat pengiriman ulang untuk mencegah duplikasi.
 4. Jika satu item ditolak validasi server, item lain dapat dikirim satu per satu. Periksa pesan kesalahan; jangan menganggap seluruh antrean berhasil.
 5. **Hapus** memerlukan konfirmasi dan membuang laporan serta lampiran lokalnya. Bila perlu, isi ulang laporan yang diperbaiki.
 6. **SOS yang berada dalam antrean belum terkirim**. Segera hubungi koordinator/nomor darurat melalui sarana lain jika jaringan tidak tersedia.
@@ -103,7 +103,7 @@ Panduan pengguna lengkap bergambar untuk aplikasi HP ada di [Bab 19 buku panduan
 - Jika aplikasi menampilkan API tidak ditemukan, minta administrator memeriksa versi backend dan alamat server.
 - Jika unggahan/unduhan ditolak, periksa format/ukuran, status proses, izin role, dan kondisi layanan pemindai berkas server.
 
-- Hapus akun: **Akun → Hapus akun**, isi kata sandi dan alasan (opsional), lalu **Kunci & hapus akun**. Akun langsung dikunci dan penghapusan diselesaikan pengelola sistem.
+- Hapus akun: **Akun → Hapus akun**, isi kata sandi dan alasan (opsional), lalu **Kunci & hapus** (iPhone: **Kunci & hapus akun**). Akun langsung dikunci dan penghapusan diselesaikan pengelola sistem.
 
 CI menyertakan screenshot simulator iPhone untuk login dan koneksi pada artifact `ios-native-tests-…` untuk iOS 18 dan 26; screenshot toko ada di `mobile/store/screenshots/`.
 
