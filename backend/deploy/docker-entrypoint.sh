@@ -35,6 +35,11 @@ case "$1" in
         if [[ "${RUN_BOOTSTRAP:-1}" = "1" ]]; then
             python manage.py simlahan_bootstrap
         fi
+        # Kueri web yang melewati batas waktu request (harakiri 300 detik)
+        # dihentikan Postgres juga, bukan terus berjalan tanpa pemilik.
+        # Migrasi & bootstrap di atas sengaja tanpa batas ini.
+        export DB_STATEMENT_TIMEOUT_MS="${DB_STATEMENT_TIMEOUT_MS:-290000}"
+        export WEB_PROCESSES="${WEB_PROCESSES:-4}" WEB_THREADS="${WEB_THREADS:-4}"
         exec uwsgi --ini deploy/uwsgi.ini
         ;;
     qcluster)

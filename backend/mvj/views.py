@@ -38,6 +38,18 @@ def _database_is_ready() -> bool:
         return False
 
 
+def _cache_is_ready() -> bool:
+    """Cache bersama (Redis/DB cache) dapat ditulis dan dibaca."""
+    from django.core.cache import cache
+
+    try:
+        cache.set("readiness:ping", "1", 30)
+        return cache.get("readiness:ping") == "1"
+    except Exception as e:  # noqa: BLE001 - cache mati = belum siap
+        logger.error(f"Cache is not ready: {e}")
+        return False
+
+
 @require_GET
 def healthz(*args, **kwargs):
     return HttpResponse(status=status.HTTP_200_OK)
@@ -48,11 +60,12 @@ def readiness(*args, **kwargs):
     readiness_status = {
         "database": _database_is_ready(),
         "application": _app_is_ready(),
+        "cache": _cache_is_ready(),
     }
     if all(readiness_status.values()):
         return JsonResponse({"status": "ready"}, status=status.HTTP_200_OK)
 
-    not_ready_components: list[Literal["database", "application"]] = [
+    not_ready_components: list[Literal["database", "application", "cache"]] = [
         k for k, v in readiness_status.items() if not v
     ]
     return JsonResponse(

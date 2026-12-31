@@ -149,6 +149,21 @@ ADMINS = env.list("ADMINS")
 DATABASES = {"default": env.db()}
 if env("DATABASE_PASSWORD"):
     DATABASES["default"]["PASSWORD"] = env("DATABASE_PASSWORD")
+# Koneksi basis data dipakai ulang antar-request (bukan dibuka-tutup tiap
+# request, yang memakan beberapa milidetik dan satu proses backend Postgres
+# baru setiap kali). Pemeriksaan kesehatan membuang koneksi yang sudah putus
+# (mis. setelah Postgres dimulai ulang) sebelum dipakai. 0 = perilaku lama.
+DATABASES["default"].setdefault("CONN_MAX_AGE", env.int("DB_CONN_MAX_AGE", default=60))
+DATABASES["default"].setdefault("CONN_HEALTH_CHECKS", True)
+# Batas waktu satu kueri (milidetik) agar kueri liar dihentikan Postgres dan
+# tidak terus memakan CPU setelah request-nya diputus. 0 = tanpa batas (bawaan
+# untuk perintah manage.py/impor besar); entrypoint "api" mengisinya.
+_statement_timeout = env.int("DB_STATEMENT_TIMEOUT_MS", default=0)
+if _statement_timeout > 0:
+    _db_options = DATABASES["default"].setdefault("OPTIONS", {})
+    _db_options["options"] = (
+        _db_options.get("options", "") + f" -c statement_timeout={_statement_timeout}"
+    ).strip()
 
 
 CACHES = {"default": env.cache()}
@@ -158,9 +173,18 @@ REALTIME_INTERVAL_SECONDS = env.int("REALTIME_INTERVAL_SECONDS")
 # Pembatas percobaan masuk/daftar/reset memakai cache default. Tanpa MAX_ENTRIES
 # yang besar, DBCache (bawaan 300 entri) dapat menghapus penghitung lockout
 # yang masih aktif saat tabel dipenuhi kunci lain (mis. semburan nama akun).
-CACHES["default"].setdefault("OPTIONS", {})
-CACHES["default"]["OPTIONS"].setdefault("MAX_ENTRIES", 100_000)
-CACHES["default"]["OPTIONS"].setdefault("CULL_FREQUENCY", 10)
+if CACHES["default"]["BACKEND"] == "django.core.cache.backends.db.DatabaseCache":
+    # Hanya untuk DatabaseCache: pada Redis, OPTIONS diteruskan ke klien Redis
+    # sehingga kunci ini justru membuat koneksi gagal.
+    CACHES["default"].setdefault("OPTIONS", {})
+    CACHES["default"]["OPTIONS"].setdefault("MAX_ENTRIES", 100_000)
+    CACHES["default"]["OPTIONS"].setdefault("CULL_FREQUENCY", 10)
+# Sesi dibaca dari cache (Redis) dan tetap ditulis ke basis data: tiap request
+# yang masuk tidak perlu SELECT ke tabel sesi, dan sesi tidak hilang bila
+# cache dimulai ulang.
+SESSION_ENGINE = env.str(
+    "SESSION_ENGINE", default="django.contrib.sessions.backends.cached_db"
+)
 
 # Tanpa konfigurasi ini, saat DEBUG=0 Django hanya mengirim traceback galat 500
 # lewat surel ke ADMINS (biasanya kosong), sehingga galat produksi hilang tanpa
@@ -401,7 +425,9 @@ Q_CLUSTER = {
     "retry": 60 * 60,  # 1 hour
     "orm": "default",
     "cpu_affinity": 1,
-    "workers": 1,
+    # Pekerja tugas latar (surel, laporan, notifikasi). Naikkan lewat .env
+    # bila antrean menumpuk saat lonjakan pendaftaran.
+    "workers": env.int("Q_CLUSTER_WORKERS", default=2),
     "error_reporter": {
         "sentry": {
             "dsn": env.str("SENTRY_DSN"),

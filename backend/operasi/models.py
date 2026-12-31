@@ -290,8 +290,9 @@ class CommandSettings(models.Model):
 
     @classmethod
     def load(cls) -> "CommandSettings":
-        obj, _created = cls.objects.get_or_create(pk=1)
-        return obj
+        from utils import singletons
+
+        return singletons.load(cls)
 
     def sos_recipients(self) -> list[str]:
         return [e.strip() for e in self.sos_emails.split(",") if e.strip()]

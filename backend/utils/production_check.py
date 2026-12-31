@@ -39,14 +39,24 @@ PROCESS_LOCAL_CACHES = (
 
 
 def _shared_cache() -> list[Finding]:
-    if settings.CACHES.get("default", {}).get("BACKEND") not in PROCESS_LOCAL_CACHES:
+    backend = settings.CACHES.get("default", {}).get("BACKEND")
+    if backend == "django.core.cache.backends.db.DatabaseCache":
+        return [
+            Finding(
+                INFO,
+                "CACHE_URL memakai tabel cache Postgres: berfungsi, tetapi setiap "
+                "request ikut membaca basis data. Untuk pengunjung banyak pakai "
+                "Redis bawaan docker-compose (hapus CACHE_URL dari .env).",
+            )
+        ]
+    if backend not in PROCESS_LOCAL_CACHES:
         return []
     return [
         Finding(
             WARN,
             "CACHE_URL memakai cache per proses (locmem/dummy): pembaruan data "
             "real time antarlayar, pembatas percobaan masuk, dan kunci sistem "
-            "tidak dibagi antar-worker. Pakai bawaan dbcache://simlahan_cache.",
+            "tidak dibagi antar-worker. Pakai bawaan redis://redis:6379/0.",
         )
     ]
 

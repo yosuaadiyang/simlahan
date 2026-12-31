@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -253,18 +254,26 @@ def public_map_payload() -> dict:
     }
 
 
-def _cached_json(name: str, build) -> str:
-    """Teks JSON dari ``build()``, disimpan sampai data publiknya berubah."""
+def _cached_text(name: str, build) -> str:
+    """Teks dari ``build()``, disimpan sampai data publiknya berubah."""
     from utils import realtime
 
     marker = json.dumps(realtime.versions(PUBLIC_TOPICS), sort_keys=True)
     digest = hashlib.sha1(marker.encode()).hexdigest()[:16]
-    key = f"kawasan:{name}:{digest}"
+    key = f"kawasan:{name}:{get_language()}:{digest}"
     body = cache.get(key)
     if body is None:
-        body = json.dumps(build(), ensure_ascii=False, separators=(",", ":"))
+        body = build()
         cache.set(key, body, PUBLIC_CACHE_SECONDS)
     return body
+
+
+def _cached_json(name: str, build) -> str:
+    """Teks JSON dari ``build()``, disimpan sampai data publiknya berubah."""
+    return _cached_text(
+        name,
+        lambda: json.dumps(build(), ensure_ascii=False, separators=(",", ":")),
+    )
 
 
 def public_map_json() -> str:
@@ -473,7 +482,19 @@ def lots_kml(request):
 
 
 def zones_kml(request):
-    """Batas semua zona; zona tanpa gambar batas memakai gabungan lot-nya."""
+    """Batas semua zona; zona tanpa gambar batas memakai gabungan lot-nya.
+
+    Isinya sama untuk semua pengunjung dan penggabungan geometrinya berat,
+    jadi disimpan di cache sampai data kawasan publik berubah."""
+    body = _cached_text("zona-kml", _zones_kml_body)
+    if not body:
+        raise Http404
+    response = HttpResponse(body, content_type="application/vnd.google-earth.kml+xml")
+    response["Content-Disposition"] = 'attachment; filename="zona-kawasan.kml"'
+    return response
+
+
+def _zones_kml_body() -> str:
     lots = list(services.public_lots())
     counts: dict[int, int] = {}
     for lot in lots:
@@ -495,7 +516,9 @@ def zones_kml(request):
     ]
     if not marks:
         marks = [_plot_mark(lot.plot) for lot in lots]
-    return _kml_response(_("Batas zona kawasan"), marks, "zona-kawasan.kml")
+    if not marks:
+        return ""
+    return spatial.kml_document(_("Batas zona kawasan"), marks)
 
 
 # --------------------------------------------------------------------------
@@ -520,7 +543,9 @@ def map_attachment(request):
     from alokasi.views import _throttled, _too_many
 
     data = request.POST if request.method == "POST" else request.GET
-    if request.method == "POST" and _throttled(
+    # POST dan versi PDF (aplikasi HP, juga lewat GET) dibuat ulang tiap kali
+    # dan berat di CPU; tanpa batas, satu klien bisa menghabiskan worker.
+    if (request.method == "POST" or is_native(request)) and _throttled(
         request, "kawasan-lampiran", limit=30, window=600
     ):
         return _too_many(request)

@@ -210,10 +210,29 @@ jobs:
           check /halaman-tidak-ada/ 200
           check /portal/halaman-tidak-ada/ 404
 
+      - name: Public portal microcache serves anonymous visitors only
+        run: |
+          status() {
+            curl -s -o /dev/null -D - -H "Host: simlahan.example.id" \
+              -H "X-Forwarded-Proto: https" "$@" \
+              | tr -d '\r' | awk -F': ' 'tolower($1)=="x-cache-status"{print $2}'
+          }
+          status http://127.0.0.1:18100/portal/ > /dev/null
+          second=$(status http://127.0.0.1:18100/portal/)
+          echo "anonymous: $second"; [ "$second" = HIT ]
+          cookie=$(status -H "Cookie: sessionid=x" http://127.0.0.1:18100/portal/)
+          echo "with cookie: $cookie"; [ "$cookie" = BYPASS ]
+          # Halaman berformulir CSRF memasang cookie dan tidak boleh disimpan.
+          status http://127.0.0.1:18100/portal/masuk/ > /dev/null
+          login=$(status http://127.0.0.1:18100/portal/masuk/)
+          echo "login page: $login"; [ "$login" != HIT ]
+          # Cache bersama (Redis) ikut diperiksa readiness.
+          curl -fsS -H "Host: simlahan.example.id" http://127.0.0.1:18100/readiness | grep -q '"ready"'
+
       - name: Every service is running
         run: |
           docker compose ps
-          for service in db backend qcluster batchrun frontend; do
+          for service in db redis backend qcluster batchrun frontend; do
             test "$(docker compose ps --status running -q "$service" | wc -l)" = 1
           done
 

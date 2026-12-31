@@ -844,7 +844,9 @@ class Records(NativeView):
         count, size = qs.count(), 30
         if not qs.ordered:
             qs = qs.order_by("-pk")
-        rows = _record_rows(ma, raw, request, qs, page, size)
+        rows = _record_rows(
+            ma, raw, request, _with_list_related(ma, raw, qs), page, size
+        )
         return Response(
             {
                 "label": str(ma.model._meta.verbose_name_plural),
@@ -1249,6 +1251,28 @@ def _normalize_native_dates(form, formsets):
                 data[bound.html_name + "_1"] = (
                     parts[1].rstrip("Z") if len(parts) > 1 else ""
                 )
+
+
+def _with_list_related(ma, raw, qs):
+    """Relasi yang dipakai kolom daftar dan judul baris diambil dalam satu
+    kueri, seperti daftar panel admin (tanpa ini 30 baris = 30+ kueri)."""
+    related = ma.get_list_select_related(raw)
+    if related is True:
+        return qs.select_related()
+    if related:
+        return qs.select_related(*related)
+    columns = {
+        name for name in list(ma.get_list_display(raw))[:5] if isinstance(name, str)
+    }
+    relations = [
+        f for f in ma.model._meta.concrete_fields if f.many_to_one or f.one_to_one
+    ]
+    if not any(f.null and f.name in columns for f in relations):
+        # Semua ForeignKey wajib, bertingkat (yang biasa dipakai __str__).
+        return qs.select_related()
+    # ForeignKey opsional tidak ikut select_related() tanpa argumen, jadi
+    # semua relasi tingkat pertama disebut namanya.
+    return qs.select_related(*(f.name for f in relations))
 
 
 def _record_rows(ma, raw, request, qs, page, size):

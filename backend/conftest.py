@@ -3,6 +3,7 @@ from typing import Callable
 
 import factory
 import pytest
+from django.conf import settings as django_settings
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.gis.geos import GEOSGeometry
@@ -60,6 +61,10 @@ from plotsearch.models import (
 )
 from users.models import User
 
+# Produksi memakai ulang koneksi (CONN_MAX_AGE); di tes, koneksi yang tertinggal
+# di thread lain menghalangi penghapusan basis data tes.
+django_settings.DATABASES["default"]["CONN_MAX_AGE"] = 0
+
 
 @pytest.fixture(autouse=True)
 def _locmem_cache(settings):
@@ -71,6 +76,11 @@ def _locmem_cache(settings):
             "LOCATION": "simlahan-tes",
         }
     }
+    # Isi cache memori dibagi satu proses; kosongkan agar hasil yang
+    # disimpan satu tes (mis. data peta publik) tidak terbaca tes berikutnya.
+    from django.core.cache import cache
+
+    cache.clear()
 
 
 @pytest.fixture()
