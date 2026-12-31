@@ -121,7 +121,7 @@ requests==2.34.2
     # via
     #   -c requirements.txt
     #   djangorestframework-stubs
-sqlparse==0.6.0
+sqlparse==0.6.1
     # via
     #   -c constraints.txt
     #   -c requirements.txt
