@@ -159,8 +159,9 @@ class DocumentSettings(models.Model):
 
     @classmethod
     def load(cls) -> "DocumentSettings":
-        obj, _created = cls.objects.get_or_create(pk=1)
-        return obj
+        from utils import singletons
+
+        return singletons.load(cls)
 
 
 class ContentBlock(TimeStampedModel):

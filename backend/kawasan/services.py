@@ -7,6 +7,8 @@
 """
 
 import datetime
+import hashlib
+import json
 from collections import OrderedDict
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -664,12 +666,43 @@ def _held_lots(config):
         yield lot, public_status(lot, frozenset(), config)
 
 
+# Data yang menentukan held_plots(); begitu salah satunya berubah (utils.realtime)
+# hasil di cache tidak dipakai lagi. Batas waktu menjaga perubahan massal
+# (QuerySet.update) yang tidak memicu sinyal.
+HELD_TOPICS = (
+    "kawasan.lot",
+    "kawasan.stage",
+    "kawasan.landuse",
+    "kawasan.kawasansettings",
+    "alokasi.landplot",
+)
+HELD_CACHE_SECONDS = 60
+
+
 def held_plots(config=None) -> dict[int, str]:
     """``{id lahan: status publik}`` untuk lahan "Tersedia" yang sebenarnya
-    tidak sedang ditawarkan, agar semua halaman portal sama dengan peta."""
-    config = config or KawasanSettings.load()
+    tidak sedang ditawarkan, agar semua halaman portal sama dengan peta.
+
+    Dipanggil hampir setiap halaman portal dan membaca semua lot, jadi hasil
+    dengan pengaturan tersimpan disimpan di cache bersama."""
+    if config is not None:
+        return _compute_held_plots(config)
+    from django.core.cache import cache
+
+    from utils import realtime
+
+    marker = json.dumps(realtime.versions(HELD_TOPICS), sort_keys=True)
+    key = "kawasan:held:" + hashlib.sha1(marker.encode()).hexdigest()[:16]
+    held = cache.get(key)
+    if held is None:
+        held = _compute_held_plots(KawasanSettings.load())
+        cache.set(key, held, HELD_CACHE_SECONDS)
+    return held
+
+
+def _compute_held_plots(config) -> dict[int, str]:
     return {
-        lot.plot_id: status
+        lot.plot_id: str(status)
         for lot, status in _held_lots(config)
         if status not in enums.LOI_OPEN_STATUSES
     }

@@ -11,9 +11,10 @@
 # - CVE-2025-55197 https://security.snyk.io/vuln/SNYK-PYTHON-PYPDF-11798040
 # Many parser DoS/memory-exhaustion advisories fixed up to 6.21.4;
 # CVE-2026-119203/119204/119205 (infinite loop & unbounded memory on
-# crafted PDFs) were fixed in 6.21.4 (pip-audit, 2026-11).
+# crafted PDFs) were fixed in 6.21.4 (pip-audit, 2026-11); cmap memory
+# exhaustion (GHSA-vxwm-8m4v-3m2w) in 7.2.0 (pip-audit, 2026-12).
 # PDFs come from public portal uploads.
-pypdf>=6.21.4
+pypdf>=7.2.0
 
 # Vulnerability in versions below 3.1.6
 # - CVE-2025-27516 https://security.snyk.io/vuln/SNYK-PYTHON-JINJA2-9292516
@@ -34,7 +35,7 @@ urllib3>=2.8.0
 pillow>=13.0.0
 
 # Advisories fixed in 0.5.4 - 0.6.0 (via Django; pip-audit, 2026-10)
-sqlparse>=0.6.0
+sqlparse>=0.6.1
 
 # Token/crypto libraries behind login, JWT and OAuth2 (pip-audit, 2026-10)
 pyjwt>=2.15.0

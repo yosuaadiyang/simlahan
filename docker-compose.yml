@@ -19,11 +19,18 @@ x-backend: &backend
     # publikasikan port backend (8080) ke luar tanpa proxy tepercaya:
     # semua pembatasan percobaan per-IP dan is_secure() jadi bisa dipalsukan.
     TRUST_PROXY_HEADERS: "true"
+    # Cache bersama di Redis (sesi, versi data real time, status kunci
+    # sistem, cache peta publik): jauh lebih ringan daripada tabel cache di
+    # Postgres yang dibaca setiap request. Isi CACHE_URL di .env untuk
+    # memakai server lain; dbcache://simlahan_cache = perilaku lama.
+    CACHE_URL: ${CACHE_URL:-redis://redis:6379/0}
   volumes:
     - private_files:/app/private_files
     - media:/app/media
   depends_on:
     db:
+      condition: service_healthy
+    redis:
       condition: service_healthy
   restart: unless-stopped
   logging:
@@ -41,6 +48,45 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-simlahan}
       POSTGRES_USER: ${POSTGRES_USER:-simlahan}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}
+    # Setelan bawaan image Postgres ditujukan untuk mesin 512 MB (buffer
+    # 128 MB). Nilai di bawah untuk server ±8 GB yang dibagi dengan aplikasi
+    # lain; naikkan lewat .env di server khusus (patokan: shared_buffers 25%
+    # RAM, effective_cache_size 50-75% RAM).
+    command:
+      - postgres
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-150}
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-2GB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-16MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-256MB}
+      # Disk SSD/NVMe: akses acak hampir semurah berurutan, jadi indeks dipakai.
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - max_wal_size=2GB
+      # Kueri lebih lambat dari ini dicatat di `docker compose logs db`.
+      - -c
+      - log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:-1000}
+      # Transaksi yang dibiarkan terbuka tidak boleh mengunci tabel selamanya.
+      - -c
+      - idle_in_transaction_session_timeout=600000
+      # Statistik per kueri (CREATE EXTENSION pg_stat_statements; lalu lihat
+      # pg_stat_statements) untuk mencari kueri terberat di produksi.
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+    # /dev/shm bawaan Docker 64 MB terlalu kecil untuk kueri paralel Postgres.
+    shm_size: 512mb
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -55,9 +101,41 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  redis:
+    # Hanya cache (tanpa persistensi): bila dimulai ulang, sesi tetap aman di
+    # Postgres dan versi real time terisi lagi pada perubahan berikutnya.
+    # Kunci tanpa batas waktu (versi real time) tidak pernah dibuang; kunci
+    # bertenggat dibuang paling jarang dipakai dulu bila memori penuh.
+    # Digest dipin seperti image lain; perbarui saat naik versi.
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-256mb}
+      - --maxmemory-policy
+      - volatile-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   backend:
     <<: *backend
     command: ["api"]
+    # Antrean koneksi uWSGI (listen = 1024) butuh batas kernel yang cukup.
+    sysctls:
+      net.core.somaxconn: 4096
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/healthz').status==200 else 1)"]
       interval: 15s

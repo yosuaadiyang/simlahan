@@ -30,6 +30,7 @@ psycopg[binary]==3.3.4
 pytesseract==0.3.13 # OCR dokumen aset (butuh paket tesseract-ocr)
 python-daemon~=3.1.2
 python-dateutil==2.9.0.post0
+redis[hiredis]==8.2.1 # Cache bersama (sesi, versi real time, status kunci) bila CACHE_URL=redis://
 sentry-sdk==2.63.0
 requests==2.34.2
 tzdata==2026.2 # Required for platform independent consistent timezones for zoneinfo

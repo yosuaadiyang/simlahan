@@ -159,8 +159,9 @@ class PersuratanSettings(models.Model):
 
     @classmethod
     def load(cls) -> "PersuratanSettings":
-        obj, _created = cls.objects.get_or_create(pk=1)
-        return obj
+        from utils import singletons
+
+        return singletons.load(cls)
 
     def domain_list(self) -> list[str]:
         return [

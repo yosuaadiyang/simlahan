@@ -23,6 +23,7 @@ from django.core.validators import (
     RegexValidator,
 )
 from django.db import models
+from django.db.models.functions import Upper
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -270,8 +271,9 @@ class AllocationSettings(models.Model):
 
     @classmethod
     def load(cls) -> "AllocationSettings":
-        obj, _created = cls.objects.get_or_create(pk=1)
-        return obj
+        from utils import singletons
+
+        return singletons.load(cls)
 
     @property
     def letterhead_logo_data_uri(self) -> str:
@@ -1288,6 +1290,12 @@ class Application(TimeStampedModel):
         verbose_name = _("Permohonan")
         verbose_name_plural = _("Permohonan")
         ordering = ["-created_at"]
+        indexes = [
+            # Lacak tanpa akun: nomor dicocokkan tanpa membedakan huruf.
+            models.Index(Upper("number"), name="alokasi_app_number_upper_idx"),
+            # Urutan bawaan daftar permohonan (panel & aplikasi HP).
+            models.Index(fields=["-created_at"], name="alokasi_app_created_idx"),
+        ]
         permissions = [
             ("verify_application", _("Dapat menilai verifikasi teknis")),
             ("decide_application", _("Dapat memproses dan memutuskan permohonan")),
@@ -2058,6 +2066,13 @@ class InvestmentRequest(TimeStampedModel):
         verbose_name = _("Permintaan investasi")
         verbose_name_plural = _("Permintaan investasi")
         ordering = ["-submitted_at", "-pk"]
+        indexes = [
+            # Lacak LoI tanpa akun: nomor dicocokkan tanpa membedakan huruf.
+            models.Index(Upper("number"), name="alokasi_inv_number_upper_idx"),
+            models.Index(
+                fields=["-submitted_at", "-id"], name="alokasi_inv_submitted_idx"
+            ),
+        ]
         permissions = [
             (
                 "process_investmentrequest",

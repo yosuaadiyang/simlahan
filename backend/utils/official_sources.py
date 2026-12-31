@@ -7,6 +7,7 @@ menyatakan dengan jelas bahwa ia bukan aplikasi pemerintah dan menautkan ke
 sumber resminya. Perbarui daftar ini bila menambah rujukan peraturan baru.
 """
 
+import hashlib
 import re
 from html import unescape
 
@@ -181,8 +182,28 @@ def _labels():
     return {url: label for _, links in OFFICIAL_SOURCES for label, url in links}
 
 
+# Hasil pemindaian per isi halaman. Halaman publik yang sama dibuka banyak
+# pengunjung; tanpa ini setiap request mengurai ulang seluruh HTML-nya.
+_MEMO: dict = {}
+_MEMO_LIMIT = 2048
+
+
 def sources_for_text(text: str, exclude=()):
     """Sumber resmi (label, URL) untuk topik pemerintah yang disebut di ``text``."""
+    key = (
+        hashlib.blake2b((text or "").encode(), digest_size=16).digest(),
+        frozenset(exclude),
+    )
+    found = _MEMO.get(key)
+    if found is None:
+        found = _scan(text, exclude)
+        if len(_MEMO) >= _MEMO_LIMIT:
+            _MEMO.clear()
+        _MEMO[key] = found
+    return list(found)
+
+
+def _scan(text: str, exclude=()) -> tuple:
     labels = _labels()
     plain = unescape(strip_tags(text or ""))
     found = []
@@ -191,4 +212,4 @@ def sources_for_text(text: str, exclude=()):
             for url in urls:
                 if url not in found and url not in exclude:
                     found.append(url)
-    return [(labels[url], url) for url in found]
+    return tuple((labels[url], url) for url in found)

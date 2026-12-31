@@ -1014,7 +1014,7 @@ class PermitRecordAdmin(admin.ModelAdmin):
         "permit_type__name",
         "number",
     )
-    list_select_related = ("land_use", "permit_type")
+    list_select_related = ("land_use", "land_use__holder", "permit_type")
     change_form_template = "admin/dokumen/permitrecord/change_form.html"
     inlines = (RecordActivityInline,)
     fields = (

@@ -5,6 +5,7 @@ import django.contrib.auth.models
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser as DjangoAbstractUser
 from django.db import models, transaction
+from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
 from rest_framework.authtoken.models import Token
 
@@ -63,6 +64,15 @@ class User(AbstractUser):
     service_units = models.ManyToManyField(
         "leasing.ServiceUnit", related_name="users", verbose_name=_("Service units")
     )
+
+    class Meta(AbstractUser.Meta):
+        # Pendaftaran, lupa sandi, dan undangan mencari akun menurut surel /
+        # nama pengguna tanpa membedakan huruf (``__iexact`` = UPPER(...)).
+        # Tanpa indeks ini setiap pencarian memindai seluruh tabel pengguna.
+        indexes = [
+            models.Index(Upper("email"), name="users_user_email_upper_idx"),
+            models.Index(Upper("username"), name="users_user_username_upper_idx"),
+        ]
 
     recursive_get_related_skip_relations = [
         "auth_token",

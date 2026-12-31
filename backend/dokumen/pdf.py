@@ -97,8 +97,8 @@ def _overlay(data: bytes, draw) -> bytes:
         draw(sheet, width, height)
         sheet.save()
         stamp = PdfReader(io.BytesIO(buffer.getvalue())).pages[0]
-        page.merge_page(stamp)
-        writer.add_page(page)
+        # pypdf 7: halaman harus milik writer sebelum isinya digabung.
+        writer.add_page(page).merge_page(stamp)
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()
@@ -172,7 +172,9 @@ def stamp_signatures(data: bytes, recipients) -> bytes:
         if 0 <= index < total:
             by_page.setdefault(index, []).append(r)
     writer = PdfWriter()
-    for index, page in enumerate(pages):
+    for index, source in enumerate(pages):
+        # pypdf 7: halaman harus milik writer sebelum isinya digabung.
+        page = writer.add_page(source)
         if index in by_page:
             width = float(page.mediabox.width)
             height = float(page.mediabox.height)
@@ -206,7 +208,6 @@ def stamp_signatures(data: bytes, recipients) -> bytes:
                 sheet.drawString(left, bottom - 8, caption[:90])
             sheet.save()
             page.merge_page(PdfReader(io.BytesIO(buffer.getvalue())).pages[0])
-        writer.add_page(page)
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()

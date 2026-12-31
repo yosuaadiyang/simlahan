@@ -29,6 +29,32 @@ map $simlahan_forwarded_proto $simlahan_hsts {
     https   "max-age=31536000; includeSubDomains";
 }
 
+# Berkas statis panel/portal/PWA (/static/) disimpan sebentar di nginx agar
+# setiap pembukaan halaman tidak meneruskan puluhan permintaan CSS/JS/ikon ke
+# worker uWSGI. Paling lama 60 detik setelah deploy tampilan baru terpakai.
+proxy_cache_path /tmp/nginx-static levels=1:2 keys_zone=simlahan_static:10m
+                 max_size=256m inactive=1h use_temp_path=off;
+
+# Halaman portal publik untuk pengunjung TANPA cookie apa pun disimpan 10
+# detik (microcache): lonjakan pengunjung baru (tautan dibagikan, pengumuman,
+# mesin pencari) dilayani nginx, bukan Django. Aman karena:
+# - permintaan dengan cookie (sesi, CSRF, pesan, bahasa) atau Authorization
+#   selalu diteruskan ke backend, jadi halaman pengguna yang masuk tidak
+#   pernah disimpan;
+# - respons yang memasang cookie (mis. halaman berformulir CSRF) tidak
+#   disimpan nginx, dan hanya status 200 yang disimpan.
+proxy_cache_path /tmp/nginx-pages levels=1:2 keys_zone=simlahan_pages:20m
+                 max_size=512m inactive=10m use_temp_path=off;
+map "$request_method|$http_cookie|$http_authorization|$http_origin" $simlahan_page_cache_skip {
+    default 1;
+    "GET|||"  0;
+    "HEAD|||" 0;
+}
+map $http_accept_encoding $simlahan_gzip {
+    default 0;
+    "~*gzip" 1;
+}
+
 server {
     # Jangan umumkan versi nginx di header & halaman galat (temuan 6).
     server_tokens off;
@@ -41,6 +67,11 @@ server {
 
     root /usr/share/nginx/html;
     index index.html;
+
+    # Deskriptor berkas build SPA disimpan agar tidak dibuka ulang per request.
+    open_file_cache max=2000 inactive=60s;
+    open_file_cache_valid 60s;
+    open_file_cache_errors on;
 
     # Kompresi berkas statis (JS/CSS/SVG/font) agar layar terbuka lebih cepat di
     # jaringan seluler. Respons dinamis (HTML/JSON panel, portal, API, komando)
@@ -78,11 +109,53 @@ server {
     # dipakai setelah deploy, tanpa perlu muat ulang paksa di peramban.
     location ^~ /static/ {
         proxy_pass $simlahan_backend;
+        proxy_cache simlahan_static;
+        proxy_cache_valid 200 301 302 60s;
+        proxy_cache_valid 404 10s;
+        proxy_cache_revalidate on;
+        proxy_cache_lock on;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        # Respons statis tidak bergantung pada cookie/sesi pengunjung.
+        proxy_ignore_headers Set-Cookie Vary;
+        proxy_hide_header Set-Cookie;
+        proxy_set_header Cookie "";
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-Proto $simlahan_forwarded_proto;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Strict-Transport-Security $simlahan_hsts always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()" always;
+    }
+
+    # Portal publik: sama dengan lokasi di bawah, ditambah microcache untuk
+    # pengunjung tanpa cookie (lihat simlahan_pages di atas).
+    location ~ ^/portal(/|$) {
+        gzip off;
+        proxy_pass $simlahan_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $simlahan_forwarded_proto;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 300s;
+        proxy_cache simlahan_pages;
+        proxy_cache_key "$simlahan_forwarded_proto|$http_host|$request_uri|$http_accept_language|$simlahan_gzip";
+        proxy_cache_bypass $simlahan_page_cache_skip;
+        proxy_no_cache $simlahan_page_cache_skip;
+        proxy_cache_valid 200 10s;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 5s;
+        proxy_cache_use_stale updating;
+        # Backend menandai halaman "private, no-cache" untuk peramban; hanya
+        # nginx yang menyimpannya, peramban tetap mengecek ulang. Vary sudah
+        # tercakup kunci cache (Accept-Language utuh, gzip; permintaan ber-cookie
+        # atau ber-Origin tidak disimpan).
+        proxy_ignore_headers Cache-Control Expires Vary;
+        add_header X-Cache-Status $upstream_cache_status always;
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options SAMEORIGIN always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;

@@ -146,4 +146,15 @@ def test_process_local_cache_is_warned():
         }
     }
     with override_settings(CACHES=shared):
+        noted = _shared_cache()
+    # Tabel cache Postgres berfungsi, tetapi untuk beban tinggi disarankan Redis.
+    assert [f.level for f in noted] == [INFO]
+    assert "Redis" in noted[0].message
+    redis = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": "redis://redis:6379/0",
+        }
+    }
+    with override_settings(CACHES=redis):
         assert _shared_cache() == []

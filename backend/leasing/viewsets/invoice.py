@@ -63,13 +63,15 @@ class InvoiceViewSet(FieldPermissionsViewsetMixin, AtomicTransactionModelViewSet
 
     def get_queryset(self):
         queryset = Invoice.objects.select_related(
-            "recipient", "service_unit"
+            "recipient", "recipient__service_unit", "service_unit"
         ).prefetch_related(
             "rows__receivable_type",
             "rows",
             "rows__tenant",
             "rows__tenant__tenantcontact_set",
             "rows__tenant__tenantcontact_set__contact",
+            "rows__tenant__tenantcontact_set__contact__service_unit",
+            "rows__tenant__rent_shares__intended_use",
             "payments",
             "credit_invoices",
             "interest_invoices",
@@ -163,7 +165,12 @@ class InvoiceNoteViewSet(
 
 
 class InvoiceRowViewSet(FieldPermissionsViewsetMixin, ReadOnlyModelViewSet):
-    queryset = InvoiceRow.objects.all()
+    # Penyewa bersarang (kontak, bagian sewa) diambil sekaligus, bukan
+    # beberapa kueri per baris tagihan.
+    queryset = InvoiceRow.objects.select_related("tenant").prefetch_related(
+        "tenant__tenantcontact_set__contact__service_unit",
+        "tenant__rent_shares__intended_use",
+    )
     serializer_class = InvoiceRowSerializer
     filterset_class = InvoiceRowFilter
 
