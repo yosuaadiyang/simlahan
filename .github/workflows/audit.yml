@@ -35,7 +35,13 @@ jobs:
 
       # --no-deps: hanya paket ter-pin yang dievaluasi (paket transitive
       # dijamin oleh constraints.txt). Gagal (exit != 0) bila ada CVE.
+      # Dikecualikan (tinjau ulang tiap audit mingguan, hapus begitu ada rilis
+      # perbaikan):
+      # - CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath INT32_MIN / -1):
+      #   belum ada versi Pillow yang memperbaikinya (2026-12-31). SimLahan dan
+      #   pustakanya tidak memanggil PIL.ImageMath, jadi celah ini tidak terjangkau.
       - name: Audit dependensi ter-pin
         run: |
-          pip-audit -r backend/requirements.txt --no-deps --disable-pip
-          pip-audit -r backend/requirements-prod.txt --no-deps --disable-pip
+          ignore="--ignore-vuln CVE-2026-137940"
+          pip-audit -r backend/requirements.txt --no-deps --disable-pip $ignore
+          pip-audit -r backend/requirements-prod.txt --no-deps --disable-pip $ignore
