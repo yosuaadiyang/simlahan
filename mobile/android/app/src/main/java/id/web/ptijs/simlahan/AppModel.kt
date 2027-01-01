@@ -83,7 +83,6 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     val session get() = signedIn
     val stack get() = if (signedIn) stackOf(tab) else guest
     val current get() = stack.last()
-    val canGoBack get() = stack.size > 1 || (signedIn && tab != "home")
 
     /** Layar ini punya layar di bawahnya, jadi bilahnya menampilkan tombol kembali. */
     fun canPop(route: Route) = (stacks.values + listOf(guest)).none { it.firstOrNull() === route }

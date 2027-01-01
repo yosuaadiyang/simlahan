@@ -118,23 +118,7 @@ struct SlKeyValue: View {
     }
 }
 
-// MARK: - Tombol
-
-// MARK: - Isian
-
-/// Label isian di atas kotak; tanda bintang wajib merah.
-struct SlFieldLabel: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View {
-        Group {
-            if text.hasSuffix(" *") { Text(String(text.dropLast(2))) + Text(" *").foregroundColor(SlColor.danger600) }
-            else { Text(text) }
-        }
-        .font(.footnote.weight(.medium)).foregroundStyle(SlColor.textMuted).padding(.bottom, 6).padding(.leading, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
+// MARK: - Teks pembantu
 
 /// Teks pembuka di atas daftar bergrup. Dipasang sebagai kepala bagian, karena isi baris dipotong
 /// mengikuti sudut membulat kelompoknya sehingga huruf di tepinya bisa hilang.

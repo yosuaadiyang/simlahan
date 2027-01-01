@@ -37,7 +37,6 @@ enum SlColor {
     static let success100 = dynamic(hex(0xD3F1DF), hex(0x0F4A2E))
     static let success700 = dynamic(hex(0x1E7A3C), hex(0x4ADE80))
     static let warning100 = dynamic(hex(0xFFE7B3), hex(0x4A3510))
-    static let warning600 = Color(.systemOrange)
     static let warning700 = dynamic(hex(0x9A5B00), hex(0xFFB547))
     static let danger100 = dynamic(hex(0xFEE4E2), hex(0x5A1D19))
     static let danger600 = Color(.systemRed)
