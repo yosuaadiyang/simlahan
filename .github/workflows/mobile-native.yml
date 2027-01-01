@@ -156,7 +156,7 @@ jobs:
           exit "$result"
       - name: Boot the simulator
         if: matrix.simulator
-        timeout-minutes: 15
+        timeout-minutes: 25 # simulator iOS 26 di mesin Intel menyala 7 menit, lalu ditunggu sampai 9 menit lagi
         run: mobile/tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
       # 75 = simulatornya yang bermasalah: berhenti menjawab, atau belum siap untuk tes UI. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
       - name: Test SwiftUI
