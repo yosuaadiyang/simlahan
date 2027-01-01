@@ -27,6 +27,7 @@ from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.text import capfirst
 from rest_framework import permissions
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
@@ -437,7 +438,7 @@ def object_label(obj, user):
             value = getattr(obj, name)
             if value:
                 return strip_tags(str(value))
-    return str(obj._meta.verbose_name) + " #" + str(obj.pk)
+    return capfirst(obj._meta.verbose_name) + " #" + str(obj.pk)
 
 
 def _native_object(ma, raw, pk):
@@ -713,7 +714,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
         sections.append(
             {
                 "prefix": fs.prefix,
-                "label": str(inline.model._meta.verbose_name_plural),
+                "label": capfirst(inline.model._meta.verbose_name_plural),
                 "rows": rows,
                 "can_add": inline.has_add_permission(raw, obj),
                 "template": schema_fields(empty),
@@ -773,7 +774,7 @@ def officer_resources(raw):
         resources.append(
             {
                 "key": model._meta.label_lower,
-                "label": str(model._meta.verbose_name_plural),
+                "label": capfirst(model._meta.verbose_name_plural),
                 "module": LABELS[model._meta.app_label],
                 "can_add": ma.has_add_permission(raw),
             }
@@ -880,7 +881,7 @@ class Records(NativeView):
         count = listing.queryset.count()
         return Response(
             {
-                "label": str(ma.model._meta.verbose_name_plural),
+                "label": capfirst(ma.model._meta.verbose_name_plural),
                 "count": count,
                 "page": page,
                 "has_next": page * size < count,

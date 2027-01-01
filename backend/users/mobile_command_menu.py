@@ -109,6 +109,34 @@ SHARE_LABELS = {
     "geotechExcel": "Unduh Excel",
     "leaderboardExcel": "Unduh Excel",
 }
+# Floating button of a list with its own "add" forms.
+ADD_LABELS = {
+    "attendance": "Absen",
+    "tasks": "Beri tugas",
+    "activities": "Lapor",
+    "dailyReports": "Kirim laporan",
+    "residents": "Tambah warga",
+    "geotech": "Impor",
+    "sitePhotos": "Tambah foto",
+    "tickets": "Buat tiket",
+}
+# Send button of the forms whose title is not an action itself.
+BUTTONS = {
+    "Ajukan izin / sakit / cuti": "Ajukan",
+    "Laporan kegiatan": "Kirim laporan",
+    "Laporan uji tanah": "Kirim laporan",
+    "Data warga": "Simpan data warga",
+    "Tiket & masukan": "Kirim tiket",
+    "OCR dokumen": "Baca teks",
+    "Analisis dokumen": "Mulai analisis",
+    "Analisis foto lapangan": "Mulai analisis",
+    "Analisis satelit": "Mulai analisis",
+    "Zona ancaman": "Tandai zona",
+    "Foto situs 360°": "Unggah foto",
+    "Tanya asisten wilayah": "Tanya",
+    "Pratinjau impor bidang": "Lihat pratinjau",
+    "Pratinjau impor uji PLTS": "Lihat pratinjau",
+}
 
 
 def _entry(row, forms, reads, counts):
@@ -128,7 +156,7 @@ def _entry(row, forms, reads, counts):
     ]
     return {
         **entry,
-        **({"add": add} if add else {}),
+        **({"add": add, "add_label": ADD_LABELS[key]} if add else {}),
         **({"more": more} if more else {}),
     }
 

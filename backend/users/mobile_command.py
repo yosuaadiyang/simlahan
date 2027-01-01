@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from operasi import views, views_spatial, views_tools
 from operasi.auth_views import has_command_access
-from users.mobile_command_menu import menu
+from users.mobile_command_menu import BUTTONS, menu
 from users.mobile_workflows import PageParser, field_metadata, labels_for
 
 FORM_MAP = [
@@ -385,6 +385,9 @@ def config(request):
             },
         )
     forms.extend(_extra_forms(cfg))
+    for form in forms:
+        if form["title"] in BUTTONS:
+            form["button"] = BUTTONS[form["title"]]
     reads = [
         _read_entry(key, label, cfg, request.user)
         for key, label, permission in READ_MAP

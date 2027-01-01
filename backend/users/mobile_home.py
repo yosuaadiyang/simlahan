@@ -3,6 +3,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import capfirst
 
 from users.mobile_blocks import plain
 
@@ -11,6 +12,7 @@ LIMIT = 3
 TASK_LIMIT = 5
 LIST_LIMIT = 5  # The rest opens with "Tampilkan semua".
 ALERT_FILTERS = {"admin:asetlahan_task_changelist": "?milik=terlambat"}
+SHORTCUT_LIMIT = 9
 SHORTCUTS = (
     ("leasing.lease", "Sewa", "surat"),
     ("leasing.invoice", "Tagihan", "kalkulator"),
@@ -38,7 +40,7 @@ def _records(key, **filters):
         "open": {
             "screen": "records",
             "key": key,
-            "label": str(meta.verbose_name_plural),
+            "label": capfirst(meta.verbose_name_plural),
             "module": LABELS[meta.app_label],
             "filters": filters,
             "query": "",
@@ -249,7 +251,7 @@ def my_tasks(user):
             "open": {
                 "screen": "record",
                 "key": "asetlahan.task",
-                "label": str(Task._meta.verbose_name_plural),
+                "label": capfirst(Task._meta.verbose_name_plural),
                 "module": LABELS["asetlahan"],
                 "id": native_id(task.pk),
             },
@@ -259,6 +261,7 @@ def my_tasks(user):
 
 
 def shortcuts(resources, workspaces):
+    """A handful of daily screens; everything else is one tap away under Data."""
     keys = {r["key"] for r in resources}
     items = [
         {"label": label, "icon": icon, **_records(key)}
@@ -266,9 +269,11 @@ def shortcuts(resources, workspaces):
         if key in keys
     ]
     items += [
-        {"label": w["label"], "icon": w["icon"], "path": w["path"]} for w in workspaces
+        {"label": w["label"], "icon": w["icon"], "path": w["path"]}
+        for w in workspaces
+        if w["path"].startswith("/admin/")
     ]
-    return items
+    return items[:SHORTCUT_LIMIT]
 
 
 def officer_blocks(request, raw, resources, workspaces):
@@ -299,6 +304,7 @@ def officer_blocks(request, raw, resources, workspaces):
             {
                 "type": "section",
                 "title": "Akses cepat",
+                "more": {"label": "Semua", "open": {"screen": "data"}},
                 "blocks": [{"type": "shortcuts", "items": quick}],
             }
         )

@@ -1,0 +1,4019 @@
+{
+ "catalog": {
+  "version": 1,
+  "user": {
+   "id": 8,
+   "name": "Contoh Administrator",
+   "username": "contoh.administrator",
+   "email": "administrator@contoh.simlahan.invalid",
+   "roles": [
+    "Administrator"
+   ],
+   "account_type": "officer"
+  },
+  "workspaces": [
+   {
+    "label": "Portal publik",
+    "path": "/portal/",
+    "icon": "gedung"
+   },
+   {
+    "label": "Peta kawasan",
+    "path": "/portal/kawasan/peta/",
+    "icon": "lot"
+   },
+   {
+    "label": "Peluang investasi",
+    "path": "/portal/investasi/",
+    "icon": "grafik"
+   },
+   {
+    "label": "Alokasi & persetujuan",
+    "path": "/admin/alokasi/",
+    "icon": "berkas"
+   },
+   {
+    "label": "Dasbor aset lahan",
+    "path": "/admin/asetlahan/dasbor/",
+    "icon": "grafik"
+   },
+   {
+    "label": "Dokumen & tanda tangan",
+    "path": "/admin/dokumen/dasbor/",
+    "icon": "surat"
+   },
+   {
+    "label": "Surat saya",
+    "path": "/admin/persuratan/surat-saya/",
+    "icon": "surat"
+   },
+   {
+    "label": "Persetujuan surat",
+    "path": "/admin/persuratan/persetujuan/",
+    "icon": "centang"
+   },
+   {
+    "label": "Tulis surat",
+    "path": "/admin/persuratan/tulis/",
+    "icon": "surat"
+   },
+   {
+    "label": "Ruang kerja kawasan",
+    "path": "/admin/kawasan/peta/",
+    "icon": "lot"
+   },
+   {
+    "label": "Papan permohonan kawasan",
+    "path": "/admin/kawasan/papan/",
+    "icon": "papan"
+   },
+   {
+    "label": "Tugas tim kawasan",
+    "path": "/admin/kawasan/tugas-tim/",
+    "icon": "centang"
+   },
+   {
+    "label": "Rekap kawasan",
+    "path": "/admin/kawasan/rekap/",
+    "icon": "grafik"
+   },
+   {
+    "label": "Panduan peran",
+    "path": "/akun/panduan/",
+    "icon": "buku"
+   }
+  ],
+  "has_command": true,
+  "resources": [
+   {
+    "key": "users.user",
+    "label": "Pengguna",
+    "module": "Pengguna",
+    "can_add": false
+   },
+   {
+    "key": "forms.form",
+    "label": "Formulir",
+    "module": "Formulir",
+    "can_add": true
+   },
+   {
+    "key": "leasing.areanote",
+    "label": "Catatan area",
+    "module": "Sewa & penagihan",
+    "can_add": true
+   },
+   {
+    "key": "leasing.basisofrentbuildpermissiontype",
+    "label": "Jenis izin bangunan dasar sewa",
+    "module": "Sewa & penagihan",
+    "can_add": true
+   },
+   {
+    "key": "leasing.basisofrentplottype",
+    "label": "Jenis kavling dasar sewa",
+    "module": "Sewa & penagihan",
+    "can_add": true
+   },
+   {
+    "key": "leasing.collateraltype",
+    "label": "Jenis jaminan",
+    "module": "Sewa & penagihan",
+    "can_add": true
+   },
+   {
+    "key": "plotsearch.plotsearch",
+    "label": "Pencarian kavling",
+    "module": "Pencarian lahan",
+    "can_add": true
+   },
+   {
+    "key": "plotsearch.plotsearchstage",
+    "label": "Tahap pencarian kavling",
+    "module": "Pencarian lahan",
+    "can_add": true
+   },
+   {
+    "key": "plotsearch.plotsearchtype",
+    "label": "Jenis pencarian kavling",
+    "module": "Pencarian lahan",
+    "can_add": true
+   },
+   {
+    "key": "plotsearch.areasearchintendeduse",
+    "label": "Peruntukan pencarian area",
+    "module": "Pencarian lahan",
+    "can_add": true
+   },
+   {
+    "key": "batchrun.command",
+    "label": "Perintah",
+    "module": "Tugas terjadwal",
+    "can_add": false
+   },
+   {
+    "key": "batchrun.job",
+    "label": "Tugas",
+    "module": "Tugas terjadwal",
+    "can_add": false
+   },
+   {
+    "key": "batchrun.jobrun",
+    "label": "Eksekusi tugas",
+    "module": "Tugas terjadwal",
+    "can_add": false
+   },
+   {
+    "key": "batchrun.jobrunlogentry",
+    "label": "Entri log",
+    "module": "Tugas terjadwal",
+    "can_add": false
+   },
+   {
+    "key": "pengadaan.holiday",
+    "label": "Hari libur",
+    "module": "Pengadaan tanah",
+    "can_add": true
+   },
+   {
+    "key": "pengadaan.deadlinerule",
+    "label": "Aturan tenggat",
+    "module": "Pengadaan tanah",
+    "can_add": false
+   },
+   {
+    "key": "pengadaan.acquisitionproject",
+    "label": "Proyek pengadaan tanah",
+    "module": "Pengadaan tanah",
+    "can_add": true
+   },
+   {
+    "key": "pengadaan.acquisitionparcel",
+    "label": "Bidang tanah",
+    "module": "Pengadaan tanah",
+    "can_add": true
+   },
+   {
+    "key": "alokasi.allocationsettings",
+    "label": "Pengaturan layanan alokasi",
+    "module": "Alokasi & investasi",
+    "can_add": false
+   },
+   {
+    "key": "alokasi.landplot",
+    "label": "Lahan",
+    "module": "Alokasi & investasi",
+    "can_add": true
+   },
+   {
+    "key": "alokasi.infopage",
+    "label": "Konten informasi",
+    "module": "Alokasi & investasi",
+    "can_add": true
+   },
+   {
+    "key": "alokasi.servicecatalog",
+    "label": "Katalog layanan",
+    "module": "Alokasi & investasi",
+    "can_add": true
+   },
+   {
+    "key": "asetlahan.modulesettings",
+    "label": "Pengaturan modul aset lahan",
+    "module": "Aset lahan",
+    "can_add": false
+   },
+   {
+    "key": "asetlahan.assetcategory",
+    "label": "Kategori aset",
+    "module": "Aset lahan",
+    "can_add": true
+   },
+   {
+    "key": "asetlahan.grievancecategory",
+    "label": "Kategori pengaduan",
+    "module": "Aset lahan",
+    "can_add": true
+   },
+   {
+    "key": "asetlahan.team",
+    "label": "Tim internal",
+    "module": "Aset lahan",
+    "can_add": true
+   },
+   {
+    "key": "asetlahan.landasset",
+    "label": "Aset lahan (bank tanah)",
+    "module": "Aset lahan",
+    "can_add": true
+   },
+   {
+    "key": "asetlahan.fieldreport",
+    "label": "Laporan lapangan",
+    "module": "Aset lahan",
+    "can_add": false
+   },
+   {
+    "key": "operasi.commandsettings",
+    "label": "Pengaturan pusat komando",
+    "module": "Pusat komando",
+    "can_add": false
+   },
+   {
+    "key": "operasi.korwil",
+    "label": "Korwil (koordinator wilayah)",
+    "module": "Pusat komando",
+    "can_add": true
+   },
+   {
+    "key": "operasi.resident",
+    "label": "Warga terdata",
+    "module": "Pusat komando",
+    "can_add": true
+   },
+   {
+    "key": "operasi.activityweight",
+    "label": "Bobot kegiatan (KPI)",
+    "module": "Pusat komando",
+    "can_add": true
+   }
+  ],
+  "features": {
+   "native_forms": true,
+   "inline_forms": true,
+   "multipart_upload": true,
+   "command_api": true
+  }
+ },
+ "home": {
+  "header": {
+   "title": "Contoh Administrator"
+  },
+  "roles": [
+   "Administrator"
+  ],
+  "blocks": [
+   {
+    "type": "section",
+    "title": "Perlu tindakan",
+    "blocks": [
+     {
+      "type": "list",
+      "items": [
+       {
+        "title": "Surat menunggu keputusan Anda",
+        "subtitle": "SRT-2026-00002 · [CONTOH] Undangan rapat koordinasi penataan lahan",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "surat",
+        "path": "/admin/persuratan/persetujuan/"
+       },
+       {
+        "title": "Surat siap diterbitkan",
+        "subtitle": "SRT-2026-00005 · [CONTOH] Berita acara peninjauan lapangan persil contoh",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "surat",
+        "path": "/admin/persuratan/antrean/"
+       },
+       {
+        "title": "Dokumen perizinan menunggu verifikasi",
+        "subtitle": "PML-2026-00002 / Persetujuan Lingkungan (AMDAL / UKL-UPL / SPPL), PML-2026-00003 / Persetujuan Lingkungan (AMDAL / UKL-UPL / SPPL), PML-2026-00004 / Persetujuan Lingkungan (AMDAL / UKL-UPL / SPPL)",
+        "badge": {
+         "text": "3",
+         "tone": "warning"
+        },
+        "icon": "berkas",
+        "open": {
+         "screen": "records",
+         "key": "dokumen.permitrecord",
+         "label": "Dokumen perizinan",
+         "module": "Dokumen & perizinan",
+         "filters": {
+          "status__exact": "diajukan"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Permintaan unduh menunggu izin",
+        "subtitle": "UNH-2026-00001 – Nomor Induk Berusaha (NIB) v1 (PML-2026-00002)",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "berkas",
+        "open": {
+         "screen": "records",
+         "key": "dokumen.downloadrequest",
+         "label": "Permintaan unduhan",
+         "module": "Dokumen & perizinan",
+         "filters": {
+          "status__exact": "menunggu"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Permohonan alokasi baru",
+        "subtitle": "PRL-2026-00001",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "berkas",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.application",
+         "label": "Permohonan",
+         "module": "Alokasi & investasi",
+         "filters": {
+          "status__exact": "diajukan"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Permohonan dalam verifikasi",
+        "subtitle": "ALK-2026-00003",
+        "badge": {
+         "text": "1",
+         "tone": "info"
+        },
+        "icon": "berkas",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.application",
+         "label": "Permohonan",
+         "module": "Alokasi & investasi",
+         "filters": {
+          "status__exact": "verifikasi"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Bukti bayar menunggu verifikasi",
+        "subtitle": "TGH-2026-00002",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "kalkulator",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.invoice",
+         "label": "Tagihan",
+         "module": "Alokasi & investasi",
+         "filters": {
+          "status__exact": "menunggu_verifikasi"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Minat investasi baru",
+        "subtitle": "INV-2026-00003 Resor Wisata Bahari (CONTOH)",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "gedung",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.investmentrequest",
+         "label": "Permintaan investasi",
+         "module": "Alokasi & investasi",
+         "filters": {
+          "status__exact": "diajukan"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Persetujuan lapangan",
+        "subtitle": "Contoh Petugas Lapangan: Dinas luar, KGT-2026-0016 Koordinasi aparat kampung – Korwil C, KGT-2026-0036 Koordinasi aparat kampung – Korwil G",
+        "badge": {
+         "text": "5",
+         "tone": "warning"
+        },
+        "icon": "centang",
+        "open": {
+         "screen": "command"
+        }
+       },
+       {
+        "title": "Hak atas tanah berakhir ≤ 180 hari",
+        "subtitle": "CONTOH-AST-03 – Lahan Kerja Sama Dermaga Nelayan",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.landasset",
+         "label": "Aset lahan (bank tanah)",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "title": "Pajak jatuh tempo ≤ 14 hari / terlambat",
+        "subtitle": "PBB-P2 2026 – CONTOH-AST-01, PBB-P2 2026 – CONTOH-AST-02, PBB-P2 2026 – CONTOH-AST-03",
+        "badge": {
+         "text": "5",
+         "tone": "warning"
+        },
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.taxobligation",
+         "label": "Pajak & retribusi",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "title": "Tugas lewat tenggat",
+        "subtitle": "TGS-2026-0001 [contoh] Siapkan surat teguran kedua, TGS-2026-0017 [contoh] Dokumentasi kondisi jalan kampung, TGS-2026-0015 [contoh] Sosialisasi jadwal pengukuran RT 02",
+        "badge": {
+         "text": "7",
+         "tone": "warning"
+        },
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.task",
+         "label": "Tugas & perintah kerja",
+         "module": "Aset lahan",
+         "filters": {
+          "milik": "terlambat"
+         },
+         "query": ""
+        }
+       },
+       {
+        "title": "Okupasi tanpa tindak lanjut > 30 hari",
+        "subtitle": "OKP-2026-0001 [contoh] Bangunan semi permanen di tanah cadangan",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.encroachmentcase",
+         "label": "Okupasi & perambahan",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "title": "Urusan instansi perlu ditindaklanjuti",
+        "subtitle": "[contoh] Permohonan penerbitan HPL tanah cadangan",
+        "badge": {
+         "text": "1",
+         "tone": "warning"
+        },
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.liaisonactivity",
+         "label": "Urusan instansi pemerintah",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       }
+      ],
+      "limit": 5
+     }
+    ],
+    "badge": {
+     "text": "14",
+     "tone": "warning"
+    }
+   },
+   {
+    "type": "section",
+    "title": "Akses cepat",
+    "more": {
+     "label": "Semua",
+     "open": {
+      "screen": "data"
+     }
+    },
+    "blocks": [
+     {
+      "type": "shortcuts",
+      "items": [
+       {
+        "label": "Sewa",
+        "icon": "surat",
+        "open": {
+         "screen": "records",
+         "key": "leasing.lease",
+         "label": "Sewa",
+         "module": "Sewa & penagihan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Tagihan",
+        "icon": "kalkulator",
+        "open": {
+         "screen": "records",
+         "key": "leasing.invoice",
+         "label": "Tagihan",
+         "module": "Sewa & penagihan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Kontak",
+        "icon": "orang",
+        "open": {
+         "screen": "records",
+         "key": "leasing.contact",
+         "label": "Kontak",
+         "module": "Sewa & penagihan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Proyek pengadaan",
+        "icon": "gedung",
+        "open": {
+         "screen": "records",
+         "key": "pengadaan.acquisitionproject",
+         "label": "Proyek pengadaan tanah",
+         "module": "Pengadaan tanah",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Permohonan",
+        "icon": "berkas",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.application",
+         "label": "Permohonan",
+         "module": "Alokasi & investasi",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Data lahan",
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "alokasi.landplot",
+         "label": "Lahan",
+         "module": "Alokasi & investasi",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Aset lahan",
+        "icon": "lot",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.landasset",
+         "label": "Aset lahan (bank tanah)",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Tugas",
+        "icon": "centang",
+        "open": {
+         "screen": "records",
+         "key": "asetlahan.task",
+         "label": "Tugas & perintah kerja",
+         "module": "Aset lahan",
+         "filters": {},
+         "query": ""
+        }
+       },
+       {
+        "label": "Alokasi & persetujuan",
+        "icon": "berkas",
+        "path": "/admin/alokasi/"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "forms": []
+ },
+ "records": {
+  "label": "Aset lahan (bank tanah)",
+  "count": 5,
+  "page": 1,
+  "has_next": false,
+  "results": [
+   {
+    "id": "1",
+    "title": "CONTOH-AST-01 – Kantor Kecamatan Galang",
+    "values": [
+     "CONTOH-AST-01",
+     "Kantor Kecamatan Galang",
+     "Kantor & fasilitas pemerintah",
+     "Dimanfaatkan sendiri",
+     "17.712,78"
+    ],
+    "item": {
+     "title": "CONTOH-AST-01 – Kantor Kecamatan Galang",
+     "badge": {
+      "text": "Dimanfaatkan sendiri",
+      "tone": "neutral"
+     },
+     "facts": [
+      {
+       "label": "Kategori",
+       "value": "Kantor & fasilitas pemerintah"
+      },
+      {
+       "label": "Luas (m²)",
+       "value": "17.712,78"
+      },
+      {
+       "label": "Jenis alas hak",
+       "value": "Hak Pakai (HP)"
+      }
+     ]
+    }
+   },
+   {
+    "id": "2",
+    "title": "CONTOH-AST-02 – Tanah Cadangan Rempang Cate",
+    "values": [
+     "CONTOH-AST-02",
+     "Tanah Cadangan Rempang Cate",
+     "Tanah cadangan / kosong",
+     "Terokupasi",
+     "110.705,99"
+    ],
+    "item": {
+     "title": "CONTOH-AST-02 – Tanah Cadangan Rempang Cate",
+     "badge": {
+      "text": "Terokupasi",
+      "tone": "danger"
+     },
+     "facts": [
+      {
+       "label": "Kategori",
+       "value": "Tanah cadangan / kosong"
+      },
+      {
+       "label": "Luas (m²)",
+       "value": "110.705,99"
+      },
+      {
+       "label": "Jenis alas hak",
+       "value": "Hak Pengelolaan (HPL)"
+      }
+     ]
+    }
+   },
+   {
+    "id": "3",
+    "title": "CONTOH-AST-03 – Lahan Kerja Sama Dermaga Nelayan",
+    "values": [
+     "CONTOH-AST-03",
+     "Lahan Kerja Sama Dermaga Nelayan",
+     "Lahan disewakan / kerja sama",
+     "Disewakan",
+     "27.676"
+    ],
+    "item": {
+     "title": "CONTOH-AST-03 – Lahan Kerja Sama Dermaga Nelayan",
+     "badge": {
+      "text": "Disewakan",
+      "tone": "neutral"
+     },
+     "facts": [
+      {
+       "label": "Kategori",
+       "value": "Lahan disewakan / kerja sama"
+      },
+      {
+       "label": "Luas (m²)",
+       "value": "27.676"
+      },
+      {
+       "label": "Jenis alas hak",
+       "value": "Hak Guna Bangunan (HGB)"
+      }
+     ]
+    }
+   },
+   {
+    "id": "4",
+    "title": "CONTOH-AST-04 – Kawasan Permukiman Kembali Tanjung",
+    "values": [
+     "CONTOH-AST-04",
+     "Kawasan Permukiman Kembali Tanjung",
+     "Permukiman kembali",
+     "Dialokasikan",
+     "150.681,46"
+    ],
+    "item": {
+     "title": "CONTOH-AST-04 – Kawasan Permukiman Kembali Tanjung",
+     "badge": {
+      "text": "Dialokasikan",
+      "tone": "neutral"
+     },
+     "facts": [
+      {
+       "label": "Kategori",
+       "value": "Permukiman kembali"
+      },
+      {
+       "label": "Luas (m²)",
+       "value": "150.681,46"
+      },
+      {
+       "label": "Jenis alas hak",
+       "value": "Hak Pengelolaan (HPL)"
+      }
+     ]
+    }
+   },
+   {
+    "id": "5",
+    "title": "CONTOH-AST-05 – Bidang Sengketa Pasir Panjang",
+    "values": [
+     "CONTOH-AST-05",
+     "Bidang Sengketa Pasir Panjang",
+     "Tanah cadangan / kosong",
+     "Sengketa",
+     "39.852,95"
+    ],
+    "item": {
+     "title": "CONTOH-AST-05 – Bidang Sengketa Pasir Panjang",
+     "facts": [
+      {
+       "label": "Kategori",
+       "value": "Tanah cadangan / kosong"
+      },
+      {
+       "label": "Luas (m²)",
+       "value": "39.852,95"
+      },
+      {
+       "label": "Jenis alas hak",
+       "value": "Girik / letter C / bukti lama"
+      }
+     ]
+    }
+   }
+  ],
+  "can_add": true,
+  "filters": [
+   {
+    "label": "Status penguasaan",
+    "params": [
+     "status__exact",
+     "status__isnull"
+    ],
+    "choices": [
+     {
+      "label": "Semua",
+      "params": {},
+      "selected": true
+     },
+     {
+      "label": "Dikuasai, belum dimanfaatkan",
+      "params": {
+       "status__exact": "dikuasai"
+      }
+     },
+     {
+      "label": "Dimanfaatkan sendiri",
+      "params": {
+       "status__exact": "dimanfaatkan"
+      }
+     },
+     {
+      "label": "Disewakan",
+      "params": {
+       "status__exact": "disewakan"
+      }
+     },
+     {
+      "label": "Dialokasikan",
+      "params": {
+       "status__exact": "dialokasikan"
+      }
+     },
+     {
+      "label": "Dalam proses pengadaan",
+      "params": {
+       "status__exact": "pengadaan"
+      }
+     },
+     {
+      "label": "Sengketa",
+      "params": {
+       "status__exact": "sengketa"
+      }
+     },
+     {
+      "label": "Terokupasi",
+      "params": {
+       "status__exact": "terokupasi"
+      }
+     },
+     {
+      "label": "Dilepas / dijual",
+      "params": {
+       "status__exact": "dilepas"
+      }
+     }
+    ],
+    "active": false
+   },
+   {
+    "label": "Kategori",
+    "params": [
+     "category__id__exact",
+     "category__isnull"
+    ],
+    "choices": [
+     {
+      "label": "Semua",
+      "params": {},
+      "selected": true
+     },
+     {
+      "label": "Jalan & infrastruktur",
+      "params": {
+       "category__id__exact": "5"
+      }
+     },
+     {
+      "label": "Kantor & fasilitas pemerintah",
+      "params": {
+       "category__id__exact": "1"
+      }
+     },
+     {
+      "label": "Lahan disewakan / kerja sama",
+      "params": {
+       "category__id__exact": "3"
+      }
+     },
+     {
+      "label": "Lahan hasil pengadaan tanah",
+      "params": {
+       "category__id__exact": "7"
+      }
+     },
+     {
+      "label": "Permukiman kembali",
+      "params": {
+       "category__id__exact": "4"
+      }
+     },
+     {
+      "label": "Ruang terbuka hijau & konservasi",
+      "params": {
+       "category__id__exact": "6"
+      }
+     },
+     {
+      "label": "Tanah cadangan / kosong",
+      "params": {
+       "category__id__exact": "2"
+      }
+     },
+     {
+      "label": "-",
+      "params": {
+       "category__isnull": "True"
+      }
+     }
+    ],
+    "active": false
+   },
+   {
+    "label": "Jenis alas hak",
+    "params": [
+     "title_type__exact",
+     "title_type__isnull"
+    ],
+    "choices": [
+     {
+      "label": "Semua",
+      "params": {},
+      "selected": true
+     },
+     {
+      "label": "Hak Milik (SHM)",
+      "params": {
+       "title_type__exact": "shm"
+      }
+     },
+     {
+      "label": "Hak Guna Bangunan (HGB)",
+      "params": {
+       "title_type__exact": "hgb"
+      }
+     },
+     {
+      "label": "Hak Guna Usaha (HGU)",
+      "params": {
+       "title_type__exact": "hgu"
+      }
+     },
+     {
+      "label": "Hak Pakai (HP)",
+      "params": {
+       "title_type__exact": "hp"
+      }
+     },
+     {
+      "label": "Hak Pengelolaan (HPL)",
+      "params": {
+       "title_type__exact": "hpl"
+      }
+     },
+     {
+      "label": "Girik / letter C / bukti lama",
+      "params": {
+       "title_type__exact": "girik"
+      }
+     },
+     {
+      "label": "Belum bersertipikat",
+      "params": {
+       "title_type__exact": "belum"
+      }
+     },
+     {
+      "label": "Lainnya",
+      "params": {
+       "title_type__exact": "lainnya"
+      }
+     }
+    ],
+    "active": false
+   },
+   {
+    "label": "Cara perolehan",
+    "params": [
+     "acquisition_method__exact",
+     "acquisition_method__isnull"
+    ],
+    "choices": [
+     {
+      "label": "Semua",
+      "params": {},
+      "selected": true
+     },
+     {
+      "label": "Pembelian",
+      "params": {
+       "acquisition_method__exact": "pembelian"
+      }
+     },
+     {
+      "label": "Pengadaan tanah",
+      "params": {
+       "acquisition_method__exact": "pengadaan"
+      }
+     },
+     {
+      "label": "Hibah",
+      "params": {
+       "acquisition_method__exact": "hibah"
+      }
+     },
+     {
+      "label": "Tukar menukar",
+      "params": {
+       "acquisition_method__exact": "tukar"
+      }
+     },
+     {
+      "label": "Penetapan / penyerahan pemerintah",
+      "params": {
+       "acquisition_method__exact": "penetapan"
+      }
+     },
+     {
+      "label": "Reklamasi",
+      "params": {
+       "acquisition_method__exact": "reklamasi"
+      }
+     },
+     {
+      "label": "Lainnya",
+      "params": {
+       "acquisition_method__exact": "lainnya"
+      }
+     }
+    ],
+    "active": false
+   },
+   {
+    "label": "Unit layanan / lokasi",
+    "params": [
+     "service_unit__id__exact",
+     "service_unit__isnull"
+    ],
+    "choices": [
+     {
+      "label": "Semua",
+      "params": {},
+      "selected": true
+     },
+     {
+      "label": "Fasilitas Kepemudaan",
+      "params": {
+       "service_unit__id__exact": "5"
+      }
+     },
+     {
+      "label": "Fasilitas Olahraga",
+      "params": {
+       "service_unit__id__exact": "3"
+      }
+     },
+     {
+      "label": "Pemanfaatan Ruang dan Sewa Lahan",
+      "params": {
+       "service_unit__id__exact": "2"
+      }
+     },
+     {
+      "label": "Pengelolaan Aset Lahan dan Kavling",
+      "params": {
+       "service_unit__id__exact": "1"
+      }
+     },
+     {
+      "label": "Ruang Terbuka dan Rekreasi",
+      "params": {
+       "service_unit__id__exact": "4"
+      }
+     },
+     {
+      "label": "-",
+      "params": {
+       "service_unit__isnull": "True"
+      }
+     }
+    ],
+    "active": false
+   }
+  ],
+  "sorts": [
+   {
+    "value": "1",
+    "label": "Kode aset"
+   },
+   {
+    "value": "2",
+    "label": "Nama / lokasi aset"
+   },
+   {
+    "value": "3",
+    "label": "Kategori"
+   },
+   {
+    "value": "4",
+    "label": "Status"
+   },
+   {
+    "value": "5",
+    "label": "Luas (m²)"
+   },
+   {
+    "value": "6",
+    "label": "Jenis alas hak"
+   },
+   {
+    "value": "7",
+    "label": "Hak berakhir"
+   }
+  ]
+ },
+ "record": {
+  "title": "CONTOH-AST-03 – Lahan Kerja Sama Dermaga Nelayan",
+  "id": "3",
+  "readonly": [],
+  "can_save": true,
+  "can_delete": true,
+  "actions": [
+   {
+    "name": "export_xlsx",
+    "label": "Ekspor ke Excel"
+   }
+  ],
+  "downloads": [],
+  "details": [
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Kode aset",
+        "value": "CONTOH-AST-03"
+       },
+       {
+        "label": "Nama / lokasi aset",
+        "value": "Lahan Kerja Sama Dermaga Nelayan"
+       },
+       {
+        "label": "Kategori",
+        "value": "Lahan disewakan / kerja sama",
+        "open": {
+         "screen": "record",
+         "key": "asetlahan.assetcategory",
+         "label": "Kategori aset",
+         "module": "Aset lahan",
+         "id": "3"
+        }
+       },
+       {
+        "label": "Status penguasaan",
+        "value": "Disewakan",
+        "tone": "neutral"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Terakhir dipantau",
+        "value": "24-12-2026"
+       },
+       {
+        "label": "Jadwal pemantauan berikutnya",
+        "value": "24-03-2027"
+       }
+      ]
+     }
+    ],
+    "title": "Pemantauan lapangan"
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "map",
+      "label": "Batas bidang",
+      "geometry": {
+       "type": "MultiPolygon",
+       "coordinates": [
+        [
+         [
+          [
+           104.198,
+           0.812
+          ],
+          [
+           104.198,
+           0.8135
+          ],
+          [
+           104.1995,
+           0.8135
+          ],
+          [
+           104.1995,
+           0.812
+          ],
+          [
+           104.198,
+           0.812
+          ]
+         ]
+        ]
+       ]
+      }
+     },
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Kecamatan",
+        "value": "Galang"
+       },
+       {
+        "label": "Kelurahan / desa",
+        "value": "Sembulang"
+       },
+       {
+        "label": "Luas (m²)",
+        "value": "27.676"
+       }
+      ]
+     }
+    ],
+    "title": "Lokasi & batas"
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Jenis alas hak",
+        "value": "Hak Guna Bangunan (HGB)"
+       },
+       {
+        "label": "Nomor sertipikat / alas hak",
+        "value": "00145"
+       },
+       {
+        "label": "Tanggal terbit hak",
+        "value": "01-03-2010"
+       },
+       {
+        "label": "Hak berakhir",
+        "value": "22-02-2027"
+       },
+       {
+        "label": "Pemegang hak tercatat",
+        "value": "Koperasi Nelayan Contoh"
+       }
+      ]
+     }
+    ],
+    "title": "Alas hak"
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Cara perolehan",
+        "value": "Penetapan / penyerahan pemerintah"
+       },
+       {
+        "label": "NJOP tanah per m² (Rp)",
+        "value": "350.000"
+       }
+      ]
+     }
+    ],
+    "title": "Perolehan & nilai"
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Catatan",
+        "value": "[contoh]"
+       }
+      ]
+     }
+    ],
+    "title": "Pemanfaatan"
+   },
+   {
+    "type": "section",
+    "title": "Pajak & retribusi",
+    "badge": {
+     "text": "1",
+     "tone": "neutral"
+    },
+    "blocks": [
+     {
+      "type": "list",
+      "items": [
+       {
+        "title": "PBB-P2 2026 – CONTOH-AST-03",
+        "subtitle": "",
+        "open": {
+         "screen": "record",
+         "key": "asetlahan.taxobligation",
+         "label": "Pajak & retribusi",
+         "module": "Aset lahan",
+         "id": "3"
+        },
+        "facts": [
+         {
+          "label": "Jumlah terutang (Rp)",
+          "value": "29.059.800"
+         },
+         {
+          "label": "Jatuh tempo",
+          "value": "13-01-2027"
+         },
+         {
+          "label": "Nomor SPPT / tagihan",
+          "value": "SPPT-CONTOH-AST-03"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "badge": {
+   "text": "Disewakan",
+   "tone": "neutral"
+  },
+  "process": "/admin/asetlahan/landasset/3/change/",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Kode aset",
+    "type": "text",
+    "required": true,
+    "value": "CONTOH-AST-03",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "name",
+    "label": "Nama / lokasi aset",
+    "type": "text",
+    "required": true,
+    "value": "Lahan Kerja Sama Dermaga Nelayan",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "category",
+    "label": "Kategori",
+    "type": "choice",
+    "required": false,
+    "value": 3,
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [
+     {
+      "value": "5",
+      "label": "Jalan & infrastruktur"
+     },
+     {
+      "value": "1",
+      "label": "Kantor & fasilitas pemerintah"
+     },
+     {
+      "value": "3",
+      "label": "Lahan disewakan / kerja sama"
+     },
+     {
+      "value": "7",
+      "label": "Lahan hasil pengadaan tanah"
+     },
+     {
+      "value": "4",
+      "label": "Permukiman kembali"
+     },
+     {
+      "value": "6",
+      "label": "Ruang terbuka hijau & konservasi"
+     },
+     {
+      "value": "2",
+      "label": "Tanah cadangan / kosong"
+     }
+    ],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "status",
+    "label": "Status penguasaan",
+    "type": "choice",
+    "required": true,
+    "value": "disewakan",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [
+     {
+      "value": "dikuasai",
+      "label": "Dikuasai, belum dimanfaatkan"
+     },
+     {
+      "value": "dimanfaatkan",
+      "label": "Dimanfaatkan sendiri"
+     },
+     {
+      "value": "disewakan",
+      "label": "Disewakan"
+     },
+     {
+      "value": "dialokasikan",
+      "label": "Dialokasikan"
+     },
+     {
+      "value": "pengadaan",
+      "label": "Dalam proses pengadaan"
+     },
+     {
+      "value": "sengketa",
+      "label": "Sengketa"
+     },
+     {
+      "value": "terokupasi",
+      "label": "Terokupasi"
+     },
+     {
+      "value": "dilepas",
+      "label": "Dilepas / dijual"
+     }
+    ],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "service_unit",
+    "label": "Unit layanan / lokasi",
+    "type": "choice",
+    "required": false,
+    "value": "",
+    "geometry_type": "",
+    "accept": "",
+    "help": "Membatasi siapa yang melihat data ini. Kosong = semua petugas.",
+    "choices": [
+     {
+      "value": "1",
+      "label": "Pengelolaan Aset Lahan dan Kavling"
+     },
+     {
+      "value": "2",
+      "label": "Pemanfaatan Ruang dan Sewa Lahan"
+     },
+     {
+      "value": "3",
+      "label": "Fasilitas Olahraga"
+     },
+     {
+      "value": "4",
+      "label": "Ruang Terbuka dan Rekreasi"
+     },
+     {
+      "value": "5",
+      "label": "Fasilitas Kepemudaan"
+     }
+    ],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "responsible",
+    "label": "Penanggung jawab",
+    "type": "choice",
+    "required": false,
+    "value": "",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [
+     {
+      "value": "1",
+      "label": "admin"
+     },
+     {
+      "value": "8",
+      "label": "contoh.administrator"
+     },
+     {
+      "value": "6",
+      "label": "contoh.ahlihukum"
+     },
+     {
+      "value": "13",
+      "label": "contoh.alokasi"
+     },
+     {
+      "value": "15",
+      "label": "contoh.aset"
+     },
+     {
+      "value": "22",
+      "label": "contoh.direktur"
+     },
+     {
+      "value": "16",
+      "label": "contoh.hukum"
+     },
+     {
+      "value": "12",
+      "label": "contoh.instansi"
+     }
+    ],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "monitoring_interval_days",
+    "label": "Pemantauan tiap (hari)",
+    "type": "number",
+    "required": false,
+    "value": "",
+    "geometry_type": "",
+    "accept": "",
+    "help": "Kosongkan untuk memakai jadwal bawaan modul; 0 = tidak perlu dipantau.",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "last_monitored_on",
+    "label": "Terakhir dipantau",
+    "type": "date",
+    "required": false,
+    "value": "2026-12-24",
+    "geometry_type": "",
+    "accept": "",
+    "help": "Diperbarui otomatis dari laporan lapangan.",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "municipality",
+    "label": "Kabupaten / kota",
+    "type": "choice",
+    "required": false,
+    "value": "",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [
+     {
+      "value": "1",
+      "label": "Kota Batam (2171)"
+     },
+     {
+      "value": "2",
+      "label": "Kabupaten Aceh Selatan (1101)"
+     },
+     {
+      "value": "3",
+      "label": "Kabupaten Aceh Tenggara (1102)"
+     },
+     {
+      "value": "4",
+      "label": "Kabupaten Aceh Timur (1103)"
+     },
+     {
+      "value": "5",
+      "label": "Kabupaten Aceh Tengah (1104)"
+     },
+     {
+      "value": "6",
+      "label": "Kabupaten Aceh Barat (1105)"
+     },
+     {
+      "value": "7",
+      "label": "Kabupaten Aceh Besar (1106)"
+     },
+     {
+      "value": "8",
+      "label": "Kabupaten Pidie (1107)"
+     }
+    ],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "district",
+    "label": "Kecamatan",
+    "type": "text",
+    "required": false,
+    "value": "Galang",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "village",
+    "label": "Kelurahan / desa",
+    "type": "text",
+    "required": false,
+    "value": "Sembulang",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   },
+   {
+    "name": "address",
+    "label": "Alamat / patokan",
+    "type": "text",
+    "required": false,
+    "value": "",
+    "geometry_type": "",
+    "accept": "",
+    "help": "",
+    "choices": [],
+    "disabled": false,
+    "errors": []
+   }
+  ]
+ },
+ "command": {
+  "menu": {
+   "groups": [
+    {
+     "title": "Pekerjaan saya",
+     "items": [
+      {
+       "label": "Absensi",
+       "icon": "jam",
+       "read": "attendance",
+       "add": [
+        "Absen masuk",
+        "Absen pulang",
+        "Ajukan izin / sakit / cuti"
+       ],
+       "add_label": "Absen"
+      },
+      {
+       "label": "Tugas",
+       "icon": "centang",
+       "read": "tasks",
+       "count": 1,
+       "add": [
+        "Beri tugas"
+       ],
+       "add_label": "Beri tugas"
+      },
+      {
+       "label": "Kegiatan",
+       "icon": "berkas",
+       "read": "activities",
+       "add": [
+        "Laporan kegiatan"
+       ],
+       "add_label": "Lapor"
+      },
+      {
+       "label": "Laporan harian",
+       "icon": "surat",
+       "read": "dailyReports",
+       "add": [
+        "Kirim laporan harian"
+       ],
+       "add_label": "Kirim laporan",
+       "more": [
+        {
+         "label": "Lacak posisi laporan",
+         "read": "dailyReportTrace"
+        }
+       ]
+      },
+      {
+       "label": "Persetujuan",
+       "icon": "centang",
+       "read": "approvals",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "title": "Wilayah",
+     "items": [
+      {
+       "label": "Ringkasan wilayah",
+       "icon": "grafik",
+       "read": "home"
+      },
+      {
+       "label": "Data warga",
+       "icon": "orang",
+       "read": "residents",
+       "add": [
+        "Data warga"
+       ],
+       "add_label": "Tambah warga"
+      },
+      {
+       "label": "Uji tanah PLTS",
+       "icon": "lot",
+       "read": "geotech",
+       "add": [
+        "Pratinjau impor uji PLTS"
+       ],
+       "add_label": "Impor",
+       "more": [
+        {
+         "label": "Unduh Excel",
+         "read": "geotechExcel"
+        }
+       ]
+      },
+      {
+       "label": "Laporan uji tanah",
+       "icon": "lot",
+       "form": "Laporan uji tanah"
+      },
+      {
+       "label": "Foto 360°",
+       "icon": "foto",
+       "read": "sitePhotos",
+       "add": [
+        "Foto situs 360°"
+       ],
+       "add_label": "Tambah foto"
+      },
+      {
+       "label": "Anomali wilayah",
+       "icon": "lacak",
+       "read": "anomalies"
+      },
+      {
+       "label": "Riwayat wilayah",
+       "icon": "grafik",
+       "read": "history"
+      },
+      {
+       "label": "Audit RTRW",
+       "icon": "papan",
+       "read": "rtrwAudit"
+      },
+      {
+       "label": "Tumpang tindih bidang",
+       "icon": "papan",
+       "read": "overlap"
+      },
+      {
+       "label": "Impor bidang",
+       "icon": "berkas",
+       "form": "Pratinjau impor bidang"
+      },
+      {
+       "label": "Tandai zona ancaman",
+       "icon": "sos",
+       "form": "Zona ancaman"
+      }
+     ]
+    },
+    {
+     "title": "Tim",
+     "items": [
+      {
+       "label": "SOS aktif",
+       "icon": "sos",
+       "read": "sos"
+      },
+      {
+       "label": "Aktivitas tim",
+       "icon": "orang",
+       "read": "feed"
+      },
+      {
+       "label": "Struktur tim",
+       "icon": "orang",
+       "read": "structure"
+      },
+      {
+       "label": "Kinerja",
+       "icon": "grafik",
+       "read": "performance"
+      },
+      {
+       "label": "Peringkat tim",
+       "icon": "grafik",
+       "read": "leaderboard",
+       "more": [
+        {
+         "label": "Unduh Excel",
+         "read": "leaderboardExcel"
+        }
+       ]
+      },
+      {
+       "label": "Unduh rekap Excel",
+       "icon": "berkas",
+       "form": "Unduh rekap Excel"
+      }
+     ]
+    },
+    {
+     "title": "Alat bantu",
+     "items": [
+      {
+       "label": "Tanya asisten",
+       "icon": "pesan",
+       "form": "Tanya asisten wilayah"
+      },
+      {
+       "label": "Baca teks dokumen",
+       "icon": "berkas",
+       "form": "OCR dokumen"
+      },
+      {
+       "label": "Analisis dokumen",
+       "icon": "berkas",
+       "form": "Analisis dokumen"
+      },
+      {
+       "label": "Analisis foto lapangan",
+       "icon": "foto",
+       "form": "Analisis foto lapangan"
+      },
+      {
+       "label": "Analisis satelit",
+       "icon": "gedung",
+       "form": "Analisis satelit"
+      },
+      {
+       "label": "Tiket & masukan",
+       "icon": "pesan",
+       "read": "tickets",
+       "add": [
+        "Tiket & masukan"
+       ],
+       "add_label": "Buat tiket",
+       "more": [
+        {
+         "label": "Unduh Excel",
+         "read": "ticketsExcel"
+        }
+       ]
+      },
+      {
+       "label": "Kunci sistem",
+       "icon": "papan",
+       "form": "Nonaktifkan kunci sistem"
+      }
+     ]
+    }
+   ],
+   "report": "Laporan kegiatan",
+   "today": {
+    "text": "Belum absen hari ini",
+    "form": "Absen masuk"
+   },
+   "map": {
+    "basemaps": [
+     {
+      "name": "OpenStreetMap",
+      "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "attribution": "&copy; OpenStreetMap contributors",
+      "maxZoom": 19
+     },
+     {
+      "name": "Citra satelit (Esri)",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      "attribution": "Tiles &copy; Esri",
+      "maxZoom": 19
+     },
+     {
+      "name": "Topografi (OpenTopoMap)",
+      "url": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      "attribution": "&copy; OpenTopoMap (CC-BY-SA)",
+      "maxZoom": 17
+     }
+    ],
+    "layers": [
+     {
+      "name": "Korwil",
+      "url": "/komando/api/lapisan/korwil/",
+      "visible": true
+     },
+     {
+      "name": "Warga",
+      "url": "/komando/api/lapisan/warga/",
+      "visible": false
+     },
+     {
+      "name": "Kegiatan",
+      "url": "/komando/api/lapisan/kegiatan/",
+      "visible": false
+     },
+     {
+      "name": "Uji tanah",
+      "url": "/komando/api/lapisan/tanah/",
+      "visible": false
+     },
+     {
+      "name": "Petugas",
+      "url": "/komando/api/lapisan/petugas/",
+      "visible": false
+     },
+     {
+      "name": "SOS",
+      "url": "/komando/api/lapisan/sos/",
+      "visible": false
+     },
+     {
+      "name": "Temuan ilegal",
+      "url": "/komando/api/lapisan/temuan/",
+      "visible": false
+     },
+     {
+      "name": "Patroli",
+      "url": "/komando/api/lapisan/patroli/",
+      "visible": false
+     },
+     {
+      "name": "Bidang penguasaan",
+      "url": "/komando/api/lapisan/bidang/",
+      "visible": false
+     },
+     {
+      "name": "Zona ancaman",
+      "url": "/komando/api/lapisan/ancaman/",
+      "visible": false
+     },
+     {
+      "name": "Foto 360°",
+      "url": "/komando/api/lapisan/foto360/",
+      "visible": false
+     },
+     {
+      "name": "Uji tanah PLTS",
+      "url": "/komando/api/lapisan/uji-plts/",
+      "visible": false
+     },
+     {
+      "name": "RTRW contoh Rempang (fiktif)",
+      "url": "/komando/api/lapisan/ref-1/",
+      "visible": false
+     }
+    ],
+    "center": [
+     0.87,
+     104.15
+    ],
+    "zoom": 12,
+    "source": "rpc"
+   }
+  },
+  "user": {
+   "id": 1,
+   "name": "Administrator"
+  },
+  "perms": {
+   "warga": true,
+   "tambahWarga": true,
+   "ubahWarga": true,
+   "kegiatan": true,
+   "lapor": true,
+   "verifikasi": true,
+   "temuan": true,
+   "tambahTemuan": true,
+   "patroli": true,
+   "tanah": true,
+   "tambahTanah": true,
+   "absen": true,
+   "chat": true,
+   "kirimChat": true,
+   "sos": true,
+   "lihatSos": true,
+   "tanganiSos": true,
+   "live": true,
+   "lihatPetugas": true,
+   "aiSatelit": true,
+   "tugas": true,
+   "ubahTugas": true,
+   "buatTugas": true,
+   "laporanHarian": true,
+   "kirimLaporan": true,
+   "rekap": true,
+   "tim": true,
+   "historis": true,
+   "setujuiIzin": true,
+   "kunci": true,
+   "admin": true,
+   "bidang": true,
+   "tambahBidang": true,
+   "ubahBidang": true,
+   "ancaman": true,
+   "tambahAncaman": true,
+   "foto360": true,
+   "tambahFoto360": true,
+   "jejak": true,
+   "tiket": true,
+   "kirimTiket": true,
+   "tanganiTiket": true,
+   "auditData": true,
+   "ujiPlts": true,
+   "tambahUjiPlts": true,
+   "ubahUjiPlts": true,
+   "fotoUjiPlts": true
+  },
+  "korwils": [
+   {
+    "id": 1,
+    "code": "A",
+    "name": "Pasir Panjang",
+    "color": "#10b981"
+   },
+   {
+    "id": 2,
+    "code": "B",
+    "name": "Sembulang",
+    "color": "#3b82f6"
+   },
+   {
+    "id": 3,
+    "code": "C",
+    "name": "Rempang Cate",
+    "color": "#f59e0b"
+   },
+   {
+    "id": 4,
+    "code": "D",
+    "name": "Monggak",
+    "color": "#ef4444"
+   }
+  ],
+  "urls": {
+   "summary": "/komando/api/ringkasan/",
+   "layer": "/komando/api/lapisan/__key__/",
+   "search": "/komando/api/cari/",
+   "attendance": "/komando/api/absen/",
+   "leaveRequests": "/komando/api/absen/persetujuan/",
+   "leaveDecision": "/komando/api/absen/0/persetujuan/",
+   "activities": "/komando/api/kegiatan/",
+   "verify": "/komando/api/kegiatan/0/verifikasi/",
+   "impactConfirm": "/komando/api/kegiatan/0/konfirmasi-dampak/",
+   "illegalFindings": "/komando/api/temuan-ilegal/",
+   "patrolPreview": "/komando/api/patroli/pratinjau/",
+   "soil": "/komando/api/tanah/",
+   "residents": "/komando/api/warga/",
+   "resident": "/komando/api/warga/0/",
+   "tasks": "/komando/api/tugas/",
+   "task": "/komando/api/tugas/0/",
+   "taskAssignees": "/komando/api/tugas/penerima/",
+   "dailyReports": "/komando/api/laporan-harian/",
+   "dailyReportCompose": "/komando/api/laporan-harian/susun/",
+   "dailyReportFinish": "/komando/api/laporan-harian/selesai/",
+   "dailyReportTrace": "/komando/api/laporan-harian/lacak/",
+   "dailyReport": "/komando/api/laporan-harian/0/",
+   "dailyReportAction": "/komando/api/laporan-harian/0/__aksi__/",
+   "approvals": "/komando/api/persetujuan/",
+   "badges": "/komando/api/lencana/",
+   "recap": "/komando/api/rekap/",
+   "home": "/komando/api/beranda/",
+   "korwilDetail": "/komando/api/korwil/0/",
+   "history": "/komando/api/historis/",
+   "performance": "/komando/api/kinerja/",
+   "performanceInsight": "/komando/api/kinerja/wawasan/",
+   "leaderboard": "/komando/api/peringkat/",
+   "leaderboardExcel": "/komando/api/peringkat/excel/",
+   "leaderboardInsight": "/komando/api/peringkat/wawasan/",
+   "structure": "/komando/api/struktur/",
+   "feed": "/komando/api/feed/",
+   "aiChat": "/komando/api/ai-chat/",
+   "activityVoice": "/komando/berkas/kegiatan-suara/0/",
+   "chat": "/komando/api/chat/",
+   "sos": "/komando/api/sos/",
+   "sosAction": "/komando/api/sos/0/__aksi__/",
+   "position": "/komando/api/posisi/",
+   "satellite": "/komando/api/ai-satelit/",
+   "lock": "/komando/api/kunci/",
+   "serviceWorker": "/komando/sw.js",
+   "scope": "/komando/",
+   "admin": "/admin/",
+   "adminKorwil": "/admin/operasi/",
+   "main": "/",
+   "login": "/komando/masuk/?next=/komando/",
+   "logout": "/komando/keluar/",
+   "plots": "/komando/api/bidang/",
+   "plot": "/komando/api/bidang/0/",
+   "plotImport": "/komando/api/bidang/impor/",
+   "plotImportTemplate": "/komando/api/bidang/templat-impor.xlsx",
+   "overlap": "/komando/api/tumpang-tindih/",
+   "rtrwAudit": "/komando/api/audit-rtrw/",
+   "anomalies": "/komando/api/anomali/",
+   "heatmap": "/komando/api/peta-panas/",
+   "track": "/komando/api/jejak/",
+   "threatZones": "/komando/api/zona-ancaman/",
+   "threatZoneAction": "/komando/api/zona-ancaman/0/__aksi__/",
+   "sitePhotos": "/komando/api/foto-360/",
+   "sitePhotoDelete": "/komando/api/foto-360/0/hapus/",
+   "tickets": "/komando/api/tiket/",
+   "ticketAction": "/komando/api/tiket/0/status/",
+   "ticketsExcel": "/komando/api/tiket/excel/",
+   "ocr": "/komando/api/alat/ocr/",
+   "documentAi": "/komando/api/alat/dokumen-ai/",
+   "fieldPhotoAi": "/komando/api/alat/foto-lapangan-ai/",
+   "dataAudit": "/komando/api/alat/audit-data/",
+   "syncExcel": "/komando/api/alat/sinkron-excel/",
+   "geotech": "/komando/api/uji-plts/",
+   "geotechPoint": "/komando/api/uji-plts/0/",
+   "geotechAction": "/komando/api/uji-plts/0/__aksi__/",
+   "geotechPhoto": "/komando/api/uji-plts/0/foto/",
+   "geotechPhotoDelete": "/komando/api/uji-plts/foto/0/hapus/",
+   "geotechExcel": "/komando/api/uji-plts/excel/",
+   "geotechImport": "/komando/api/uji-plts/impor/"
+  },
+  "forms": [
+   {
+    "title": "Kirim SOS",
+    "path": "/komando/api/sos/",
+    "method": "POST",
+    "fields": [
+     {
+      "name": "client_id",
+      "label": "ID SOS",
+      "type": "hidden",
+      "value": "60e40942-8402-420d-ae34-c2f244c41cc0",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "pesan",
+      "label": "Situasi darurat",
+      "type": "multiline",
+      "value": "",
+      "required": true,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "_location",
+      "label": "Lokasi SOS",
+      "type": "geometry",
+      "value": "",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     }
+    ],
+    "offline_safe": true,
+    "emergency": true
+   },
+   {
+    "title": "Absen masuk",
+    "path": "/komando/api/absen/",
+    "method": "POST",
+    "fields": [
+     {
+      "name": "aksi",
+      "label": "Tindakan",
+      "type": "hidden",
+      "value": "masuk",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "_location",
+      "label": "Lokasi absensi",
+      "type": "geometry",
+      "value": "",
+      "required": true,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "foto",
+      "label": "Foto absensi",
+      "type": "file",
+      "value": "",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "note",
+      "label": "Catatan",
+      "type": "multiline",
+      "value": "",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     }
+    ],
+    "offline_safe": false
+   },
+   {
+    "title": "Laporan kegiatan",
+    "fields": [
+     {
+      "name": "jenis",
+      "label": "Jenis kegiatan",
+      "type": "choice",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [
+       {
+        "value": "komsos",
+        "label": "Komsos (komunikasi sosial)"
+       },
+       {
+        "value": "topografi",
+        "label": "Topografi"
+       },
+       {
+        "value": "temuan_ilegal",
+        "label": "Temuan ilegal"
+       },
+       {
+        "value": "taman_buru",
+        "label": "Patroli Taman Buru"
+       },
+       {
+        "value": "pemetaan",
+        "label": "Pemetaan / penguasaan lahan"
+       },
+       {
+        "value": "sosialisasi",
+        "label": "Sosialisasi"
+       },
+       {
+        "value": "pendataan",
+        "label": "Pendataan warga"
+       },
+       {
+        "value": "kunjungan",
+        "label": "Kunjungan / pendekatan warga"
+       },
+       {
+        "value": "verifikasi",
+        "label": "Verifikasi data"
+       },
+       {
+        "value": "pengukuran",
+        "label": "Pengukuran / pematokan"
+       },
+       {
+        "value": "uji_tanah",
+        "label": "Uji tanah"
+       },
+       {
+        "value": "patroli",
+        "label": "Patroli"
+       },
+       {
+        "value": "mediasi",
+        "label": "Mediasi / musyawarah"
+       },
+       {
+        "value": "rapat",
+        "label": "Rapat koordinasi"
+       },
+       {
+        "value": "pendampingan",
+        "label": "Pendampingan relokasi"
+       },
+       {
+        "value": "lainnya",
+        "label": "Kegiatan lainnya"
+       }
+      ],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "judul",
+      "label": "Judul",
+      "type": "text",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "waktu",
+      "label": "Waktu",
+      "type": "datetime",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "korwil",
+      "label": "Korwil",
+      "type": "choice",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [
+       {
+        "value": "1",
+        "label": "Pasir Panjang"
+       },
+       {
+        "value": "2",
+        "label": "Sembulang"
+       },
+       {
+        "value": "3",
+        "label": "Rempang Cate"
+       },
+       {
+        "value": "4",
+        "label": "Monggak"
+       },
+       {
+        "value": "5",
+        "label": "Sungai Raya"
+       },
+       {
+        "value": "6",
+        "label": "Pantai Melayu"
+       },
+       {
+        "value": "7",
+        "label": "Blongkeng"
+       },
+       {
+        "value": "8",
+        "label": "Pasir Merah"
+       },
+       {
+        "value": "9",
+        "label": "Tanjung Kertang"
+       },
+       {
+        "value": "10",
+        "label": "Sijantung"
+       },
+       {
+        "value": "11",
+        "label": "Karas"
+       }
+      ],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "pendamping",
+      "label": "Personil pendamping",
+      "type": "text",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "lokasi",
+      "label": "Nama lokasi",
+      "type": "text",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "ti_aktivitas",
+      "label": "Aktivitas",
+      "type": "choice",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [
+       {
+        "value": "pembalakan",
+        "label": "Pembalakan liar"
+       },
+       {
+        "value": "tambang",
+        "label": "Tambang ilegal"
+       },
+       {
+        "value": "perambahan",
+        "label": "Perambahan lahan"
+       },
+       {
+        "value": "pembukaan",
+        "label": "Pembukaan lahan"
+       },
+       {
+        "value": "bangunan",
+        "label": "Pembangunan liar"
+       },
+       {
+        "value": "lainnya",
+        "label": "Lainnya"
+       }
+      ],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10,
+      "visible_when": {
+       "field": "jenis",
+       "values": [
+        "temuan_ilegal"
+       ]
+      }
+     },
+     {
+      "name": "ti_lokasi",
+      "label": "Lokasi temuan",
+      "type": "text",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10,
+      "visible_when": {
+       "field": "jenis",
+       "values": [
+        "temuan_ilegal"
+       ]
+      }
+     },
+     {
+      "name": "ti_luas",
+      "label": "Luas lahan (ha)",
+      "type": "number",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10,
+      "visible_when": {
+       "field": "jenis",
+       "values": [
+        "temuan_ilegal"
+       ]
+      }
+     },
+     {
+      "name": "uraian",
+      "label": "Uraian / narasi",
+      "type": "multiline",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "durasi",
+      "label": "Durasi (menit)",
+      "type": "number",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "peserta",
+      "label": "Warga hadir / ditemui",
+      "type": "number",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "hasil",
+      "label": "Hasil & tindak lanjut",
+      "type": "multiline",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "tugas",
+      "label": "Tugas terkait",
+      "type": "choice",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [
+       {
+        "value": "",
+        "label": "—"
+       }
+      ],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10,
+      "lookup": "command/?lookup=tasks"
+     },
+     {
+      "name": "foto",
+      "label": "Foto (maks. 5)",
+      "type": "file",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "image/*",
+      "multiple_upload": true,
+      "maximum_files": 5
+     },
+     {
+      "name": "suara",
+      "label": "Rekaman suara (opsional, maks 10 MB)",
+      "type": "file",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": ".m4a,.mp3,.wav,.ogg,.webm,audio/*",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "warga",
+      "label": "Warga terkait",
+      "type": "multiple",
+      "value": [],
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false,
+      "lookup": "command/?lookup=residents",
+      "encoding": "csv"
+     },
+     {
+      "name": "client_id",
+      "label": "ID laporan",
+      "type": "hidden",
+      "value": "1459945a-23ad-4d51-bf21-e1fa2861ee0c",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     },
+     {
+      "name": "_location",
+      "label": "Lokasi laporan",
+      "type": "geometry",
+      "value": "",
+      "required": false,
+      "choices": [],
+      "help": "",
+      "errors": [],
+      "disabled": false
+     }
+    ],
+    "path": "/komando/api/kegiatan/",
+    "method": "POST",
+    "offline_safe": true,
+    "button": "Kirim laporan"
+   }
+  ],
+  "reads": [
+   {
+    "label": "Absensi saya",
+    "path": "/komando/api/absen/",
+    "key": "attendance"
+   },
+   {
+    "label": "Data warga",
+    "path": "/komando/api/warga/",
+    "key": "residents"
+   },
+   {
+    "label": "Tugas",
+    "path": "/komando/api/tugas/",
+    "key": "tasks"
+   },
+   {
+    "label": "Kinerja",
+    "path": "/komando/api/kinerja/",
+    "key": "performance",
+    "form": {
+     "title": "Kinerja",
+     "method": "GET",
+     "path": "/komando/api/kinerja/?rinci=1",
+     "fields": [
+      {
+       "name": "periode",
+       "label": "Periode",
+       "type": "choice",
+       "value": "bulan",
+       "required": false,
+       "choices": [
+        {
+         "value": "hari",
+         "label": "Hari ini"
+        },
+        {
+         "value": "minggu",
+         "label": "Minggu ini"
+        },
+        {
+         "value": "bulan",
+         "label": "Bulan ini"
+        },
+        {
+         "value": "bulan-lalu",
+         "label": "Bulan lalu"
+        },
+        {
+         "value": "kuartal",
+         "label": "Kuartal ini"
+        },
+        {
+         "value": "tahun",
+         "label": "Tahun ini"
+        }
+       ],
+       "help": "",
+       "errors": [],
+       "disabled": false
+      }
+     ]
+    }
+   },
+   {
+    "label": "Ringkasan wilayah",
+    "path": "/komando/api/beranda/",
+    "key": "home"
+   }
+  ],
+  "center": [
+   0.87,
+   104.15
+  ]
+ },
+ "tasks": {
+  "blocks": [
+   {
+    "type": "list",
+    "items": [
+     {
+      "title": "[contoh] Lengkapi pendataan warga Korwil B",
+      "overline": "TGS-2026-0005",
+      "subtitle": "Pastikan seluruh KK di wilayah terdata beserta sikap dan lokasi rumah.",
+      "badge": {
+       "text": "Ditugaskan",
+       "tone": "neutral"
+      },
+      "facts": [
+       {
+        "label": "Tenggat",
+        "value": "29-12-2026"
+       },
+       {
+        "label": "Prioritas",
+        "value": "Normal"
+       },
+       {
+        "label": "Korwil",
+        "value": "B"
+       }
+      ],
+      "chips": [
+       {
+        "text": "Lewat tenggat",
+        "tone": "danger"
+       }
+      ],
+      "read": "/komando/api/tugas/5/"
+     },
+     {
+      "title": "[contoh] Lengkapi pendataan warga Korwil G",
+      "overline": "TGS-2026-0010",
+      "subtitle": "Pastikan seluruh KK di wilayah terdata beserta sikap dan lokasi rumah.",
+      "badge": {
+       "text": "Ditugaskan",
+       "tone": "neutral"
+      },
+      "facts": [
+       {
+        "label": "Tenggat",
+        "value": "29-12-2026"
+       },
+       {
+        "label": "Prioritas",
+        "value": "Normal"
+       },
+       {
+        "label": "Korwil",
+        "value": "G"
+       }
+      ],
+      "chips": [
+       {
+        "text": "Lewat tenggat",
+        "tone": "danger"
+       }
+      ],
+      "read": "/komando/api/tugas/10/"
+     },
+     {
+      "title": "[contoh] Lengkapi pendataan warga Korwil H",
+      "overline": "TGS-2026-0011",
+      "subtitle": "Pastikan seluruh KK di wilayah terdata beserta sikap dan lokasi rumah.",
+      "badge": {
+       "text": "Ditugaskan",
+       "tone": "neutral"
+      },
+      "facts": [
+       {
+        "label": "Tenggat",
+        "value": "31-12-2026"
+       },
+       {
+        "label": "Prioritas",
+        "value": "Normal"
+       },
+       {
+        "label": "Korwil",
+        "value": "H"
+       }
+      ],
+      "chips": [
+       {
+        "text": "Lewat tenggat",
+        "tone": "danger"
+       }
+      ],
+      "read": "/komando/api/tugas/11/"
+     },
+     {
+      "title": "[contoh] Lengkapi pendataan warga Korwil F",
+      "overline": "TGS-2026-0009",
+      "subtitle": "Pastikan seluruh KK di wilayah terdata beserta sikap dan lokasi rumah.",
+      "badge": {
+       "text": "Ditugaskan",
+       "tone": "neutral"
+      },
+      "facts": [
+       {
+        "label": "Tenggat",
+        "value": "03-01-2027"
+       },
+       {
+        "label": "Prioritas",
+        "value": "Normal"
+       },
+       {
+        "label": "Korwil",
+        "value": "F"
+       }
+      ],
+      "read": "/komando/api/tugas/9/"
+     }
+    ],
+    "empty": "Tidak ada tugas terbuka."
+   }
+  ]
+ },
+ "task": {
+  "blocks": [
+   {
+    "type": "list",
+    "items": [
+     {
+      "title": "[contoh] Lengkapi pendataan warga Korwil B",
+      "overline": "TGS-2026-0005",
+      "subtitle": "",
+      "badge": {
+       "text": "Ditugaskan",
+       "tone": "neutral"
+      },
+      "facts": [
+       {
+        "label": "Tenggat",
+        "value": "29-12-2026"
+       },
+       {
+        "label": "Prioritas",
+        "value": "Normal"
+       },
+       {
+        "label": "Korwil",
+        "value": "B"
+       }
+      ],
+      "chips": [
+       {
+        "text": "Lewat tenggat",
+        "tone": "danger"
+       }
+      ],
+      "actions": []
+     }
+    ],
+    "empty": "Belum ada data."
+   },
+   {
+    "type": "text",
+    "text": "Pastikan seluruh KK di wilayah terdata beserta sikap dan lokasi rumah."
+   },
+   {
+    "type": "actions",
+    "items": [
+     {
+      "label": "Batalkan tugas",
+      "command": {
+       "title": "Batalkan tugas",
+       "path": "/komando/api/tugas/5/",
+       "fields": [
+        {
+         "name": "aksi",
+         "label": "Tindakan",
+         "type": "hidden",
+         "value": "batal",
+         "required": false,
+         "choices": [],
+         "help": "",
+         "errors": [],
+         "disabled": false
+        },
+        {
+         "name": "catatan",
+         "label": "Catatan",
+         "type": "multiline",
+         "value": "",
+         "required": false,
+         "choices": [],
+         "help": "",
+         "errors": [],
+         "disabled": false
+        },
+        {
+         "name": "foto",
+         "label": "Foto bukti",
+         "type": "file",
+         "value": "",
+         "required": false,
+         "choices": [],
+         "help": "",
+         "errors": [],
+         "disabled": false
+        },
+        {
+         "name": "_location",
+         "label": "Lokasi",
+         "type": "geometry",
+         "value": "",
+         "required": false,
+         "choices": [],
+         "help": "",
+         "errors": [],
+         "disabled": false
+        }
+       ],
+       "method": "POST",
+       "offline_safe": false
+      },
+      "style": "danger"
+     },
+     {
+      "label": "Buka data lengkap",
+      "open": {
+       "screen": "record",
+       "key": "asetlahan.task",
+       "label": "Tugas & perintah kerja",
+       "module": "Aset lahan",
+       "id": "5"
+      }
+     }
+    ]
+   },
+   {
+    "type": "facts",
+    "items": [
+     {
+      "label": "Pemberi tugas",
+      "value": "Administrator"
+     }
+    ]
+   }
+  ]
+ },
+ "region": {
+  "blocks": [
+   {
+    "type": "stats",
+    "items": [
+     {
+      "label": "Warga terdata",
+      "value": "136"
+     },
+     {
+      "label": "Mendukung",
+      "value": "56%"
+     },
+     {
+      "label": "Sesuai RTRW",
+      "value": "70%"
+     },
+     {
+      "label": "Lahan sudah dilepas",
+      "value": "33%"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Sikap warga",
+    "blocks": [
+     {
+      "type": "bars",
+      "items": [
+       {
+        "label": "Mendukung",
+        "value": "59",
+        "percent": 43,
+        "color": "#1a7f37"
+       },
+       {
+        "label": "Netral",
+        "value": "29",
+        "percent": 21,
+        "color": "#bf8700"
+       },
+       {
+        "label": "Menolak",
+        "value": "18",
+        "percent": 13,
+        "color": "#cf222e"
+       },
+       {
+        "label": "Belum diketahui",
+        "value": "30",
+        "percent": 22,
+        "color": "#8c959f"
+       }
+      ]
+     },
+     {
+      "type": "chart",
+      "title": "Tren dukungan",
+      "unit": "%",
+      "points": [
+       {
+        "label": "25-12-2026",
+        "series": "Mendukung",
+        "value": 56
+       },
+       {
+        "label": "25-12-2026",
+        "series": "Netral",
+        "value": 27
+       },
+       {
+        "label": "25-12-2026",
+        "series": "Menolak",
+        "value": 17
+       },
+       {
+        "label": "01-01-2027",
+        "series": "Mendukung",
+        "value": 56
+       },
+       {
+        "label": "01-01-2027",
+        "series": "Netral",
+        "value": 27
+       },
+       {
+        "label": "01-01-2027",
+        "series": "Menolak",
+        "value": 17
+       }
+      ],
+      "line": true,
+      "full": 100
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Per Korwil",
+    "blocks": [
+     {
+      "type": "list",
+      "items": [
+       {
+        "title": "Korwil A · Pasir Panjang",
+        "color": "#10b981",
+        "subtitle": "Contoh Koordinator Wilayah",
+        "facts": [
+         {
+          "label": "Warga",
+          "value": "13 dari 40"
+         },
+         {
+          "label": "Mendukung",
+          "value": "40%"
+         }
+        ],
+        "percent": 32,
+        "read": "/komando/api/korwil/1/"
+       },
+       {
+        "title": "Korwil B · Sembulang",
+        "color": "#3b82f6",
+        "facts": [
+         {
+          "label": "Warga",
+          "value": "13 dari 40"
+         },
+         {
+          "label": "Mendukung",
+          "value": "64%"
+         }
+        ],
+        "percent": 32,
+        "read": "/komando/api/korwil/2/"
+       },
+       {
+        "title": "Korwil C · Rempang Cate",
+        "color": "#f59e0b",
+        "facts": [
+         {
+          "label": "Warga",
+          "value": "13 dari 40"
+         },
+         {
+          "label": "Mendukung",
+          "value": "64%"
+         }
+        ],
+        "percent": 32,
+        "read": "/komando/api/korwil/3/"
+       },
+       {
+        "title": "Korwil D · Monggak",
+        "color": "#ef4444",
+        "facts": [
+         {
+          "label": "Warga",
+          "value": "14 dari 40"
+         },
+         {
+          "label": "Mendukung",
+          "value": "38%"
+         }
+        ],
+        "percent": 35,
+        "read": "/komando/api/korwil/4/"
+       },
+       {
+        "title": "Korwil E · Sungai Raya",
+        "color": "#8b5cf6",
+        "facts": [
+         {
+          "label": "Warga",
+          "value": "9 dari 40"
+         },
+         {
+          "label": "Mendukung",
+          "value": "33%"
+         }
+        ],
+        "percent": 22,
+        "read": "/komando/api/korwil/5/"
+       }
+      ],
+      "empty": "Belum ada data.",
+      "limit": 6
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Hasil uji tanah",
+    "blocks": [
+     {
+      "type": "bars",
+      "items": [
+       {
+        "label": "Layak dibangun",
+        "value": "7",
+        "percent": 39
+       },
+       {
+        "label": "Layak bersyarat (perlu perbaikan)",
+        "value": "7",
+        "percent": 39
+       },
+       {
+        "label": "Tidak layak",
+        "value": "4",
+        "percent": 22
+       },
+       {
+        "label": "Menunggu hasil lab",
+        "value": "0",
+        "percent": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "application": {
+  "title": "Permohonan ALK-2026-00006 Draf",
+  "path": "/portal/permohonan/ALK-2026-00006/",
+  "header": {
+   "title": "Permohonan ALK-2026-00006",
+   "badge": {
+    "text": "Draf",
+    "tone": "neutral"
+   }
+  },
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Permohonan alokasi tanah",
+    "style": "muted"
+   },
+   {
+    "type": "section",
+    "title": "Data permohonan",
+    "blocks": [
+     {
+      "type": "actions",
+      "items": [
+       {
+        "label": "Ubah data",
+        "style": "secondary",
+        "path": "/portal/permohonan/ALK-2026-00006/ubah/"
+       }
+      ]
+     },
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Lahan",
+        "value": "CONTOH-RMP-05 – Fasilitas Umum dan Sosial (CONTOH)",
+        "path": "/portal/lahan/CONTOH-RMP-05/"
+       },
+       {
+        "label": "Jenis alokasi",
+        "value": "Alokasi tanah langsung"
+       },
+       {
+        "label": "Luas",
+        "value": "27.676,09 m²"
+       },
+       {
+        "label": "Rencana kegiatan",
+        "value": "Fasilitas umum"
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "text": "Uraian rencana usaha",
+      "level": 3
+     },
+     {
+      "type": "text",
+      "text": "[contoh] Sekolah kejuruan maritim (draf).",
+      "style": "body"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Dokumen persyaratan",
+    "blocks": [
+     {
+      "type": "list",
+      "items": [],
+      "empty": "Belum ada dokumen."
+     },
+     {
+      "type": "notice",
+      "tone": "warning",
+      "text": "KTP penanggung jawab / direktur, NPWP pemohon, Proposal rencana usaha, Rencana tapak (site plan) awal, Jadwal pelaksanaan pembangunan, Bukti kemampuan keuangan, Surat pernyataan kesanggupan, Surat rekomendasi / dasar pengalokasian langsung",
+      "title": "Dokumen wajib belum diunggah"
+     },
+     {
+      "type": "form",
+      "form": 0,
+      "fields": 2,
+      "label": "Unggah"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Ajukan permohonan",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Lengkapi dulu:",
+      "style": "body"
+     },
+     {
+      "type": "bullets",
+      "ordered": false,
+      "items": [
+       {
+        "text": "Nilai investasi wajib diisi."
+       },
+       {
+        "text": "Rencana tenaga kerja wajib diisi."
+       },
+       {
+        "text": "Jangka waktu pembangunan wajib diisi."
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: KTP penanggung jawab / direktur"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: NPWP pemohon"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Proposal rencana usaha"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Rencana tapak (site plan) awal"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Jadwal pelaksanaan pembangunan"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Bukti kemampuan keuangan"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Surat pernyataan kesanggupan"
+       },
+       {
+        "text": "Dokumen wajib belum diunggah: Surat rekomendasi / dasar pengalokasian langsung"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "blocks": [
+     {
+      "type": "actions",
+      "items": [
+       {
+        "label": "Batalkan permohonan",
+        "form": 1,
+        "style": "danger",
+        "confirm": "Batalkan permohonan ini? Tindakan ini tidak dapat diurungkan."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Lacak tanpa login",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Gunakan nomor dan PIN berikut di menu Lacak untuk memantau status tanpa masuk:",
+      "style": "muted",
+      "links": [
+       {
+        "label": "Lacak",
+        "path": "/portal/lacak/"
+       }
+      ]
+     },
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Nomor",
+        "value": "ALK-2026-00006"
+       },
+       {
+        "label": "PIN",
+        "value": "A829297C86D08C8C"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": "Jangan bagikan PIN ini bila Anda tidak ingin orang lain melihat status permohonan.",
+      "style": "muted"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Riwayat",
+    "blocks": [
+     {
+      "type": "steps",
+      "variant": "timeline",
+      "items": [
+       {
+        "title": "Draf",
+        "text": "24-12-2026 20:51"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Sumber resmi terkait",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Informasi pemerintah di halaman ini berasal dari sumber resmi berikut. Bila ada perbedaan, yang berlaku adalah sumber resmi.",
+      "style": "body"
+     },
+     {
+      "type": "list",
+      "items": [
+       {
+        "title": "Sistem OSS, Nomor Induk Berusaha (NIB) dan perizinan berusaha berbasis risiko",
+        "subtitle": "https://oss.go.id/",
+        "url": "https://oss.go.id/"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "title": "Unggah",
+    "path": "/portal/permohonan/ALK-2026-00006/dokumen/",
+    "method": "POST",
+    "fields": [
+     {
+      "name": "doc_type",
+      "label": "Jenis dokumen",
+      "type": "choice",
+      "required": true,
+      "value": "",
+      "help": "",
+      "choices": [
+       {
+        "value": "",
+        "label": "— pilih jenis dokumen —"
+       },
+       {
+        "value": "1",
+        "label": "KTP penanggung jawab / direktur (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "2",
+        "label": "NPWP pemohon (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "3",
+        "label": "NIB dan izin berusaha (OSS) (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "4",
+        "label": "Akta pendirian dan perubahan terakhir beserta pengesahan Kemenkumham (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "5",
+        "label": "Proposal rencana usaha (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "6",
+        "label": "Rencana tapak (site plan) awal (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "7",
+        "label": "Jadwal pelaksanaan pembangunan (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "8",
+        "label": "Bukti kemampuan keuangan (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "9",
+        "label": "Surat pernyataan kesanggupan (Permohonan alokasi tanah)"
+       },
+       {
+        "value": "10",
+        "label": "Surat rekomendasi / dasar pengalokasian langsung (Permohonan alokasi tanah)"
+       }
+      ],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "file",
+      "label": "Berkas",
+      "type": "file",
+      "required": true,
+      "value": "",
+      "help": "PDF, JPG, atau PNG; maksimal 10 MB.",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     }
+    ],
+    "submit": {
+     "name": "",
+     "value": ""
+    },
+    "extra": false,
+    "label": "",
+    "attach": "",
+    "steps": [],
+    "has_errors": false,
+    "messages": [],
+    "extras": []
+   },
+   {
+    "title": "Batalkan permohonan",
+    "path": "/portal/permohonan/ALK-2026-00006/batal/",
+    "method": "POST",
+    "fields": [],
+    "submit": {
+     "name": "",
+     "value": ""
+    },
+    "extra": false,
+    "label": "",
+    "attach": "",
+    "steps": [],
+    "has_errors": false,
+    "messages": [],
+    "extras": []
+   }
+  ]
+ },
+ "request": {
+  "title": "Pabrik Pengolahan Rumput Laut (CONTOH)",
+  "path": "/portal/investasi/permintaan/INV-2026-00001/",
+  "header": {
+   "title": "Pabrik Pengolahan Rumput Laut (CONTOH)"
+  },
+  "blocks": [
+   {
+    "type": "text",
+    "text": "INV-2026-00001 · diajukan 12 Desember 2026",
+    "style": "muted"
+   },
+   {
+    "type": "chips",
+    "items": [
+     {
+      "text": "Konsultasi / kunjungan lapangan",
+      "tone": "info"
+     }
+    ]
+   },
+   {
+    "type": "steps",
+    "variant": "track",
+    "items": [
+     {
+      "title": "Diajukan",
+      "text": "",
+      "state": "done"
+     },
+     {
+      "title": "Ditinjau",
+      "text": "",
+      "state": "done"
+     },
+     {
+      "title": "Konsultasi",
+      "text": "",
+      "state": "current"
+     },
+     {
+      "title": "Penawaran",
+      "text": ""
+     },
+     {
+      "title": "Diterima",
+      "text": ""
+     },
+     {
+      "title": "Selesai",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "type": "notice",
+    "tone": "info",
+    "text": "Kamis, 31 Desember 2026 10.00 — Kantor pelayanan lahan, ruang rapat 2 (contoh)",
+    "title": "Jadwal konsultasi"
+   },
+   {
+    "type": "section",
+    "title": "Pesan dengan petugas",
+    "blocks": [
+     {
+      "type": "thread",
+      "items": [
+       {
+        "author": "Petugas",
+        "time": "15-12-2026 20.51",
+        "text": "Terima kasih atas minat Anda. Mohon kirim rencana tata letak pabrik dan kebutuhan air untuk bahan konsultasi.",
+        "mine": false
+       },
+       {
+        "author": "Anda",
+        "time": "16-12-2026 20.51",
+        "text": "Baik, rencana tata letak kami bawa saat konsultasi. Kebutuhan air sekitar 300 m³/hari.",
+        "mine": true
+       }
+      ]
+     },
+     {
+      "type": "form",
+      "form": 0,
+      "fields": 2,
+      "label": "Kirim pesan"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Rencana usaha",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Pabrik pengolahan rumput laut menjadi karagenan untuk pasar ekspor, dibangun dua tahap. Data fiktif untuk uji coba.",
+      "style": "body"
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Ringkasan",
+    "blocks": [
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Skema diminati",
+        "value": "Sewa lahan"
+       },
+       {
+        "label": "Sektor",
+        "value": "Industri"
+       },
+       {
+        "label": "Nilai investasi",
+        "value": "Rp85.000.000.000"
+       },
+       {
+        "label": "Tenaga kerja",
+        "value": "180 orang"
+       },
+       {
+        "label": "Jangka waktu",
+        "value": "20 tahun"
+       },
+       {
+        "label": "Asal modal",
+        "value": "Penanaman modal dalam negeri (PMDN)"
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "text": "Lahan diminati",
+      "level": 3
+     },
+     {
+      "type": "list",
+      "items": [
+       {
+        "title": "CONTOH-RMP-01",
+        "subtitle": "Kawasan Industri Rempang Blok A (CONTOH)",
+        "badge": {
+         "text": "Sudah dipesan",
+         "tone": "warning"
+        },
+        "path": "/portal/lahan/CONTOH-RMP-01/"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Progres kerja sama",
+    "blocks": [
+     {
+      "type": "progress",
+      "percent": 25.0
+     },
+     {
+      "type": "text",
+      "text": "25% · Business Proposal",
+      "style": "body"
+     },
+     {
+      "type": "steps",
+      "variant": "track",
+      "items": [
+       {
+        "title": "Tersedia",
+        "text": "",
+        "state": "done",
+        "color": "#c4d0da"
+       },
+       {
+        "title": "LoI",
+        "text": "",
+        "state": "done",
+        "color": "#f2c230"
+       },
+       {
+        "title": "NDA",
+        "text": "",
+        "state": "done",
+        "color": "#f2c230"
+       },
+       {
+        "title": "Business Proposal",
+        "text": "",
+        "state": "current",
+        "color": "#f2c230"
+       },
+       {
+        "title": "Evaluasi Awal Kawasan",
+        "text": "",
+        "color": "#f0873a"
+       },
+       {
+        "title": "Jawaban Pengelola",
+        "text": "",
+        "color": "#f0873a"
+       },
+       {
+        "title": "Booking Fee",
+        "text": "",
+        "color": "#f0873a"
+       },
+       {
+        "title": "Pengelolaan Data Kawasan",
+        "text": "",
+        "color": "#f0873a"
+       },
+       {
+        "title": "Kesepakatan Para Pihak",
+        "text": "",
+        "color": "#de4e57"
+       },
+       {
+        "title": "Surat ke Otoritas Kawasan",
+        "text": "",
+        "color": "#de4e57"
+       },
+       {
+        "title": "Audiensi Otoritas Kawasan",
+        "text": "",
+        "color": "#de4e57"
+       },
+       {
+        "title": "Perjanjian Pengelolaan Kawasan",
+        "text": "",
+        "color": "#3a78d6"
+       },
+       {
+        "title": "Implementasi & Operasional",
+        "text": "",
+        "color": "#1e9e6a"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Riwayat",
+    "blocks": [
+     {
+      "type": "steps",
+      "variant": "timeline",
+      "items": [
+       {
+        "title": "Diajukan",
+        "text": "12-12-2026 20.51"
+       },
+       {
+        "title": "Sedang ditinjau",
+        "text": "14-12-2026 20.51"
+       },
+       {
+        "title": "Konsultasi / kunjungan lapangan",
+        "text": "16-12-2026 20.51\nKonsultasi di kantor pelayanan lahan."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "section",
+    "title": "Lacak tanpa login",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Gunakan nomor dan PIN berikut di halaman Lacak permintaan untuk memantau status tanpa masuk:",
+      "style": "muted",
+      "links": [
+       {
+        "label": "Lacak permintaan",
+        "path": "/portal/kawasan/lacak/"
+       }
+      ]
+     },
+     {
+      "type": "facts",
+      "items": [
+       {
+        "label": "Nomor",
+        "value": "INV-2026-00001"
+       },
+       {
+        "label": "PIN",
+        "value": "A2A4A557E3A4DB09"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": "Jangan bagikan PIN ini bila Anda tidak ingin orang lain melihat status permintaan.",
+      "style": "muted"
+     }
+    ]
+   },
+   {
+    "type": "disclosure",
+    "title": "Batalkan permintaan",
+    "open": false,
+    "blocks": [
+     {
+      "type": "form",
+      "form": 1,
+      "fields": 1,
+      "label": "Batalkan permintaan",
+      "confirm": "Batalkan permintaan investasi ini?"
+     }
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "title": "Kirim pesan",
+    "path": "/portal/investasi/permintaan/INV-2026-00001/",
+    "method": "POST",
+    "fields": [
+     {
+      "name": "body",
+      "label": "Pesan",
+      "type": "multiline",
+      "required": true,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     },
+     {
+      "name": "attachment",
+      "label": "Lampiran",
+      "type": "file",
+      "required": false,
+      "value": "",
+      "help": "Opsional. PDF, JPG, atau PNG; maks. 10 MB.",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     }
+    ],
+    "submit": {
+     "name": "",
+     "value": ""
+    },
+    "extra": false,
+    "label": "",
+    "attach": "",
+    "steps": [],
+    "has_errors": false,
+    "messages": [],
+    "extras": []
+   },
+   {
+    "title": "Batalkan permintaan",
+    "path": "/portal/investasi/permintaan/INV-2026-00001/batal/",
+    "method": "POST",
+    "fields": [
+     {
+      "name": "note",
+      "label": "Alasan pembatalan",
+      "type": "multiline",
+      "required": false,
+      "value": "",
+      "help": "",
+      "choices": [],
+      "geometry_type": "",
+      "disabled": false,
+      "errors": [],
+      "accept": "",
+      "multiple_upload": false,
+      "maximum_files": 10
+     }
+    ],
+    "submit": {
+     "name": "",
+     "value": ""
+    },
+    "extra": false,
+    "label": "",
+    "attach": "",
+    "steps": [],
+    "has_errors": false,
+    "messages": [],
+    "extras": []
+   }
+  ]
+ }
+}

@@ -99,7 +99,7 @@ class Reader:
         target = {
             "screen": "record",
             "key": meta.label_lower,
-            "label": str(meta.verbose_name_plural),
+            "label": capitalized(str(meta.verbose_name_plural)),
             "module": LABELS[meta.app_label],
             "id": native_id(value.pk),
         }

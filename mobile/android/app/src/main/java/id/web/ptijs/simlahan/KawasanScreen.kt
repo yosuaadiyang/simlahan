@@ -58,8 +58,8 @@ import java.net.URLEncoder
  * Di ponsel panelnya lembar bawah yang bisa ditarik; mulai lebar 700 dp, atau pada ponsel kecil yang direbahkan, panelnya di samping peta.
  * Padanan iOS: KawasanView.swift.
  */
-@Composable fun KawasanScreen(model: AppModel, data: KawasanData) {
-    val view = model.kawasanView
+@Composable fun KawasanScreen(model: AppModel, route: PageRoute, data: KawasanData) {
+    val view = route.view
     val mode = data.mode(view.mode)
     val shown = remember(data, view.query, view.mode, view.keys, view.zone) { data.filter(view.query, mode, view.keys, view.zone) }
     var layersOpen by remember { mutableStateOf(false) }
@@ -73,7 +73,7 @@ import java.net.URLEncoder
     }
     // Tombol kembali menutup pilihan lebih dulu, baru meninggalkan peta.
     BackHandler(!model.busy && (view.picking || view.selected != null)) { if (view.picking) view.stopPicking() else view.select(null) }
-    SlScreen(model, data.title, onBack = { model.goBack() }, titleContent = { KawasanSearch(view) }, actions = {
+    SlScreen(model, data.title, onBack = if (model.canPop(route)) ({ model.goBack() }) else null, titleContent = { KawasanSearch(view) }, actions = {
         IconButton(onClick = { layersOpen = true }) { Icon(Icons.Outlined.Layers, "Peta dasar dan lapisan") }
     }) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
@@ -316,7 +316,7 @@ private fun LazyListScope.list(data: KawasanData, view: KawasanViewState, shown:
             lot.contact.isNotBlank() -> "Hubungi pengelola" to lot.contact
             else -> null
         }
-        if (main != null) SlButton(onClick = { model.openWorkflow(main.second) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(main.first) }
+        if (main != null) SlButton(onClick = { model.openPage(main.second) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(main.first) }
     }
 }
 
@@ -325,8 +325,8 @@ private fun LazyListScope.list(data: KawasanData, view: KawasanViewState, shown:
     val uri = LocalUriHandler.current
     FlowRow(modifier.fillMaxWidth(), maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.5f) 2 else 4) {
         if (lot.latitude != null) KawasanAction("Arah", Icons.Outlined.Directions) { runCatching { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${lot.latitude},${lot.longitude}") }.onFailure { model.error = "Aplikasi peta tidak tersedia." } }
-        if (lot.detail.isNotBlank()) KawasanAction("Rincian", slIcon("info")) { model.openWorkflow(lot.detail) }
-        if (lot.kml.isNotBlank()) KawasanAction("Unduh KML", slIcon("download")) { model.openWorkflow(lot.kml) }
+        if (lot.detail.isNotBlank()) KawasanAction("Rincian", slIcon("info")) { model.openPage(lot.detail) }
+        if (lot.kml.isNotBlank()) KawasanAction("Unduh KML", slIcon("download")) { model.openFile(lot.kml) }
         KawasanAction("Tambah lot", Icons.Outlined.LibraryAddCheck) { view.startPicking() }
     }
 }
@@ -369,10 +369,10 @@ private fun LazyListScope.selection(model: AppModel, data: KawasanData, view: Ka
                 IconButton(onClick = { view.stopPicking() }) { Icon(Icons.Outlined.Close, "Selesai memilih") }
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (data.multiRequest.isNotBlank()) SlButton(onClick = { model.openWorkflow(chosen.requestPath) }, enabled = !model.busy && chosen.requestPath.isNotBlank(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                if (data.multiRequest.isNotBlank()) SlButton(onClick = { model.openPage(chosen.requestPath) }, enabled = !model.busy && chosen.requestPath.isNotBlank(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(if (chosen.requestCount > 0) "Ajukan LoI ${chosen.requestCount} lot" else "Ajukan LoI")
                 }
-                SlOutlineButton(onClick = { model.openWorkflow(chosen.kmlPath) }, enabled = !model.busy && chosen.kmlPath.isNotBlank(), icon = "download", modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Unduh KML") }
+                SlOutlineButton(onClick = { model.openFile(chosen.kmlPath) }, enabled = !model.busy && chosen.kmlPath.isNotBlank(), icon = "download", modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Unduh KML") }
             }
             if (chosen.tooMany) SlFieldError("Satu LoI memuat paling banyak ${data.multiMax} lot. Lepaskan beberapa lot.")
             else if (chosen.refused.isNotEmpty()) SlHelp("Tidak ikut diajukan karena sedang tidak menerima LoI: ${chosen.refused.joinToString(", ")}.")

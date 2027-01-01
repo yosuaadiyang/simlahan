@@ -1,6 +1,7 @@
 package id.web.ptijs.simlahan
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -17,10 +18,16 @@ import kotlin.math.roundToInt
 
 /** Angka desimal selalu berformat Indonesia (1.234,5), apa pun bahasa perangkat; sama dengan iOS slDecimal. */
 val SlLocaleId: java.util.Locale = java.util.Locale.forLanguageTag("id-ID")
-fun slDecimal(value: Double): String = "%,.1f".format(SlLocaleId, value)
+fun slDecimal(value: Double): String = "%,.1f".format(SlLocaleId, value).removeSuffix(",0")
 
-@Composable fun NativeCharts(data: JSONObject) {
-    for(chart in NativeChartData.charts(data)) NativeChartView(chart)
+data class NativeChartPoint(val label: String, val series: String, val value: Double)
+data class NativeChart(val title: String, val unit: String, val points: List<NativeChartPoint>, val full: Double? = null, val bars: Boolean = false) {
+    companion object {
+        /** Blok "chart" dari server; `full` = nilai penuh sumbu (100 untuk persen), `line` = garis, selain itu batang. */
+        fun from(block: JSONObject) = NativeChart(block.text("title"), block.text("unit"),
+            block.items("points").mapNotNull { point -> (point.opt("value") as? Number)?.toDouble()?.takeIf { it.isFinite() }?.let { NativeChartPoint(point.text("label"), point.text("series"), it) } },
+            (block.opt("full") as? Number)?.toDouble(), bars = !block.optBoolean("line"))
+    }
 }
 /** Label sumbu X: tanggal ISO menjadi dd-mm-yyyy; sama dengan iOS chartLabel. */
 fun chartLabel(raw: String): String = summaryValue(raw)
@@ -31,14 +38,16 @@ fun chartLabel(raw: String): String = summaryValue(raw)
  */
 @Composable fun NativeChartView(chart: NativeChart) {
     val labels=chart.points.map { it.label }.distinct()
-    var selected by remember(chart) { mutableIntStateOf(0) }
-    val top=if(chart.percent) 100.0 else maxOf(1.0,chart.points.maxOf { it.value })
+    // Terbuka pada nilai terbaru; ketuk atau geser untuk melihat waktu lain.
+    var selected by remember(chart) { mutableIntStateOf(labels.lastIndex) }
+    val top=chart.full ?: maxOf(1.0,chart.points.maxOf { it.value })
     val colors=listOf(SlColor.success600,SlColor.primary,SlColor.danger600)
     val series=chart.points.map { it.series }.distinct()
     SlCard(Modifier.fillMaxWidth()) { Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(chart.title,style=SlTypography.titleMedium,color=SlColor.gray950)
         Text("0–${slDecimal(top)} ${chart.unit}",style=SlTypography.labelSmall,color=SlColor.textMuted)
-        Canvas(Modifier.fillMaxWidth().height(170.dp).pointerInput(labels) { detectTapGestures { point -> selected=chartIndexAt(point.x,size.width.toFloat(),8.dp.toPx(),labels.size) } }) {
+        Canvas(Modifier.fillMaxWidth().height(170.dp).pointerInput(labels) { detectTapGestures { point -> selected=chartIndexAt(point.x,size.width.toFloat(),8.dp.toPx(),labels.size) } }
+            .pointerInput(labels) { detectHorizontalDragGestures { change, _ -> change.consume(); selected=chartIndexAt(change.position.x,size.width.toFloat(),8.dp.toPx(),labels.size) } }) {
             val inset=8.dp.toPx(); val width=size.width-2*inset; val height=size.height-12.dp.toPx()
             repeat(5) { i -> val y=6.dp.toPx()+(height-6.dp.toPx())*i/4f; drawLine(SlColor.gray200,Offset(inset,y),Offset(inset+width,y),strokeWidth=1.dp.toPx()) }
             fun x(label: String)=chartX(labels.indexOf(label),labels.size,inset,width)

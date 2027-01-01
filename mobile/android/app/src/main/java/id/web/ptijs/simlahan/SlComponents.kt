@@ -1,10 +1,12 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package id.web.ptijs.simlahan
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -102,6 +105,7 @@ fun slMaterialIcon(name: String): ImageVector? = when (name) {
     "refresh" -> Icons.Outlined.Refresh
     "calendar" -> Icons.Outlined.CalendarMonth
     "send" -> Icons.AutoMirrored.Outlined.Send
+    "mail" -> Icons.Outlined.MailOutline
     "pen" -> Icons.Outlined.Draw
     "sos" -> Icons.Outlined.Sos
     "image" -> Icons.Outlined.Image
@@ -188,6 +192,7 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
     model: AppModel,
     title: String,
     modifier: Modifier = Modifier,
+    /** Judul besar: akar tab, atau nama panjang yang perlu dua baris dan menyusut saat digulir. */
     large: Boolean = false,
     onBack: (() -> Unit)? = null,
     closeIcon: Boolean = false,
@@ -196,11 +201,14 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
     floatingActionButton: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     titleContent: (@Composable () -> Unit)? = null,
+    loading: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    SlMessages(model, snackbar)
-    val behavior = if (large) TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    // Saat dua layar tampil bersamaan (transisi), pesan hanya muncul di layar yang aktif.
+    if (LocalSlActive.current) SlMessages(model, snackbar)
+    val tall = large && onBack != null && title.length > 24
+    val behavior = if (tall) TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
         else TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val colors = TopAppBarDefaults.topAppBarColors(containerColor = SlColor.bg, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer)
     Scaffold(
@@ -210,17 +218,23 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
         topBar = {
             Column {
                 if (showTopBar) {
-                    val heading: @Composable () -> Unit = titleContent ?: { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) }
+                    val heading: @Composable () -> Unit = titleContent ?: {
+                        val style = LocalTextStyle.current
+                        // Bilah besar memberi gaya headline saat terbuka dan gaya judul biasa saat menyusut.
+                        val open = tall && style.fontSize > MaterialTheme.typography.titleLarge.fontSize
+                        Text(title, maxLines = if (open) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() },
+                            style = if (open) MaterialTheme.typography.titleLarge else if (large && onBack == null) MaterialTheme.typography.headlineMedium else style)
+                    }
                     val navigation: @Composable () -> Unit = {
                         if (onBack != null) IconButton(onClick = onBack) {
                             if (closeIcon) Icon(Icons.Outlined.Close, "Tutup") else Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Kembali")
                         }
                     }
-                    if (large) LargeTopAppBar(title = heading, navigationIcon = navigation, actions = actions, colors = colors, scrollBehavior = behavior)
+                    if (tall) LargeTopAppBar(title = heading, navigationIcon = navigation, actions = actions, colors = colors, scrollBehavior = behavior)
                     else TopAppBar(title = heading, navigationIcon = navigation, actions = actions, colors = colors, scrollBehavior = behavior)
                 } else Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 UnofficialBar { model.showUnofficialDialog = true }
-                Box(Modifier.fillMaxWidth().height(3.dp)) { if (model.busy) LinearProgressIndicator(Modifier.fillMaxSize()) }
+                Box(Modifier.fillMaxWidth().height(3.dp)) { if (model.busy || loading) LinearProgressIndicator(Modifier.fillMaxSize()) }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -229,6 +243,9 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
         content = content,
     )
 }
+
+/** Layar ini yang sedang dipakai pengguna, bukan layar yang sedang ditinggalkan. */
+val LocalSlActive = staticCompositionLocalOf { true }
 
 /** Menampilkan model.notice (singkat) dan model.error (tetap sampai ditutup) sebagai snackbar. */
 @Composable fun SlMessages(model: AppModel, host: SnackbarHostState) {
@@ -303,14 +320,17 @@ fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** Baris berupa sakelar: seluruh baris membalik nilainya dan pembaca layar menyebut nyala/mati. */
+    toggled: Boolean? = null,
 ) {
     ListItem(
         headlineContent = { Text(headline, color = if (enabled) headlineColor else headlineColor.copy(alpha = .5f)) },
-        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier),
+        modifier = modifier.fillMaxWidth().then(
+            if (onClick == null) Modifier else if (toggled != null) Modifier.toggleable(toggled, enabled = enabled, role = Role.Switch) { onClick() } else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)),
         overlineContent = overline?.let { { Text(it) } },
         supportingContent = supporting?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis) } },
         leadingContent = leading ?: icon?.let { { SlIconBadge(it, iconContainer, iconContent) } },
-        trailingContent = trailing,
+        trailingContent = trailing ?: toggled?.let { { Switch(it, null, enabled = enabled) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent, supportingColor = SlColor.textMuted, overlineColor = SlColor.textMuted),
     )
 }
@@ -397,6 +417,23 @@ fun slSegmentShape(index: Int, count: Int): RoundedCornerShape {
         Text(title, Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium, color = SlColor.text)
         Text(message, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (action != null) Box(Modifier.padding(top = 16.dp)) { action() }
+    }
+}
+
+/** Kerangka isi selama data pertama diambil: bentuk baris daftar yang berdenyut halus. */
+@Composable fun SlSkeleton(modifier: Modifier = Modifier, rows: Int = 7) {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "kerangka")
+    val alpha by pulse.animateFloat(.45f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(800), androidx.compose.animation.core.RepeatMode.Reverse), label = "denyut")
+    Column(modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Sedang memuat" }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(rows) { index ->
+            Surface(Modifier.fillMaxWidth(), shape = slSegmentShape(index, rows), color = SlColor.surface) {
+                Column(Modifier.padding(16.dp).graphicsLayer { this.alpha = alpha }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    Box(Modifier.fillMaxWidth(if (index % 2 == 0) .7f else .55f).height(14.dp).clip(CircleShape).background(color))
+                    Box(Modifier.fillMaxWidth(if (index % 3 == 0) .45f else .85f).height(10.dp).clip(CircleShape).background(color))
+                }
+            }
+        }
     }
 }
 
@@ -500,7 +537,8 @@ fun slLabelText(label: String) = buildAnnotatedString {
 }
 
 /** Kolom cari berbentuk pil (seperti aplikasi Google). */
-@Composable fun SlSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+@Composable fun SlSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, enabled: Boolean = true, onSearch: (() -> Unit)? = null) {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -510,6 +548,8 @@ fun slLabelText(label: String) = buildAnnotatedString {
         leadingIcon = { Icon(Icons.Outlined.Search, null) },
         trailingIcon = if (value.isNotEmpty()) ({ IconButton(onClick = { onValueChange("") }) { Icon(Icons.Outlined.Close, "Hapus pencarian") } }) else null,
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); onSearch?.invoke() }),
         shape = CircleShape,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

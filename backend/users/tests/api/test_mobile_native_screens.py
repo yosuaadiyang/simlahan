@@ -47,6 +47,8 @@ def blocks_by_title(payload):
 
 # ---------------------------------------------------------------- home
 def test_home_shows_own_work_and_shortcuts_to_native_screens(admin_user, task):
+    from users import mobile_home
+
     payload = client_for(admin_user).get(BASE + "home/").json()
     sections = blocks_by_title(payload)
     (row,) = sections["Tugas saya"]["blocks"][0]["items"]
@@ -59,6 +61,9 @@ def test_home_shows_own_work_and_shortcuts_to_native_screens(admin_user, task):
     (quick,) = sections["Akses cepat"]["blocks"]
     assert quick["type"] == "shortcuts"
     assert all("path" in s or "open" in s for s in quick["items"])
+    # A short list: the full menu lives under Data, so nothing is offered twice.
+    assert len(quick["items"]) <= mobile_home.SHORTCUT_LIMIT
+    assert sections["Akses cepat"]["more"]["open"] == {"screen": "data"}
 
 
 def test_every_home_filter_is_accepted_by_its_list(admin_user, task, user_factory):

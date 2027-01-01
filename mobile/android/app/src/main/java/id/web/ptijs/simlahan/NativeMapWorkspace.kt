@@ -90,8 +90,8 @@ private class SwipeTiles(provider: MapTileProviderBasic, map: MapView, val side:
         try {
             val all=JSONArray()
             for(layer in config.items("layers").filter { selected[it.text("url")]==true }) {
-                val response=model.api.call("workflow/?path="+URLEncoder.encode(layer.text("url"),"UTF-8"))
-                val data=response.optJSONObject("data") ?: throw IllegalStateException("Lapisan bukan data GeoJSON.")
+                // Lapisan portal datang lewat halaman layanan, lapisan lapangan langsung dari pusat komando.
+                val data=if(config.text("source")=="rpc") model.commandLayer(layer.text("url")) else model.api.call("workflow/?path="+URLEncoder.encode(layer.text("url"),"UTF-8")).optJSONObject("data") ?: throw IllegalStateException("Lapisan bukan data GeoJSON.")
                 data.items("features").forEach { all.put(it) }
                 require(all.length()<=25000) { "Terlalu banyak objek. Pilih lebih sedikit lapisan atau gunakan filter." }
             }
