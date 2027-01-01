@@ -88,6 +88,8 @@ class NativeScreenshotTest {
     @Test fun homeEnd() { scrolled("19-beranda-bawah", signedIn()) }
     @Test fun accountEnd() { scrolled("20-akun-bawah", signedIn(), tab("account")) }
     @Test fun regionEnd() { scrolled("21-wilayah-bawah", signedIn()) { result("region", "Ringkasan wilayah") } }
+    /** Grafik di tengah layar setelah digulir perlahan, tanpa lemparan. */
+    @Test fun regionChart() { show(signedIn()) { result("region", "Ringkasan wilayah") }; compose.onNodeWithTag("isi").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 2_000) }; save("45-wilayah-grafik") }
     @Test fun performance() { show(signedIn()) { openMenu(JSONObject().put("label", "Kinerja").put("read", "performance")); (current as ResultRoute).data = TestScreens.screen("region") }; save("44-kinerja-saringan") }
 
     @Test fun loginDark() { show(guest(), dark = true); save("22-masuk-gelap") }
