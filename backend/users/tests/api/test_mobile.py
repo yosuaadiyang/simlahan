@@ -576,7 +576,9 @@ def test_native_task_transition_uses_original_state_machine(admin_user):
     target = reverse("operasi-task", args=[task.pk])
     page = client.get(BASE + "rpc/", {"path": target})
     assert page.status_code == 200
-    start = next(f for f in page.json()["native_actions"] if f["title"] == "Mulai kerjakan")
+    start = next(
+        f for f in page.json()["native_actions"] if f["title"] == "Mulai kerjakan"
+    )
     result = client.post(
         BASE + "rpc/?path=" + target,
         {f["name"]: f["value"] for f in start["fields"]},
