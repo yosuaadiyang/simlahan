@@ -246,7 +246,7 @@ def dashboard(request):
             if user.has_perm("dokumen.view_activity")
             else []
         ),
-        "my_tasks": _staff_tasks(user),
+        "my_tasks": staff_tasks(user),
     }
     return render(
         request,
@@ -256,7 +256,7 @@ def dashboard(request):
     )
 
 
-def _staff_tasks(user):
+def staff_tasks(user):
     from dokumen import signing
 
     tasks = []

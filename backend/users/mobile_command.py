@@ -127,6 +127,8 @@ def _command_field(node, labels, cfg, form_id):
     }.get(item["name"])
     if source:
         item.update(type="choice", lookup="command/?lookup=" + source)
+    if item["name"] == "temuan_id":  # A hidden control without its own label.
+        item["label"] = "Temuan yang dikunjungi"
     if item["name"] in {"level", "urgensi"}:
         choice = "threat" if item["name"] == "level" else "urgency"
         item.update(type="choice", choices=cfg["choices"].get(choice, []))

@@ -135,6 +135,8 @@ def applicant_required(view):
         request.applicant = applicant
         return view(request, *args, **kwargs)
 
+    # Aplikasi HP menyembunyikan tautan ke halaman ini dari akun petugas.
+    wrapper.applicant_only = True
     return wrapper
 
 

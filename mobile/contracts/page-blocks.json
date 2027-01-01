@@ -1,0 +1,351 @@
+{
+ "header": {
+  "title": "Permohonan ALK-1",
+  "badge": {
+   "text": "Disetujui",
+   "tone": "success"
+  }
+ },
+ "blocks": [
+  {
+   "type": "text",
+   "text": "Diajukan 8 Desember 2026",
+   "style": "muted"
+  },
+  {
+   "type": "tabs",
+   "items": [
+    {
+     "label": "Layanan",
+     "path": "/portal/layanan/",
+     "active": true
+    },
+    {
+     "label": "Lacak",
+     "path": "/portal/lacak/",
+     "count": "2",
+     "active": false
+    }
+   ]
+  },
+  {
+   "type": "notice",
+   "tone": "warning",
+   "text": "Unggah KTP.",
+   "title": "Dokumen kurang",
+   "links": [
+    {
+     "label": "Buka",
+     "path": "/portal/lacak/"
+    }
+   ]
+  },
+  {
+   "type": "stats",
+   "items": [
+    {
+     "value": "12",
+     "label": "Lahan",
+     "note": "tersedia"
+    },
+    {
+     "value": "3,5 ha",
+     "label": "Luas"
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "title": "Data",
+   "blocks": [
+    {
+     "type": "facts",
+     "items": [
+      {
+       "label": "Luas",
+       "value": "1.000 m²"
+      },
+      {
+       "label": "Lahan",
+       "value": "LOT-1",
+       "path": "/portal/layanan/"
+      }
+     ]
+    },
+    {
+     "type": "progress",
+     "percent": 40.0
+    },
+    {
+     "type": "text",
+     "text": "Baca panduan atau JDIH BPK.",
+     "style": "body",
+     "links": [
+      {
+       "label": "panduan",
+       "path": "/portal/informasi/"
+      },
+      {
+       "label": "JDIH BPK",
+       "url": "https://peraturan.bpk.go.id/"
+      }
+     ]
+    },
+    {
+     "type": "actions",
+     "items": [
+      {
+       "label": "Lacak",
+       "style": "primary",
+       "path": "/portal/lacak/"
+      },
+      {
+       "label": "Layanan",
+       "style": "secondary",
+       "path": "/portal/layanan/"
+      }
+     ]
+    }
+   ],
+   "badge": {
+    "text": "Menunggu",
+    "tone": "warning"
+   }
+  },
+  {
+   "type": "section",
+   "title": "Dokumen",
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      {
+       "title": "KTP",
+       "subtitle": "",
+       "path": "/portal/lacak/",
+       "overline": "DOK-1",
+       "badge": {
+        "text": "Ditolak",
+        "tone": "danger"
+       },
+       "facts": [
+        {
+         "label": "Jumlah",
+         "value": "2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Maksimal 10 MB"
+      },
+      {
+       "title": "Format",
+       "text": "PDF atau foto"
+      }
+     ]
+    },
+    {
+     "type": "steps",
+     "variant": "numbered",
+     "items": [
+      {
+       "title": "Ajukan",
+       "text": "Isi formulir",
+       "state": "done"
+      },
+      {
+       "title": "Verifikasi",
+       "text": "",
+       "state": "current"
+      }
+     ]
+    },
+    {
+     "type": "bars",
+     "items": [
+      {
+       "label": "Aktif",
+       "value": "3",
+       "percent": 75.0,
+       "color": "#1a7f37"
+      }
+     ]
+    },
+    {
+     "type": "chips",
+     "items": [
+      {
+       "text": "Listrik",
+       "tone": "neutral"
+      },
+      {
+       "text": "Hutan",
+       "tone": "warning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "title": "Pesan",
+   "blocks": [
+    {
+     "type": "thread",
+     "items": [
+      {
+       "author": "Anda",
+       "time": "08-12-2026 10.00",
+       "text": "Halo",
+       "mine": true
+      },
+      {
+       "author": "Petugas",
+       "time": "08-12-2026 11.00",
+       "text": "Baik",
+       "mine": false
+      }
+     ]
+    },
+    {
+     "type": "form",
+     "form": 0,
+     "fields": 1,
+     "label": "Kirim"
+    }
+   ]
+  },
+  {
+   "type": "map",
+   "label": "Peta lahan",
+   "tone": "success",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.1,
+     0.9
+    ]
+   }
+  },
+  {
+   "type": "disclosure",
+   "title": "Batalkan permohonan",
+   "open": false,
+   "blocks": [
+    {
+     "type": "actions",
+     "items": [
+      {
+       "label": "Batalkan",
+       "form": 1,
+       "style": "danger",
+       "confirm": "Batalkan?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "filter",
+   "form": 2,
+   "label": "Cari"
+  },
+  {
+   "type": "pager",
+   "label": "Halaman 2 dari 3",
+   "previous": "/portal/lahan/?page=1",
+   "next": "/portal/lahan/?page=3"
+  }
+ ],
+ "forms": [
+  {
+   "title": "Kirim",
+   "path": "/portal/lacak/",
+   "method": "POST",
+   "fields": [
+    {
+     "name": "isi",
+     "label": "Balasan",
+     "type": "multiline",
+     "required": true,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    }
+   ],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": false,
+   "label": "",
+   "attach": "",
+   "steps": [],
+   "has_errors": false,
+   "messages": [],
+   "extras": []
+  },
+  {
+   "title": "Batalkan",
+   "path": "/portal/lacak/",
+   "method": "POST",
+   "fields": [],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": false,
+   "label": "",
+   "attach": "",
+   "steps": [],
+   "has_errors": false,
+   "messages": [],
+   "extras": []
+  },
+  {
+   "title": "Cari",
+   "path": "/portal/lahan/",
+   "method": "GET",
+   "fields": [
+    {
+     "name": "q",
+     "label": "Cari",
+     "type": "text",
+     "required": false,
+     "value": "",
+     "help": "",
+     "choices": [],
+     "geometry_type": "",
+     "disabled": false,
+     "errors": [],
+     "accept": "",
+     "multiple_upload": false,
+     "maximum_files": 10
+    }
+   ],
+   "submit": {
+    "name": "",
+    "value": ""
+   },
+   "extra": false,
+   "label": "",
+   "attach": "",
+   "steps": [],
+   "has_errors": false,
+   "messages": [],
+   "extras": []
+  }
+ ]
+}

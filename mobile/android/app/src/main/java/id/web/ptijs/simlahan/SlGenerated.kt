@@ -260,6 +260,7 @@ val SlSummaryLabels = mapOf(
     "missing_checkout" to "Tanpa absen pulang",
     "modified_at" to "Diubah",
     "my_points" to "Poin saya",
+    "name" to "Nama",
     "net" to "Bersih",
     "net_m2" to "Luas bersih (m²)",
     "netral" to "Netral",

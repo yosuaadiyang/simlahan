@@ -37,7 +37,7 @@
   {% if map_area or map_plots %}
   <div class="inv-map" id="inv-map" data-area="{{ map_area }}" role="region" aria-label="Peta lokasi diminati"></div>
   {{ map_plots|json_script:"inv-map-plots" }}
-  <p class="help">Biru: lahan diminati/ditawarkan · Jingga: area yang digambar investor.</p>
+  <p class="help hanya-web">Biru: lahan diminati/ditawarkan · Jingga: area yang digambar investor.</p>
   {% endif %}
 </div>
 

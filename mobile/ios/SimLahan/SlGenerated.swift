@@ -1592,6 +1592,7 @@ let slSummaryLabels: [String: String] = [
     "missing_checkout": "Tanpa absen pulang",
     "modified_at": "Diubah",
     "my_points": "Poin saya",
+    "name": "Nama",
     "net": "Bersih",
     "net_m2": "Luas bersih (m²)",
     "netral": "Netral",
