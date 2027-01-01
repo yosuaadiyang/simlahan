@@ -156,11 +156,19 @@ def bars(rows):
 
 
 def chart(title, unit, rows, series, label="date", line=False, full=None):
-    """A chart block, or ``None`` while there is nothing to draw."""
+    """A chart block, or ``None`` while there is nothing to draw.
+
+    ``series`` is ``[(key, label)]`` or ``[(key, label, color)]``.
+    """
     points = [
-        {"label": written(row.get(label)), "series": name, "value": row[key]}
+        {
+            "label": written(row.get(label)),
+            "series": name,
+            "value": row[key],
+            **({"color": color[0]} if color else {}),
+        }
         for row in rows
-        for key, name in series
+        for key, name, *color in series
         if row.get(key) is not None
     ]
     if not points or not any(point["value"] for point in points):
@@ -652,11 +660,8 @@ def _shares(data):
 
 
 def _support_trend(rows):
-    series = (
-        ("pro_pct", "Mendukung"),
-        ("neutral_pct", "Netral"),
-        ("contra_pct", "Menolak"),
-    )
+    keys = ("pro_pct", "neutral_pct", "contra_pct")
+    series = [(key, *stance[1:]) for key, stance in zip(keys, STANCES)]
     return chart("Tren dukungan", "%", rows, series, line=True, full=100)
 
 

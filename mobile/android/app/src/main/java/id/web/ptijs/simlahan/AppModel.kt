@@ -250,7 +250,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     /** Halaman, berkas, atau layar native di ujung sebuah alamat; pengalihan diikuti. */
     private class Arrival(val target: String, val payload: JSONObject, val messages: List<JSONObject>)
     private suspend fun request(path: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()) =
-        api.call("workflow/?path=${encoded(path)}", method, data, files, authenticated = api.hasSession)
+        // `hasil=1`: pesan hasil kiriman ikut di jawabannya, tidak menunggu halaman berikutnya.
+        api.call("workflow/?${if (method == "GET") "" else "hasil=1&"}path=${encoded(path)}", method, data, files, authenticated = api.hasSession)
     private suspend fun page(target: String, first: JSONObject? = null): Arrival {
         var current = target
         var result = first ?: request(target)

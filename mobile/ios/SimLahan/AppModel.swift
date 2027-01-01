@@ -283,7 +283,8 @@ private let incomplete = "Lengkapi isian yang ditandai."
     /// Halaman, berkas, atau layar native di ujung sebuah alamat; pengalihan diikuti.
     private struct Arrival { let target: String, payload: JSONValue, messages: [JSONValue] }
     private func request(_ path: String, method: String = "GET", data: JSONValue? = nil, files: [String: URL] = [:]) async throws -> JSONValue {
-        try await api.call("workflow/?" + slQuery([("path", path)]), method: method, body: data, files: files, authenticated: authenticated)
+        // `hasil=1`: pesan hasil kiriman ikut di jawabannya, tidak menunggu halaman berikutnya.
+        try await api.call("workflow/?" + slQuery((method == "GET" ? [] : [("hasil", "1")]) + [("path", path)]), method: method, body: data, files: files, authenticated: authenticated)
     }
     private func page(_ target: String) async throws -> Arrival {
         var current = target, result = try await request(target)

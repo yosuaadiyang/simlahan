@@ -121,7 +121,7 @@ fun slBlockIcon(name: String): String = when (name) {
     "jam" -> "clock"; "foto" -> "panorama"; "pesan" -> "chat"; "sos" -> "sos"
     else -> "layers"
 }
-private fun parseColor(value: String): Color? = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrNull()
+internal fun parseColor(value: String): Color? = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrNull()
 
 @Composable fun SlBadge(badge: JSONObject, modifier: Modifier = Modifier) {
     val tone = slTone(badge.text("tone"))

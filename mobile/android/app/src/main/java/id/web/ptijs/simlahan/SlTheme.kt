@@ -80,57 +80,24 @@ object SlColor {
 
     // Merek & aksi
     val primary get() = scheme.primary
-    val primaryFill get() = scheme.primary
-    val primaryHover get() = pick(0xFF0B5FCC, 0xFFD6E3FF)
-    val primaryStrong get() = pick(0xFF0A4EA8, 0xFFD6E3FF)
     val primaryFg get() = scheme.onPrimary
     val primarySoft get() = scheme.primaryContainer
     val link get() = pick(0xFF0B5FCC, 0xFFA9C7FF)
-    val brand100 get() = pick(0xFFD2E5FD, 0xFF00468C)
-    val brand200 get() = pick(0xFFACD0FB, 0xFF1F5FA8)
-    val brand700 get() = pick(0xFF0B5FCC, 0xFFA9C7FF)
     val brand800 get() = scheme.onPrimaryContainer
-    val accent100 get() = scheme.tertiaryContainer
-    val accent500 get() = pick(0xFFF5B700, 0xFFF5C842)
-
-    // Hero / bilah gelap merek (kartu sambutan, peta)
-    val chrome get() = pick(0xFF0F2B46, 0xFF15334F)
-    val chromeRaised get() = pick(0xFF173A5C, 0xFF1E4266)
-    val chromeFg get() = Color.White
-    val chromeMuted get() = Color(0xFFA9BFD4)
-    val chromeLine get() = Color(255, 255, 255, 36)
 
     // Teks & permukaan
     val text get() = scheme.onSurface
     val textMuted get() = scheme.onSurfaceVariant
-    val textSubtle get() = scheme.outline
     val bg get() = scheme.surface
     val surface get() = scheme.surfaceContainer
-    val surfaceMuted get() = scheme.surfaceContainerHigh
-    val border get() = scheme.outlineVariant
-    val borderStrong get() = scheme.outline
 
-    // Abu (dipetakan ke peran Material agar terbaca di mode gelap)
-    val gray50 get() = scheme.surfaceContainerLow
-    val gray100 get() = scheme.surfaceContainerHigh
     val gray200 get() = scheme.surfaceContainerHighest
-    val gray400 get() = scheme.outline
-    val gray500 get() = scheme.outline
-    val gray700 get() = scheme.onSurfaceVariant
-    val gray800 get() = scheme.onSurface
-    val gray900 get() = scheme.onSurface
-    val gray950 get() = scheme.onSurface
 
     // Status
     val success600 get() = pick(0xFF1E7B4F, 0xFF7DD8A6)
     val success700 get() = pick(0xFF165C3B, 0xFF9CE6BC)
-    val warning50 get() = pick(0xFFFFF4D6, 0xFF3A3000)
-    val warning100 get() = pick(0xFFFDE9A8, 0xFF504500)
     val warning700 get() = pick(0xFF7A5000, 0xFFF3D66F)
-    val danger50 get() = scheme.errorContainer
-    val danger100 get() = pick(0xFFFADCD9, 0xFF93000A)
     val danger600 get() = scheme.error
-    val danger700 get() = pick(0xFF9F1D16, 0xFFFFDAD6)
 }
 
 val SlShapes = Shapes(

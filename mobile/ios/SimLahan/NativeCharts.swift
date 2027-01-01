@@ -6,7 +6,6 @@ struct NativeChartView: View {
     @State private var selected: String?
     private let labels: [String], series: [String]
     private let top: Double
-    private let palette = [SlColor.primary, SlColor.success600, SlColor.danger600, SlColor.warning600]
     init(chart: NativeChart) {
         self.chart = chart
         var labels: [String] = [], series: [String] = []
@@ -15,7 +14,8 @@ struct NativeChartView: View {
         top = chart.full ?? max(1, chart.points.map(\.value).max() ?? 1)
     }
     private var current: String { selected ?? labels.last ?? "" }
-    private func color(_ name: String) -> Color { palette[max(0, series.firstIndex(of: name) ?? 0) % palette.count] }
+    /// Warna seri dari server, sama dengan batang dan peta; tanpa itu biru merek.
+    private func color(_ name: String) -> Color { chart.points.first { $0.series == name }.flatMap { slServerColor($0.color) } ?? SlColor.primary }
     private func text(_ value: Double) -> String { slDecimal(value) + (chart.unit.isEmpty ? "" : chart.unit == "%" ? "%" : " " + chart.unit) }
     private func choose(_ x: CGFloat, _ width: CGFloat) {
         let index = chartIndex(at: x, total: width, inset: 8, count: labels.count)

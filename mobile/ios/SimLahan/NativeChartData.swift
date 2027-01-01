@@ -1,6 +1,6 @@
 import Foundation
 
-struct NativeChartPoint: Identifiable, Equatable { let label: String, series: String; let value: Double; var id: String { label + "|" + series } }
+struct NativeChartPoint: Identifiable, Equatable { let label: String, series: String; let value: Double; var color = ""; var id: String { label + "|" + series } }
 
 /// Blok "chart" dari server; `full` = nilai penuh sumbu (100 untuk persen), `line` = garis, selain itu batang.
 struct NativeChart: Equatable {
@@ -13,7 +13,7 @@ struct NativeChart: Equatable {
         points = block["points"].items.compactMap { point in
             let value: Double
             switch point["value"] { case .number(let v): value = v; case .whole(let v): value = Double(v); default: return nil }
-            return value.isFinite ? NativeChartPoint(label: point["label"].text, series: point["series"].text, value: value) : nil
+            return value.isFinite ? NativeChartPoint(label: point["label"].text, series: point["series"].text, value: value, color: point["color"].text) : nil
         }
         full = block["full"].number; bars = !block["line"].flag
     }

@@ -265,10 +265,10 @@ class NativeUiTest {
     @Test fun nativeChartSelectionShowsTheValuesForThatDay() {
         val chart=NativeChart("Tren dukungan","%",listOf(NativeChartPoint("2030-01-01","Mendukung",20.0),NativeChartPoint("2030-01-08","Mendukung",30.0)),full=100.0)
         compose.setContent { MaterialTheme { NativeChartView(chart) } }
-        compose.onNodeWithText("Mendukung: 30 %").assertIsDisplayed() // nilai terbaru
+        compose.onNodeWithText("Mendukung 30%").assertIsDisplayed() // nilai terbaru
         compose.onNode(hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(1f,0f..1f,0))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(0f) }
-        compose.onNodeWithText("Mendukung: 20 %").assertIsDisplayed()
-        compose.onNodeWithText("Mendukung: 30 %").assertDoesNotExist()
+        compose.onNodeWithText("Mendukung 20%").assertIsDisplayed()
+        compose.onNodeWithText("Mendukung 30%").assertDoesNotExist()
     }
 
     @Test fun phoneUsesBottomNavigationBar() {

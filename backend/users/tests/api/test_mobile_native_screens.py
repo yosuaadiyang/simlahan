@@ -255,7 +255,7 @@ def test_finished_actions_say_what_happened_and_open_the_native_record(admin_use
     from kawasan.models import KawasanTask
 
     client = client_for(admin_user)
-    target = BASE + "workflow/?path=/admin/kawasan/tugas-tim/"
+    target = BASE + "workflow/?hasil=1&path=/admin/kawasan/tugas-tim/"
     form = next(f for f in client.get(target).json()["forms"] if f["method"] == "POST")
     data = {f["name"]: f["value"] or "" for f in form["fields"]}
     answer = client.post(target, {**data, "title": "Rapat lot"}, format="json").json()

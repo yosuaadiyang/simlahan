@@ -149,32 +149,38 @@
         {
           "label": "18-12-2026",
           "series": "Mendukung",
-          "value": 40
+          "value": 40,
+          "color": "#1a7f37"
         },
         {
           "label": "18-12-2026",
           "series": "Netral",
-          "value": 30
+          "value": 30,
+          "color": "#bf8700"
         },
         {
           "label": "18-12-2026",
           "series": "Menolak",
-          "value": 30
+          "value": 30,
+          "color": "#cf222e"
         },
         {
           "label": "25-12-2026",
           "series": "Mendukung",
-          "value": 52
+          "value": 52,
+          "color": "#1a7f37"
         },
         {
           "label": "25-12-2026",
           "series": "Netral",
-          "value": 30
+          "value": 30,
+          "color": "#bf8700"
         },
         {
           "label": "25-12-2026",
           "series": "Menolak",
-          "value": 18
+          "value": 18,
+          "color": "#cf222e"
         }
       ],
       "line": true,

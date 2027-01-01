@@ -653,7 +653,11 @@ def _page_tables(content):
 
 
 def _outcome(raw):
-    """What the page would show after the redirect, e.g. "Laporan dikirim"."""
+    """What the page would show after the redirect, e.g. "Laporan dikirim".
+
+    Apps that send ``hasil=1`` show it themselves. For older apps it stays
+    unread, so the next page still says it.
+    """
     if not hasattr(raw, "_messages"):
         return []
     tones = {"error": "danger", "warning": "warning", "success": "success"}
@@ -667,6 +671,7 @@ def dispatch(request, post=False, value=None):
     from users.mobile_api import native_request, post_data
 
     value = value or request.query_params.get("path", "/portal/")
+    told = "hasil" in request.query_params
     target = target_path(request, value)
     parsed = urlsplit(target)
     match = safe_resolve(parsed.path)
@@ -708,7 +713,7 @@ def dispatch(request, post=False, value=None):
                 {"detail": "Tindakan selesai. Buka kembali halaman terkait."}
             )
         # Newer apps show the outcome and may open a native screen instead.
-        answer = {"redirect": redirected, "messages": _outcome(raw)}
+        answer = {"redirect": redirected, "messages": _outcome(raw) if told else []}
         native = native_target(request, redirected)
         if native:
             answer["open"] = native
