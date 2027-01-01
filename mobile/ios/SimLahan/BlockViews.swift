@@ -149,7 +149,7 @@ private struct BlockSection: View {
     var body: some View {
         let type = group.block["type"].text
         if rowBlockTypes.contains(type) {
-            Section { BlockRows(block: group.block, scope: scope) } header: { if group.header != .null { BlockHeader(block: group.header, scope: scope) } }
+            Section { BlockRows(block: group.block, scope: scope) } header: { if group.header != .null { BlockHeader(block: group.header, scope: scope).padding(.horizontal, -slHeaderInset) } }
                 .textCase(nil)
         } else {
             // Dipasang sebagai kepala bagian: isi baris List dipotong mengikuti sudut membulat kelompoknya.

@@ -63,6 +63,7 @@ final class KawasanSmokeTests: XCTestCase {
         app.buttons["steps.next"].tap()
         XCTAssertTrue(app.staticTexts["Lengkapi isian yang ditandai."].waitForExistence(timeout: 5))
         XCTAssertEqual(position.label, "Langkah 2 dari 5: Rencana usaha")
+        XCTAssertTrue(app.buttons["steps.next"].isHittable) // pesannya melayang di atas tombol, bukan menutupinya
         capture("23-loi-wajib")
 
         // Belum ada isian yang diubah, jadi menutup formulir langsung kembali ke lot yang sama.

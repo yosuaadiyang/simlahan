@@ -14,6 +14,7 @@ struct FormSheet: View {
     private var form: NativeForm { route.form }
     private var guided: Bool { !form.steps.isEmpty }
     private var isAction: Bool { route.actionName != nil }
+    private var hasBar: Bool { guided || route.kind != .record }
     private var title: String {
         guard route.kind == .record else { return form.title.isEmpty ? "Lengkapi isian" : form.title }
         if isAction { return form.title }
@@ -44,7 +45,7 @@ struct FormSheet: View {
                 }
                 ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Selesai", action: dismissKeyboard).fontWeight(.semibold) }
             }
-            .slSheetChrome()
+            .slSheetChrome(messages: !(hasBar && route.hasContent))
         }
         .presentationDetents(compact ? [.medium, .large] : [.large], selection: $detent).presentationDragIndicator(compact ? .visible : .hidden)
         .interactiveDismissDisabled(model.busy || form.isEdited)
@@ -59,7 +60,7 @@ struct FormSheet: View {
                 .onChange(of: form.firstError) { if let name = form.firstError { withAnimation { reader.scrollTo("isian:" + name, anchor: .center) } } }
         }
         .id(form.step) // tiap langkah mulai dari atas
-        .safeAreaInset(edge: .bottom, spacing: 0) { if guided { stepBar } else if route.kind != .record { FormBar { submitButton } } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if hasBar { Group { if guided { stepBar } else { FormBar { submitButton } } }.slBarMessages() } }
     }
 
     // MARK: Satu halaman

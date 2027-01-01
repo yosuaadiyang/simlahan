@@ -106,12 +106,16 @@ struct RouteList<Content: View>: View {
 
 func slLongTitle(_ title: String) -> Bool { title.count > 24 }
 
-/// Kepala bagian daftar.
+/// Kepala bagian daftar, sejajar dengan tepi kelompoknya seperti judul dan teks lain di layar.
 struct SlHeader: View {
     let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(.title3.weight(.semibold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader) }
+    /// Sudah dipasang tanpa jarak tepi bawaan daftar.
+    var flush = false
+    init(_ text: String, flush: Bool = false) { self.text = text; self.flush = flush }
+    var body: some View { Text(text).font(.title3.weight(.semibold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader).padding(.leading, flush ? 0 : -slHeaderInset) }
 }
+/// Jarak tepi bawaan kepala bagian pada daftar bergrup.
+let slHeaderInset: CGFloat = 16
 
 /// Baris yang membuka layar lain.
 struct OpenRow: View {
@@ -198,7 +202,7 @@ private struct RecentsSection: View {
     var body: some View {
         Section {} header: {
             VStack(alignment: .leading, spacing: 10) {
-                SlHeader("Terakhir dibuka")
+                SlHeader("Terakhir dibuka", flush: true)
                 SlChipRow {
                     ForEach(Array(model.recents.enumerated()), id: \.offset) { _, entry in
                         Button { model.follow(entry, label: entry["title"].text) } label: {
@@ -325,7 +329,7 @@ struct RecordsScreen: View {
                             }
                             .onAppear { if index >= results.count - 6 { model.loadMore(route) } }
                     }
-                } header: { Text(KawasanFormat.number(Double(route.data["count"].integer), digits: 0) + " data").font(.subheadline).foregroundStyle(SlColor.textMuted) }
+                } header: { Text(KawasanFormat.number(Double(route.data["count"].integer), digits: 0) + " data").font(.subheadline).foregroundStyle(SlColor.textMuted).padding(.leading, -slHeaderInset) }
                 footer: { if route.loadingMore { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 8) } }
                 .textCase(nil)
             } else if !route.loading {

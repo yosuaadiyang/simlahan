@@ -161,6 +161,7 @@ struct ChatScreen: View {
     @State private var loaded = false
     @State private var sending = false
     private var channels: [JSONValue] { [.object(["id": .string(""), "name": .string("Kanal umum")])] + model.command["korwils"].items }
+    private var canSend: Bool { model.command["perms"]["kirimChat"].flag }
     private var channelName: String { channels.first { $0["id"].text == channel }?["name"].text ?? "Kanal umum" }
     private func poll() async {
         let asked = channel
@@ -196,10 +197,10 @@ struct ChatScreen: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             if !network.isEmpty { Label(network, systemImage: "wifi.exclamationmark").font(.footnote.weight(.medium)).foregroundStyle(SlColor.warning700).frame(maxWidth: .infinity).padding(.vertical, 6).background(.bar) }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { if model.command["perms"]["kirimChat"].flag { composer } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if canSend { composer.slBarMessages() } }
         .toolbarTitleMenu { Picker("Kanal", selection: $channel) { ForEach(Array(channels.enumerated()), id: \.offset) { _, item in Text(item["name"].text).tag(item["id"].text) } } }
         .toolbar(.hidden, for: .tabBar)
-        .slChrome(channelName)
+        .slChrome(channelName, messages: !canSend)
         .onChange(of: channel) { messages = []; loaded = false }
         .task(id: channel + "|\(phase == .active)") { while !Task.isCancelled && phase == .active { await poll(); try? await Task.sleep(for: .seconds(5)) } }
     }

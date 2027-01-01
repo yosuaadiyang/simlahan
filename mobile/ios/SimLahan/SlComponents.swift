@@ -215,12 +215,12 @@ struct SlFullScreen<Content: View>: View {
 struct SlChrome: ViewModifier {
     let title: String
     let large: Bool
+    let messages: Bool
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(large ? .large : .inline)
-            .overlay(alignment: .bottom) { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) }
-            .slDisclaimer()
+            .slSheetChrome(messages: messages)
     }
 }
 
@@ -264,13 +264,18 @@ struct SlMessages: View {
 
 extension View {
     /// Layar dengan bilah navigasi sistem. `large` = judul besar (akar tab).
-    func slChrome(_ title: String, large: Bool = false) -> some View {
-        modifier(SlChrome(title: title, large: large))
+    func slChrome(_ title: String, large: Bool = false, messages: Bool = true) -> some View {
+        modifier(SlChrome(title: title, large: large, messages: messages))
     }
     /// Strip "Bukan aplikasi resmi pemerintah" tetap di bawah layar, dengan lembar sumber resmi.
     func slDisclaimer() -> some View { modifier(SlDisclaimer()) }
     /// Lembar/layar penuh di atas layar lain: pesan melayang dan strip penyangkalan sendiri.
-    func slSheetChrome() -> some View {
-        overlay(alignment: .bottom) { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) }.slDisclaimer()
+    /// `messages: false` bila bilah tombolnya sendiri yang membawa pesan (`slBarMessages`).
+    func slSheetChrome(messages: Bool = true) -> some View {
+        overlay(alignment: .bottom) { if messages { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) } }.slDisclaimer()
+    }
+    /// Pesan melayang tepat di atas bilah tombol, supaya tombolnya tidak tertutup.
+    func slBarMessages() -> some View {
+        overlay(alignment: .top) { SlMessages().padding(.horizontal, 12).alignmentGuide(.top) { $0[.bottom] + 8 } }
     }
 }

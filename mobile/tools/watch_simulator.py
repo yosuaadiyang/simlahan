@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the simulator tests and keep the Mac alive: log memory and CPU, and stop what grows without limit.
+"""Run the simulator tests and keep the Mac alive: log memory and CPU, pause background analysis, and stop what grows without limit.
 
 A phone ends an app that uses too much memory. The simulator does not, so one runaway process takes the
 whole Mac down and the CI log with it. This wrapper writes down what is busy, records where the app is
@@ -26,6 +26,8 @@ import time
 SIMULATOR_FAULT = 75
 NOT_READY = "The test runner failed to initialize for UI testing"
 FAILED_TEST = re.compile(r"^Test Case .* failed \(")
+# Background analysis of the sample photos. It can take a whole processor for the length of the run, and no test needs it.
+IDLERS = {"mediaanalysisd", "photoanalysisd"}
 UNITS = {"B": 1 / 1048576, "K": 1 / 1024, "M": 1, "G": 1024}
 
 
@@ -58,6 +60,23 @@ class Watcher:
     def __init__(self, app, app_limit, any_limit):
         self.app, self.app_limit, self.any_limit = app, app_limit, any_limit
         self.busy = 0
+        self.paused = set()
+
+    def pause(self, pid, name, cpu):
+        """Freeze the process. Ending it would not help: it is started again at once."""
+        try:
+            os.kill(pid, signal.SIGSTOP)
+            self.paused.add(pid)
+            say(f"{name} ({pid}) dijeda, tadinya {cpu:.0f}% CPU")
+        except OSError as error:
+            say(f"{name} ({pid}) tidak bisa dijeda: {error}")
+
+    def resume(self):
+        for pid in self.paused:
+            try:
+                os.kill(pid, signal.SIGCONT)
+            except OSError:
+                pass
 
     def stack(self, pid):
         """Where the app spends its time, from the busiest branch down."""
@@ -74,6 +93,8 @@ class Watcher:
             f" | CPU: {', '.join(f'{name} {cpu:.0f}%' for _, _, cpu, name in active)}"
         )
         for pid, size, cpu, name in processes:
+            if name in IDLERS and pid not in self.paused and cpu > 20:
+                self.pause(pid, name, cpu)
             if name == self.app:
                 self.busy = self.busy + 1 if cpu > 80 else 0
                 if self.busy == 4 or size > self.app_limit:
@@ -148,6 +169,7 @@ def main():
             except (ProcessLookupError, subprocess.TimeoutExpired):
                 pass
     printer.join(10)
+    watcher.resume()
     if reason:
         return status
     if test.returncode and not_ready and not failed_tests:
