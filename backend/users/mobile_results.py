@@ -353,13 +353,33 @@ def _facts(pairs):
     return {"type": "facts", "items": items} if items else None
 
 
+def _states(*states):
+    """The first block of one record: the screen already shows its title."""
+    items = [state for state in states if state]
+    return {"type": "chips", "items": items} if items else None
+
+
+def _progress(value):
+    return {"type": "progress", "percent": value} if value else None
+
+
 def task(data):
     blocks = [
-        listing([{**task_item(data), "subtitle": "", "actions": []}]),
+        _states(
+            badge(data.get("stage_label"), STAGE_TONES.get(data.get("stage"))),
+            badge("Lewat tenggat", "danger") if data.get("overdue") else None,
+        ),
         {"type": "text", "text": data["description"]} if data["description"] else None,
+        _progress(data.get("progress")),
         _actions(data),
         _facts(
             [
+                ("Nomor", data.get("number")),
+                ("Tenggat", data.get("due_date")),
+                ("Prioritas", data.get("priority_label")),
+                ("Korwil", data.get("korwil")),
+                ("Petugas", data.get("assignee")),
+                ("Poin", data.get("points") or None),
                 ("Pemberi tugas", data.get("giver")),
                 ("Jenis kegiatan", data.get("activity_label")),
                 ("Kontributor", ", ".join(data.get("contributors", []))),
@@ -454,12 +474,15 @@ def daily_reports(data):
 
 def daily_report(data):
     blocks = [
-        listing([{**report_item(data), "subtitle": ""}]),
+        _states(badge(data.get("status_label"), key=data.get("status"))),
         {"type": "text", "text": data["content"]} if data.get("content") else None,
         _actions(data),
         _facts(
             [
+                ("Dikembalikan", data.get("return_note")),
+                ("Tanggal", data.get("date")),
                 ("Nomor", data.get("number")),
+                ("Korwil", data.get("korwil")),
                 ("Penerima", data.get("recipient")),
                 ("Posisi", data.get("position")),
                 ("Dikirim", data.get("sent_at")),
@@ -560,14 +583,21 @@ def _choice_labels():
     }
 
 
+def _stance(row, labels):
+    text = str(labels.get("stance", {}).get(row.get("stance"), ""))
+    return badge(text, _stance_tone(row.get("stance")))
+
+
+def _address(row):
+    return ", ".join(part for part in (row.get("address"), row.get("village")) if part)
+
+
 def _resident_item(row, labels):
-    stance = str(labels.get("stance", {}).get(row.get("stance"), ""))
-    place = ", ".join(part for part in (row.get("address"), row.get("village")) if part)
     return item(
         row["name"],
         overline=row.get("number"),
-        subtitle=place,
-        badge=badge(stance, _stance_tone(row.get("stance"))),
+        subtitle=_address(row),
+        badge=_stance(row, labels),
         facts=facts_of(
             [
                 ("Korwil", row.get("korwil")),
@@ -630,15 +660,20 @@ def resident(data):
             value = data.get(name)
             yield label_of(name), labels.get(name, {}).get(str(value), value)
 
-    blocks = [
-        listing([_resident_item({**data, "native_details": []}, labels)]),
-        _actions(data),
-    ]
+    blocks = [_states(_stance(data, labels)), _actions(data)]
     if data.get("note"):
         blocks.append({"type": "text", "text": data["note"], "style": "muted"})
-    blocks.append(
+    blocks += [
+        _facts(
+            [
+                ("Nomor", data.get("number")),
+                ("Alamat", _address(data)),
+                ("Korwil", data.get("korwil")),
+                ("Dikunjungi", data.get("last_visited")),
+            ]
+        ),
         map_of([data], lambda row: row["name"], "Lokasi rumah", "#0b5fcc"),
-    )
+    ]
     people, land = _facts(pairs(RESIDENT_FACTS)), _facts(pairs(LAND_FACTS))
     blocks += [
         section("Keluarga", people) if people else None,
@@ -821,10 +856,22 @@ def geotech_point(data):
         for row in data.get("history", [])
     ]
     return [
-        listing([{**geotech_item({**data, "native_details": []})}]),
+        _states(badge(data.get("status_label"), _work_tone(data.get("status")))),
+        _progress(data.get("progress")),
         _actions(data),
+        _facts(
+            [
+                ("Kendala", data.get("obstacle")),
+                ("Metode", data.get("method_label")),
+                ("Area", data.get("area")),
+                ("Korwil", data.get("korwil")),
+                ("Batch", data.get("batch")),
+                ("Survei", data.get("survey_label")),
+                ("Sosial", data.get("social_label")),
+                *((label_of(name), data.get(name)) for name in (*names, *more)),
+            ]
+        ),
         map_of([data], lambda row: row["code"], "Lokasi titik"),
-        _facts([(label_of(name), data.get(name)) for name in (*names, *more)]),
         *_photos([row["url"] for row in data.get("photos", [])]),
         _events(changes),
     ]

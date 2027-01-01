@@ -90,7 +90,9 @@ def test_every_read_has_its_own_layout(admin_user, user_factory, sample, monkeyp
             if route and route not in opened:
                 opened.add(route)
                 page = read(client, row["read"]).json()["blocks"]
-                assert entries(page) or any(b["type"] == "stats" for b in page)
+                assert {"facts", "stats"} & {block["type"] for block in page}
+                # The screen's title is the row's title, so the page never repeats it.
+                assert row["title"] not in [entry["title"] for entry in entries(page)]
     assert len(opened) >= 5  # Task, resident, Korwil, test point, daily report.
 
 

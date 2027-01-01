@@ -123,7 +123,7 @@ import org.json.JSONObject
     var menu by remember { mutableStateOf(false) }
     val rows = remember(route.data) { countRows(route.blocks) }
     val shown = remember(route.data, query) { filterBlocks(route.blocks, query) }
-    SlScreen(model, route.title, onBack = if (model.canPop(route)) ({ model.goBack() }) else null, loading = route.loading && route.hasContent, actions = {
+    SlScreen(model, route.title, large = true, onBack = if (model.canPop(route)) ({ model.goBack() }) else null, loading = route.loading && route.hasContent, actions = {
         if (route.more.isNotEmpty()) Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Pilihan lain") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

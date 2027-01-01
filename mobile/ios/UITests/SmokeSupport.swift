@@ -16,10 +16,14 @@ extension XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
     /// Gulir ke bawah sampai tombolnya terlihat; daftar sistem hanya membuat baris yang tampil.
-    @MainActor func reveal(_ app: XCUIApplication, containing text: String) -> XCUIElement {
-        let wanted = button(app, containing: text)
-        for _ in 0..<10 where !(wanted.exists && wanted.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(wanted.isHittable, text)
+    @MainActor func reveal(_ app: XCUIApplication, containing text: String) -> XCUIElement { reveal(app, button(app, containing: text), text) }
+    @MainActor @discardableResult func reveal(_ app: XCUIApplication, _ wanted: XCUIElement, _ name: String) -> XCUIElement {
+        // isHittable tetap benar untuk baris di balik strip penyangkalan, padahal ketukannya jatuh ke strip itu.
+        let strip = app.buttons.matching(identifier: "unofficial.bar").allElementsBoundByIndex.first { $0.isHittable }
+        let edge = strip?.frame.minY ?? app.frame.maxY
+        func clear() -> Bool { wanted.exists && wanted.isHittable && wanted.frame.midY < edge - 8 }
+        for _ in 0..<10 where !clear() { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(clear(), name)
         return wanted
     }
     /// Setiap layar menampilkan strip penyangkalan tanpa perlu menggulir.

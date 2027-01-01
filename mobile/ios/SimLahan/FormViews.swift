@@ -33,18 +33,17 @@ struct FormSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: close) { Image(systemName: "xmark") }.disabled(model.busy).accessibilityLabel("Tutup").accessibilityIdentifier(guided ? "steps.close" : "form.close")
+                        .confirmationDialog("Tinggalkan formulir?", isPresented: $leaving, titleVisibility: .visible) {
+                            if route.kind != .command { Button("Simpan draf") { model.closeForm(keep: true) } }
+                            Button("Buang", role: .destructive) { model.closeForm(keep: false) }
+                            Button("Lanjut mengisi", role: .cancel) {}
+                        } message: { Text(route.kind == .command ? "Isian yang belum dikirim akan hilang." : "Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") }
                 }
-                if model.busy { ToolbarItem(placement: .topBarTrailing) { ProgressView().accessibilityLabel("Memproses") } }
-                else if route.kind == .record && form.raw["can_save"].flag {
-                    ToolbarItem(placement: .confirmationAction) { Button(isAction ? "Jalankan" : "Simpan") { dismissKeyboard(); model.submit(route) }.fontWeight(.semibold).accessibilityIdentifier("form.save") }
+                if route.kind == .record && form.raw["can_save"].flag {
+                    ToolbarItem(placement: .confirmationAction) { Button(isAction ? "Jalankan" : "Simpan") { dismissKeyboard(); model.submit(route) }.fontWeight(.semibold).disabled(model.busy).accessibilityIdentifier("form.save") }
                 }
                 ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Selesai", action: dismissKeyboard).fontWeight(.semibold) }
             }
-            .confirmationDialog("Tinggalkan formulir?", isPresented: $leaving, titleVisibility: .visible) {
-                if route.kind != .command { Button("Simpan draf") { model.closeForm(keep: true) } }
-                Button("Buang", role: .destructive) { model.closeForm(keep: false) }
-                Button("Lanjut mengisi", role: .cancel) {}
-            } message: { Text(route.kind == .command ? "Isian yang belum dikirim akan hilang." : "Simpan draf bila ingin melanjutkan isian nanti. Draf tetap berada pada perangkat ini.") }
             .slSheetChrome()
         }
         .presentationDetents(compact ? [.medium, .large] : [.large], selection: $detent).presentationDragIndicator(compact ? .visible : .hidden)

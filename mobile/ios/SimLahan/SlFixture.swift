@@ -8,11 +8,6 @@ enum SlFixture {
     static let enabled = ProcessInfo.processInfo.arguments.contains("-sl-ui-fixture")
     static let dark = ProcessInfo.processInfo.arguments.contains("-sl-dark")
     static let server = "https://contoh.simlahan.invalid"
-    static func configuration() -> URLSessionConfiguration {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [SlFixtureProtocol.self]
-        return configuration
-    }
 
     private static func contract(_ name: String) -> JSONValue {
         guard let folder = ProcessInfo.processInfo.environment["SIMLAHAN_CONTRACTS_DIR"],
@@ -78,20 +73,5 @@ enum SlFixture {
       {"id": "3", "sender": "Petugas Contoh", "body": "Saya bawa GPS dan formulir lapangan.", "at": "08.05", "mine": false}
     ]}
     """#)
-}
-
-/// Pengganti jaringan pada mode contoh.
-final class SlFixtureProtocol: URLProtocol {
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func startLoading() {
-        guard let url = request.url else { client?.urlProtocol(self, didFailWithError: URLError(.badURL)); return }
-        let data = Data(SlFixture.body(for: url, method: request.httpMethod ?? "GET").text.utf8)
-        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: data)
-        client?.urlProtocolDidFinishLoading(self)
-    }
-    override func stopLoading() {}
 }
 #endif

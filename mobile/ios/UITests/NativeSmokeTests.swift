@@ -47,8 +47,8 @@ final class NativeSmokeTests: XCTestCase {
     @MainActor func testConnectionSettingsUseNativeControls() {
         let app = launchSignedOut()
         let connection = app.buttons["login.connection"]
-        for _ in 0..<5 where !(connection.exists && connection.isHittable) { app.swipeUp() }
-        connection.tap()
+        XCTAssertTrue(app.textFields["login.username"].waitForExistence(timeout: 15))
+        reveal(app, connection, "Pengaturan koneksi").tap()
         XCTAssertTrue(app.textFields["connection.server"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["connection.save"].isEnabled)
         capture("03-alamat-server")
@@ -74,7 +74,8 @@ final class NativeSmokeTests: XCTestCase {
         resource.tap()
         let record = button(app, containing: "CONTOH-AST-03")
         XCTAssertTrue(record.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["records.add"].exists)
+        let add = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label BEGINSWITH %@", "records.add", "Tambah")).firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
         assertDisclaimer(app)
         capture("12-daftar\(suffix)")
 
@@ -117,7 +118,7 @@ final class NativeSmokeTests: XCTestCase {
         XCTAssertTrue(task.waitForExistence(timeout: 10))
         capture("17-tugas\(suffix)")
         task.tap()
-        XCTAssertTrue(app.navigationBars["Tugas"].waitForNonExistence(timeout: 10) || app.navigationBars.buttons["Tugas"].exists)
+        XCTAssertTrue(button(app, containing: "Buka data lengkap").waitForExistence(timeout: 10))
         assertDisclaimer(app)
         capture("18-rincian-tugas\(suffix)")
 
@@ -167,8 +168,9 @@ final class NativeSmokeTests: XCTestCase {
         if app.buttons["Lanjut mengisi"].exists { app.buttons["Lanjut mengisi"].tap() } else { app.buttons["Simpan draf"].tap(); edit.tap() }
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
+        // Pesannya hilang sendiri setelah 4 detik, jadi dicari sebelum memeriksa lembarnya.
+        XCTAssertTrue(app.staticTexts["Data contoh tersimpan."].firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(save.waitForNonExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Data contoh tersimpan."].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Lapangan"].tap()
         let sos = app.buttons["command.sos"]

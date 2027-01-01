@@ -71,11 +71,17 @@ struct RouteList<Content: View>: View {
     var title = ""
     var extra: Route?
     @ViewBuilder var content: () -> Content
+    @State private var headingShown = true
     var body: some View {
         List {
             if route.hasContent {
-                // Judul panjang tidak muat di bilah navigasi, jadi ditulis utuh di awal isi.
-                if slLongTitle(title) { SlListIntro { Text(title).font(.title2.weight(.bold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader) } }
+                // Judul panjang tidak muat di bilah navigasi: ditulis utuh di awal isi, lalu pindah ke bilah saat tergulir.
+                if slLongTitle(title) {
+                    SlListIntro {
+                        Text(title).font(.title2.weight(.bold)).foregroundStyle(SlColor.text).accessibilityAddTraits(.isHeader)
+                            .onAppear { headingShown = true }.onDisappear { headingShown = false }
+                    }
+                }
                 content()
             } else if route.failure.isEmpty { SkeletonRows() }
         }
@@ -87,6 +93,13 @@ struct RouteList<Content: View>: View {
             await side?.value
         }
         .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            if slLongTitle(title) && route.hasContent {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.headline).lineLimit(1).opacity(headingShown ? 0 : 1).animation(.easeInOut(duration: 0.2), value: headingShown).accessibilityHidden(headingShown)
+                }
+            }
+        }
         .modifier(RouteLoader(route: route))
     }
 }
@@ -458,13 +471,13 @@ struct RecordScreen: View {
                         if data["can_delete"].flag { Button(role: .destructive) { deleting = true } label: { Label("Hapus data", systemImage: "trash") }.disabled(model.busy) }
                     } label: { Image(systemName: "ellipsis.circle") }
                     .accessibilityLabel("Pilihan lain")
+                    .confirmationDialog("Hapus data ini?", isPresented: $deleting, titleVisibility: .visible) {
+                        Button("Hapus", role: .destructive) { model.delete(route) }
+                        Button("Batal", role: .cancel) {}
+                    } message: { Text("Data yang sudah dihapus tidak bisa dikembalikan dari aplikasi. Server menolak bila data masih dipakai di tempat lain.") }
                 }
             }
         }
-        .confirmationDialog("Hapus data ini?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Hapus", role: .destructive) { model.delete(route) }
-            Button("Batal", role: .cancel) {}
-        } message: { Text("Data yang sudah dihapus tidak bisa dikembalikan dari aplikasi. Server menolak bila data masih dipakai di tempat lain.") }
         .blockHost(scope)
         .slChrome(route.title, large: !slLongTitle(route.title))
     }

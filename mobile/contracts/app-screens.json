@@ -2930,40 +2930,17 @@
  "task": {
   "blocks": [
    {
-    "type": "list",
+    "type": "chips",
     "items": [
      {
-      "title": "[contoh] Lengkapi pendataan warga Korwil B",
-      "overline": "TGS-2026-0005",
-      "subtitle": "",
-      "badge": {
-       "text": "Ditugaskan",
-       "tone": "neutral"
-      },
-      "facts": [
-       {
-        "label": "Tenggat",
-        "value": "29-12-2026"
-       },
-       {
-        "label": "Prioritas",
-        "value": "Normal"
-       },
-       {
-        "label": "Korwil",
-        "value": "B"
-       }
-      ],
-      "chips": [
-       {
-        "text": "Lewat tenggat",
-        "tone": "danger"
-       }
-      ],
-      "actions": []
+      "text": "Ditugaskan",
+      "tone": "neutral"
+     },
+     {
+      "text": "Lewat tenggat",
+      "tone": "danger"
      }
-    ],
-    "empty": "Belum ada data."
+    ]
    },
    {
     "type": "text",
@@ -3043,6 +3020,22 @@
    {
     "type": "facts",
     "items": [
+     {
+      "label": "Nomor",
+      "value": "TGS-2026-0005"
+     },
+     {
+      "label": "Tenggat",
+      "value": "29-12-2026"
+     },
+     {
+      "label": "Prioritas",
+      "value": "Normal"
+     },
+     {
+      "label": "Korwil",
+      "value": "B"
+     },
      {
       "label": "Pemberi tugas",
       "value": "Administrator"

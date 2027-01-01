@@ -34,13 +34,12 @@ private let incomplete = "Lengkapi isian yang ditandai."
         let storage = SecureStore()
         store = storage
         var server = UserDefaults.standard.string(forKey: "server") ?? "https://rempang.ptijs.web.id"
-        var configuration = URLSessionConfiguration.ephemeral
         var fixture = false
         #if DEBUG
         // Mode contoh untuk uji UI (gambar layar CI): data fiktif lokal, tanpa jaringan.
-        if SlFixture.enabled { fixture = true; server = SlFixture.server; configuration = SlFixture.configuration(); UserDefaults.standard.set(true, forKey: unofficialAckKey) }
+        if SlFixture.enabled { fixture = true; server = SlFixture.server; UserDefaults.standard.set(true, forKey: unofficialAckKey) }
         #endif
-        self.server = server; api = NativeAPI(store: storage, server: server, configuration: configuration)
+        self.server = server; api = NativeAPI(store: storage, server: server, configuration: .ephemeral)
         let session = fixture || storage.get("refresh") != nil
         authenticated = session
         let lock = !fixture && UserDefaults.standard.bool(forKey: "lock")

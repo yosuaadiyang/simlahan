@@ -69,7 +69,7 @@ class NativeScreenshotTest {
     @Test fun field() { show(signedIn(), open = tab("command")); save("09-lapangan") }
     @Test fun fieldResult() { show(signedIn()) { result("region", "Ringkasan wilayah") }; save("10-ringkasan-wilayah") }
     @Test fun tasks() { show(signedIn()) { result("tasks", "Tugas", "Laporan kegiatan") }; save("11-tugas") }
-    @Test fun task() { show(signedIn()) { result("task", "Rincian tugas") }; save("12-rincian-tugas") }
+    @Test fun task() { show(signedIn()) { result("task", "[contoh] Lengkapi pendataan warga Korwil B") }; save("12-rincian-tugas") }
     @Test fun application() { show(signedIn()) { page("application") }; save("13-permohonan") }
     @Test fun request() { show(signedIn()) { page("request") }; save("14-permintaan-investasi") }
     @Test fun report() { show(signedIn()) { openCommandForm("Laporan kegiatan") }; save("15-laporan") }

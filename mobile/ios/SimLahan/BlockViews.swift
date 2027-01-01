@@ -161,7 +161,7 @@ private struct BlockSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
-            .textCase(nil)
+            .textCase(nil).listSectionSpacing(8)
         }
     }
 }
@@ -475,6 +475,7 @@ struct BlockRow: View {
             if let percent = item["percent"].number { SlBar(percent: percent).padding(.top, 4) }
         }
         .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true) // tanpa ini iOS 26 memotong judul dua baris menjadi satu
     }
     private var row: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -707,10 +708,19 @@ private struct ActionButton: View {
     let scope: BlockScope
     var prominent = true
     var wide = false
+    @State private var asking = false
+    private var confirm: String { action["confirm"].text }
     var body: some View {
+        // Konfirmasi menempel pada tombolnya sendiri (di iOS 26 tampil sebagai gelembung dari tombol itu).
+        button.confirmationDialog(action["label"].text + "?", isPresented: $asking, titleVisibility: .visible) {
+            Button(action["label"].text, role: action["style"].text == "danger" ? .destructive : nil) { scope.run(action) }
+            Button("Batal", role: .cancel) {}
+        } message: { Text(confirm) }
+    }
+    @ViewBuilder private var button: some View {
         let icon: String? = action["download"].flag ? "arrow.down.circle" : action["url"].text.isEmpty ? nil : "arrow.up.right"
         let danger = action["style"].text == "danger"
-        let button = Button(role: danger ? .destructive : nil) { scope.open(action) } label: {
+        let button = Button(role: danger ? .destructive : nil) { if confirm.isEmpty { scope.run(action) } else { asking = true } } label: {
             Group { if let icon { Label(action["label"].text, systemImage: icon) } else { Text(action["label"].text) } }
                 .font(wide ? .body.weight(.semibold) : .subheadline.weight(.medium)).multilineTextAlignment(.center).frame(maxWidth: wide ? .infinity : nil)
         }

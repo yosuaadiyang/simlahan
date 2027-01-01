@@ -226,31 +226,35 @@ struct SlFullScreen<Content: View>: View {
 
 // MARK: - Bilah navigasi, pesan, dan penyangkalan per layar
 
-/// Bilah navigasi sistem (judul besar untuk akar tab), indikator proses, pesan melayang,
-/// dan strip penyangkalan di bawah layar. Dipakai semua layar dalam NavigationStack.
+/// Bilah navigasi sistem (judul besar untuk akar tab), pesan melayang, dan strip penyangkalan di bawah layar.
+/// Dipakai semua layar dalam NavigationStack.
 struct SlChrome: ViewModifier {
-    @EnvironmentObject private var model: AppModel
     let title: String
     let large: Bool
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(large ? .large : .inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if model.busy { ProgressView().accessibilityLabel("Memproses") }
-                }
-            }
             .overlay(alignment: .bottom) { SlMessages().padding(.horizontal, 12).padding(.bottom, 8) }
             .slDisclaimer()
     }
 }
 
-/// Pesan galat/info aktif. Info hilang sendiri setelah 4 detik; galat ditutup pengguna.
+/// Pesan galat/info aktif, dan tanda proses bila server lebih lama dari sekejap. Info hilang sendiri setelah 4 detik; galat ditutup pengguna.
 struct SlMessages: View {
     @EnvironmentObject private var model: AppModel
+    @State private var waiting = false
     var body: some View {
         VStack(spacing: 8) {
+            if waiting && model.busy {
+                HStack(spacing: 10) { ProgressView(); Text("Memproses…").font(.subheadline).foregroundStyle(SlColor.text) }
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+                    .overlay { Capsule().strokeBorder(SlColor.border, lineWidth: 0.5) }
+                    .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("busy")
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             if !model.error.isEmpty {
                 SlMessage(text: model.error, failure: true) { withAnimation { model.error = "" } }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -264,6 +268,10 @@ struct SlMessages: View {
                         if !Task.isCancelled && model.notice == shown { withAnimation { model.notice = "" } }
                     }
             }
+        }
+        .task(id: model.busy) {
+            if model.busy { try? await Task.sleep(for: .milliseconds(400)) }
+            if !Task.isCancelled { withAnimation(.snappy) { waiting = model.busy } }
         }
         .animation(.snappy, value: model.error)
         .animation(.snappy, value: model.notice)

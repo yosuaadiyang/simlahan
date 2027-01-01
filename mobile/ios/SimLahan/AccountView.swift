@@ -136,19 +136,21 @@ struct AccountScreen: View {
             } header: { SlHeader("Aplikasi") }
             .textCase(nil)
             UnofficialNoticeSection()
-            Section { Button("Keluar", role: .destructive) { confirmLogout = true }.frame(maxWidth: .infinity).accessibilityIdentifier("account.logout") } footer: { Text("Sesi dan data lokal di perangkat ini ikut dihapus.") }
+            Section {
+                Button("Keluar", role: .destructive) { confirmLogout = true }.frame(maxWidth: .infinity).accessibilityIdentifier("account.logout")
+                    .confirmationDialog("Keluar dari akun?", isPresented: $confirmLogout, titleVisibility: .visible) {
+                        Button("Keluar", role: .destructive) { Task { await model.logout() } }
+                        Button("Batal", role: .cancel) {}
+                    } message: {
+                        Text(model.outboxCount > 0 ? "\(model.outboxCount) laporan yang belum terkirim, sesi, dan draf pada akun ini akan dihapus dari perangkat." : "Sesi dan draf pada akun ini akan dihapus dari perangkat.")
+                    }
+            } footer: { Text("Sesi dan data lokal di perangkat ini ikut dihapus.") }
             Section {
                 Button("Hapus akun", role: .destructive) { deletePassword = ""; deleteReason = ""; confirmDelete = true }.frame(maxWidth: .infinity).accessibilityIdentifier("account.delete")
             } footer: { Text("Akun langsung dikunci, lalu petugas menghapus akun beserta data pribadinya.") }
         }
         .slChrome("Akun", large: true)
         .sheet(item: $sheet) { item in Group { if item == .password { PasswordSheet() } else { ServerSheet() } }.environmentObject(model) }
-        .confirmationDialog("Keluar dari akun?", isPresented: $confirmLogout, titleVisibility: .visible) {
-            Button("Keluar", role: .destructive) { Task { await model.logout() } }
-            Button("Batal", role: .cancel) {}
-        } message: {
-            Text(model.outboxCount > 0 ? "\(model.outboxCount) laporan yang belum terkirim, sesi, dan draf pada akun ini akan dihapus dari perangkat." : "Sesi dan draf pada akun ini akan dihapus dari perangkat.")
-        }
         .alert("Hapus akun?", isPresented: $confirmDelete) {
             SecureField("Kata sandi", text: $deletePassword)
             TextField("Alasan (opsional)", text: $deleteReason)
