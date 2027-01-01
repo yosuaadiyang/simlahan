@@ -38,13 +38,16 @@ class KawasanUiTest {
 
     @Before fun keys() = FakeKeyStore.install()
 
+    private fun AppModel.map(focus: String) { val route = PageRoute(KAWASAN_PATH, "Peta kawasan"); showKawasan(route, KawasanData(contract("kawasan-screen.json").getJSONObject("public")), focus); push(route) }
+    private val AppModel.kawasanView get() = (current as PageRoute).view
+    private val AppModel.form get() = current as FormRoute
     private fun openMap(model: AppModel, focus: String = "") {
         compose.setContent { SlTheme { NativeApp(model) } }
-        compose.runOnIdle { model.showKawasan(KawasanData(contract("kawasan-screen.json").getJSONObject("public")), KAWASAN_PATH, focus) }
+        compose.runOnIdle { model.map(focus) }
     }
     private fun openForm(model: AppModel) {
         compose.setContent { SlTheme { NativeApp(model) } }
-        compose.runOnIdle { model.openWorkflowForm(contract("loi-form.json").items("forms").first()) }
+        compose.runOnIdle { model.openForm(contract("loi-form.json").items("forms").first()) }
     }
 
     @Test fun mapShowsTotalsFiltersAndTheDisclaimer() {
@@ -67,7 +70,7 @@ class KawasanUiTest {
             view = LocalView.current
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) { SlTheme { NativeApp(model) } }
         }
-        compose.runOnIdle { model.showKawasan(KawasanData(contract("kawasan-screen.json").getJSONObject("public")), KAWASAN_PATH, lot) }
+        compose.runOnIdle { model.map(lot) }
         compose.runOnIdle {
             val height = (bottom * view.resources.displayMetrics.density).toInt()
             ViewCompat.dispatchApplyWindowInsets(view, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, height)).build())
@@ -139,9 +142,9 @@ class KawasanUiTest {
     @Test fun backClosesTheLotBeforeLeavingTheMap() {
         val model = model(); openMap(model, "CONTOH-RMP-10")
         compose.onNodeWithContentDescription("Tutup rincian").performClick()
-        compose.runOnIdle { assertNull(model.kawasanView.selected); assertEquals("kawasan", model.screen) }
+        compose.runOnIdle { assertNull(model.kawasanView.selected); assertTrue(model.current is PageRoute) }
         compose.onNodeWithContentDescription("Kembali").performClick()
-        compose.runOnIdle { assertEquals("login", model.screen) }
+        compose.runOnIdle { assertTrue(model.current is LoginRoute) }
     }
 
     @Test fun stepsStopAtEmptyRequiredFields() {
@@ -151,10 +154,10 @@ class KawasanUiTest {
         compose.onNodeWithText("Langkah 2 dari 5: Rencana usaha").assertIsDisplayed()
         compose.onNodeWithText("Lanjut").performClick()
         compose.runOnIdle {
-            assertEquals(1, model.formStep)
-            val marked = model.fields.filter { (it.optJSONArray("errors")?.length() ?: 0) > 0 }.map { it.getString("name") }
+            assertEquals(1, model.form.step)
+            val marked = model.form.fields.filter { (it.optJSONArray("errors")?.length() ?: 0) > 0 }.map { it.getString("name") }
             assertEquals(listOf("project_name", "activity", "investment_value"), marked)
-            model.values["project_name"] = "Pabrik"; model.values["activity"] = "Produksi"; model.values["investment_value"] = "30000000000"
+            model.form.values["project_name"] = "Pabrik"; model.form.values["activity"] = "Produksi"; model.form.values["investment_value"] = "30000000000"
         }
         compose.onNodeWithText("Lanjut").performClick()
         compose.onNodeWithText("Langkah 3 dari 5: Perusahaan").assertIsDisplayed()
@@ -164,11 +167,11 @@ class KawasanUiTest {
 
     @Test fun letterStepOffersDownloadsAndReviewShowsAnswers() {
         val model = model(); openForm(model)
-        compose.runOnIdle { model.values["project_name"] = "Pabrik panel"; model.values["investment_value"] = "30000000000"; model.values["akun-password1"] = "rahasia-sekali"; model.formStep = 3 }
-        compose.onNodeWithTag("langkah").performScrollToNode(hasText("Buat dan lampirkan peta area"))
+        compose.runOnIdle { model.form.values["project_name"] = "Pabrik panel"; model.form.values["investment_value"] = "30000000000"; model.form.values["akun-password1"] = "rahasia-sekali"; model.form.step = 3 }
+        compose.onNodeWithTag("isian").performScrollToNode(hasText("Buat dan lampirkan peta area"))
         compose.onNodeWithText("Unduh surat LoI (PDF)").assertExists()
-        compose.runOnIdle { model.formStep = 4 }
-        compose.onNodeWithTag("langkah").performScrollToNode(hasAnyDescendant(hasText("30.000.000.000")))
+        compose.runOnIdle { model.form.step = 4 }
+        compose.onNodeWithTag("isian").performScrollToNode(hasAnyDescendant(hasText("30.000.000.000")))
         compose.onNodeWithText("Pabrik panel").assertExists()
         compose.onNodeWithText("rahasia-sekali").assertDoesNotExist()
         compose.onNode(hasText("Kirim Letter of Intent") and hasClickAction()).assertIsDisplayed().assertIsEnabled()
@@ -177,26 +180,26 @@ class KawasanUiTest {
     @Test fun draftSurvivesWithoutPasswordAndKeepsTheLotJustPicked() {
         val first = model(); openForm(first)
         compose.runOnIdle {
-            first.values["project_name"] = "Pabrik panel"; first.values["akun-password1"] = "rahasia-sekali"; first.values["plots"] = JSONArray(listOf("99")).toString()
-            first.goBack(); assertTrue(first.confirmLeave)
+            first.form.values["project_name"] = "Pabrik panel"; first.form.values["akun-password1"] = "rahasia-sekali"; first.form.values["plots"] = JSONArray(listOf("99")).toString()
+            first.goBack(); assertNotNull(first.leaving)
         }
         compose.onNodeWithText("Simpan draf").performClick()
         val second = model()
         compose.runOnIdle {
-            second.openWorkflowForm(contract("loi-form.json").items("forms").first())
-            assertEquals("Pabrik panel", second.values["project_name"])
-            assertEquals("", second.values["akun-password1"])
-            assertEquals("[\"10\"]", second.values["plots"])
-            second.leaveForm(keep = false)
-            second.openWorkflowForm(contract("loi-form.json").items("forms").first())
-            assertEquals("", second.values["project_name"])
+            second.openForm(contract("loi-form.json").items("forms").first())
+            assertEquals("Pabrik panel", second.form.values["project_name"])
+            assertEquals("", second.form.values["akun-password1"])
+            assertEquals("[\"10\"]", second.form.values["plots"])
+            second.leaving = second.form; second.leaveForm(keep = false)
+            second.openForm(contract("loi-form.json").items("forms").first())
+            assertEquals("", second.form.values["project_name"])
         }
     }
 
     @Test fun sideActionsStayInsideTheirForm() {
         val model = model()
         compose.setContent { SlTheme { NativeApp(model) } }
-        compose.runOnIdle { model.workflowPage = contract("loi-form.json"); model.screen = "workflow" }
+        compose.runOnIdle { model.push(PageRoute("/portal/investasi/ajukan/", page = contract("loi-form.json"))) }
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Kirim Letter of Intent"))
         compose.onNodeWithText("Kirim Letter of Intent").assertExists()
         compose.onNodeWithText("Unduh surat LoI (PDF)").assertDoesNotExist()

@@ -5,9 +5,15 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
-import org.json.JSONArray
 import org.json.JSONObject
+import id.web.ptijs.simlahan.TestScreens.page
+import id.web.ptijs.simlahan.TestScreens.record
+import id.web.ptijs.simlahan.TestScreens.records
+import id.web.ptijs.simlahan.TestScreens.result
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +31,7 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "w393dp-h852dp-xhdpi")
 class NativeScreenshotTest {
     @get:Rule val compose = createComposeRule()
+    @org.junit.Before fun keys() = FakeKeyStore.install()
     private fun model() = AppModel(ApplicationProvider.getApplicationContext<Application>())
 
     /** Setiap jendela (layar utama dan dialog) digambar dengan View.draw; PixelCopy tidak tersedia di Robolectric. */
@@ -44,97 +51,74 @@ class NativeScreenshotTest {
         }
     }
 
-    private fun signedIn(): AppModel {
-        val model = model()
-        model.acknowledgeUnofficial()
-        model.api.previewSession = true
-        model.catalog = JSONObject()
-            .put("user", JSONObject().put("name", "Contoh Petugas Aset").put("roles", JSONArray().put("Petugas Aset Lahan")))
-            .put("has_command", true)
-            .put("workspaces", JSONArray().put(JSONObject().put("label", "Layanan portal publik").put("path", "/portal/")))
-        model.resources = listOf(
-            NativeResource("asetlahan.landasset", "Aset lahan (bank tanah)", "Aset lahan", true),
-            NativeResource("asetlahan.fieldreport", "Laporan lapangan", "Aset lahan", true),
-            NativeResource("pengadaan.holiday", "Kalender kerja", "Pengadaan tanah", false),
-        )
-        return model
-    }
-
-    private fun show(model: AppModel, dark: Boolean = false, screen: String? = null) {
+    private fun show(model: AppModel, dark: Boolean = false, open: AppModel.() -> Unit = {}) {
         compose.setContent { SlTheme(dark = dark) { NativeApp(model) } }
-        if (screen != null) compose.runOnIdle { model.screen = screen }
+        compose.runOnIdle { model.open() }
     }
-
-    private fun records(model: AppModel) {
-        model.selected = model.resources.first()
-        model.records = JSONObject().put("count", 3).put("can_add", true).put("has_next", false).put("results", JSONArray()
-            .put(JSONObject().put("id", "1").put("title", "Bidang contoh 01").put("values", JSONArray().put("Kampung Contoh").put("1.250 m²")))
-            .put(JSONObject().put("id", "2").put("title", "Bidang contoh 02").put("values", JSONArray().put("Kampung Contoh").put("830 m²")))
-            .put(JSONObject().put("id", "3").put("title", "Bidang contoh 03").put("values", JSONArray().put("Pulau Contoh").put("2.400 m²"))))
-    }
-
-    private fun form(model: AppModel) {
-        model.selected = model.resources[1]
-        model.schema = JSONObject().put("title", "Laporan lapangan baru").put("can_save", true).put("can_delete", false).put("readonly", JSONArray())
-        val fields = listOf(
-            JSONObject().put("name", "judul").put("label", "Judul laporan").put("type", "text").put("required", true),
-            JSONObject().put("name", "kategori").put("label", "Kategori").put("type", "choice")
-                .put("choices", JSONArray().put(JSONObject().put("value", "patok").put("label", "Patok batas")).put(JSONObject().put("value", "lain").put("label", "Lainnya"))),
-            JSONObject().put("name", "tanggal").put("label", "Tanggal kunjungan").put("type", "date"),
-            JSONObject().put("name", "lokasi").put("label", "Lokasi temuan").put("type", "geometry").put("geometry_type", "POINT"),
-            JSONObject().put("name", "selesai").put("label", "Tindak lanjut selesai").put("type", "boolean"),
-            JSONObject().put("name", "catatan").put("label", "Catatan").put("type", "multiline").put("help", "Tulis kondisi lahan secara singkat."),
-        )
-        model.fields = fields
-        model.values["judul"] = "Patok batas bergeser"; model.values["kategori"] = "patok"; model.values["tanggal"] = "2030-01-15"
-    }
-
-    private fun command(model: AppModel) {
-        model.commandConfig = JSONObject()
-            .put("perms", JSONObject().put("live", true).put("chat", true))
-            .put("forms", JSONArray().put(JSONObject().put("title", "SOS darurat").put("emergency", true)).put(JSONObject().put("title", "Laporan kejadian")))
-            .put("reads", JSONArray().put(JSONObject().put("label", "Tugas saya")).put(JSONObject().put("label", "Kegiatan wilayah")))
-            .put("maps", JSONArray().put(JSONObject().put("label", "Peta taktis")))
-    }
+    private fun signedIn() = TestScreens.signedIn()
+    private fun tab(name: String): AppModel.() -> Unit = { if (tab != name) selectTab(name) }
 
     @Test fun firstLaunch() { show(model()); save("01-penyangkalan") }
-
-    @Test fun login() {
-        val model = model()
-        model.acknowledgeUnofficial()
-        show(model)
-        save("02-masuk")
+    @Test fun login() { show(guest()); save("02-masuk") }
+    @Test fun home() { show(signedIn()); save("03-beranda") }
+    @Test fun data() { show(signedIn(), open = tab("data")); save("04-data") }
+    @Test fun account() { show(signedIn(), open = tab("account")); save("05-akun") }
+    @Test fun recordList() { show(signedIn()) { records() }; save("06-daftar") }
+    @Test fun recordDetail() { show(signedIn()) { record() }; save("07-rincian") }
+    @Test fun recordForm() { show(signedIn()) { editRecord(record()) }; save("08-formulir") }
+    @Test fun field() { show(signedIn(), open = tab("command")); save("09-lapangan") }
+    @Test fun fieldResult() { show(signedIn()) { result("region", "Ringkasan wilayah") }; save("10-ringkasan-wilayah") }
+    @Test fun tasks() { show(signedIn()) { result("tasks", "Tugas", "Laporan kegiatan") }; save("11-tugas") }
+    @Test fun task() { show(signedIn()) { result("task", "[contoh] Lengkapi pendataan warga Korwil B") }; save("12-rincian-tugas") }
+    @Test fun application() { show(signedIn()) { page("application") }; save("13-permohonan") }
+    @Test fun request() { show(signedIn()) { page("request") }; save("14-permintaan-investasi") }
+    @Test fun report() { show(signedIn()) { openCommandForm("Laporan kegiatan") }; save("15-laporan") }
+    @Test fun sheet() {
+        show(signedIn()) { result("tasks", "Tugas"); openCommandForm(JSONObject("""{"title":"Tanggapi tiket","path":"/x/","method":"POST","fields":[{"name":"catatan","label":"Catatan","type":"multiline","value":"","required":true}]}""")) }
+        save("16-lembar-formulir")
     }
+    @Test fun chat() {
+        show(signedIn()) { openChat(); chatMessages = listOf(JSONObject("""{"id":1,"sender":"Korwil Contoh","body":"Tim sudah di lokasi patok 12.","at":"2030-01-15T09:10:00+07:00","mine":false}"""), JSONObject("""{"id":2,"sender":"Saya","body":"Siap, saya menyusul.","at":"2030-01-15T09:12:00+07:00","mine":true}""")) }
+        save("17-chat")
+    }
+    @Test fun locked() { org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>().getSystemService(android.app.KeyguardManager::class.java)).setIsDeviceSecure(true); val model = signedIn(); model.locked = true; show(model); save("18-terkunci") }
 
-    @Test fun home() { show(signedIn(), screen = "home"); save("03-beranda") }
-    @Test fun modules() { show(signedIn(), screen = "modules"); save("04-modul") }
-    @Test fun account() { show(signedIn(), screen = "account"); save("05-akun") }
-    @Test fun recordList() { val model = signedIn(); records(model); show(model, screen = "records"); save("06-data") }
-    @Test fun formEntry() { val model = signedIn(); form(model); show(model, screen = "form"); save("07-formulir") }
-    @Test fun commandCenter() { val model = signedIn(); command(model); show(model, screen = "command"); save("08-komando") }
+    /** Akhir layar Beranda, Akun, dan rincian: bagian yang baru terlihat setelah digulir. */
+    private fun scrolled(name: String, model: AppModel, open: AppModel.() -> Unit = {}) { show(model, open = open); compose.onNodeWithTag("isi").performTouchInput { swipeUp(durationMillis = 120) }; save(name) }
+    @Test fun homeEnd() { scrolled("19-beranda-bawah", signedIn()) }
+    @Test fun accountEnd() { scrolled("20-akun-bawah", signedIn(), tab("account")) }
+    @Test fun regionEnd() { scrolled("21-wilayah-bawah", signedIn()) { result("region", "Ringkasan wilayah") } }
+    /** Grafik di tengah layar setelah digulir perlahan, tanpa lemparan. */
+    @Test fun regionChart() { show(signedIn()) { result("region", "Ringkasan wilayah") }; compose.onNodeWithTag("isi").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 2_000) }; save("45-wilayah-grafik") }
+    @Test fun performance() { show(signedIn()) { openMenu(JSONObject().put("label", "Kinerja").put("read", "performance")); (current as ResultRoute).data = TestScreens.screen("region") }; save("44-kinerja-saringan") }
 
-    @Test fun loginDark() { val model = model(); model.acknowledgeUnofficial(); show(model, dark = true); save("12-masuk-gelap") }
-    @Test fun homeDark() { show(signedIn(), dark = true, screen = "home"); save("13-beranda-gelap") }
-    @Test fun recordListDark() { val model = signedIn(); records(model); show(model, dark = true, screen = "records"); save("16-data-gelap") }
-    @Test fun formEntryDark() { val model = signedIn(); form(model); show(model, dark = true, screen = "form"); save("17-formulir-gelap") }
-    @Test fun commandCenterDark() { val model = signedIn(); command(model); show(model, dark = true, screen = "command"); save("18-komando-gelap") }
+    @Test fun loginDark() { show(guest(), dark = true); save("22-masuk-gelap") }
+    @Test fun homeDark() { show(signedIn(), dark = true); save("23-beranda-gelap") }
+    @Test fun recordListDark() { show(signedIn(), dark = true) { records() }; save("24-daftar-gelap") }
+    @Test fun recordDetailDark() { show(signedIn(), dark = true) { record() }; save("25-rincian-gelap") }
+    @Test fun fieldDark() { show(signedIn(), dark = true, open = tab("command")); save("26-lapangan-gelap") }
+    @Test fun requestDark() { show(signedIn(), dark = true) { page("request") }; save("27-permintaan-gelap") }
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
-    @Test fun tabletRecordList() { val model = signedIn(); records(model); show(model, screen = "records"); save("21-tablet-data") }
+    @Test fun tabletRecordList() { show(signedIn()) { records() }; save("28-tablet-daftar") }
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
-    @Test fun tabletLandscapeHome() { show(signedIn(), screen = "home"); save("22-tablet-lanskap-beranda") }
+    @Test fun tabletLandscapeHome() { show(signedIn()); save("29-tablet-lanskap-beranda") }
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    @Test fun hugeTextHome() { show(signedIn()); save("30-huruf-besar-beranda") }
 
     private fun contract(name: String) = JSONObject(javaClass.getResource("/$name")!!.readText())
     private fun kawasan(model: AppModel, part: String, focus: String = "", dark: Boolean = false) {
         show(model, dark)
-        compose.runOnIdle { model.showKawasan(KawasanData(contract("kawasan-screen.json").getJSONObject(part)), if (part == "staff") "/admin/kawasan/peta/" else KAWASAN_PATH, focus) }
+        val route = PageRoute(if (part == "staff") "/admin/kawasan/peta/" else KAWASAN_PATH, "Peta kawasan")
+        compose.runOnIdle { model.showKawasan(route, KawasanData(contract("kawasan-screen.json").getJSONObject(part)), focus); model.push(route) }
     }
     private fun guest() = model().apply { acknowledgeUnofficial() }
     private fun loi(model: AppModel, step: Int, dark: Boolean = false) {
         show(model, dark)
         compose.runOnIdle {
-            model.openWorkflowForm(contract("loi-form.json").items("forms").first())
-            model.values["project_name"] = "Pabrik panel surya (contoh)"; model.values["investment_value"] = "30000000000"
-            model.formStep = step
+            model.openForm(contract("loi-form.json").items("forms").first())
+            val form = model.current as FormRoute
+            form.values["project_name"] = "Pabrik panel surya (contoh)"; form.values["investment_value"] = "30000000000"
+            form.step = step
         }
     }
 
@@ -143,7 +127,7 @@ class NativeScreenshotTest {
     @Test fun kawasanStaffDark() { kawasan(signedIn(), "staff", "CONTOH-RMP-06", dark = true); save("33-peta-petugas-gelap") }
     @Test fun kawasanPicking() {
         val model = guest(); kawasan(model, "public", "CONTOH-RMP-10")
-        compose.runOnIdle { model.kawasanView.startPicking(); model.kawasanView.togglePicked("CONTOH-RMP-09") }
+        compose.runOnIdle { val view = (model.current as PageRoute).view; view.startPicking(); view.togglePicked("CONTOH-RMP-09") }
         save("34-peta-pilih-lot")
     }
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")

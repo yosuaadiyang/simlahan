@@ -3,7 +3,6 @@ import UIKit
 import MapKit
 import CoreLocation
 
-struct SharedDocument: Identifiable { let id = UUID(); let url: URL }
 struct SharedGeometry: Identifiable { let id = UUID(); let value: JSONValue }
 struct FileShare: UIViewControllerRepresentable {
     let url: URL
@@ -267,6 +266,8 @@ struct NativeGeoCanvas: UIViewRepresentable {
     var comparison = false
     var split = 0.5
     var center: JSONValue = .null
+    /// Tingkat perbesaran awal menurut ubin web (0 = seluruh dunia), sama dengan Android.
+    var zoom: Double = 13
     static func decodedGeometry(_ geometry: JSONValue) -> [MKGeoJSONObject] {
         let decoder = MKGeoJSONDecoder()
         if let objects = try? decoder.decode(Data(geometry.text.utf8)) { return objects }
@@ -283,7 +284,10 @@ struct NativeGeoCanvas: UIViewRepresentable {
         map.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 0.87, longitude: 104.15), span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)), animated: false)
         map.showsCompass = true; map.showsScale = true
         map.isRotateEnabled = false; map.isPitchEnabled = false
-        if center.items.count >= 2 { map.setCenter(CLLocationCoordinate2D(latitude:Double(center.items[0].text) ?? 0.87,longitude:Double(center.items[1].text) ?? 104.15),animated:false) }
+        if center.items.count >= 2, let latitude = Double(center.items[0].text), let longitude = Double(center.items[1].text) {
+            let span = 360 / pow(2, min(19, max(2, zoom))) * 1.5
+            map.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude), span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span)), animated: false)
+        }
         // Peta dasar OpenStreetMap, sama dengan Android (osmdroid MAPNIK); diganti bila ada peta dasar dari server.
         map.insertOverlay(OsmBaseOverlay(), at: 0, level: .aboveRoads)
         // Jangan memperbesar melewati ubin OSM tertinggi (zoom 19); sama dengan Android setMaxZoomLevel(19).

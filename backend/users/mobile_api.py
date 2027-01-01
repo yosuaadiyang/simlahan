@@ -27,6 +27,7 @@ from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.text import capfirst
 from rest_framework import permissions
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
@@ -42,6 +43,7 @@ from rest_framework_simplejwt.utils import get_md5_hash_password
 from users import otp
 from users.auth_views import UsernameRateThrottle
 from users.mobile_geometry import geometry_json, prepare_form, prepare_formsets
+from users.mobile_lists import RecordList
 from users.models import LoginOTP
 from utils import ratelimit
 
@@ -89,6 +91,10 @@ WORKFLOW_APPS = {
 }
 
 
+def _page(label, path, icon):
+    return {"label": label, "path": path, "icon": icon}
+
+
 def _module_workspaces(user):
     """Working pages of the letter and area-cooperation modules.
 
@@ -101,16 +107,16 @@ def _module_workspaces(user):
     pages = []
     if persuratan_access.can_use(user):
         pages += [
-            {"label": "Surat saya", "path": "/admin/persuratan/surat-saya/"},
-            {"label": "Persetujuan surat", "path": "/admin/persuratan/persetujuan/"},
-            {"label": "Tulis surat", "path": "/admin/persuratan/tulis/"},
+            _page("Surat saya", "/admin/persuratan/surat-saya/", "surat"),
+            _page("Persetujuan surat", "/admin/persuratan/persetujuan/", "centang"),
+            _page("Tulis surat", "/admin/persuratan/tulis/", "surat"),
         ]
     if kawasan_services.can_view(user):
         pages += [
-            {"label": "Ruang kerja kawasan", "path": "/admin/kawasan/peta/"},
-            {"label": "Papan permohonan kawasan", "path": "/admin/kawasan/papan/"},
-            {"label": "Tugas tim kawasan", "path": "/admin/kawasan/tugas-tim/"},
-            {"label": "Rekap kawasan", "path": "/admin/kawasan/rekap/"},
+            _page("Ruang kerja kawasan", "/admin/kawasan/peta/", "lot"),
+            _page("Papan permohonan kawasan", "/admin/kawasan/papan/", "papan"),
+            _page("Tugas tim kawasan", "/admin/kawasan/tugas-tim/", "centang"),
+            _page("Rekap kawasan", "/admin/kawasan/rekap/", "grafik"),
         ]
     return pages
 
@@ -432,7 +438,7 @@ def object_label(obj, user):
             value = getattr(obj, name)
             if value:
                 return strip_tags(str(value))
-    return str(obj._meta.verbose_name) + " #" + str(obj.pk)
+    return capfirst(obj._meta.verbose_name) + " #" + str(obj.pk)
 
 
 def _native_object(ma, raw, pk):
@@ -708,7 +714,7 @@ def form_bundle(ma, raw, obj, data=None, files=None):
         sections.append(
             {
                 "prefix": fs.prefix,
-                "label": str(inline.model._meta.verbose_name_plural),
+                "label": capfirst(inline.model._meta.verbose_name_plural),
                 "rows": rows,
                 "can_add": inline.has_add_permission(raw, obj),
                 "template": schema_fields(empty),
@@ -757,55 +763,65 @@ def post_data(request):
     return data
 
 
+def officer_resources(raw):
+    """Record types the officer may open, in the order of the modules."""
+    resources = []
+    for model, ma in registered_admins().items():
+        if model._meta.app_label not in APPS or not ma.has_module_permission(raw):
+            continue
+        if not ma.has_view_permission(raw):
+            continue
+        resources.append(
+            {
+                "key": model._meta.label_lower,
+                "label": capfirst(model._meta.verbose_name_plural),
+                "module": LABELS[model._meta.app_label],
+                "can_add": ma.has_add_permission(raw),
+            }
+        )
+    return resources
+
+
+def public_workspaces():
+    return [
+        _page("Portal publik", "/portal/", "gedung"),
+        _page("Peta kawasan", "/portal/kawasan/peta/", "lot"),
+        _page("Peluang investasi", "/portal/investasi/", "grafik"),
+    ]
+
+
+def officer_workspaces(user, resources):
+    """Dashboards and working pages that are more than a list of records."""
+    available = {r["key"].split(".")[0] for r in resources}
+    pages = [
+        _page(label, target, icon)
+        for app, label, target, icon in (
+            ("alokasi", "Alokasi & persetujuan", "/admin/alokasi/", "berkas"),
+            ("asetlahan", "Dasbor aset lahan", "/admin/asetlahan/dasbor/", "grafik"),
+            ("dokumen", "Dokumen & tanda tangan", "/admin/dokumen/dasbor/", "surat"),
+        )
+        if app in available and user.is_staff
+    ]
+    pages += _module_workspaces(user)
+    return pages + [_page("Panduan peran", "/akun/panduan/", "buku")]
+
+
 class Catalog(NativeView):
     def get(self, request):
-        raw = native_request(request)
-        resources = []
-        if hasattr(request.user, "pemohon"):
-            from users.mobile_portal import catalog
-
-            resources = catalog(request)
-        if not hasattr(request.user, "pemohon"):
-            for model, ma in registered_admins().items():
-                if model._meta.app_label not in APPS or not ma.has_module_permission(
-                    raw
-                ):
-                    continue
-                if not ma.has_view_permission(raw):
-                    continue
-                resources.append(
-                    {
-                        "key": model._meta.label_lower,
-                        "label": str(model._meta.verbose_name_plural),
-                        "module": LABELS[model._meta.app_label],
-                        "can_add": ma.has_add_permission(raw),
-                    }
-                )
-        workspaces = [
-            {"label": "Portal publik", "path": "/portal/"},
-            {"label": "Peta kawasan", "path": "/portal/kawasan/peta/"},
-            {"label": "Peluang investasi", "path": "/portal/investasi/"},
-        ]
-        if hasattr(request.user, "pemohon"):
-            workspaces.extend(
-                [
-                    {"label": "Layanan pemohon & investor", "path": "/portal/akun/"},
-                    {"label": "Dokumen saya", "path": "/portal/dokumen/"},
-                ]
-            )
-        else:
-            available_apps = {r["key"].split(".")[0] for r in resources}
-            for app, label, target in [
-                ("alokasi", "Alokasi & persetujuan", "/admin/alokasi/"),
-                ("asetlahan", "Dasbor aset lahan", "/admin/asetlahan/dasbor/"),
-                ("dokumen", "Dokumen & tanda tangan", "/admin/dokumen/dasbor/"),
-            ]:
-                if app in available_apps and request.user.is_staff:
-                    workspaces.append({"label": label, "path": target})
-            workspaces.extend(_module_workspaces(request.user))
-            workspaces.append({"label": "Panduan peran", "path": "/akun/panduan/"})
         from operasi.auth_views import has_command_access
+        from users.mobile_portal import catalog
 
+        raw = native_request(request)
+        workspaces = public_workspaces()
+        if hasattr(request.user, "pemohon"):
+            resources = catalog(request)
+            workspaces += [
+                _page("Layanan pemohon & investor", "/portal/akun/", "orang"),
+                _page("Dokumen saya", "/portal/dokumen/", "berkas"),
+            ]
+        else:
+            resources = officer_resources(raw)
+            workspaces += officer_workspaces(request.user, resources)
         return Response(
             {
                 "version": 1,
@@ -824,6 +840,31 @@ class Catalog(NativeView):
         )
 
 
+class Home(NativeView):
+    """First screen: work that waits for this user, then shortcuts.
+
+    Applicants and investors get their own portal page as native blocks.
+    """
+
+    def get(self, request):
+        from users.mobile_home import officer_blocks
+        from users.mobile_workflows import dispatch
+
+        if hasattr(request.user, "pemohon"):
+            return dispatch(request, value="/portal/akun/")
+        raw = native_request(request)
+        resources = officer_resources(raw)
+        workspaces = officer_workspaces(request.user, resources)
+        return Response(
+            {
+                "header": {"title": identity(request.user)["name"]},
+                "roles": identity(request.user)["roles"],
+                "blocks": officer_blocks(request, raw, resources, workspaces),
+                "forms": [],
+            }
+        )
+
+
 class Records(NativeView):
     def get(self, request, key):
         if key.startswith("portal."):
@@ -831,30 +872,24 @@ class Records(NativeView):
 
             return listing(request, key)
         ma, _, raw = model_admin(request, key)
-        qs = ma.get_queryset(raw)
-        search = request.query_params.get("q", "")[:200]
-        if search:
-            qs, distinct = ma.get_search_results(raw, qs, search)
-            if distinct:
-                qs = qs.distinct()
         try:
             page = max(1, min(int(request.query_params.get("page", 1)), 10000))
         except ValueError:
             return Response({"detail": "Nomor halaman tidak valid."}, status=400)
-        count, size = qs.count(), 30
-        if not qs.ordered:
-            qs = qs.order_by("-pk")
-        rows = _record_rows(
-            ma, raw, request, _with_list_related(ma, raw, qs), page, size
-        )
+        listing = RecordList(request, raw, ma)
+        size = 30
+        count = listing.queryset.count()
         return Response(
             {
-                "label": str(ma.model._meta.verbose_name_plural),
+                "label": capfirst(ma.model._meta.verbose_name_plural),
                 "count": count,
                 "page": page,
                 "has_next": page * size < count,
-                "results": rows,
+                "results": listing.rows(page, size),
                 "can_add": ma.has_add_permission(raw),
+                # Newer apps: saved-down versions of the officer's list tools.
+                "filters": listing.filters(),
+                "sorts": listing.sorts(),
             }
         )
 
@@ -906,6 +941,7 @@ class Record(NativeView):
                     }
                 ]
             schema["downloads"] = _record_downloads(ma, obj)
+            schema.update(_reading_view(request, raw, ma, obj))
         return Response(schema)
 
     def post(self, request, key, pk=None):
@@ -1070,6 +1106,7 @@ class RPC(NativeView):
         # Query parameters for the downstream operation are carried separately.
         query = request.query_params.copy()
         query.pop("path", None)
+        blocks = query.pop("blok", None) is not None
         raw.GET = query
         response = match.func(raw, *match.args, **match.kwargs)
         if (
@@ -1082,7 +1119,7 @@ class RPC(NativeView):
             return file_ticket(response, request.user)
         from users.mobile_command import decorate
 
-        return decorate(request, response, match.url_name, target)
+        return decorate(request, response, match.url_name, target, blocks)
 
     def get(self, request):
         return self.dispatch_endpoint(request)
@@ -1215,6 +1252,7 @@ urlpatterns = [
     path("auth/password/", Password.as_view()),
     path("auth/hapus-akun/", DeleteAccount.as_view()),
     path("catalog/", Catalog.as_view()),
+    path("home/", Home.as_view()),
     path("resources/<str:key>/", Records.as_view()),
     path("resources/<str:key>/new/", Record.as_view()),
     path("resources/<str:key>/new/choices/<str:field>/", Choices.as_view()),
@@ -1253,55 +1291,18 @@ def _normalize_native_dates(form, formsets):
                 )
 
 
-def _with_list_related(ma, raw, qs):
-    """Relasi yang dipakai kolom daftar dan judul baris diambil dalam satu
-    kueri, seperti daftar panel admin (tanpa ini 30 baris = 30+ kueri)."""
-    related = ma.get_list_select_related(raw)
-    if related is True:
-        return qs.select_related()
-    if related:
-        return qs.select_related(*related)
-    columns = {
-        name for name in list(ma.get_list_display(raw))[:5] if isinstance(name, str)
-    }
-    relations = [
-        f for f in ma.model._meta.concrete_fields if f.many_to_one or f.one_to_one
-    ]
-    if not any(f.null and f.name in columns for f in relations):
-        # Semua ForeignKey wajib, bertingkat (yang biasa dipakai __str__).
-        return qs.select_related()
-    # ForeignKey opsional tidak ikut select_related() tanpa argumen, jadi
-    # semua relasi tingkat pertama disebut namanya.
-    return qs.select_related(*(f.name for f in relations))
+def _reading_view(request, raw, ma, obj):
+    """What newer apps show when a record is opened; the form comes second."""
+    from users.mobile_details import Reader, details, process_page, status_of
 
-
-def _record_rows(ma, raw, request, qs, page, size):
-    columns = list(ma.get_list_display(raw))[:5]
-    rows = []
-    for obj in qs[(page - 1) * size : page * size]:
-        values = []
-        for name in columns:
-            if private_field(name) or not readable_field(request.user, ma.model, name):
-                continue
-            try:
-                _, _, value = lookup_field(name, obj, ma)
-                from django.db.models import Model
-
-                values.append(
-                    object_label(value, request.user)
-                    if isinstance(value, Model)
-                    else list_value(value)
-                )
-            except (AttributeError, TypeError, ValueError):
-                values.append("")
-        rows.append(
-            {
-                "id": native_id(obj.pk),
-                "title": object_label(obj, request.user),
-                "values": values,
-            }
-        )
-    return rows
+    view = {"details": details(request, raw, ma, obj)}
+    status = status_of(Reader(request, raw), ma, obj)
+    if status:
+        view["badge"] = status
+    process = process_page(ma, obj, request.user)
+    if process:
+        view["process"] = process
+    return view
 
 
 def _record_readonly(ma, raw, obj, request):

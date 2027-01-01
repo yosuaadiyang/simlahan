@@ -53,9 +53,14 @@ class WorkflowSubmitTest {
     private fun model() = AppModel(ApplicationProvider.getApplicationContext<Application>()).apply { api.server = "http://127.0.0.1:${socket.localPort}" }
     private fun settle(model: AppModel) {
         val limit = System.currentTimeMillis() + 10_000
-        do { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(5) } while (model.busy && System.currentTimeMillis() < limit)
-        assertFalse("Permintaan tidak selesai", model.busy)
+        do { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(5) } while ((model.busy || model.current.loading) && System.currentTimeMillis() < limit)
+        assertFalse("Permintaan tidak selesai", model.busy || model.current.loading)
     }
+    /** Seperti layar yang baru tampil: isinya diambil bila belum ada atau sudah usang. */
+    private fun open(model: AppModel, path: String) { model.openPage(path); arrive(model) }
+    private fun arrive(model: AppModel) { model.appear(model.current); settle(model) }
+    private val AppModel.title get() = (current as PageRoute).title
+    private fun send(model: AppModel) { val route = model.current as PageRoute; model.openForm(route.form(0)!!, route); model.submit(model.sheet ?: model.current as FormRoute); settle(model); arrive(model) }
     private fun page(title: String, vararg forms: JSONObject) = JSONObject().put("title", title).put("paragraphs", JSONArray(listOf(title))).put("forms", JSONArray(forms.toList()))
     private fun form(path: String) = JSONObject().put("title", "Kirim").put("path", path).put("method", "POST").put("fields", JSONArray().put(JSONObject().put("name", "nomor").put("type", "text").put("value", "")))
 
@@ -65,17 +70,14 @@ class WorkflowSubmitTest {
         answers["GET /portal/lacak/"] = 200 to page("Lacak", form("/portal/lacak/"))
         answers["POST /portal/lacak/"] = 200 to page("Sedang ditinjau")
         val model = model()
-        model.openWorkflow("/portal/a/"); settle(model)
-        model.openWorkflowForm(model.workflowPage.items("forms").first()); model.submitWorkflow(); settle(model)
-        assertEquals("PIN pelacakan 123456", model.workflowPage.text("title"))
+        open(model, "/portal/a/"); send(model)
+        assertEquals("PIN pelacakan 123456", model.title)
         // Server hanya memberikan PIN sekali: tarik untuk memuat ulang dan tombol kembali tidak boleh menghapusnya.
-        model.refreshWorkflow(); settle(model)
-        assertEquals("PIN pelacakan 123456", model.workflowPage.text("title"))
-        model.openWorkflow("/portal/lacak/"); settle(model)
-        model.openWorkflowForm(model.workflowPage.items("forms").first()); model.submitWorkflow(); settle(model)
-        assertEquals("Sedang ditinjau", model.workflowPage.text("title"))
-        model.goBack(); settle(model)
-        assertEquals("PIN pelacakan 123456", model.workflowPage.text("title"))
+        model.refresh(model.current); settle(model)
+        assertEquals("PIN pelacakan 123456", model.title)
+        open(model, "/portal/lacak/"); send(model)
+        assertEquals("Sedang ditinjau", model.title)
+        while (model.title != "PIN pelacakan 123456") { model.goBack(); arrive(model) }
         assertEquals(1, requests.count { it == "GET /portal/a/" })
     }
 
@@ -84,24 +86,40 @@ class WorkflowSubmitTest {
         answers["POST /portal/a/"] = 200 to JSONObject().put("redirect", "/portal/investasi/INV-1/")
         answers["GET /portal/investasi/INV-1/"] = 200 to page("Permintaan INV-1")
         val model = model()
-        model.openWorkflow("/portal/a/"); settle(model)
-        model.openWorkflowForm(model.workflowPage.items("forms").first()); model.submitWorkflow(); settle(model)
-        model.refreshWorkflow(); settle(model)
-        assertEquals("Permintaan INV-1", model.workflowPage.text("title"))
-        assertEquals(2, requests.count { it == "GET /portal/investasi/INV-1/" })
+        open(model, "/portal/a/"); send(model)
+        assertEquals("Permintaan INV-1", model.title)
+        val before = requests.count { it == "GET /portal/investasi/INV-1/" }
+        model.refresh(model.current); settle(model)
+        assertEquals("Permintaan INV-1", model.title)
+        assertEquals(before + 1, requests.count { it == "GET /portal/investasi/INV-1/" })
     }
 
     @Test fun refusedSubmissionExplainsWhyAndKeepsTheForm() {
         val refusal = "Permintaan dari perangkat Anda dibatasi sementara. Coba lagi beberapa menit lagi."
-        answers["GET /portal/investasi/ajukan/"] = 200 to JSONObject(javaClass.getResource("/loi-form.json")!!.readText())
+        answers["GET /portal/investasi/ajukan/"] = 200 to TestScreens.contract("loi-form.json")
         answers["POST /portal/investasi/ajukan/?lahan=CONTOH-RMP-10"] = 429 to page(refusal)
         val model = model()
-        model.openWorkflow("/portal/investasi/ajukan/"); settle(model)
-        assertEquals("workflow_form", model.screen)
-        model.values["project_name"] = "Pabrik panel"
-        model.submitWorkflow(); settle(model)
+        open(model, "/portal/investasi/ajukan/")
+        val form = model.current as FormRoute
+        form.fields.filter { it.optBoolean("required") && form.values[it.getString("name")].isNullOrBlank() }.forEach { form.values[it.getString("name")] = "Contoh" }
+        form.values["project_name"] = "Pabrik panel"; form.values["agree"] = "true"
+        model.submit(form); settle(model)
         assertEquals(refusal, model.error)
-        assertEquals("workflow_form", model.screen)
-        assertEquals("Pabrik panel", model.values["project_name"])
+        assertSame(form, model.current)
+        assertEquals("Pabrik panel", form.values["project_name"])
+    }
+
+    /** Laporan tanpa jaringan masuk antrean, lalu terkirim dari antrean. */
+    @Test fun offlineReportWaitsInTheOutbox() {
+        answers["POST /komando/api/kegiatan/"] = 200 to JSONObject().put("detail", "Tersimpan.")
+        val model = model(); val address = model.api.server
+        model.api.server = "http://127.0.0.1:1"
+        model.openCommandForm(JSONObject("""{"title":"Laporan kegiatan","path":"/komando/api/kegiatan/","method":"POST","offline_safe":true,"fields":[{"name":"client_id","type":"hidden","value":""},{"name":"judul","label":"Judul","type":"text","value":"Komsos"}]}"""))
+        model.submit(model.sheet ?: model.current as FormRoute); settle(model)
+        assertEquals(1, model.outboxCount); assertNull(model.sheet)
+        model.api.server = address
+        model.sendOutbox(); settle(model)
+        assertEquals(0, model.outboxCount)
+        assertEquals(1, requests.count { it == "POST /komando/api/kegiatan/" })
     }
 }

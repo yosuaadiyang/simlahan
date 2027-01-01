@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Buat gambar Bab 19 (aplikasi HP) dari tangkapan layar aplikasi Android.
 
-Sumber (UI asli dengan data contoh fiktif, 1080 x 1920):
-- STORE: mobile/store/screenshots/android-phone/*.png, sama dengan gambar toko;
-- LAIN: sumber-aplikasi-hp/*.png, layar yang tidak ada di toko.
+Sumber (UI asli dengan data contoh fiktif):
+- LAYAR: mobile/android/app/build/sl-screens/*.png, dibuat oleh NativeScreenshotTest:
+      cd mobile/android && ./gradlew :app:testDebugUnitTest --tests '*NativeScreenshotTest*'
+- STORE: mobile/store/screenshots/android-phone/*.png, sama dengan gambar toko
+  (dipakai untuk layar peta, karena gambar dari tes tidak memuat peta dasar);
+- LAIN: sumber-aplikasi-hp/*.png, dialog yang menutupi layar lain.
 
 Script ini menggambar kotak merah bernomor dengan gaya yang sama seperti
 ambil-gambar.js, memperkecil ke lebar 540 px, lalu menyimpan ke
@@ -21,6 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
 STORE = ROOT / "mobile/store/screenshots/android-phone"
+LAYAR = ROOT / "mobile/android/app/build/sl-screens"
 LAIN = Path(__file__).resolve().parent / "sumber-aplikasi-hp"
 OUT = Path(__file__).resolve().parent.parent / "gambar/aplikasi-hp"
 RED = (225, 29, 72)
@@ -29,7 +33,8 @@ FONT_FILES = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 )
 
-# Koordinat kotak (x1, y1, x2, y2) pada gambar asli 1080 x 1920; nomor urut dari 1.
+# Koordinat kotak (x1, y1, x2, y2) pada gambar asli: lebar 786 untuk LAYAR dan
+# 1080 untuk STORE dan LAIN; nomor urut dari 1.
 SHOTS = {
     "pemberitahuan": (
         LAIN / "pemberitahuan.png",
@@ -40,48 +45,58 @@ SHOTS = {
         ],
     ),
     "beranda": (
-        STORE / "01-beranda.png",
+        LAYAR / "03-beranda.png",
         [
-            (4, 508, 1076, 634),
-            (42, 1024, 1038, 1170),
-            (42, 1223, 1038, 1412),
-            (950, 140, 1062, 248),
-            (4, 1660, 1076, 1840),
+            (4, 128, 782, 224),
+            (32, 364, 754, 592),
+            (236, 1398, 550, 1468),
+            (4, 1546, 782, 1700),
         ],
     ),
     "aset-lahan": (
-        STORE / "05-aset-lahan.png",
+        LAYAR / "06-daftar.png",
         [
-            (42, 663, 1038, 809),
-            (42, 927, 1038, 1158),
-            (717, 1458, 1038, 1606),
-            (28, 146, 122, 240),
+            (32, 254, 754, 366),
+            (32, 392, 754, 466),
+            (694, 28, 764, 98),
+            (32, 819, 754, 1036),
+            (506, 1400, 754, 1512),
+            (22, 28, 92, 98),
         ],
     ),
     "detail-aset": (
-        LAIN / "detail-aset.png",
+        LAYAR / "07-rincian.png",
         [
-            (42, 642, 1038, 1420),
-            (28, 1442, 1052, 1846),
-            (766, 146, 934, 242),
-            (962, 146, 1052, 242),
-            (28, 146, 122, 242),
+            (32, 502, 754, 590),
+            (32, 647, 754, 1101),
+            (598, 28, 668, 98),
+            (696, 28, 766, 98),
         ],
     ),
-    "pusat-komando": (
-        STORE / "04-pusat-komando.png",
+    "formulir-aset": (
+        LAYAR / "08-formulir.png",
         [
-            (42, 780, 1038, 1033),
-            (42, 1281, 1038, 1450),
-            (42, 1466, 1038, 1612),
-            (4, 1660, 1076, 1840),
+            (32, 866, 754, 1006),
+            (638, 32, 774, 96),
+            (22, 28, 92, 98),
+        ],
+    ),
+    "lapangan": (
+        LAYAR / "09-lapangan.png",
+        [
+            (32, 250, 754, 442),
+            (32, 468, 754, 640),
+            (32, 648, 754, 828),
+            (32, 850, 754, 956),
+            (600, 28, 766, 98),
+            (32, 1076, 754, 1534),
         ],
     ),
     "laporan-kegiatan": (
-        LAIN / "laporan-kegiatan.png",
+        LAYAR / "15-laporan.png",
         [
-            (42, 452, 1038, 602),
-            (42, 1688, 1038, 1828),
+            (32, 292, 754, 406),
+            (32, 1574, 754, 1680),
         ],
     ),
     "peta": (
@@ -93,19 +108,18 @@ SHOTS = {
         ],
     ),
     "grafik-wilayah": (
-        STORE / "07-grafik-wilayah.png",
+        LAYAR / "45-wilayah-grafik.png",
         [
-            (42, 445, 1038, 1132),
-            (60, 1160, 1038, 1280),
-            (60, 1295, 1038, 1550),
+            (50, 740, 734, 1146),
+            (50, 634, 690, 734),
+            (32, 1304, 754, 1512),
         ],
     ),
     "permohonan": (
-        STORE / "08-portal-pemohon.png",
+        LAYAR / "13-permohonan.png",
         [
-            (42, 663, 1038, 809),
-            (42, 927, 1038, 1113),
-            (717, 1458, 1038, 1606),
+            (30, 418, 134, 478),
+            (26, 666, 268, 770),
         ],
     ),
     "peta-kawasan": (
@@ -137,10 +151,11 @@ def font(size):
 
 def draw_marks(image, marks):
     draw = ImageDraw.Draw(image)
-    badge = font(40)
+    scale = image.width / 1080
+    badge = font(round(40 * scale))
     for number, (x1, y1, x2, y2) in enumerate(marks, 1):
-        draw.rounded_rectangle((x1, y1, x2, y2), radius=22, outline=RED, width=9)
-        r = 34
+        draw.rounded_rectangle((x1, y1, x2, y2), radius=round(22 * scale), outline=RED, width=round(9 * scale))
+        r = round(34 * scale)
         cx, cy = min(max(x2 - 8, r + 4), image.width - r - 4), max(y1 + 6, r + 4)
         draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED)
         draw.text((cx, cy + 1), str(number), fill="white", font=badge, anchor="mm")

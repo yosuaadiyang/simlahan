@@ -1,6 +1,7 @@
 """Tests for the store-release helpers (run: python3 -m unittest discover -s mobile/tools -p 'test_release_tools.py')."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,21 @@ class WatchSimulatorTests(unittest.TestCase):
         self.assertEqual(watcher.check("", [(7, 900.0, 99.0, "SimLahan"), (8, 2900.0, 1.0, "SimRenderServer")]), "")
         self.assertIn("SimLahan memakai 2100 MB", watcher.check("", [(7, 2100.0, 5.0, "SimLahan")]))
         self.assertIn("SimRenderServer", watcher.check("", [(8, 3600.0, 1.0, "SimRenderServer")]))
+
+    def test_pauses_photo_analysis_while_the_tests_run(self):
+        idler, app = (subprocess.Popen(["sleep", "30"]) for _ in range(2))
+        watcher = watch_simulator.Watcher("SimLahan", 2048, 3500)
+        rows = [(idler.pid, 90.0, 138.0, "mediaanalysisd"), (app.pid, 90.0, 60.0, "SimLahan")]
+        try:
+            self.assertEqual(watcher.check("", rows), "")
+            self.assertEqual(watcher.paused, {idler.pid})
+            _, status = os.waitpid(idler.pid, os.WUNTRACED)
+            self.assertTrue(os.WIFSTOPPED(status))
+            watcher.resume()
+        finally:
+            for process in (idler, app):
+                process.kill()
+                process.wait()
 
     def test_passes_on_the_result_and_ends_a_run_that_takes_too_long(self):
         with tempfile.TemporaryDirectory() as folder:

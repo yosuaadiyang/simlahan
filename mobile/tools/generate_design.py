@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
-"""Buat aset desain aplikasi native dari sumber yang sama dengan web.
+"""Buat ikon dan logo aplikasi native dari sumber yang sama dengan web.
 
 Sumber:
-- warna: backend/utils/static/simlahan/tokens.css (blok sl-tokens);
 - ikon garis: SVG 24x24 yang sama dengan pusat komando dan aplikasi utama;
-- logo: backend/utils/static/simlahan/logo-mark.svg;
-- pola persil: token --sl-parcels;
-- label ringkasan Pusat komando: mobile/contracts/summary-labels.json.
+- logo: backend/utils/static/simlahan/logo-mark.svg.
 
 Keluaran (jangan disunting tangan):
-- android/app/src/main/java/id/web/ptijs/simlahan/SlGenerated.kt
+- android/app/src/main/java/id/web/ptijs/simlahan/SlGenerated.kt (ikon garis dan logo)
 - android/app/src/main/res/drawable/ic_launcher_foreground.xml + values/ic_launcher_background.xml
-- ios/SimLahan/SlGenerated.swift
+- ios/SimLahan/SlGenerated.swift (logo; ikon di iOS memakai SF Symbols)
 
-Warna web keluar sebagai `SlWeb` (palet mentah). Aplikasi memakai `SlColor` yang ditulis
-tangan di SlTheme.kt / SlTheme.swift: warna sistem yang ikut mode terang/gelap, dengan biru
-dan kuning merek dari palet ini. Huruf memakai huruf sistem (SF Pro / Roboto), bukan huruf web.
+Warna ditulis tangan di SlTheme.kt / SlTheme.swift: warna sistem yang ikut mode terang/gelap, dengan
+biru dan kuning merek. Huruf memakai huruf sistem (SF Pro / Roboto), bukan huruf web.
 
 `--cek` hanya memeriksa bahwa keluaran Kotlin/Swift/ikon peluncur sudah sesuai sumber
 (dipakai CI agar aset aplikasi tidak menyimpang dari web).
@@ -26,17 +22,14 @@ import argparse
 import math
 import re
 import sys
-import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MOBILE = ROOT / "mobile"
-TOKENS = ROOT / "backend/utils/static/simlahan/tokens.css"
 LOGO = ROOT / "backend/utils/static/simlahan/logo-mark.svg"
 ANDROID_PKG = MOBILE / "android/app/src/main/java/id/web/ptijs/simlahan"
 ANDROID_RES = MOBILE / "android/app/src/main/res"
 IOS_APP = MOBILE / "ios/SimLahan"
-SUMMARY_LABELS = MOBILE / "contracts/summary-labels.json"
 
 # Ikon garis 24x24 (stroke 1.8, ujung dan sambungan bulat), sama dengan web:
 # pusat komando (komando.html) dan bilah atas aplikasi utama (TopNavigation.tsx).
@@ -93,51 +86,6 @@ ICONS = {
     "server": '<rect x="4" y="4.5" width="16" height="6" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/>',
 }
 
-# Warna token yang dipakai aplikasi native (nama token tanpa awalan --sl-).
-COLOR_TOKENS = [
-    "brand-50", "brand-100", "brand-200", "brand-600", "brand-700", "brand-800", "brand-900",
-    "accent-100", "accent-400", "accent-500", "accent-600",
-    "gray-0", "gray-25", "gray-50", "gray-100", "gray-200", "gray-300", "gray-400", "gray-500",
-    "gray-600", "gray-700", "gray-800", "gray-900", "gray-950",
-    "success-50", "success-100", "success-600", "success-700",
-    "warning-50", "warning-100", "warning-600", "warning-700",
-    "danger-50", "danger-100", "danger-600", "danger-700",
-    "info-50", "info-100", "info-600", "info-700",
-    "bg", "surface", "surface-muted", "border", "border-strong", "text", "text-muted", "text-subtle",
-    "primary", "primary-fill", "primary-hover", "primary-strong", "primary-soft", "primary-fg", "link",
-    "chrome", "chrome-raised", "chrome-fg", "chrome-muted",
-]
-NUMBER_TOKENS = ["radius-xs", "radius-sm", "radius", "radius-lg", "radius-xl"]
-
-
-def camel(name: str) -> str:
-    parts = name.split("-")
-    return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
-
-
-def read_tokens() -> dict[str, str]:
-    css = TOKENS.read_text(encoding="utf-8")
-    block = css.split("/* sl-tokens:start */", 1)[1].split("/* sl-tokens:end */", 1)[0]
-    return dict(re.findall(r"--sl-([a-z0-9-]+):\s*([^;]+);", block))
-
-
-def hex_argb(value: str) -> str:
-    value = value.strip()
-    match = re.fullmatch(r"#([0-9a-fA-F]{6})", value)
-    if not match:
-        raise SystemExit(f"Token warna bukan heksadesimal 6 digit: {value}")
-    return match.group(1).upper()
-
-
-def rgba(value: str) -> tuple[int, int, int, float]:
-    match = re.fullmatch(r"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([0-9.]+)\)", value.strip())
-    if not match:
-        raise SystemExit(f"Token bukan rgba(): {value}")
-    r, g, b, a = match.groups()
-    return int(r), int(g), int(b), float(a)
-
-
-# ----------------------------------------------------------------- Geometri SVG
 def svg_to_paths(markup: str) -> list[dict]:
     """Ubah elemen SVG (path, circle, rect) menjadi perintah absolut M/L/C/Z."""
     from svgelements import SVG, Close, CubicBezier, Line, Move, Path as SvgPath, QuadraticBezier, Shape
@@ -232,33 +180,6 @@ def logo_layers() -> list[dict]:
     return layers
 
 
-def parcel_layers(tokens: dict[str, str]) -> tuple[tuple[float, float], list[dict]]:
-    """Gambar persil/kontur dari token --sl-parcels (viewBox 640x360)."""
-    raw = tokens["parcels"]
-    data = urllib.parse.unquote(re.search(r"url\(\"data:image/svg\+xml,(.*)\"\)", raw).group(1))
-    view = [float(v) for v in re.search(r"viewBox='([^']+)'", data).group(1).split()]
-    layers = []
-    for group_attrs, body in re.findall(r"<g([^>]*)>(.*?)</g>", data):
-        group = dict(re.findall(r"([a-z-]+)='([^']*)'", group_attrs))
-        for kind, attrs in re.findall(r"<(path|circle)\b([^>]*)/>", body):
-            values = {**group, **dict(re.findall(r"([a-z-]+)='([^']*)'", attrs))}
-            if kind == "path":
-                markup = f'<path d="{values["d"]}"/>'
-            else:
-                markup = f'<circle cx="{values["cx"]}" cy="{values["cy"]}" r="{values["r"]}"/>'
-            commands = svg_to_paths(markup)[0]["commands"]
-            dash = [float(v) for v in values["stroke-dasharray"].split()] if "stroke-dasharray" in values else []
-            layers.append({
-                "commands": commands,
-                "fill": values.get("fill", "none"),
-                "stroke": values.get("stroke"),
-                "opacity": float(values.get("stroke-opacity", "1")),
-                "width": float(values.get("stroke-width", "1")),
-                "dash": dash,
-            })
-    return (view[2], view[3]), layers
-
-
 def color_hex(value: str | None) -> str | None:
     if not value or value == "none":
         return None
@@ -270,47 +191,12 @@ def color_hex(value: str | None) -> str | None:
     raise SystemExit(f"Warna tidak dikenal: {value}")
 
 
-def neatline(tokens: dict[str, str]) -> tuple[float, str, str]:
-    """Garis tepi peta: ukuran segmen dan dua warnanya, dari --sl-neatline."""
-    match = re.search(r"#([0-9a-fA-F]{6}) 0 (\d+)px, #([0-9a-fA-F]{6}) \d+px (\d+)px", tokens["neatline"])
-    light = re.search(r"#([0-9a-fA-F]{6}) 0 (\d+)px, #([0-9a-fA-F]{6})", tokens["neatline-on-light"])
-    return float(match.group(2)), match.group(1).upper(), match.group(3).upper(), light.group(3).upper()
+HEADER = "Dibuat oleh mobile/tools/generate_design.py dari ikon dan logo web. Jangan disunting tangan."
 
 
-# --------------------------------------------------------------- Kotlin & Swift
-HEADER = "Dibuat oleh mobile/tools/generate_design.py dari token dan ikon web. Jangan disunting tangan."
-
-
-def summary_labels() -> tuple[list[str], dict[str, str]]:
-    import json
-
-    data = json.loads(SUMMARY_LABELS.read_text(encoding="utf-8"))
-    return sorted(data["hidden"]), dict(sorted(data["labels"].items()))
-
-
-def quoted(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
-def kotlin_source(tokens) -> str:
+def kotlin_source() -> str:
     lines = [f"// {HEADER}", "package id.web.ptijs.simlahan", "",
-             "import androidx.compose.ui.graphics.Color", "", "/** Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.kt. */", "object SlWeb {"]
-    for token in COLOR_TOKENS:
-        lines.append(f"    val {camel(token)} = Color(0xFF{hex_argb(tokens[token])})")
-    r, g, b, a = rgba(tokens["chrome-line"])
-    lines.append(f"    val chromeLine = Color({r}, {g}, {b}, {round(a * 255)})")
-    lines.append("}")
-    lines.append("")
-    lines.append("object SlSize {")
-    for token in NUMBER_TOKENS:
-        lines.append(f"    const val {camel(token)} = {float(tokens[token].replace('px', ''))}f")
-    segment, first, second, on_light = neatline(tokens)
-    lines.append(f"    const val neatlineSegment = {segment}f")
-    lines.append("}")
-    lines.append("")
-    lines.append(f"val SlNeatlineColors = listOf(Color(0xFF{first}), Color(0xFF{second}))")
-    lines.append(f"val SlNeatlineOnLightColors = listOf(Color(0xFF{first}), Color(0xFF{on_light}))")
-    lines.append("")
+             ""]
     lines.append("/** Ikon garis 24x24: setiap bagian = data jalur + apakah diisi (titik pusat). */")
     lines.append("val SlIconPaths: Map<String, List<Pair<String, Boolean>>> = mapOf(")
     for name, markup in ICONS.items():
@@ -319,80 +205,20 @@ def kotlin_source(tokens) -> str:
     lines.append(")")
     lines.append("")
     lines.append("/** Logo (32x32): jalur, warna isi, warna garis, tebal garis. */")
-    lines.append("data class SlVectorLayer(val path: String, val fill: Long?, val stroke: Long?, val width: Float, val opacity: Float = 1f, val dash: List<Float> = emptyList())")
+    lines.append("data class SlVectorLayer(val path: String, val fill: Long?, val stroke: Long?, val width: Float)")
     lines.append("val SlLogoLayers = listOf(")
     for layer in logo_layers():
         fill, stroke = color_hex(layer["fill"]), color_hex(layer["stroke"])
         lines.append(f'    SlVectorLayer("{path_string(layer["commands"])}", {("0xFF" + fill) if fill else "null"}, {("0xFF" + stroke) if stroke else "null"}, {layer["width"]}f),')
     lines.append(")")
-    (pw, ph), parcels = parcel_layers(tokens)
-    lines.append("")
-    lines.append(f"/** Pola persil dan kontur dari --sl-parcels (viewBox {num(pw)}x{num(ph)}). */")
-    lines.append(f"const val SlParcelsWidth = {pw}f")
-    lines.append(f"const val SlParcelsHeight = {ph}f")
-    lines.append("val SlParcelLayers = listOf(")
-    for layer in parcels:
-        fill, stroke = color_hex(layer["fill"]), color_hex(layer["stroke"])
-        dash = ", ".join(f"{d}f" for d in layer["dash"])
-        lines.append(f'    SlVectorLayer("{path_string(layer["commands"])}", {("0xFF" + fill) if fill else "null"}, {("0xFF" + stroke) if stroke else "null"}, {layer["width"]}f, {layer["opacity"]}f, listOf({dash})),')
-    lines.append(")")
-    hidden, labels = summary_labels()
-    lines.append("")
-    lines.append("/** Ringkasan Pusat komando: kunci yang tidak ditampilkan dan label Indonesia (summary-labels.json). */")
-    lines.append("val SlSummaryHidden = setOf(" + ", ".join(quoted(k) for k in hidden) + ")")
-    lines.append("val SlSummaryLabels = mapOf(")
-    for key, label in labels.items():
-        lines.append(f"    {quoted(key)} to {quoted(label)},")
-    lines.append(")")
     lines.append("")
     return "\n".join(lines)
 
 
-def swift_color(value: str) -> str:
-    v = hex_argb(value)
-    r, g, b = int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16)
-    return f"Color(red: {r}/255, green: {g}/255, blue: {b}/255)"
-
-
-def swift_source(tokens) -> str:
-    lines = [f"// {HEADER}", "import SwiftUI", "", "/// Palet web mentah (tokens.css). Warna layar memakai SlColor di SlTheme.swift.", "enum SlWeb {"]
-    for token in COLOR_TOKENS:
-        lines.append(f"    static let {camel(token)} = {swift_color(tokens[token])}")
-    r, g, b, a = rgba(tokens["chrome-line"])
-    lines.append(f"    static let chromeLine = Color(red: {r}/255, green: {g}/255, blue: {b}/255, opacity: {a})")
-    lines.append("}")
-    lines.append("")
-    lines.append("enum SlSize {")
-    for token in NUMBER_TOKENS:
-        lines.append(f"    static let {camel(token)}: CGFloat = {float(tokens[token].replace('px', ''))}")
-    segment, first, second, on_light = neatline(tokens)
-    lines.append(f"    static let neatlineSegment: CGFloat = {segment}")
-    lines.append("}")
-    lines.append("")
+def swift_source() -> str:
+    lines = [f"// {HEADER}", "import SwiftUI", ""]
     to_color = lambda h: f"Color(red: {int(h[0:2], 16)}/255, green: {int(h[2:4], 16)}/255, blue: {int(h[4:6], 16)}/255)"
-    lines.append(f"let slNeatlineColors: [Color] = [{to_color(first)}, {to_color(second)}]")
-    lines.append(f"let slNeatlineOnLightColors: [Color] = [{to_color(first)}, {to_color(on_light)}]")
-    lines.append("")
-    lines.append("/// Ikon garis 24x24, sama dengan web. Bagian `filled` diisi (titik pusat).")
-    lines.append("enum SlIconName: String, CaseIterable { " + "; ".join(f"case {camel(n.replace('_', '-'))} = \"{n}\"" for n in ICONS) + " }")
-    lines.append("")
-    lines.append("extension SlIconName {")
-    lines.append("    /// Bagian ikon dalam koordinat 24x24: (jalur, diisi).")
-    lines.append("    var parts: [(Path, Bool)] {")
-    lines.append("        switch self {")
-    for name, markup in ICONS.items():
-        lines.append(f"        case .{camel(name.replace('_', '-'))}:")
-        lines.append("            return [")
-        for part in svg_to_paths(markup):
-            lines.append("                (Path { p in")
-            lines.append(swift_path(part["commands"], indent="                    "))
-            lines.append(f"                }}, {'true' if part['fill'] else 'false'}),")
-        lines.append("            ]")
-    lines.append("        }")
-    lines.append("    }")
-    lines.append("}")
-    lines.append("")
-    lines.append("struct SlVectorLayer { let path: Path; let fill: Color?; let stroke: Color?; let width: CGFloat; var opacity: Double = 1; var dash: [CGFloat] = [] }")
+    lines.append("struct SlVectorLayer { let path: Path; let fill: Color?; let stroke: Color?; let width: CGFloat }")
     lines.append("")
     lines.append("/// Logo (32x32) dari logo-mark.svg.")
     lines.append("let slLogoLayers: [SlVectorLayer] = [")
@@ -401,26 +227,6 @@ def swift_source(tokens) -> str:
         lines.append("    SlVectorLayer(path: Path { p in")
         lines.append(swift_path(layer["commands"], indent="        "))
         lines.append(f"    }}, fill: {to_color(fill) if fill else 'nil'}, stroke: {to_color(stroke) if stroke else 'nil'}, width: {layer['width']}),")
-    lines.append("]")
-    (pw, ph), parcels = parcel_layers(tokens)
-    lines.append("")
-    lines.append(f"/// Pola persil dan kontur dari --sl-parcels (viewBox {num(pw)}x{num(ph)}).")
-    lines.append(f"let slParcelsSize = CGSize(width: {num(pw)}, height: {num(ph)})")
-    lines.append("let slParcelLayers: [SlVectorLayer] = [")
-    for layer in parcels:
-        fill, stroke = color_hex(layer["fill"]), color_hex(layer["stroke"])
-        dash = ", ".join(num(d) for d in layer["dash"])
-        lines.append("    SlVectorLayer(path: Path { p in")
-        lines.append(swift_path(layer["commands"], indent="        "))
-        lines.append(f"    }}, fill: {to_color(fill) if fill else 'nil'}, stroke: {to_color(stroke) if stroke else 'nil'}, width: {layer['width']}, opacity: {layer['opacity']}, dash: [{dash}]),")
-    lines.append("]")
-    hidden, labels = summary_labels()
-    lines.append("")
-    lines.append("/// Ringkasan Pusat komando: kunci yang tidak ditampilkan dan label Indonesia (summary-labels.json).")
-    lines.append("let slSummaryHidden: Set<String> = [" + ", ".join(quoted(k) for k in hidden) + "]")
-    lines.append("let slSummaryLabels: [String: String] = [")
-    for key, label in labels.items():
-        lines.append(f"    {quoted(key)}: {quoted(label)},")
     lines.append("]")
     lines.append("")
     return "\n".join(lines)
@@ -456,10 +262,9 @@ def launcher_background() -> str:
 
 
 def outputs() -> dict[Path, str]:
-    tokens = read_tokens()
     return {
-        ANDROID_PKG / "SlGenerated.kt": kotlin_source(tokens),
-        IOS_APP / "SlGenerated.swift": swift_source(tokens),
+        ANDROID_PKG / "SlGenerated.kt": kotlin_source(),
+        IOS_APP / "SlGenerated.swift": swift_source(),
         ANDROID_RES / "drawable/ic_launcher_foreground.xml": launcher_foreground(),
         ANDROID_RES / "values/ic_launcher_background.xml": launcher_background(),
     }

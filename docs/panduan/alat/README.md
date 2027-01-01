@@ -80,7 +80,7 @@ Setelah itu perkecil dan kompres gambar (butuh Pillow dan `pngquant`):
 ./rapikan-gambar.sh
 ```
 
-Gambar Bab 19 (aplikasi HP) tidak diambil dari peramban, tetapi dibuat dari gambar aplikasi Android 1080 × 1920: screenshot store di `mobile/store/screenshots/android-phone/`, ditambah layar yang tidak ada di store (pemberitahuan pertama, formulir data, laporan kegiatan) di `sumber-aplikasi-hp/`. Ketiga gambar tambahan itu digambar dari kode aplikasi dengan data contoh lewat Robolectric, seperti `NativeScreenshotTest`; tangkapan dari emulator dengan ukuran yang sama juga bisa dipakai. Setelah gambar sumber diperbarui, jalankan lalu periksa apakah kotak merah masih tepat:
+Gambar Bab 19 (aplikasi HP) tidak diambil dari peramban, tetapi dibuat dari layar aplikasi Android dengan data contoh. Sebagian besar digambar oleh `NativeScreenshotTest` ke `mobile/android/app/build/sl-screens/`; layar peta memakai screenshot store di `mobile/store/screenshots/android-phone/`, dan dialog pemberitahuan ada di `sumber-aplikasi-hp/`. Jalankan dua perintah ini setelah tampilan aplikasi berubah, lalu periksa apakah kotak merah masih tepat:
 
 ```
 python3 gambar-aplikasi-hp.py

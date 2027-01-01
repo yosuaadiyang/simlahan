@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tekan lama ikon aplikasi: langsung ke peta, data, atau pekerjaan lapangan (AppModel.openShortcut). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="map" android:enabled="true" android:icon="@drawable/ic_shortcut_map" android:shortcutShortLabel="@string/shortcut_map">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="id.web.ptijs.simlahan" android:targetClass="id.web.ptijs.simlahan.MainActivity">
+            <extra android:name="layar" android:value="map" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="command" android:enabled="true" android:icon="@drawable/ic_shortcut_command" android:shortcutShortLabel="@string/shortcut_command">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="id.web.ptijs.simlahan" android:targetClass="id.web.ptijs.simlahan.MainActivity">
+            <extra android:name="layar" android:value="command" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="data" android:enabled="true" android:icon="@drawable/ic_shortcut_data" android:shortcutShortLabel="@string/shortcut_data">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="id.web.ptijs.simlahan" android:targetClass="id.web.ptijs.simlahan.MainActivity">
+            <extra android:name="layar" android:value="data" />
+        </intent>
+    </shortcut>
+</shortcuts>

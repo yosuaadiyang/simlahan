@@ -1,0 +1,190 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "title": "Tugas saya",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "title": "Lengkapi pendataan warga",
+              "overline": "TGS-2026-0005",
+              "subtitle": "Datangi rumah yang belum terdata.",
+              "badge": {
+                "text": "Sedang dikerjakan",
+                "tone": "info"
+              },
+              "facts": [
+                {
+                  "label": "Tenggat",
+                  "value": "29-12-2026"
+                },
+                {
+                  "label": "Prioritas",
+                  "value": "Tinggi"
+                },
+                {
+                  "label": "Korwil",
+                  "value": "B"
+                }
+              ],
+              "chips": [
+                {
+                  "text": "Lewat tenggat",
+                  "tone": "danger"
+                }
+              ],
+              "percent": 40,
+              "read": "/komando/api/tugas/5/"
+            }
+          ],
+          "empty": "Belum ada data."
+        }
+      ]
+    },
+    {
+      "type": "map",
+      "label": "Lokasi SOS",
+      "geometry": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                104.13,
+                0.9
+              ]
+            },
+            "properties": {
+              "title": "Contoh Petugas",
+              "color": "#cf222e"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "title": "Perahu mogok",
+          "overline": "SOS-2026-0001",
+          "icon": "sos",
+          "badge": {
+            "text": "Aktif",
+            "tone": "danger"
+          },
+          "facts": [
+            {
+              "label": "Dari",
+              "value": "Contoh Petugas"
+            },
+            {
+              "label": "",
+              "value": "24-12-2026 20:51"
+            },
+            {
+              "label": "Korwil",
+              "value": "A"
+            }
+          ],
+          "actions": [
+            {
+              "label": "Tangani SOS",
+              "command": {
+                "title": "Tangani SOS",
+                "path": "/komando/api/sos/1/tangani/",
+                "method": "POST",
+                "fields": [
+                  {
+                    "name": "catatan",
+                    "label": "Catatan penanganan",
+                    "type": "multiline",
+                    "value": "",
+                    "required": false,
+                    "choices": [],
+                    "help": "",
+                    "errors": [],
+                    "disabled": false
+                  }
+                ]
+              },
+              "style": "primary"
+            }
+          ]
+        }
+      ],
+      "empty": "Tidak ada SOS aktif."
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "title": "Panorama pantai",
+          "overline": "20-12-2026",
+          "icon": "foto",
+          "facts": [
+            {
+              "label": "Korwil",
+              "value": "E"
+            },
+            {
+              "label": "Oleh",
+              "value": "Contoh Petugas"
+            }
+          ],
+          "panorama": "/komando/berkas/foto-360/2/?lihat=1"
+        }
+      ],
+      "empty": "Belum ada foto 360°."
+    },
+    {
+      "type": "chart",
+      "title": "Tren dukungan",
+      "unit": "%",
+      "points": [
+        {
+          "label": "18-12-2026",
+          "series": "Mendukung",
+          "value": 40,
+          "color": "#1a7f37"
+        },
+        {
+          "label": "18-12-2026",
+          "series": "Netral",
+          "value": 30,
+          "color": "#bf8700"
+        },
+        {
+          "label": "18-12-2026",
+          "series": "Menolak",
+          "value": 30,
+          "color": "#cf222e"
+        },
+        {
+          "label": "25-12-2026",
+          "series": "Mendukung",
+          "value": 52,
+          "color": "#1a7f37"
+        },
+        {
+          "label": "25-12-2026",
+          "series": "Netral",
+          "value": 30,
+          "color": "#bf8700"
+        },
+        {
+          "label": "25-12-2026",
+          "series": "Menolak",
+          "value": 18,
+          "color": "#cf222e"
+        }
+      ],
+      "line": true,
+      "full": 100
+    }
+  ]
+}

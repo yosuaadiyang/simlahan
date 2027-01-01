@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from operasi import views, views_spatial, views_tools
 from operasi.auth_views import has_command_access
+from users.mobile_command_menu import BUTTONS, menu
 from users.mobile_workflows import PageParser, field_metadata, labels_for
 
 FORM_MAP = [
@@ -55,6 +56,15 @@ READ_MAP = [
     ("overlap", "Tumpang tindih bidang", "bidang"),
     ("anomalies", "Anomali wilayah", "bidang"),
 ]
+LAYER_LABELS = {
+    "sos": "SOS",
+    "foto360": "Foto 360°",
+    "uji-plts": "Uji tanah PLTS",
+    "tanah": "Uji tanah",
+    "temuan": "Temuan ilegal",
+    "bidang": "Bidang penguasaan",
+    "ancaman": "Zona ancaman",
+}
 CHOICE_MAP = {
     "sikap": "stance",
     "lahan": "land",
@@ -127,6 +137,8 @@ def _command_field(node, labels, cfg, form_id):
     }.get(item["name"])
     if source:
         item.update(type="choice", lookup="command/?lookup=" + source)
+    if item["name"] == "temuan_id":  # A hidden control without its own label.
+        item["label"] = "Temuan yang dikunjungi"
     if item["name"] in {"level", "urgensi"}:
         choice = "threat" if item["name"] == "level" else "urgency"
         item.update(type="choice", choices=cfg["choices"].get(choice, []))
@@ -373,21 +385,25 @@ def config(request):
             },
         )
     forms.extend(_extra_forms(cfg))
+    for form in forms:
+        if form["title"] in BUTTONS:
+            form["button"] = BUTTONS[form["title"]]
     reads = [
-        _read_entry(key, label, cfg)
+        _read_entry(key, label, cfg, request.user)
         for key, label, permission in READ_MAP
         if cfg["perms"].get(permission) and cfg["urls"].get(key)
     ]
     layers = {**views.LAYERS, **views_spatial.LAYERS, **views_tools.LAYERS}
     maps = [
         {
-            "label": key.replace("-", " ").title(),
+            "label": LAYER_LABELS.get(key) or key.replace("-", " ").capitalize(),
             "path": cfg["urls"]["layer"].replace("__key__", key),
         }
         for key, (permission, _) in layers.items()
         if request.user.has_perm(permission)
     ]
     return {
+        "menu": menu(request.user, cfg, forms, reads, maps),
         "user": cfg["user"],
         "perms": cfg["perms"],
         "korwils": cfg["korwils"],
@@ -409,9 +425,30 @@ def _task_actions(cfg):
     }
 
 
-def _read_entry(key, label, cfg):
+def _overlap_form(user, label, path):
+    """Both layers must be chosen before there is anything to compare."""
+    from operasi import spatial
+
+    choices = [
+        {"value": str(row["key"]), "label": str(row["name"])}
+        for row in spatial.overlap_sources(user)
+    ]
+    if len(choices) < 2:
+        return None
+    fields = [
+        field(name, title, "choice", choices[index]["value"], True, choices)
+        for index, (name, title) in enumerate(
+            [("a", "Lapisan pertama"), ("b", "Lapisan kedua")]
+        )
+    ]
+    return {"title": label, "method": "GET", "path": path, "fields": fields}
+
+
+def _read_entry(key, label, cfg, user):
     path = cfg["urls"][key]
     entry = {"label": label, "path": path, "key": key}
+    if key == "overlap" and (form := _overlap_form(user, label, path)):
+        entry["form"] = form
     if key not in {"performance", "history", "leaderboard", "leaderboardExcel"}:
         return entry
     periods = [
@@ -526,6 +563,17 @@ def _action_form(title, path, fields):
     }
 
 
+TASK_ACTIONS = {
+    "mulai": "Mulai kerjakan",
+    "lapor": "Laporkan selesai",
+    "kendala": "Laporkan kendala",
+    "lanjut": "Lanjutkan tugas",
+    "verifikasi": "Verifikasi tugas",
+    "kembalikan": "Kembalikan untuk revisi",
+    "batal": "Batalkan tugas",
+}
+
+
 def _task_forms(user, row):
     from django.urls import reverse
 
@@ -533,10 +581,17 @@ def _task_forms(user, row):
 
     if not user.has_perm("asetlahan.change_task"):
         return []
+    path = reverse("operasi-task", args=[row["id"]])
+    progress = []
+    if row.get("mine") and row.get("stage") not in ("selesai", "dibatalkan"):
+        amount = field(
+            "progress", "Progres (%)", "number", str(row.get("progress") or 0), True
+        )
+        progress.append(_action_form("Perbarui progres", path, [amount]))
     return [
         _action_form(
-            action.replace("_", " ").capitalize(),
-            reverse("operasi-task", args=[row["id"]]),
+            TASK_ACTIONS.get(action) or action.replace("_", " ").capitalize(),
+            path,
             [
                 field("aksi", "Tindakan", "hidden", action),
                 field("catatan", "Catatan", "multiline", required=ACTIONS[action][3]),
@@ -546,7 +601,93 @@ def _task_forms(user, row):
         )
         for action in row.get("actions", [])
         if action in ACTIONS
+    ] + progress
+
+
+def _ticket_forms(user, row):
+    from django.urls import reverse
+
+    from operasi import enums
+
+    if not user.has_perm("operasi.change_ticket"):
+        return []
+    choices = [
+        {"value": str(value), "label": str(label)}
+        for value, label in enums.TicketStatus.choices
     ]
+    return [
+        _action_form(
+            "Tanggapi tiket",
+            reverse("operasi-ticket-action", args=[row["id"]]),
+            [
+                field("status", "Status", "choice", row["status"], True, choices),
+                field("catatan", "Tanggapan", "multiline", row.get("note", "")),
+            ],
+        )
+    ]
+
+
+def _geotech_forms(user, row):
+    """Progress of one test point; the full form is the record itself."""
+    from django.urls import reverse
+
+    forms = []
+    if user.has_perm("operasi.change_geotechpoint"):
+        titles = [
+            ("proses", "Mulai dikerjakan", "proses"),
+            ("selesai", "Tandai selesai", "selesai"),
+            ("terhenti", "Tandai terhenti", "terhenti"),
+        ]
+        forms = [
+            _action_form(
+                title,
+                reverse("operasi-geotech-action", args=[row["id"], action]),
+                [
+                    field(
+                        "catatan",
+                        "Kendala" if action == "terhenti" else "Catatan",
+                        "multiline",
+                        required=action == "terhenti",
+                    )
+                ],
+            )
+            for action, title, state in titles
+            if row.get("status") != state
+        ]
+    if row.get("can_photo"):
+        photo = field("foto", "Foto titik uji", "file", required=True)
+        forms.append(
+            _action_form(
+                "Tambah foto",
+                reverse("operasi-geotech-photo", args=[row["id"]]),
+                [photo, field("keterangan", "Keterangan foto")],
+            )
+        )
+    return forms
+
+
+def _activity_forms(user, row):
+    """Verify a report and confirm its impact, for who may do either."""
+    from django.urls import reverse
+
+    forms = []
+    if row.get("can_confirm"):
+        forms.append(
+            _action_form(
+                "Konfirmasi dampak",
+                reverse("operasi-activity-impact", args=[row["id"]]),
+                [],
+            )
+        )
+    if row.get("can_verify"):
+        forms.append(
+            _action_form(
+                "Verifikasi kegiatan",
+                reverse("operasi-activity-verify", args=[row["id"]]),
+                [field("verified", "Terverifikasi", "hidden", "1")],
+            )
+        )
+    return forms
 
 
 def _sos_forms(user, row):
@@ -699,6 +840,11 @@ def _daily_list(data):
     data["results"] = rows
 
 
+def _import_rows(data):
+    """Plot previews call their lines ``rows``, test point previews ``items``."""
+    return data.get("rows") or data.get("items") or []
+
+
 def _import_confirmation(request, data, path):
     # Preserve only known import fields from the outer native API request.
     params = request.data
@@ -718,7 +864,8 @@ def _import_confirmation(request, data, path):
                 if row.get(key) is not None and row.get(key) != ""
             ),
         }
-        for row in data["rows"]
+        for row in _import_rows(data)
+        if row.get("action") in (None, "ubah", "baru") or "match" in row
     ]
     selected = field(
         "pilih",
@@ -743,41 +890,98 @@ def _import_confirmation(request, data, path):
     data["native_actions"] = [form]
 
 
-def decorate(request, response, name, target):
+HANDLERS = {
+    "operasi-tasks": _task_forms,
+    "operasi-task": _task_forms,
+    "operasi-sos": _sos_forms,
+    "operasi-leave-requests": _leave_forms,
+    "operasi-daily-report": _daily_forms,
+    "operasi-daily-report-action": _daily_forms,
+    "operasi-tickets": _ticket_forms,
+    "operasi-ticket-action": _ticket_forms,
+    "operasi-geotech": _geotech_forms,
+    "operasi-geotech-point": _geotech_forms,
+    "operasi-geotech-action": _geotech_forms,
+    "operasi-geotech-photo": _geotech_forms,
+}
+SPECIAL = {
+    "operasi-daily-reports",
+    "operasi-approvals",
+    "operasi-activities",
+    "operasi-plot-import",
+    "operasi-geotech-import",
+}
+# Rows that open a page of their own, and the record behind such a page.
+ROW_PAGES = {
+    "operasi-tasks": ("results", "operasi-task"),
+    "operasi-residents": ("results", "operasi-resident"),
+    "operasi-structure": ("results", "operasi-korwil-detail"),
+    "operasi-home": ("korwils", "operasi-korwil-detail"),
+    "operasi-geotech": ("rows", "operasi-geotech-point"),
+}
+RECORDS = {
+    "operasi-task": "admin:asetlahan_task_change",
+    "operasi-resident": "admin:operasi_resident_change",
+    "operasi-geotech-point": "admin:operasi_geotechpoint_change",
+}
+
+
+def _rows(data):
+    rows = data.get("results", data.get("rows"))
+    return rows if isinstance(rows, list) else [data]
+
+
+def decorate(request, response, name, target, blocks=False):
     import json
 
     from django.http import JsonResponse
 
-    handlers = {
-        "operasi-tasks": _task_forms,
-        "operasi-task": _task_forms,
-        "operasi-sos": _sos_forms,
-        "operasi-leave-requests": _leave_forms,
-        "operasi-daily-report": _daily_forms,
-        "operasi-daily-report-action": _daily_forms,
-    }
-    special = {
-        "operasi-daily-reports",
-        "operasi-approvals",
-        "operasi-activities",
-        "operasi-plot-import",
-        "operasi-geotech-import",
-    }
-    if name not in handlers and name not in special or response.status_code != 200:
+    handled = name in HANDLERS or name in SPECIAL
+    if response.status_code not in (200, 201) or not (handled or blocks):
         return response
     data = json.loads(response.content)
-    if name in special:
+    if not isinstance(data, dict):
+        return response
+    if name in SPECIAL:
         _decorate_special(request, data, name, target)
-    else:
-        for row in data.get("results", [data]):
+    elif name in HANDLERS:
+        for row in _rows(data):
             if isinstance(row, dict) and "id" in row:
-                row["native_actions"] = handlers[name](request.user, row)
-    return JsonResponse(data)
+                row["native_actions"] = HANDLERS[name](request.user, row)
+    if blocks and "features" not in data:
+        data = _as_blocks(request, data, name)
+    return JsonResponse(data, status=response.status_code)
+
+
+def _as_blocks(request, data, name):
+    """The answer as a native screen, or one sentence when a form was saved."""
+    from django.urls import reverse
+
+    from users.mobile_results import confirmation, present
+    from users.mobile_targets import native_target, reachable
+
+    if request.method == "POST" and (text := confirmation(name, data)):
+        return {"detail": text}
+    if name in ROW_PAGES:
+        key, route = ROW_PAGES[name]
+        for row in data.get(key, []):
+            _detail(row, route, "Buka")
+    if name == "operasi-korwil-detail" and request.user.has_perm(
+        "operasi.view_resident"
+    ):
+        for rows in data.get("residents", {}).values():
+            for row in rows:
+                _detail(row, "operasi-resident", "Buka")
+    if name in RECORDS and "id" in data:
+        path = reverse(RECORDS[name], args=[data["id"]])
+        if reachable(request, path):
+            data["native_open"] = native_target(request, path)
+    return {"blocks": present(name, data)}
 
 
 def _decorate_special(request, data, name, target):
     if name in {"operasi-plot-import", "operasi-geotech-import"}:
-        if "rows" in data and request.data.get("tahap") != "terapkan":
+        if _import_rows(data) and request.data.get("tahap") != "terapkan":
             _import_confirmation(request, data, target)
     elif name == "operasi-daily-reports":
         _daily_list(data)
@@ -786,14 +990,21 @@ def _decorate_special(request, data, name, target):
             _approval_actions(request.user, row)
         data["results"] = data.get("pending", []) + data.get("history", [])
     elif name == "operasi-activities":
-        from django.urls import reverse
-
+        leads = _led_korwils(request.user)
         for row in data.get("results", []):
-            if row.get("can_confirm"):
-                row["native_actions"] = [
-                    _action_form(
-                        "Konfirmasi dampak",
-                        reverse("operasi-activity-impact", args=[row["id"]]),
-                        [],
-                    )
-                ]
+            row["can_verify"] = not row.get("verified") and (
+                leads is None or row.get("korwil") in leads
+            )
+            row["native_actions"] = _activity_forms(request.user, row)
+
+
+def _led_korwils(user):
+    """Korwil codes whose reports this user verifies; ``None`` for all."""
+    from asetlahan import scope
+    from operasi.models import Korwil
+
+    if not user.has_perm("operasi.change_activity"):
+        return set()
+    if scope.sees_all(user):
+        return None
+    return set(Korwil.objects.filter(coordinator=user).values_list("code", flat=True))

@@ -8,11 +8,17 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleDevelopmentRegion</key><string>id</string>
 <key>CFBundleLocalizations</key><array><string>id</string></array>
-<key>CFBundleShortVersionString</key><string>1.0.7</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
 <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+<key>UIApplicationShortcutItems</key><array>
+<dict><key>UIApplicationShortcutItemType</key><string>map</string><key>UIApplicationShortcutItemTitle</key><string>Peta kawasan</string><key>UIApplicationShortcutItemIconSymbolName</key><string>map</string></dict>
+<dict><key>UIApplicationShortcutItemType</key><string>data</string><key>UIApplicationShortcutItemTitle</key><string>Data</string><key>UIApplicationShortcutItemIconSymbolName</key><string>folder</string></dict>
+<dict><key>UIApplicationShortcutItemType</key><string>command</string><key>UIApplicationShortcutItemTitle</key><string>Lapangan</string><key>UIApplicationShortcutItemIconSymbolName</key><string>mappin.and.ellipse</string></dict>
+</array>
 <key>NSCameraUsageDescription</key><string>Ambil foto lapangan dan lampiran laporan yang Anda pilih.</string>
+<key>NSFaceIDUsageDescription</key><string>Buka kunci aplikasi dengan Face ID bila Anda menyalakan Kunci aplikasi.</string>
 <key>NSLocationWhenInUseUsageDescription</key><string>Isi lokasi laporan dan titik bidang saat Anda menggunakan fitur peta.</string>
 <key>NSMicrophoneUsageDescription</key><string>Rekam catatan suara untuk laporan lapangan atas permintaan Anda.</string>
 <key>NSPhotoLibraryUsageDescription</key><string>Pilih foto untuk lampiran laporan.</string>

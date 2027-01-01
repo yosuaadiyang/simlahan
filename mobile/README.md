@@ -2,7 +2,7 @@
 
 Aplikasi ini memakai **Kotlin + Jetpack Compose** di Android dan **Swift + SwiftUI** di iOS. Kontrol form, kamera, GPS, perekam suara, tanda tangan, berkas, dan peta memakai komponen native. Tidak ada WebView, WKWebView, Flutter, React Native, atau halaman web yang dijalankan di dalam aplikasi.
 
-Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.0.5` (build `13`). Android minimal 8.0/API 26; iOS minimal 17.
+Server bawaan: **https://rempang.ptijs.web.id**. ID aplikasi: `id.web.ptijs.simlahan`. Versi saat ini: `1.1.0` (build `16`). Android minimal 8.0/API 26; iOS minimal 17.
 
 **Status: siap diajukan ke Google Play dan App Store.** Langkah upload, secret, dan formulir store ada di [RILIS-STORE.md](RILIS-STORE.md). APK debug dapat dibangun untuk pengujian lokal. APK release/AAB yang dihasilkan tanpa kunci penandatanganan adalah **unsigned**. Proyek iOS memerlukan Xcode di macOS untuk build SwiftUI, simulator, archive, dan penandatanganan. Lihat [VALIDATION.md](VALIDATION.md) untuk bukti pemeriksaan dan batasannya.
 
@@ -16,6 +16,7 @@ Untuk mengunduh APK dan hasil iPhone dari GitHub, ikuti [DOWNLOADS.md](DOWNLOADS
 | `ios/SimLahan/` | Aplikasi SwiftUI, MapKit, Keychain, kamera, suara |
 | `ios/SimLahan.xcodeproj` | Proyek dan scheme Xcode bersama |
 | `ios/Tests/` | Tes XCTest untuk payload, jaringan dan impor berkas |
+| `contracts/` | Contoh jawaban server yang dipakai bersama oleh tes server, Android, dan iOS |
 | `tools/` | Generator proyek, tes kontrak Swift, pengemasan lokal |
 | `../backend/users/mobile_*.py` | API `/v1/mobile/` dan adapter aturan bisnis |
 | `../backend/users/tests/api/test_mobile.py` | Tes integrasi API native |
@@ -28,9 +29,23 @@ Kedua aplikasi memakai komponen sistem asli, bukan tampilan kustom, sehingga men
 - **Android (Material 3):** `SlTheme.kt` berisi skema warna terang/gelap dan huruf sistem (Roboto); `SlComponents.kt` membungkus `Scaffold`, `LargeTopAppBar`, `NavigationBar`, `ListItem`, `OutlinedTextField`, `ModalBottomSheet`, `DatePickerDialog`, snackbar, dan tarik-untuk-memuat-ulang.
 - **iOS (SwiftUI):** `SlTheme.swift` memakai warna dinamis, SF Pro, dan SF Symbols; layar memakai `TabView`, `NavigationStack` dengan judul besar, `List`/`Form` bergrup, `searchable`, sheet, `confirmationDialog`, dan menu toolbar.
 - **Adaptif & aksesibel:** Android memakai `NavigationBar` di ponsel dan `NavigationRail` mulai lebar 600dp (tablet, lanskap), gerakan kembali prediktif (`enableOnBackInvokedCallback`), dan target sentuh minimal 48dp. iOS memakai target sentuh minimal 44pt dan ikon yang ikut Dynamic Type (`@ScaledMetric`).
-- Warna merek dari web tersedia sebagai `SlWeb` (hasil `tools/generate_design.py`); layar memakai token `SlColor` yang menyesuaikan mode terang/gelap.
+- Layar memakai token `SlColor` yang menyesuaikan mode terang/gelap. `tools/generate_design.py` hanya membuat ikon dan logo dari sumber web (`SlGenerated.*`); `--cek` memastikan hasilnya masih sama.
 - Strip "Bukan aplikasi resmi pemerintah · Sumber resmi" tetap tampil di bawah bilah judul setiap layar (syarat Google Play).
-- Mode contoh iOS untuk tangkapan layar: jalankan dengan argumen `-sl-ui-fixture` (data fiktif lokal, tanpa jaringan) dan `-sl-dark` untuk mode gelap.
+- Mode contoh iOS untuk tangkapan layar: jalankan dengan argumen `-sl-ui-fixture` (data fiktif dari `contracts/`, tanpa jaringan; variabel `SIMLAHAN_CONTRACTS_DIR` menunjuk foldernya) dan `-sl-dark` untuk mode gelap. Hanya ada di build Debug.
+
+## Layar dari server
+
+Isi layar disusun server sebagai blok bermakna, lalu digambar satu kali per platform (`NativeBlocks.kt`, `BlockViews.swift`). Menambah menu atau kolom di server tidak memerlukan rilis aplikasi.
+
+| Berkas server | Layar |
+| --- | --- |
+| `mobile_home.py` | Beranda: pekerjaan yang menunggu dan akses cepat |
+| `mobile_lists.py`, `mobile_details.py` | Daftar dengan saringan dan urutan; rincian data |
+| `mobile_command_menu.py`, `mobile_results.py` | Tab Lapangan; hasil, grafik, dan tindakan pusat komando |
+| `mobile_blocks.py` | Halaman portal dan admin lain menjadi blok |
+| `mobile_targets.py` | Tautan web menjadi layar aplikasi |
+
+Kontraknya hanya boleh ditambah, karena aplikasi versi lama masih membacanya: blok dikirim bila aplikasi meminta `blok=1`, dan pesan hasil formulir ikut di jawaban pengalihan bila aplikasi meminta `hasil=1`.
 
 ## Menyiapkan backend
 
@@ -80,7 +95,7 @@ keyPassword=...
 Variabel lingkungan padanannya: `SIMLAHAN_UPLOAD_STORE_FILE`, `SIMLAHAN_UPLOAD_STORE_PASSWORD`, `SIMLAHAN_UPLOAD_KEY_ALIAS`, `SIMLAHAN_UPLOAD_KEY_PASSWORD`. Setiap unggahan ke Play Console wajib memakai versionCode lebih tinggi:
 
 ```bash
-./gradlew :app:bundleRelease -Psimlahan.versionCode=13 -Psimlahan.versionName=1.0.5
+./gradlew :app:bundleRelease -Psimlahan.versionCode=16 -Psimlahan.versionName=1.1.0
 ```
 
 Tanpa keystore, APK/AAB rilis tetap tidak bertanda tangan. CI memeriksa jalur penandatanganan dengan kunci sekali pakai (bukan untuk diunggah). Periksa hasil dengan `apksigner verify --verbose`.
@@ -109,7 +124,7 @@ xcodebuild test -project SimLahan.xcodeproj -scheme SimLahan \
 
 ## Cara memakai
 
-Panduan pengguna ada di [PANDUAN-PENGGUNA.md](PANDUAN-PENGGUNA.md). Cakupan, alur yang masih perlu penerimaan pengguna, dan perbedaan dengan sistem web ada di [COVERAGE.md](COVERAGE.md).
+Panduan pengguna ada di [Bab 19 buku panduan](../docs/panduan/72-aplikasi-hp.md); hal khusus untuk penguji ada di [PANDUAN-PENGGUNA.md](PANDUAN-PENGGUNA.md). Cakupan, alur yang masih perlu penerimaan pengguna, dan perbedaan dengan sistem web ada di [COVERAGE.md](COVERAGE.md).
 
 Jangan menambahkan token, password, data pemohon, foto lapangan, file `.env`, atau kunci signing ke commit/paket unduhan. Berkas yang dibagikan melalui tombol share mengikuti pilihan pengguna dan aplikasi tujuan.
 

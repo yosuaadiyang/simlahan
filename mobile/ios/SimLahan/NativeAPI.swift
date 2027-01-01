@@ -106,6 +106,9 @@ actor NativeAPI {
     }
     private func execute(_ path: String, method: String, body: JSONValue?, files: [String: URL], token: String?, origin: String) async throws -> JSONValue {
         guard !path.hasPrefix("/"), !path.contains("://"), !path.contains(".."), let url = URL(string: origin + "/v1/mobile/" + path) else { throw URLError(.badURL) }
+        #if DEBUG && canImport(SwiftUI)
+        if SlFixture.enabled { return SlFixture.body(for: url, method: method) } // mode contoh: tanpa jaringan sama sekali
+        #endif
         var request = URLRequest(url: url); request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("id", forHTTPHeaderField: "Accept-Language")

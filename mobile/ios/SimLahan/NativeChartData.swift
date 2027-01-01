@@ -1,26 +1,43 @@
 import Foundation
 
-struct NativeChartPoint: Identifiable { let label: String, series: String; let value: Double; var id: String { label+"|"+series } }
-struct NativeChart: Identifiable { let title: String, unit: String; let points: [NativeChartPoint]; var percent=false; var bars=false; var id: String { title } }
-enum NativeChartData {
-    static func charts(_ data: JSONValue) -> [NativeChart] {
-        var charts: [NativeChart]=[]
-        func add(_ title: String,_ unit: String,_ rows: [JSONValue],_ keys: [(String,String)],label: String="date",percent: Bool=false) {
-            let points: [NativeChartPoint]=rows.flatMap { row in keys.compactMap { key,name -> NativeChartPoint? in
-                let value: Double
-                switch row[key] { case .number(let v): value=v; case .whole(let v): value=Double(v); default:return nil }
-                guard value.isFinite else { return nil }
-                return NativeChartPoint(label:row[label].text,series:name,value:value)
-            } }
-            if !points.isEmpty { charts.append(NativeChart(title:title,unit:unit,points:points,percent:percent,bars:title != "Tren dukungan")) }
+struct NativeChartPoint: Identifiable, Equatable { let label: String, series: String; let value: Double; var color = ""; var id: String { label + "|" + series } }
+
+/// Blok "chart" dari server; `full` = nilai penuh sumbu (100 untuk persen), `line` = garis, selain itu batang.
+struct NativeChart: Equatable {
+    let title: String, unit: String
+    let points: [NativeChartPoint]
+    let full: Double?
+    let bars: Bool
+    init(_ block: JSONValue) {
+        title = block["title"].text; unit = block["unit"].text
+        points = block["points"].items.compactMap { point in
+            let value: Double
+            switch point["value"] { case .number(let v): value = v; case .whole(let v): value = Double(v); default: return nil }
+            return value.isFinite ? NativeChartPoint(label: point["label"].text, series: point["series"].text, value: value, color: point["color"].text) : nil
         }
-        add("Tren dukungan","%",data["trend"].items,[("pro_pct","Mendukung"),("neutral_pct","Netral"),("contra_pct","Menolak")],percent:true)
-        let detail=data["detail"], daily=detail["daily"].items
-        let rows=daily.count<=62 ? daily : detail["weekly"].items
-        let label=daily.count<=62 ? "date" : "week"
-        add("Kegiatan","kegiatan",rows,[("activities","Kegiatan")],label:label)
-        add("Poin usaha","poin",rows,[("points","Poin")],label:label)
-        add("Profil kinerja","%",detail["radar"].items,[("value","Nilai")],label:"label",percent:true)
-        return charts
+        full = block["full"].number; bars = !block["line"].flag
     }
+}
+
+/// Label sumbu X: tanggal ISO menjadi dd-mm-yyyy; sama dengan Android chartLabel.
+func chartLabel(_ raw: String) -> String { summaryValue(.string(raw)) }
+
+/// Posisi X titik ke-index dari count; satu titik berada di tengah. Sama dengan Android chartX.
+func chartX(index: Int, count: Int, inset: Double, width: Double) -> Double {
+    count <= 1 ? inset + width / 2 : inset + Double(index) / Double(count - 1) * width
+}
+
+/// Indeks tanggal terdekat dari ketukan di x. Sama dengan Android chartIndexAt.
+func chartIndex(at x: Double, total: Double, inset: Double, count: Int) -> Int {
+    guard count > 1 else { return 0 }
+    return min(count - 1, max(0, Int((((x - inset) / max(1, total - 2 * inset)) * Double(count - 1)).rounded())))
+}
+
+/// Angka desimal selalu berformat Indonesia (1.234,5), apa pun bahasa perangkat; sama dengan Android slDecimal.
+func slDecimal(_ value: Double) -> String {
+    let formatter = NumberFormatter()
+    formatter.locale = Locale(identifier: "id_ID"); formatter.numberStyle = .decimal
+    formatter.usesGroupingSeparator = true; formatter.groupingSeparator = "."; formatter.decimalSeparator = ","
+    formatter.minimumFractionDigits = 0; formatter.maximumFractionDigits = 1
+    return formatter.string(from: NSNumber(value: value)) ?? String(value)
 }

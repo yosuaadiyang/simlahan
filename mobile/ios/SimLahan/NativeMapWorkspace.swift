@@ -57,10 +57,10 @@ struct NativeMapWorkspace: View {
         do {
             var features: [JSONValue]=[]
             for layer in config["layers"].items where selected.contains(layer["url"].text) {
-                var c=URLComponents(); c.queryItems=[URLQueryItem(name:"path",value:layer["url"].text)]
-                let response=try await model.api.call("workflow/?"+(c.percentEncodedQuery ?? ""))
-                guard response["data"]["type"].text == "FeatureCollection" else { throw APIError(status:502,payload:.object(["detail":.string("Lapisan bukan data GeoJSON.")])) }
-                features += response["data"]["features"].items
+                // Lapisan peta lapangan datang lewat pusat komando, lainnya lewat halaman layanan.
+                let data=try await config["source"].text == "rpc" ? model.commandLayer(layer["url"].text) : model.pageData(layer["url"].text)
+                guard data["type"].text == "FeatureCollection" else { throw APIError(status:502,payload:.object(["detail":.string("Lapisan bukan data GeoJSON.")])) }
+                features += data["features"].items
                 guard features.count <= 25000 else { throw APIError(status:400,payload:.object(["detail":.string("Terlalu banyak objek. Pilih lebih sedikit lapisan atau gunakan filter.")])) }
             }
             try Task.checkCancellation()
@@ -108,6 +108,7 @@ struct NativeMapWorkspace: View {
             .navigationTitle("Lapisan peta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Selesai") { choosingLayers = false }.fontWeight(.semibold) } }
+            .slDisclaimer()
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -118,7 +119,7 @@ struct NativeMapWorkspace: View {
     var body: some View {
         SlFullScreen(title: compare ? "Bandingkan peta" : "Peta wilayah", subtitle: compare ? "Geser pembatas untuk membandingkan" : "", close: { dismiss() }) {
             ZStack(alignment: .bottom) {
-                NativeGeoCanvas(geometry: geometry, focus: nil, onTap: nil, rasters: rasters, comparison: compare, split: divider, center: config["center"])
+                NativeGeoCanvas(geometry: geometry, focus: nil, onTap: nil, rasters: rasters, comparison: compare, split: divider, center: config["center"], zoom: Double(config["zoom"].text) ?? 13)
                     .ignoresSafeArea(edges: .horizontal)
                 VStack(alignment: .leading, spacing: 8) {
                     if !feedback.isEmpty { SlMessage(text: feedback, failure: true) { feedback = "" } }

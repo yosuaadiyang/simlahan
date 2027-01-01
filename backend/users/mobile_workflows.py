@@ -5,11 +5,13 @@ HTML is parsed on the server; the clients never load a browser or run scripts.
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 from django.conf import settings
+from django.contrib.messages import get_messages
 from django.http import Http404, QueryDict
 from django.middleware.csrf import get_token
 from django.urls import Resolver404, resolve
@@ -17,6 +19,8 @@ from rest_framework.response import Response
 
 from users.middleware import SESSION_LOGIN_PATHS
 from users.mobile_actions import file_ticket
+from users.mobile_blocks import BlockBuilder, Links
+from users.mobile_targets import native_target
 
 PREFIXES = (
     "/portal/",
@@ -61,11 +65,11 @@ class Node:
     def text(self):
         if self.tag in EXCLUDED:
             return ""
-        return " ".join(
-            " ".join(
-                x.text() if isinstance(x, Node) else x for x in self.children
-            ).split()
-        )
+        return _joined(x.text() if isinstance(x, Node) else x for x in self._parts())
+
+    def _parts(self):
+        """Children without the optional line breaks inside long amounts."""
+        return (x for x in self.children if getattr(x, "tag", "") != "wbr")
 
     def find(self, tag=None):
         if self.tag in EXCLUDED:
@@ -79,11 +83,17 @@ class Node:
     def safe_text(self):
         if self.tag in EXCLUDED | {"input", "select", "textarea"}:
             return ""
-        return " ".join(
-            " ".join(
-                x.safe_text() if isinstance(x, Node) else x for x in self.children
-            ).split()
+        return _joined(
+            x.safe_text() if isinstance(x, Node) else x for x in self._parts()
         )
+
+
+def _joined(parts):
+    """Words of neighbouring nodes, except an amount that a ``<wbr>`` split in
+    two ("Rp6." + "642." + "208") and punctuation after a link."""
+    text = " ".join(" ".join(parts).split())
+    text = re.sub(r"(?<=\d\.) (?=\d{3}(?!\d))", "", text)
+    return re.sub(r" (?=[,.;:)](?:\s|$))", "", text)
 
 
 class PageParser(HTMLParser):
@@ -341,7 +351,7 @@ def parse_page(request, html, target):
         parser.root,
     )
     labels = labels_for(content)
-    forms = _page_forms(request, content, labels, target)
+    forms, form_index = _page_forms(request, content, labels, target)
     links = _page_links(request, content, target)
     external_links = _external_links(request, content)
     paragraphs = [
@@ -351,6 +361,8 @@ def parse_page(request, html, target):
     ]
     tables = _page_tables(content)
     title = next((n.text() for n in content.find("h1") if n.text()), "SimLahan")
+    builder = BlockBuilder(Links(request, target, target_path), forms, form_index)
+    header = builder.header(content)
     return {
         "title": title,
         "path": target,
@@ -361,6 +373,9 @@ def parse_page(request, html, target):
         "external_links": external_links,
         "forms": forms,
         "tables": tables,
+        # Isi halaman sebagai blok berurutan untuk aplikasi 1.1.0 ke atas.
+        "header": header,
+        "blocks": builder.page(content),
         **{key: parser.data.get(name) for name, key in DATA_SCRIPTS.items()},
     }
 
@@ -565,7 +580,8 @@ def _form_entries(request, content, node, labels, action, target):
 
 
 def _page_forms(request, content, labels, target):
-    forms = []
+    """All forms, and which entries belong to each ``<form>`` node."""
+    forms, index = [], {}
     for node in content.find("form"):
         if not node.attrs.get("action") and not node.attrs.get("method"):
             continue  # JavaScript-only controls are handled by native API screens.
@@ -575,8 +591,10 @@ def _page_forms(request, content, labels, target):
             continue
         if urlsplit(action).path.endswith(("/keluar/", "/logout/")):
             continue
-        forms += _form_entries(request, content, node, labels, action, target)
-    return forms
+        entries = _form_entries(request, content, node, labels, action, target)
+        index[id(node)] = list(range(len(forms), len(forms) + len(entries)))
+        forms += entries
+    return forms, index
 
 
 def _page_links(request, content, target):
@@ -634,10 +652,26 @@ def _page_tables(content):
     return tables
 
 
-def dispatch(request, post=False):
+def _outcome(raw):
+    """What the page would show after the redirect, e.g. "Laporan dikirim".
+
+    Apps that send ``hasil=1`` show it themselves. For older apps it stays
+    unread, so the next page still says it.
+    """
+    if not hasattr(raw, "_messages"):
+        return []
+    tones = {"error": "danger", "warning": "warning", "success": "success"}
+    return [
+        {"text": str(m), "tone": tones.get(m.level_tag, "info")}
+        for m in get_messages(raw)
+    ]
+
+
+def dispatch(request, post=False, value=None):
     from users.mobile_api import native_request, post_data
 
-    value = request.query_params.get("path", "/portal/")
+    value = value or request.query_params.get("path", "/portal/")
+    told = "hasil" in request.query_params
     target = target_path(request, value)
     parsed = urlsplit(target)
     match = safe_resolve(parsed.path)
@@ -678,7 +712,12 @@ def dispatch(request, post=False):
             return Response(
                 {"detail": "Tindakan selesai. Buka kembali halaman terkait."}
             )
-        return Response({"redirect": redirected})
+        # Newer apps show the outcome and may open a native screen instead.
+        answer = {"redirect": redirected, "messages": _outcome(raw) if told else []}
+        native = native_target(request, redirected)
+        if native:
+            answer["open"] = native
+        return Response(answer)
     if hasattr(response, "render"):
         response.render()
     content_type = response.get("Content-Type", "")

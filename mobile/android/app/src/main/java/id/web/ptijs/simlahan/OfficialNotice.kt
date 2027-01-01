@@ -63,7 +63,7 @@ val OFFICIAL_LINKS = listOf(
             }
             Text(UNOFFICIAL_NOTICE, style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted, modifier = Modifier.padding(top = 8.dp))
             OfficialLinkList()
-            SlTextButton(onClick = { model.openWorkflow(OFFICIAL_SOURCES_PATH) }, enabled = !model.busy, icon = "external", modifier = Modifier.offset(x = (-12).dp)) { Text("Sumber informasi resmi") }
+            SlTextButton(onClick = { model.openPage(OFFICIAL_SOURCES_PATH, "Sumber informasi resmi") }, enabled = !model.busy, icon = "external", modifier = Modifier.offset(x = (-12).dp)) { Text("Sumber informasi resmi") }
         }
     }
 }
@@ -104,6 +104,6 @@ val OFFICIAL_LINKS = listOf(
         title = { Text("Bukan aplikasi pemerintah") },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(UNOFFICIAL_NOTICE); OfficialLinkList() } },
         confirmButton = { SlDialogButton("Saya mengerti", dismiss, Modifier.testTag("unofficial.ack")) },
-        dismissButton = model?.let { m -> { TextButton(onClick = { dismiss(); m.openWorkflow(OFFICIAL_SOURCES_PATH) }, enabled = !m.busy) { Text("Semua sumber") } } },
+        dismissButton = model?.let { m -> { TextButton(onClick = { dismiss(); m.openPage(OFFICIAL_SOURCES_PATH, "Sumber informasi resmi") }, enabled = !m.busy) { Text("Semua sumber") } } },
     )
 }

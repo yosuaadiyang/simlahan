@@ -51,11 +51,10 @@ enum JSONValue: Codable, Equatable, Sendable {
 }
 
 struct Resource: Identifiable, Hashable {
-    let key: String, label: String, module: String, canAdd: Bool
+    let key: String, label: String, module: String
     var id: String { key }
-    init(_ json: JSONValue) { key = json["key"].text; label = json["label"].text; module = json["module"].text; canAdd = json["can_add"].flag }
+    init(_ json: JSONValue) { key = json["key"].text; label = json["label"].text; module = json["module"].text }
 }
-struct RecordRoute: Hashable { let resource: Resource; let id: String? }
 struct NativeField: Identifiable {
     var raw: JSONValue
     var id: String { raw["name"].text }

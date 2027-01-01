@@ -5,17 +5,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NativeChartDataTest {
-    @Test fun onlyNumericMeasuredSeriesArePlotted() {
-        val data=JSONObject("""{"trend":[{"date":"2030-01-01","pro_pct":20.5,"neutral_pct":30,"contra_pct":49.5,"total":1000},{"date":"2030-01-08","pro_pct":null,"neutral_pct":"missing","contra_pct":true}]}""")
-        val chart=NativeChartData.charts(data).single()
-        assertEquals(listOf(20.5,30.0,49.5),chart.points.map { it.value })
-        assertTrue(chart.percent); assertEquals(3,chart.points.size)
+    @Test fun onlyNumericMeasuredPointsArePlotted() {
+        val chart = NativeChart.from(JSONObject("""{"type":"chart","title":"Tren dukungan","unit":"%","line":true,"full":100,"points":[
+            {"label":"2030-01-01","series":"Mendukung","value":20.5},{"label":"2030-01-01","series":"Netral","value":30},
+            {"label":"2030-01-08","series":"Mendukung","value":null},{"label":"2030-01-08","series":"Netral","value":"kosong"}]}"""))
+        assertEquals(listOf(20.5, 30.0), chart.points.map { it.value })
+        assertEquals(100.0, chart.full!!, 0.0); assertFalse(chart.bars)
     }
-    @Test fun longPerformancePeriodsUseWeeklyTotals() {
-        val daily=org.json.JSONArray(); repeat(63) { daily.put(JSONObject().put("date","day-$it").put("activities",1)) }
-        val data=JSONObject().put("detail",JSONObject().put("daily",daily).put("weekly",org.json.JSONArray("""[{"week":"2030-W01","activities":12,"points":17.5}]""")))
-        val charts=NativeChartData.charts(data)
-        assertEquals(2,charts.size); assertEquals("2030-W01",charts.first().points.single().label)
-        assertEquals(17.5,charts.last().points.single().value,0.0)
+    @Test fun countsUseBarsWithoutAFixedMaximum() {
+        val chart = NativeChart.from(JSONObject("""{"type":"chart","title":"Kegiatan","unit":"","points":[{"label":"Minggu 1","series":"","value":12}]}"""))
+        assertNull(chart.full); assertTrue(chart.bars)
     }
 }

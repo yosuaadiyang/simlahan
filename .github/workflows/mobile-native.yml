@@ -144,6 +144,7 @@ jobs:
           set +e
           xcodebuild build-for-testing -project SimLahan.xcodeproj -scheme SimLahan \
             -destination '${{ matrix.simulator && format('platform=iOS Simulator,id={0}', steps.simulator.outputs.id) || 'generic/platform=iOS Simulator' }}' \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
             -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcode-build.log
           result=${PIPESTATUS[0]}
           set -e

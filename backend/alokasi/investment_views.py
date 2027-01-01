@@ -539,6 +539,10 @@ def request_create(request):
     return render(request, "alokasi/portal/investasi/request_form.html", context)
 
 
+# Aplikasi HP menyembunyikan tautan ke halaman ini dari akun petugas.
+request_create.applicant_only = True
+
+
 @applicant_required
 def request_list(request):
     requests = request.applicant.investment_requests.select_related(

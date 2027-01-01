@@ -149,21 +149,3 @@ struct NativePanoramaView: View {
             .foregroundStyle(SlColor.text).accessibilityLabel(label)
     }
 }
-
-struct NativePanoramaButton: View {
-    @EnvironmentObject private var model: AppModel
-    let path: String, title: String
-    @State private var file: SharedDocument?
-    var body: some View {
-        Button {
-            Task { await model.perform {
-                var c = URLComponents(); c.queryItems = [URLQueryItem(name: "path", value: path)]
-                let result = try await model.api.call("workflow/?" + (c.percentEncodedQuery ?? ""))
-                guard !result["download"].text.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
-                file = SharedDocument(url: try await model.api.download(result["download"].text))
-            } }
-        } label: { Label("Lihat foto 360°", systemImage: SlIconName.panorama.symbol) }
-        .disabled(model.busy)
-        .fullScreenCover(item: $file) { item in NativePanoramaView(file: item.url, title: title) }
-    }
-}

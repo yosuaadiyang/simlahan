@@ -1,239 +1,381 @@
 package id.web.ptijs.simlahan
 
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.Uri
+import android.os.Looper
 import androidx.compose.runtime.*
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.URLEncoder
+import java.io.IOException
 
 const val UNOFFICIAL_ACK_KEY = "unofficial_ack_v1"
+private const val OFFLINE = "Koneksi terputus. Periksa jaringan lalu coba kembali."
 
+/** Keadaan aplikasi: sesi, tumpukan layar per tab, dan semua permintaan ke server. Padanan iOS: AppModel.swift. */
 class AppModel(application: Application) : AndroidViewModel(application) {
     val store = SecureStore(application)
     val api = ApiClient(application, store)
-    private var screenState by mutableStateOf(if (api.hasSession) "home" else "login")
-    /** Tab yang ditandai di bilah bawah. Layar turunan (data, formulir, komando) tetap menandai tab asalnya, sama dengan iOS. */
-    var tab by mutableStateOf("home"); private set
-    var screen: String
-        get() = screenState
-        set(value) { screenState = value; if (MainTabs.any { it.route == value }) tab = value }
+    /** Kiriman sedang berjalan (simpan, kirim, hapus); pemuatan layar memakai Route.loading. */
     var busy by mutableStateOf(false)
     var error by mutableStateOf("")
     var notice by mutableStateOf("")
     var catalog by mutableStateOf(JSONObject())
     var resources by mutableStateOf(emptyList<NativeResource>())
-    var selected by mutableStateOf<NativeResource?>(null)
-    var records by mutableStateOf(JSONObject())
-    var query by mutableStateOf("")
-    var page by mutableIntStateOf(1)
-    var schema by mutableStateOf(JSONObject())
-    var recordId by mutableStateOf<String?>(null)
-    var actionName by mutableStateOf<String?>(null)
-    private var formReturnScreen = "records"
     var downloaded by mutableStateOf<File?>(null)
     var panoramaFile by mutableStateOf<File?>(null)
     var panoramaTitle by mutableStateOf("")
     var otpToken by mutableStateOf("")
-    var workflowPage by mutableStateOf(JSONObject())
-    var workflowTarget by mutableStateOf("/portal/")
-    var workflowForm by mutableStateOf(JSONObject())
-    val workflowHistory = mutableStateListOf<String>()
-    /** Peta kawasan (halaman dengan `screen` = kawasan-map) dan pilihan tampilannya. */
-    var kawasan by mutableStateOf<KawasanData?>(null)
-    var kawasanView by mutableStateOf(KawasanViewState("")); private set
-    /** Langkah yang sedang diisi pada formulir bertahap (mis. LoI). */
-    var formStep by mutableIntStateOf(0)
-    /** Formulir yang langsung dibuka tanpa halaman pengantar; tombol kembali menuju halaman sebelumnya. */
-    private var formDirect = false
-    var commandConfig by mutableStateOf(JSONObject())
-    var commandResult by mutableStateOf(JSONObject())
-    var commandKind by mutableStateOf("")
-    private val noticePreferences = application.getSharedPreferences("simlahan-notice", android.content.Context.MODE_PRIVATE)
+    private val preferences = application.getSharedPreferences("simlahan-notice", android.content.Context.MODE_PRIVATE)
     /** Dialog penyangkalan tampil otomatis sampai pengguna menekan "Saya mengerti". */
-    var showUnofficialDialog by mutableStateOf(!noticePreferences.getBoolean(UNOFFICIAL_ACK_KEY, false))
+    var showUnofficialDialog by mutableStateOf(!preferences.getBoolean(UNOFFICIAL_ACK_KEY, false))
     fun acknowledgeUnofficial() {
-        noticePreferences.edit().putBoolean(UNOFFICIAL_ACK_KEY, true).apply()
+        preferences.edit().putBoolean(UNOFFICIAL_ACK_KEY, true).apply()
         showUnofficialDialog = false
     }
-    private var positionJob: kotlinx.coroutines.Job? = null
-    private var commandFiles: Map<String, File> = emptyMap()
-    var commandTitle by mutableStateOf("")
-    var chatMessages by mutableStateOf(emptyList<JSONObject>())
-    var commandNetwork by mutableStateOf("")
-    var outboxCount by mutableIntStateOf(store.get("outbox")?.let { JSONArray(it).length() } ?: 0)
-    val values = mutableStateMapOf<String, String>()
-    val attachments = mutableStateMapOf<String, File>()
-    val inlines = mutableStateListOf<JSONObject>()
-    var fields by mutableStateOf(emptyList<JSONObject>())
-    val formPath get() = "resources/${selected!!.key}/${recordId ?: "new"}/" + (actionName?.let { "actions/$it/" } ?: "")
-    init { if (api.hasSession) loadCatalog() }
+    private fun <T> cached(name: String, read: (String) -> T): T? = runCatching { store.get(name)?.let(read) }.getOrNull()
 
+    // ------------------------------------------------------------ Navigasi
+    private var stacks by mutableStateOf(freshStacks())
+    val guest = mutableStateListOf<Route>(LoginRoute())
+    var tab by mutableStateOf("home"); private set
+    private var signedIn by mutableStateOf(api.hasSession)
+    /** Formulir pendek yang tampil sebagai lembar bawah di atas layar sekarang. */
+    var sheet by mutableStateOf<FormRoute?>(null); private set
+    /** Formulir yang menunggu jawaban "Tinggalkan formulir?". */
+    var leaving by mutableStateOf<FormRoute?>(null)
+
+    val accountType get() = catalog.optJSONObject("user")?.text("account_type").orEmpty()
+    val isOfficer get() = accountType !in setOf("applicant", "investor")
+    val hasCommand get() = catalog.optBoolean("has_command")
+    /** Tab menurut pekerjaan pengguna: petugas lapangan mendapat pusat komando, lainnya peta; pemohon mendapat layanan. */
+    val tabs: List<SlTabItem> get() = MainTabs.filter { item ->
+        when (item.route) {
+            "data" -> isOfficer
+            "services" -> !isOfficer
+            "command" -> isOfficer && hasCommand
+            "map" -> !isOfficer || !hasCommand
+            else -> true
+        }
+    }
+    private fun root(name: String): Route = when (name) {
+        "home" -> HomeRoute()
+        "map" -> PageRoute(KAWASAN_PATH, "Peta kawasan")
+        "command" -> CommandRoute()
+        "account" -> AccountRoute()
+        else -> DataRoute()
+    }
+    private fun freshStacks() = MainTabs.associate { it.route to mutableStateListOf(root(it.route)) }
+    fun stackOf(name: String) = stacks.getValue(name)
+    val session get() = signedIn
+    val stack get() = if (signedIn) stackOf(tab) else guest
+    val current get() = stack.last()
+
+    /** Layar ini punya layar di bawahnya, jadi bilahnya menampilkan tombol kembali. */
+    fun canPop(route: Route) = (stacks.values + listOf(guest)).none { it.firstOrNull() === route }
+
+    fun push(route: Route) { stack.add(route) }
+    private fun remove(route: Route) {
+        route.job?.cancel()
+        for (list in stacks.values + listOf(guest)) if (list.size > 1) list.remove(route)
+    }
+    private fun replace(route: Route, next: Route) {
+        val list = (stacks.values + listOf(guest)).firstOrNull { route in it } ?: return
+        list[list.indexOf(route)] = next
+    }
+    /** Ketuk tab: pindah; ketuk tab yang aktif: kembali ke akar, lalu ke atas daftar. */
+    fun selectTab(name: String) {
+        if (busy) return
+        if (name != tab) { tab = name; return }
+        if (stack.size > 1) stack.subList(1, stack.size).toList().forEach { remove(it) } else current.scrollToTop++
+    }
+    fun goBack() {
+        if (busy) return
+        val top = current
+        if (top is FormRoute && top.edited) { leaving = top; return }
+        if (stack.size > 1) remove(top) else if (signedIn && tab != "home") tab = "home"
+    }
+    /** Dipanggil gerakan kembali sistem; urutannya sama dengan goBack. */
+    fun closeSheet() {
+        val form = sheet ?: return
+        if (busy) return
+        if (form.edited) leaving = form else sheet = null
+    }
+    /** Jawaban atas "Tinggalkan formulir?". */
+    fun leaveForm(keep: Boolean) {
+        val form = leaving ?: return
+        leaving = null
+        if (keep) saveDraft(form) else removeDraft(form)
+        dismiss(form)
+        if (keep) notice = "Draf tersimpan di perangkat ini."
+    }
+    private fun dismiss(form: FormRoute) { if (sheet === form) sheet = null else remove(form) }
+    /** Setelah ada perubahan, layar lain memuat ulang isinya saat tampil kembali. */
+    private fun markStale() { for (list in stacks.values + listOf(guest)) list.forEach { it.stale = true } }
+
+    /** Ikuti tautan dari server: layar native, berkas, atau halaman. Tautan luar dibuka oleh pemanggil. */
+    fun follow(link: JSONObject, label: String = link.text("label").ifBlank { link.text("title") }) {
+        val target = link.optJSONObject("open")
+        when {
+            target != null && openNative(target, label) -> Unit
+            link.optBoolean("download") -> openFile(link.text("path"))
+            link.text("path").isNotBlank() -> openPage(link.text("path"), label)
+        }
+    }
+    private fun openNative(target: JSONObject, label: String = ""): Boolean {
+        val resource = resources.firstOrNull { it.key == target.text("key") }
+            ?: target.text("key").takeIf { it.isNotBlank() }?.let { NativeResource(it, target.text("label"), target.text("module"), false) }
+        when (target.text("screen")) {
+            "login" -> if (signedIn) return false else { while (guest.size > 1) remove(guest.last()) }
+            "command" -> if (tabs.any { it.route == "command" }) tab = "command" else return false
+            "data" -> tab = if (isOfficer) "data" else "services"
+            "module" -> push(ModuleRoute(target.text("module")))
+            "records" -> push(RecordsRoute(resource ?: return false, label.ifBlank { resource.label }, target.optJSONObject("filters").strings(), target.text("query")))
+            "record" -> push(RecordRoute(resource ?: return false, target.text("id"), label))
+            "new" -> newRecord(resource ?: return false, target.optJSONObject("initial").strings())
+            else -> return false
+        }
+        return true
+    }
+    private fun JSONObject?.strings(): Map<String, String> = this?.keys()?.asSequence()?.associateWith { text(it) }.orEmpty()
+    fun openPage(path: String, label: String = "") {
+        // Peta kawasan punya tab sendiri untuk sebagian peran; dari tab lain tetap dibuka di tumpukan ini supaya bisa kembali.
+        push(PageRoute(path, label))
+    }
+    fun openModule(module: String) = push(ModuleRoute(module))
+    fun openRecords(resource: NativeResource) = push(RecordsRoute(resource))
+    fun openRecord(resource: NativeResource, id: String, label: String = "") = push(RecordRoute(resource, id, label))
+    fun openChat() = push(ChatRoute())
+    var commandMap by mutableStateOf(false)
+    fun openAccount() { if (signedIn) tab = "account" else push(AccountRoute()) }
+    /** Pintasan ikon aplikasi: peta, data, atau lapangan. */
+    fun openShortcut(name: String) {
+        when {
+            name == "map" && (!signedIn || tabs.none { it.route == "map" }) -> { if (signedIn) tab = "home"; openPage(KAWASAN_PATH, "Peta kawasan") }
+            signedIn && tabs.any { it.route == name } -> tab = name
+        }
+    }
+
+    // ------------------------------------------------------------ Memuat layar
+    private fun describe(e: Exception): String = when (e) {
+        is ApiException -> e.message ?: "Permintaan gagal."
+        is IOException -> OFFLINE
+        else -> e.message ?: "Terjadi kendala. Silakan coba kembali."
+    }
+    private fun load(route: Route, action: suspend () -> Unit) {
+        route.job?.cancel()
+        route.loading = true; route.failure = ""
+        val turn = ++route.turn
+        route.job = viewModelScope.launch {
+            try { action(); route.stale = false }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                if (e is ApiException && e.status == 401 && signedIn && !api.hasSession) signedOut()
+                else if (route.hasContent) { route.stale = false; error = describe(e) } else route.failure = describe(e)
+            }
+            finally { if (route.turn == turn) route.loading = false }
+        }
+    }
+    /** Layar baru tampil: ambil isinya bila belum ada atau sudah usang. */
+    fun appear(route: Route) { if (!route.loading && route.failure.isBlank() && (route.stale || !route.hasContent || route is CommandRoute && commandConfig.length() == 0)) refresh(route) }
+    fun refresh(route: Route) {
+        when (route) {
+            is HomeRoute -> load(route) {
+                if (route.content == null) route.content = cached("home", ::JSONObject)
+                catalogNow()
+                val content = api.call("home/")
+                route.content = content; runCatching { store.put("home", content.toString()) }
+            }
+            is DataRoute, is ModuleRoute, is AccountRoute -> if (signedIn) load(route) { catalogNow() } else route.stale = false
+            is CommandRoute -> load(route) { commandNow() }
+            is ResultRoute -> if (!route.kept) load(route) {
+                val path = route.path
+                val result = command(path)
+                if (result.has("download")) { remove(route); downloaded = api.download(result.getString("download")) } else if (route.path == path) route.data = result
+            } else route.stale = false
+            is PageRoute -> if (!route.kept) load(route) { arrive(route, page(route.address())) } else route.stale = false
+            is RecordsRoute -> load(route) {
+                val query = route.query
+                val data = api.call(route.address(1))
+                if (route.query == query) { route.data = data; route.page = 1 }
+            }
+            is RecordRoute -> load(route) {
+                route.data = api.call("resources/${route.resource.key}/${route.recordId}/")
+                route.process?.let { it.stale = true }
+                remember(route.title, route.resource.label, JSONObject().put("open", JSONObject().put("screen", "record").put("key", route.resource.key)
+                    .put("label", route.resource.label).put("module", route.resource.module).put("id", route.recordId)))
+            }
+            is FormRoute -> if (route.kind == FormRoute.Kind.RECORD && !route.hasContent) load(route) { fillRecord(route, api.call(route.recordPath)) } else route.stale = false
+            is LoginRoute, is ChatRoute -> route.stale = false
+        }
+    }
+    /** Alamat halaman; di peta termasuk lot yang dipilih supaya kembali ke lot yang sama. */
+    private fun PageRoute.address() = view.selected?.takeIf { kawasan != null }?.let { "${view.base}?lot=${encoded(it)}" } ?: target
+    /** Ganti isi halaman di tempat (tab, saringan, nomor halaman) tanpa menambah tumpukan. */
+    fun turnTo(route: PageRoute, path: String) { route.target = path; route.scrollToTop++; refresh(route) }
+    /** Halaman berikutnya ditambahkan ke daftar (gulir tanpa batas). */
+    fun loadMore(route: RecordsRoute) {
+        val data = route.data ?: return
+        if (route.loading || route.loadingMore || !data.optBoolean("has_next")) return
+        val next = route.page + 1
+        route.loadingMore = true
+        route.job = viewModelScope.launch {
+            try {
+                val result = api.call(route.address(next))
+                if (route.data === data) { route.data = result.copyObject().put("results", JSONArray(data.items("results") + result.items("results"))); route.page = next }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { error = describe(e) }
+            finally { route.loadingMore = false }
+        }
+    }
+    fun openProcess(route: RecordRoute) {
+        route.showProcess = true
+        if (route.process == null) route.data?.text("process")?.takeIf { it.isNotBlank() }?.let { route.process = PageRoute(it, route.title) }
+    }
+
+    /** Halaman, berkas, atau layar native di ujung sebuah alamat; pengalihan diikuti. */
+    private class Arrival(val target: String, val payload: JSONObject, val messages: List<JSONObject>)
+    private suspend fun request(path: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()) =
+        // `hasil=1`: pesan hasil kiriman ikut di jawabannya, tidak menunggu halaman berikutnya.
+        api.call("workflow/?${if (method == "GET") "" else "hasil=1&"}path=${encoded(path)}", method, data, files, authenticated = api.hasSession)
+    private suspend fun page(target: String, first: JSONObject? = null): Arrival {
+        var current = target
+        var result = first ?: request(target)
+        val messages = result.items("messages").toMutableList()
+        var remaining = 6
+        while (result.has("redirect") && remaining-- > 0) {
+            if (result.optJSONObject("open") != null) break
+            current = result.getString("redirect")
+            result = request(current)
+            messages += result.items("messages")
+        }
+        return Arrival(current, result, messages)
+    }
+    private suspend fun arrive(route: PageRoute, arrival: Arrival) {
+        val result = arrival.payload
+        show(arrival.messages)
+        val native = result.optJSONObject("open")
+        when {
+            result.has("download") -> { remove(route); downloaded = api.download(result.getString("download")) }
+            native != null -> { remove(route); openNative(native) }
+            else -> {
+                val map = result.optJSONObject("screen")?.takeIf { it.text("name") == "kawasan-map" }
+                val content = map?.let { kawasanNow(it.text("data")) }
+                val guided = result.items("forms").singleOrNull { it.items("steps").isNotEmpty() }
+                if (content != null) { route.target = arrival.target; showKawasan(route, content, map.text("focus")) }
+                else if (guided != null) replace(route, FormRoute(FormRoute.Kind.PAGE, direct = true).also { it.fill(guided); loadDraft(it) })
+                else {
+                    route.target = arrival.target; route.page = result
+                    if (signedIn && route in stack) remember(route.title, "Layanan", JSONObject().put("path", arrival.target))
+                }
+            }
+        }
+    }
+    /** Isi layar peta; tanpa lot (atau server lama) halaman ringkasnya yang tampil. */
+    private suspend fun kawasanNow(path: String): KawasanData? = try {
+        request(path).optJSONObject("data")?.let(::KawasanData)?.takeIf { it.lots.isNotEmpty() }
+    } catch (_: ApiException) { null }
+    fun showKawasan(route: PageRoute, content: KawasanData, focus: String) {
+        val base = route.target.substringBefore('?')
+        if (route.view.base != base) route.view = KawasanViewState(base)
+        route.view.open(content, focus)
+        route.kawasan = content
+    }
+    fun openFile(path: String) = task { fileNow(path) }
+    private suspend fun fileNow(path: String) {
+        val result = request(path)
+        check(result.text("download").isNotBlank()) { "Berkas belum tersedia. Muat ulang layar lalu coba lagi." }
+        downloaded = api.download(result.getString("download"))
+    }
+    /** Gambar di dalam halaman; berkasnya disimpan sementara selama aplikasi terbuka. */
+    private val images = mutableMapOf<String, File>()
+    suspend fun image(path: String): File? = images[path]?.takeIf { it.isFile } ?: try {
+        request(path).text("download").takeIf { it.isNotBlank() }?.let { api.download(it) }?.also { images[path] = it }
+    } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+
+    // ------------------------------------------------------------ Terakhir dibuka
+    var recents by mutableStateOf(cached("recents") { JSONArray(it).objects() }.orEmpty()); private set
+    private fun remember(title: String, kind: String, link: JSONObject) {
+        if (title.isBlank()) return
+        val entry = link.copyObject().put("title", title).put("kind", kind)
+        val same = { other: JSONObject -> other.text("path") == entry.text("path") && other.optJSONObject("open")?.toString().orEmpty() == entry.optJSONObject("open")?.toString().orEmpty() }
+        recents = (listOf(entry) + recents.filterNot(same)).take(8)
+        runCatching { store.put("recents", JSONArray(recents).toString()) }
+    }
+
+    // ------------------------------------------------------------ Sesi
+    private val network = application.getSystemService(ConnectivityManager::class.java)
+    private val reconnected = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) { viewModelScope.launch { if (signedIn && outboxCount > 0 && !busy) sendOutbox() } }
+    }
+    override fun onCleared() { runCatching { network?.unregisterNetworkCallback(reconnected) }; locations.removeUpdates(listener) }
+    init {
+        if (signedIn) { cached("catalog", ::JSONObject)?.let(::apply) }
+        // Laporan yang tertahan terkirim sendiri begitu jaringan kembali.
+        runCatching { network?.registerDefaultNetworkCallback(reconnected) }
+    }
     fun task(action: suspend () -> Unit) {
         if (busy) return
         viewModelScope.launch {
             busy = true; error = ""; notice = ""
             try { action() }
-            catch (e: ApiException) {
-                error = e.message ?: "Permintaan gagal."
-                if (e.status == 401 && !api.hasSession) { screen = "login"; clearPrivateViews() }
-                if (e.status == 400 && e.payload.has("fields")) {
-                    schema = schema.copyObject().apply { e.payload.keys().forEach { key -> put(key, e.payload.get(key)) } }; fields = e.payload.items("fields")
-                    error = "Periksa isian yang ditandai."
-                }
-            }
-            catch (_: java.io.IOException) { error = "Koneksi terputus. Periksa jaringan lalu coba kembali. Isian belum dikirim ulang otomatis." }
-            catch (e: Exception) { error = e.message ?: "Terjadi kendala. Silakan coba kembali." }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { error = describe(e); if (e is ApiException && e.status == 401 && signedIn && !api.hasSession) signedOut() }
             finally { busy = false }
         }
     }
-
-    private fun clearPrivateViews() {
-        catalog = JSONObject(); resources = emptyList(); records = JSONObject(); schema = JSONObject()
-        commandConfig = JSONObject(); commandResult = JSONObject(); commandFiles = emptyMap(); chatMessages = emptyList(); commandNetwork = ""
-        workflowPage = JSONObject(); workflowForm = JSONObject(); workflowHistory.clear(); submittedPages.clear()
-        kawasan = null; kawasanView = KawasanViewState("")
-        values.clear(); attachments.clear(); fields = emptyList(); inlines.clear(); selected = null; downloaded = null; outboxCount = 0
-        panoramaFile = null; panoramaTitle = ""
+    /** Sesi contoh untuk tes dan gambar layar: isi layar diberikan langsung, tanpa server. */
+    @androidx.annotation.VisibleForTesting internal fun preview(value: JSONObject) { api.previewSession = true; apply(value); enter() }
+    private fun signedOut() {
+        if (sharing) { locations.removeUpdates(listener); sharing = false }; sharingNote = ""; commandMap = false
+        catalog = JSONObject(); resources = emptyList(); recents = emptyList()
+        commandConfig = JSONObject(); commandFiles = emptyMap(); chatMessages = emptyList(); commandNetwork = ""
+        stacks.values.flatten().forEach { it.job?.cancel() }
+        stacks = freshStacks(); guest.clear(); guest.add(LoginRoute()); tab = "home"; sheet = null; leaving = null
+        downloaded = null; outboxCount = 0; panoramaFile = null; panoramaTitle = ""; images.clear()
+        signedIn = false
+    }
+    private fun enter() {
+        recents = cached("recents") { JSONArray(it).objects() }.orEmpty(); outboxCount = outboxItems().size
+        stacks = freshStacks(); tab = "home"; guest.clear(); guest.add(LoginRoute()); signedIn = true
+    }
+    private fun apply(value: JSONObject) {
+        catalog = value; resources = value.items("resources").map(NativeResource::from)
+        if (tabs.none { it.route == tab }) tab = "home"
     }
     private suspend fun catalogNow() {
-        catalog = api.call("catalog/")
-        resources = catalog.items("resources").map(NativeResource::from)
-        store.put("catalog", catalog.toString())
-        outboxCount = JSONArray(store.get("outbox") ?: "[]").length()
-    }
-    fun loadCatalog() = task {
-        store.get("catalog")?.let { cached -> catalog = JSONObject(cached); resources = catalog.items("resources").map(NativeResource::from) }
-        catalogNow(); screen = "home"
+        val value = api.call("catalog/")
+        apply(value); runCatching { store.put("catalog", value.toString()) }
     }
     fun login(username: String, password: String, code: String) = task {
         val json = if (otpToken.isNotBlank()) api.call("auth/otp/", "POST", JSONObject().put("otp_token", otpToken).put("code", code), authenticated = false)
         else api.call("auth/login/", "POST", JSONObject().put("username", username).put("password", password), authenticated = false)
         if (json.optBoolean("otp_required")) { otpToken = json.getString("otp_token"); notice = "Kode OTP dikirim ke ${json.text("email")}." }
-        else { api.rememberTokens(json); clearPrivateViews(); otpToken = ""; catalogNow(); screen = "home" }
+        else { api.rememberTokens(json); otpToken = ""; catalogNow(); enter() }
     }
-    private suspend fun panoramaNow(path: String, title: String) {
-        val response = api.call("workflow/?path=" + URLEncoder.encode(path, "UTF-8"))
-        check(response.text("download").isNotBlank()) { "Foto belum tersedia. Buka kembali galeri." }
-        val file = api.download(response.text("download"))
-        panoramaTitle = title; panoramaFile = file
-    }
-    fun openPanorama(path: String, title: String) = task { panoramaNow(path, title) }
     fun changeServer(address: String) = task {
         val normalized = ServerAddress.normalize(address, BuildConfig.DEBUG)
-        if (api.server != normalized) { api.server = normalized; clearPrivateViews(); otpToken = ""; screen = "login" }
+        if (api.server != normalized) { api.server = normalized; otpToken = ""; signedOut() }
         notice = "Alamat server disimpan."
     }
-    /** Muat ulang menu tanpa berpindah layar (tarik untuk memuat ulang). */
-    fun refreshCatalog() = task { catalogNow() }
-    /** Halaman berikutnya ditambahkan ke daftar (gulir tanpa batas). */
-    var loadingMore by mutableStateOf(false); private set
-    fun loadMore() {
-        val resource = selected ?: return
-        if (busy || loadingMore || !records.optBoolean("has_next")) return
-        val text = query; val next = page + 1
-        viewModelScope.launch {
-            loadingMore = true
-            try {
-                val result = api.call("resources/${resource.key}/?q=${URLEncoder.encode(text, "UTF-8")}&page=$next")
-                if (selected?.key == resource.key && query == text) {
-                    records = result.copyObject().put("results", JSONArray(records.items("results") + result.items("results"))); page = next
-                }
-            } catch (_: java.io.IOException) { error = "Koneksi terputus. Tarik ke bawah untuk memuat ulang." }
-            catch (e: Exception) { error = e.message ?: "Data berikutnya belum dapat dimuat." }
-            finally { loadingMore = false }
-        }
-    }
-    fun refreshWorkflow() = task { workflowNow(currentTarget()) }
-    fun open(resource: NativeResource) { if (busy) return; selected = resource; query = ""; page = 1; records = JSONObject(); screen = "records"; search("", 1) }
-    fun search(text: String, nextPage: Int = 1) = task {
-        query = text; page = nextPage
-        records = api.call("resources/${selected!!.key}/?q=${URLEncoder.encode(text, "UTF-8")}&page=$nextPage")
-    }
-    fun edit(id: String?) = task {
-        if (screen != "form") formReturnScreen = if (screen == "command_result") "command_result" else "records"
-        actionName = null
-        recordId = id
-        schema = api.call(formPath)
-        fields = schema.items("fields"); values.clear(); attachments.clear(); inlines.clear(); inlines.addAll(schema.items("inlines"))
-        fields.forEach { values[it.getString("name")] = it.text("value") }
-        store.get("draft:$formPath")?.let { saved ->
-            val draft = JSONObject(saved)
-            draft.keys().forEach { key -> if (values.containsKey(key)) values[key] = draft.text(key) }
-            notice = "Draf perangkat dimuat. Periksa kembali sebelum menyimpan."
-        }
-        screen = "form"
-    }
-    fun openAction(name: String) = task {
-        actionName = name
-        schema = api.call(formPath); fields = schema.items("fields"); values.clear(); attachments.clear(); inlines.clear()
-        fields.forEach { values[it.getString("name")] = it.text("value") }
-    }
-    fun openDownload(entry: JSONObject) = task {
-        if (entry.text("path").contains("/foto-360/")) {
-            panoramaNow(entry.getString("path"), schema.text("title", "Foto 360°"))
-        } else if (entry.text("transport") == "rpc") {
-            val result = api.call("rpc/?path=${URLEncoder.encode(entry.getString("path"), "UTF-8")}")
-            downloaded = api.download(result.getString("download"))
-        } else workflowNow(entry.getString("path"))
-    }
-    fun addInline(section: JSONObject) {
-        val prefix = section.getString("prefix")
-        val key = "$prefix-TOTAL_FORMS"
-        val count = values[key]?.toIntOrNull() ?: 0
-        if (count >= section.optInt("max_num", 1000)) return
-        val extra = section.items("template").map { template -> template.copyObject().apply { put("name", getString("name").replace("__prefix__", count.toString())) } }
-        extra.forEach { values[it.getString("name")] = it.text("value") }
-        values[key] = (count + 1).toString(); fields = fields + extra
-    }
-    fun saveDraft(back: Boolean = false) = task {
-        val draft = JSONObject()
-        fields.filter { it.text("type") != "password" && it.text("type") != "file" }.forEach { draft.put(it.getString("name"), values[it.getString("name")].orEmpty()) }
-        store.put("draft:$formPath", draft.toString()); notice = "Draf tersimpan terenkripsi pada perangkat."
-        if (back) screen = formReturnScreen
-    }
-    fun returnFromForm() { if (!busy) screen = formReturnScreen }
-    /** Konfirmasi meninggalkan formulir (simpan draf atau buang). */
-    var confirmLeave by mutableStateOf(false)
-    /** Tombol kembali sistem dan panah kembali di bilah aplikasi. */
-    fun goBack() {
-        if (busy) return
-        when (screen) {
-            "workflow_form" -> if (hasSteps && isEdited()) confirmLeave = true else workflowBack()
-            "workflow", "kawasan" -> workflowBack()
-            "form" -> if (schema.optBoolean("can_save")) confirmLeave = true else returnFromForm()
-            "command_result", "command_chat" -> screen = "command"
-            "records", "command" -> screen = if (api.hasSession) tab else "login"
-            else -> screen = if (api.hasSession) "home" else "login"
-        }
-    }
-    private fun payload(): JSONObject = NativePayload.build(fields, values)
-    fun save() = task {
-        val result = api.call(formPath, "POST", payload(), attachments.toMap())
-        if (result.optBoolean("requires_input")) {
-            schema = result; fields = result.items("fields"); values.clear(); attachments.clear()
-            fields.forEach { values[it.getString("name")] = it.text("value") }
-            return@task
-        }
-        if (result.has("download")) downloaded = api.download(result.getString("download"))
-        store.remove("draft:$formPath"); notice = result.text("detail", "Data berhasil disimpan.")
-        records = api.call("resources/${selected!!.key}/?page=1"); page = 1; query = ""; screen = "records"
-    }
-    fun delete() = task {
-        api.call(formPath, "DELETE"); store.remove("draft:$formPath")
-        records = api.call("resources/${selected!!.key}/"); page = 1; screen = "records"; notice = "Data berhasil dihapus."
-    }
-    fun logout() = task {
-        outboxItems().forEach { File(getApplication<Application>().filesDir, "outbox/${it.text("id")}").deleteRecursively() }
-        try { api.logout() } finally { clearPrivateViews(); screen = "login" }
-    }
+    private fun discardOutboxFiles() = outboxItems().forEach { File(getApplication<Application>().filesDir, "outbox/${it.text("id")}").deleteRecursively() }
+    fun logout() = task { discardOutboxFiles(); try { api.logout() } finally { signedOut() } }
     fun deleteAccount(password: String, reason: String) = task {
         api.call("auth/hapus-akun/", "POST", JSONObject().put("password", password).put("reason", reason))
-        outboxItems().forEach { File(getApplication<Application>().filesDir, "outbox/${it.text("id")}").deleteRecursively() }
-        api.forgetSession(); clearPrivateViews(); otpToken = ""; screen = "login"
+        discardOutboxFiles(); api.forgetSession(); otpToken = ""; signedOut()
         notice = "Permintaan hapus akun diterima. Akun sudah dikunci dan akan dihapus petugas."
     }
     fun password(old: String, new: String) = task {
@@ -241,243 +383,321 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         api.rememberTokens(json); notice = "Kata sandi diperbarui. Sesi lama telah dicabut."
     }
 
-    /** Halaman hasil kiriman tanpa alamat sendiri: nomor dan PIN pelacakan hanya diberikan server sekali. */
-    private val submittedPages = mutableMapOf<String, JSONObject>()
+    // ------------------------------------------------------------ Kunci layar
+    /** Buka aplikasi dengan sidik jari, wajah, atau PIN ponsel. */
+    var lockEnabled by mutableStateOf(preferences.getBoolean("lock", false)); private set
+    var locked by mutableStateOf(lockEnabled && api.hasSession)
+    private var leftAt = 0L
+    fun setLock(on: Boolean) { lockEnabled = on; preferences.edit().putBoolean("lock", on).apply() }
+    fun enterBackground() { leftAt = System.currentTimeMillis(); if (sharing) stopSharing("Berhenti karena aplikasi ditinggalkan. Nyalakan lagi bila perlu."); (sheet ?: current as? FormRoute)?.takeIf { it.edited }?.let(::saveDraft) }
+    fun enterForeground() { if (lockEnabled && signedIn && leftAt > 0 && System.currentTimeMillis() - leftAt > 60_000) locked = true }
 
-    /** Buka satu halaman layanan. Mengembalikan false bila hasilnya berkas unduhan (layar tidak berpindah). */
-    private suspend fun workflowNow(target: String, method: String = "GET", data: JSONObject? = null, files: Map<String, File> = emptyMap()): Boolean {
-        submittedPages[target]?.let { workflowTarget = target; workflowPage = it; screen = "workflow"; return true }
-        var current = target
-        var result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", method, data, files, authenticated = api.hasSession)
-        var remaining = 6
-        var submitted = method == "POST"
-        while (result.has("redirect") && remaining-- > 0) {
-            submitted = false
-            current = result.getString("redirect")
-            result = api.call("workflow/?path=${URLEncoder.encode(current, "UTF-8")}", authenticated = api.hasSession)
-        }
-        if (result.has("download")) { downloaded = api.download(result.getString("download")); return false }
-        val map = result.optJSONObject("screen")?.takeIf { it.text("name") == "kawasan-map" }
-        val content = map?.let { kawasanNow(it.text("data")) }
-        workflowTarget = current; workflowPage = result
-        val guided = result.items("forms").singleOrNull { it.items("steps").isNotEmpty() }
+    // ------------------------------------------------------------ Data
+    fun newRecord(resource: NativeResource, initial: Map<String, String> = emptyMap()) {
+        pendingInitial = initial
+        push(FormRoute(FormRoute.Kind.RECORD, resource))
+    }
+    private var pendingInitial = emptyMap<String, String>()
+    fun editRecord(route: RecordRoute) {
+        val form = FormRoute(FormRoute.Kind.RECORD, route.resource, route.recordId)
+        route.data?.takeIf { it.has("fields") && !route.stale }?.let { fillRecord(form, it) }
+        push(form)
+    }
+    private fun fillRecord(form: FormRoute, schema: JSONObject) {
+        form.fill(schema)
+        if (form.recordId == null) { pendingInitial.forEach { (name, value) -> if (form.values.containsKey(name)) form.values[name] = value }; pendingInitial = emptyMap() }
+        if (form.actionName == null) loadDraft(form)
+    }
+    fun openAction(route: RecordRoute, name: String) = task {
+        val form = FormRoute(FormRoute.Kind.RECORD, route.resource, route.recordId, name)
+        form.fill(api.call(form.recordPath))
+        if (form.visibleFields.isEmpty() && form.schema.items("readonly").isEmpty()) saveNow(form) else push(form)
+    }
+    fun openDownload(entry: JSONObject, title: String = "") = task {
+        val path = entry.getString("path")
         when {
-            content != null -> showKawasan(content, current, map.text("focus"))
-            guided != null -> showForm(guided, direct = true, rejected = method == "POST" && guided.optBoolean("has_errors"))
-            else -> {
-                if (method == "POST" && hasSteps) removeWorkflowDraft()
-                if (submitted) { workflowTarget = "hasil:${submittedPages.size}"; submittedPages[workflowTarget] = result }
-                screen = "workflow"
-            }
+            path.contains("/foto-360/") -> panoramaNow(path, title.ifBlank { "Foto 360°" })
+            entry.text("transport") == "rpc" -> downloaded = api.download(api.call("rpc/?path=${encoded(path)}").getString("download"))
+            else -> fileNow(path)
         }
-        return true
     }
-    /** Isi layar peta; tanpa lot (atau server lama) halaman ringkasnya yang tampil. */
-    private suspend fun kawasanNow(path: String): KawasanData? = try {
-        api.call("workflow/?path=${URLEncoder.encode(path, "UTF-8")}", authenticated = api.hasSession).optJSONObject("data")?.let(::KawasanData)?.takeIf { it.lots.isNotEmpty() }
-    } catch (_: ApiException) { null }
-    fun showKawasan(content: KawasanData, target: String, focus: String) {
-        val base = target.substringBefore('?')
-        if (kawasanView.base != base) kawasanView = KawasanViewState(base)
-        kawasanView.open(content, focus)
-        kawasan = content; screen = "kawasan"
+    private suspend fun panoramaNow(path: String, title: String) {
+        val response = request(path)
+        check(response.text("download").isNotBlank()) { "Foto belum tersedia. Buka kembali galeri." }
+        val file = api.download(response.text("download"))
+        panoramaTitle = title; panoramaFile = file
     }
-    /** Alamat halaman yang sedang tampil; di peta termasuk lot yang dipilih supaya kembali ke lot yang sama. */
-    private fun currentTarget() = kawasanView.selected?.takeIf { screen == "kawasan" }?.let { "${kawasanView.base}?lot=${URLEncoder.encode(it, "UTF-8")}" } ?: workflowTarget
-    fun openWorkflow(target: String) = task {
-        val previous = if (screen == "workflow" || screen == "kawasan") currentTarget() else null
-        if (workflowNow(target)) { if (previous == null) { workflowHistory.clear(); submittedPages.clear() } else workflowHistory.add(previous) }
+    fun openPanorama(path: String, title: String) = task { panoramaNow(path, title) }
+    fun save(form: FormRoute) {
+        // Baris inline kosong diabaikan server, jadi hanya isian utama yang diperiksa di perangkat.
+        if (!busy && !form.check(form.visibleFields.filter { '-' !in it.getString("name") })) { error = "Lengkapi isian yang ditandai."; return }
+        task { saveNow(form) }
     }
-    fun workflowBack() {
-        if (busy) return
-        if (screen == "workflow_form" && !formDirect) { screen = if (workflowForm.optBoolean("native_command")) "command" else "workflow"; return }
-        if (workflowHistory.isEmpty()) { screen = if (api.hasSession) "home" else "login"; return }
-        val previous = workflowHistory.last()
-        task { workflowNow(previous); workflowHistory.removeAt(workflowHistory.lastIndex) }
-    }
-    fun openWorkflowForm(form: JSONObject) { if (!busy) showForm(form, direct = false, rejected = false) }
-    private fun showForm(form: JSONObject, direct: Boolean, rejected: Boolean) {
-        workflowForm = form; fields = form.items("fields"); formDirect = direct
-        if (rejected) {
-            // Isian dan lampiran di perangkat tetap dipakai; server hanya menandai yang keliru.
-            formStep = steps.indexOfFirst { step -> stepFields(step).any { hasErrors(it) } }.coerceAtLeast(0)
-            error = form.optJSONArray("messages")?.optString(0).orEmpty().substringBefore(" Berkas yang tadi").ifBlank { "Periksa isian yang ditandai." }
-        } else {
-            values.clear(); attachments.clear(); formStep = 0
-            fields.forEach { values[it.getString("name")] = it.text("value") }
-            if (hasSteps) loadWorkflowDraft()
+    private suspend fun saveNow(form: FormRoute) {
+        val result = try { api.call(form.recordPath, "POST", form.payload(), form.attachments.toMap()) }
+        catch (e: ApiException) {
+            if (e.status != 400 || !e.payload.has("fields")) throw e
+            form.fields = e.payload.items("fields")
+            form.schema = form.schema.copyObject().apply { e.payload.keys().forEach { put(it, e.payload.get(it)) } }
+            error = "Periksa isian yang ditandai."; return
         }
-        screen = "workflow_form"
+        if (result.optBoolean("requires_input")) { form.fill(result); if (form !in stack) push(form); return }
+        if (result.has("download")) downloaded = api.download(result.getString("download"))
+        removeDraft(form); markStale()
+        val created = result.text("id").takeIf { form.recordId == null && it.isNotBlank() }
+        if (created != null) replace(form, RecordRoute(form.resource!!, created)) else remove(form)
+        notice = result.text("detail", "Data berhasil disimpan.")
+    }
+    fun delete(route: RecordRoute) = task {
+        api.call("resources/${route.resource.key}/${route.recordId}/", "DELETE")
+        runCatching { store.remove("draft:resources/${route.resource.key}/${route.recordId}/") }
+        recents = recents.filterNot { it.optJSONObject("open")?.let { open -> open.text("key") == route.resource.key && open.text("id") == route.recordId } == true }
+        markStale(); remove(route); notice = "Data berhasil dihapus."
     }
 
-    // ------------------------------------------------------------ Formulir bertahap
-    val steps get() = workflowForm.items("steps")
-    val hasSteps get() = steps.isNotEmpty()
-    /** Isian satu langkah menurut urutan halaman; isian di luar langkah mana pun ikut langkah terakhir. */
-    fun stepFields(step: JSONObject): List<JSONObject> {
-        val names = stepNames(step)
-        val last = step.text("title") == steps.last().text("title")
-        val others = if (last) steps.flatMap(::stepNames).toSet() else emptySet()
-        return fields.filter { it.text("type") != "hidden" && (it.getString("name") in names || last && it.getString("name") !in others) }
+    // ------------------------------------------------------------ Draf
+    fun saveDraft(form: FormRoute) { if (form.hasContent) runCatching { store.put(form.draftKey, form.draft().toString()) } }
+    private fun removeDraft(form: FormRoute) { runCatching { store.remove(form.draftKey) } }
+    private fun loadDraft(form: FormRoute) {
+        if (form.kind == FormRoute.Kind.COMMAND) return
+        val draft = cached(form.draftKey, ::JSONObject) ?: return
+        form.restore(draft); notice = "Draf sebelumnya dimuat."
     }
-    private fun stepNames(step: JSONObject): List<String> = step.optJSONArray("fields")?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty()
-    private fun hasErrors(field: JSONObject) = (field.optJSONArray("errors")?.length() ?: 0) > 0
-    private fun isFilled(field: JSONObject): Boolean {
-        val name = field.getString("name"); val value = values[name].orEmpty()
-        return when (field.text("type")) {
-            "file" -> attachments.keys.any { it.substringBefore('\u001f') == name }
-            "boolean" -> value.equals("true", true) || value == "on"
-            "multiple" -> value.isNotBlank() && value != "[]"
-            else -> value.isNotBlank()
+
+    // ------------------------------------------------------------ Formulir layanan
+    /** Tombol formulir di halaman: langsung dikirim bila tidak ada isian, lembar bawah bila pendek, layar sendiri bila panjang. */
+    fun openForm(form: JSONObject, origin: PageRoute? = null) {
+        if (busy) return
+        val route = FormRoute(FormRoute.Kind.PAGE).also { it.fill(form); this.origin = origin }
+        when {
+            route.visibleFields.isEmpty() -> submit(route)
+            route.compact -> sheet = route
+            else -> { loadDraft(route); push(route) }
         }
     }
-    /** Isian sebagai teks untuk ringkasan sebelum mengirim; sandi tidak pernah ditampilkan. */
-    fun answer(field: JSONObject): String {
-        val name = field.getString("name"); val value = values[name].orEmpty()
-        val labels = field.items("choices").associate { it.text("value") to it.text("label") }
-        return when (field.text("type")) {
-            "password" -> ""
-            "file" -> attachments.filterKeys { it.substringBefore('\u001f') == name }.values.joinToString(", ") { "Berkas ${it.extension.uppercase()} terlampir" }
-            "boolean" -> if (isFilled(field)) "Ya" else "Tidak"
-            "choice" -> if (value.isBlank()) "" else labels[value] ?: value
-            "multiple" -> runCatching { JSONArray(value).let { array -> (0 until array.length()).joinToString("\n") { labels[array.optString(it)] ?: array.optString(it) } } }.getOrDefault("")
-            "geometry" -> if (value.isBlank()) "" else "Sudah digambar di peta"
-            "number" -> value.toBigDecimalOrNull()?.let { number -> "%,.${number.scale().coerceIn(0, 2)}f".format(SlLocaleId, number) } ?: value
-            "date", "datetime" -> if (value.isBlank()) "" else summaryValue(value)
-            else -> value
-        }
+    private var origin: PageRoute? = null
+    fun nextStep(form: FormRoute) {
+        if (busy) return
+        if (form.checkStep()) { error = ""; saveDraft(form); form.step = (form.step + 1).coerceAtMost(form.steps.lastIndex) } else error = "Lengkapi isian yang ditandai."
     }
-    private fun isEdited() = attachments.isNotEmpty() || fields.any { values[it.getString("name")].orEmpty() != it.text("value") }
-    /** Tandai isian wajib yang kosong pada langkah ini; true bila boleh lanjut. */
-    fun checkStep(index: Int = formStep): Boolean {
-        val names = stepFields(steps[index]).map { it.getString("name") }.toSet()
-        var complete = true
-        fields = fields.map { field ->
-            if (field.getString("name") !in names) return@map field
-            val missing = field.optBoolean("required") && !isFilled(field)
-            if (missing) complete = false
-            if (missing || hasErrors(field)) field.copyObject().put("errors", if (missing) JSONArray().put("Isian ini wajib diisi.") else JSONArray()) else field
-        }
-        if (!complete) error = "Lengkapi isian yang ditandai."
-        return complete
-    }
-    fun nextStep() { if (!busy && checkStep()) { error = ""; saveWorkflowDraft(); formStep = (formStep + 1).coerceAtMost(steps.lastIndex) } }
-    fun openStep(index: Int) { if (!busy) { saveWorkflowDraft(); formStep = index.coerceIn(0, steps.lastIndex) } }
-    fun submitSteps() {
-        val missing = steps.indices.firstOrNull { !checkStep(it) }
-        if (missing == null) { error = ""; submitWorkflow() } else formStep = missing
-    }
+    fun openStep(form: FormRoute, index: Int) { if (!busy) { saveDraft(form); form.step = index.coerceIn(0, form.steps.lastIndex) } }
     /** Tindakan samping formulir (unduh surat, buat peta area): formulir tetap terbuka. */
-    fun runExtra(extra: JSONObject) = task {
-        if (hasSteps) saveWorkflowDraft()
-        val data = payload()
+    fun runExtra(form: FormRoute, extra: JSONObject) = task {
+        if (form.steps.isNotEmpty()) saveDraft(form)
+        val data = form.payload()
         extra.optJSONObject("submit")?.takeIf { it.text("name").isNotBlank() }?.let { data.put(it.text("name"), it.text("value")) }
-        val result = api.call("workflow/?path=${URLEncoder.encode(extra.getString("path"), "UTF-8")}", extra.text("method", "POST"), data, authenticated = api.hasSession)
+        val result = request(extra.getString("path"), extra.text("method", "POST"), data)
         check(result.text("download").isNotBlank()) { "Berkas belum dapat dibuat. Lengkapi isian lalu coba kembali." }
         val file = api.download(result.getString("download"))
         val target = extra.text("attach")
         if (target.isBlank()) downloaded = file
-        else { attachments[target] = file; notice = "Berkas dibuat dan dilampirkan ke isian." }
+        else { form.attachments[target] = file; notice = "Berkas dibuat dan dilampirkan ke isian." }
     }
-    private val draftKey get() = "draft:workflow:" + workflowForm.text("path").substringBefore('?')
-    /** Isian LoI bisa tertunda berhari-hari menunggu tanda tangan, jadi draf disimpan tiap pindah langkah (tanpa sandi dan lampiran). */
-    private fun saveWorkflowDraft() {
-        val draft = JSONObject()
-        fields.filter { it.text("type") !in setOf("password", "file", "hidden") }.forEach { draft.put(it.getString("name"), values[it.getString("name")].orEmpty()) }
-        runCatching { store.put(draftKey, draft.toString()) }
+    fun submit(form: FormRoute) {
+        if (busy) return
+        val missing = if (form.steps.isNotEmpty()) form.steps.indices.firstOrNull { !form.checkStep(it) } else null
+        if (missing != null) { form.step = missing; error = "Lengkapi isian yang ditandai."; return }
+        if (form.steps.isEmpty() && !form.check(form.visibleFields)) { error = "Lengkapi isian yang ditandai."; return }
+        error = ""
+        task { if (form.kind == FormRoute.Kind.COMMAND) submitCommand(form) else submitPage(form) }
     }
-    private fun removeWorkflowDraft() { runCatching { store.remove(draftKey) } }
-    private fun loadWorkflowDraft() {
-        val draft = runCatching { store.get(draftKey)?.let(::JSONObject) }.getOrNull() ?: return
-        // Lot yang baru dipilih di peta didahulukan daripada lot di draf.
-        fields.forEach { field ->
-            val name = field.getString("name")
-            if (draft.has(name) && !(field.text("type") == "multiple" && values[name].orEmpty().length > 2)) values[name] = draft.text(name)
+    /** Alamat kiriman GET (pencarian, saringan) beserta isiannya. */
+    fun searchAddress(form: JSONObject, values: Map<String, String>): String {
+        val data = NativePayload.build(form.items("fields"), values)
+        form.optJSONObject("submit")?.takeIf { it.text("name").isNotBlank() }?.let { data.put(it.text("name"), it.text("value")) }
+        val uri = Uri.parse(form.getString("path")).buildUpon().clearQuery().fragment(null)
+        data.keys().forEach { key ->
+            val value = data.opt(key)
+            if (value is JSONArray) for (index in 0 until value.length()) uri.appendQueryParameter(key, value.optString(index))
+            else if (value == true) uri.appendQueryParameter(key, "on")
+            else if (value != false && data.text(key).isNotBlank()) uri.appendQueryParameter(key, data.text(key))
         }
-        notice = "Draf sebelumnya dimuat."
+        return uri.build().toString()
     }
-    /** Jawaban atas "Tinggalkan formulir?". */
-    fun leaveForm(keep: Boolean) {
-        confirmLeave = false
-        if (screen != "workflow_form") { if (keep) saveDraft(back = true) else returnFromForm(); return }
-        if (keep) saveWorkflowDraft() else removeWorkflowDraft()
-        workflowBack()
-    }
-    fun submitWorkflow() = task {
-        val data = payload()
-        val button = workflowForm.optJSONObject("submit")
-        if (button != null && button.text("name").isNotBlank()) data.put(button.text("name"), button.text("value"))
-        var target = workflowForm.getString("path")
-        val method = workflowForm.text("method", "POST")
-        if (method == "GET") {
-            val uri = android.net.Uri.parse(target).buildUpon()
-            data.keys().forEach { key ->
-                val value = data.opt(key)
-                if (value is JSONArray) for (index in 0 until value.length()) uri.appendQueryParameter(key, value.optString(index))
-                else uri.appendQueryParameter(key, data.text(key))
-            }
-            target = uri.build().toString()
+    private suspend fun submitPage(form: FormRoute) {
+        val from = origin?.takeIf { it in stack } ?: stack.lastOrNull { it is PageRoute && it !== form } as? PageRoute
+        if (form.schema.text("method", "POST") == "GET") {
+            val target = searchAddress(form.schema, form.values)
+            dismiss(form)
+            if (from != null && from.same(target)) turnTo(from, target) else openPage(target, form.title)
+            return
         }
-        if (workflowForm.optBoolean("native_command")) {
-            val visibleNames = fields.filter { NativePayload.visible(it, values) }.map { it.text("name") }.toSet()
-            val files = attachments.filterKeys { it.substringBefore('\u001f') in visibleNames }
-            try {
-                val parsed = android.net.Uri.parse(target)
-                val route = "rpc/?path=${URLEncoder.encode(parsed.path.orEmpty(), "UTF-8")}" + parsed.encodedQuery?.let { "&$it" }.orEmpty()
-                commandFiles = files.toMap()
-                commandResult = api.call(route, method, if (method == "POST") data else null, if (method == "POST") files else emptyMap())
-                if (commandResult.has("download")) { downloaded = api.download(commandResult.getString("download")); return@task }
-                commandTitle = workflowForm.text("title"); commandKind = ""; screen = "command_result"; notice = "Permintaan berhasil diterima server."
-            } catch (e: java.io.IOException) {
-                if (!workflowForm.optBoolean("offline_safe")) throw e
-                val id = data.text("client_id").ifBlank { java.util.UUID.randomUUID().toString() }
-                val folder = File(getApplication<Application>().filesDir, "outbox/$id").apply { mkdirs() }
-                val savedFiles = JSONObject()
-                files.forEach { (key, source) -> val copy = File(folder, source.name); source.copyTo(copy, overwrite = true); savedFiles.put(key, copy.absolutePath) }
-                val queue = JSONArray(JSONArray(store.get("outbox") ?: "[]").objects().filter { it.text("id") != id })
-                queue.put(JSONObject().put("id", id).put("path", target).put("data", data).put("files", savedFiles).put("title", workflowForm.text("title")))
-                store.put("outbox", queue.toString()); outboxCount = queue.length(); screen = "command"
-                notice = if (workflowForm.optBoolean("emergency")) "SOS BELUM terkirim. Periksa jaringan atau hubungi koordinator langsung. SOS disimpan dalam antrean perangkat." else "Laporan belum terkirim. Draf disimpan dalam antrean perangkat; kirim saat jaringan kembali tersedia."
+        val data = form.payload()
+        form.schema.optJSONObject("submit")?.takeIf { it.text("name").isNotBlank() }?.let { data.put(it.text("name"), it.text("value")) }
+        val path = form.schema.getString("path")
+        val first = request(path, "POST", data, form.attachments.toMap())
+        if (first.has("download")) { downloaded = api.download(first.getString("download")); dismiss(form); return }
+        if (!first.has("redirect")) {
+            val again = first.items("forms").firstOrNull { it.text("path").substringBefore('?') == path.substringBefore('?') && it.text("title") == form.title && it.optBoolean("has_errors") }
+            if (again != null) {
+                form.reject(again)
+                val reasons = again.optJSONArray("messages")
+                error = reasons?.optString(0).orEmpty().substringBefore(" Berkas yang tadi").ifBlank { "Periksa isian yang ditandai." }
+                return
             }
-        } else workflowNow(target, method, if (method == "POST") data else null, attachments.toMap())
+            removeDraft(form); markStale(); dismiss(form)
+            if (first.has("detail") && first.items("blocks").isEmpty()) { notice = first.text("detail"); from?.let(::refresh) }
+            else push(PageRoute(path, form.title, first, kept = true))
+            return
+        }
+        removeDraft(form); markStale(); dismiss(form)
+        show(first.items("messages"))
+        val native = first.optJSONObject("open")
+        val target = first.getString("redirect")
+        if (native != null) {
+            val existing = stack.lastOrNull { it is RecordRoute && it.recordId == native.text("id") && it.resource.key == native.text("key") }
+            if (existing != null) popTo(existing) else if (native.text("screen") != "records" || stack.none { it is RecordsRoute && it.resource.key == native.text("key") }) openNative(native)
+            return
+        }
+        val existing = stack.lastOrNull { it is PageRoute && it.same(target) } as? PageRoute
+        // Beranda pemohon adalah isi halaman akun portal; tidak dibuka dua kali.
+        if (signedIn && !isOfficer && target.substringBefore('?').substringBefore('#') == "/portal/akun/") { popTo(stack.first()); tab = "home"; popTo(stack.first()); refresh(stack.first()); return }
+        when {
+            existing != null -> { popTo(existing); existing.target = target; refresh(existing) }
+            (current as? RecordRoute)?.process?.same(target) == true -> (current as RecordRoute).process?.let { it.target = target; refresh(it); refresh(current) }
+            else -> openPage(target)
+        }
     }
-    fun openCommand() = task {
-        store.get("command")?.let { commandConfig = JSONObject(it) }
-        try { commandConfig = api.call("command/"); store.put("command", commandConfig.toString()) }
-        catch (e: java.io.IOException) { if (commandConfig.length() == 0) throw e; notice = "Mode luring. Laporan disimpan di antrean perangkat sampai Anda mengirimkannya." }
-        screen = "command"
+    private fun popTo(route: Route) { while (stack.last() !== route && stack.size > 1) remove(stack.last()) }
+    private fun show(messages: List<JSONObject>) {
+        val problem = messages.filter { it.text("tone") in setOf("danger", "warning") }.joinToString("\n") { it.text("text") }
+        val fine = messages.filter { it.text("tone") !in setOf("danger", "warning") }.joinToString("\n") { it.text("text") }
+        if (problem.isNotBlank()) error = problem else if (fine.isNotBlank()) notice = fine
     }
+
+    // ------------------------------------------------------------ Pusat komando
+    var commandConfig by mutableStateOf(JSONObject())
+    private var commandFiles: Map<String, File> = emptyMap()
+    var chatMessages by mutableStateOf(emptyList<JSONObject>())
+    var commandNetwork by mutableStateOf("")
+    private var positionJob: Job? = null
+    fun outboxItems(): List<JSONObject> = cached("outbox") { JSONArray(it).objects() }.orEmpty()
+    var outboxCount by mutableIntStateOf(outboxItems().size)
+
+    private suspend fun commandNow() {
+        if (commandConfig.length() == 0) cached("command", ::JSONObject)?.takeIf { it.has("menu") }?.let { commandConfig = it }
+        try { commandConfig = api.call("command/"); runCatching { store.put("command", commandConfig.toString()) } }
+        catch (e: IOException) { if (commandConfig.length() == 0) throw e; notice = "Mode luring. Laporan disimpan di perangkat dan dikirim saat jaringan kembali." }
+    }
+    private suspend fun command(path: String): JSONObject {
+        return api.call(commandAddress(path))
+    }
+    /** `blok=1` meminta jawaban sebagai blok native; tanpa itu server memberi data mentah untuk aplikasi lama. */
+    private fun commandAddress(path: String): String {
+        val parsed = Uri.parse(path)
+        return "rpc/?blok=1&path=${encoded(parsed.path.orEmpty())}" + parsed.encodedQuery?.let { "&$it" }.orEmpty()
+    }
+    /** Lapisan peta lapangan. */
+    suspend fun commandLayer(path: String) = api.call("rpc/?path=${encoded(path)}")
+    private fun commandForm(title: String) = commandConfig.items("forms").firstOrNull { it.text("title") == title }
+    private fun commandRead(key: String) = commandConfig.items("reads").firstOrNull { it.text("key") == key }
+    fun openCommandForm(title: String) { commandForm(title)?.let(::openCommandForm) }
+    /** Satu pilihan di layar Lapangan: bacaan beserta formulir tambah dan ekspornya, atau formulir. */
+    fun openMenu(item: JSONObject) {
+        item.text("form").takeIf { it.isNotBlank() }?.let { return openCommandForm(it) }
+        val entry = commandRead(item.text("read")) ?: return
+        val form = entry.optJSONObject("form")
+        val start = form?.let { searchAddress(it, it.items("fields").associate { field -> field.getString("name") to field.text("value") }) } ?: entry.getString("path")
+        push(ResultRoute(item.text("label"), start, form = form, add = item.names("add").mapNotNull(::commandForm), addLabel = item.text("add_label", "Tambah"),
+            more = item.items("more").mapNotNull { other -> commandRead(other.text("read"))?.copyObject()?.put("label", other.text("label")) }))
+    }
+    private fun JSONObject.names(key: String) = optJSONArray(key)?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty()
+    /** Ganti saringan hasil di tempat. */
+    fun turnTo(route: ResultRoute, path: String) { route.path = path; route.scrollToTop++; refresh(route) }
+    fun openRead(path: String, title: String) = push(ResultRoute(title, path))
     fun openCommandForm(form: JSONObject) {
         if (busy) return
-        val copy = form.copyObject().put("native_command", true)
+        val copy = form.copyObject()
         copy.items("fields").forEach { field ->
             if (field.text("name") == "client_id") field.put("value", java.util.UUID.randomUUID().toString())
             if (field.text("name") == "waktu") field.put("value", java.time.OffsetDateTime.now().toString())
         }
-        val previousFiles = if (form.optBoolean("reuse_files")) commandFiles else emptyMap()
-        openWorkflowForm(copy)
-        attachments.putAll(previousFiles)
+        val route = FormRoute(FormRoute.Kind.COMMAND).also { it.fill(copy) }
+        if (form.optBoolean("reuse_files")) route.attachments.putAll(commandFiles)
+        when {
+            route.visibleFields.isEmpty() && !route.emergency -> submit(route)
+            route.compact && !route.emergency -> sheet = route
+            else -> push(route)
+        }
     }
-    fun openCommandRead(entry: JSONObject) = task {
-        val parsed = android.net.Uri.parse(entry.getString("path"))
-        commandResult = api.call("rpc/?path=${URLEncoder.encode(parsed.path.orEmpty(), "UTF-8")}" + parsed.encodedQuery?.let { "&$it" }.orEmpty())
-        if (commandResult.has("download")) { downloaded = api.download(commandResult.getString("download")); return@task }
-        commandTitle = entry.text("label"); commandKind = entry.text("key"); screen = "command_result"
+    fun openCommandRead(entry: JSONObject) {
+        entry.optJSONObject("form")?.let { return openCommandForm(it) }
+        openRead(entry.getString("path"), entry.text("label"))
     }
-    fun openCommandChat() { if (busy) return; screen = "command_chat" }
+    private suspend fun submitCommand(form: FormRoute) {
+        val data = form.payload(); val files = form.sentFiles(); val method = form.schema.text("method", "POST")
+        val button = form.schema.optJSONObject("submit")
+        if (button != null && button.text("name").isNotBlank()) data.put(button.text("name"), button.text("value"))
+        val target = if (method == "GET") searchAddress(form.schema, form.values) else form.schema.getString("path")
+        try {
+            commandFiles = files
+            val result = api.call(commandAddress(target), method, if (method == "POST") data else null, if (method == "POST") files else emptyMap())
+            dismiss(form)
+            if (result.has("download")) { downloaded = api.download(result.getString("download")); return }
+            if (method == "POST") markStale()
+            // Jawaban singkat cukup sebagai pesan; hasil yang bisa dibaca mendapat layar sendiri.
+            if (result.has("blocks")) push(ResultRoute(form.title, target, result, kept = method == "POST"))
+            else notice = result.text("detail").ifBlank { "${form.title}: terkirim." }
+        } catch (e: IOException) {
+            if (!form.schema.optBoolean("offline_safe")) throw e
+            val id = data.text("client_id").ifBlank { java.util.UUID.randomUUID().toString() }
+            val folder = File(getApplication<Application>().filesDir, "outbox/$id").apply { mkdirs() }
+            val savedFiles = JSONObject()
+            files.forEach { (key, source) -> val copy = File(folder, source.name); source.copyTo(copy, overwrite = true); savedFiles.put(key, copy.absolutePath) }
+            val queue = JSONArray(outboxItems().filter { it.text("id") != id })
+            queue.put(JSONObject().put("id", id).put("path", target).put("data", data).put("files", savedFiles).put("title", form.title))
+            store.put("outbox", queue.toString()); outboxCount = queue.length(); dismiss(form)
+            if (form.emergency) error = "SOS BELUM terkirim. Periksa jaringan atau hubungi koordinator langsung. SOS dikirim otomatis saat jaringan kembali."
+            else notice = "Belum ada jaringan. Laporan disimpan dan dikirim otomatis saat jaringan kembali."
+        }
+    }
     suspend fun pollChat(channel: String) {
         try {
             val path = commandConfig.getJSONObject("urls").getString("chat")
-            val result = api.call("rpc/?path=${URLEncoder.encode(path, "UTF-8")}&kanal=${URLEncoder.encode(channel, "UTF-8")}")
+            val result = api.call("rpc/?path=${encoded(path)}&kanal=${encoded(channel)}")
             chatMessages = result.items("results"); commandNetwork = ""
-        } catch (_: Exception) { commandNetwork = "Pesan belum diperbarui. Memeriksa koneksi…" }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { commandNetwork = "Pesan belum diperbarui. Memeriksa koneksi…" }
     }
     fun sendChat(text: String, channel: String, sent: () -> Unit) = task {
         val path = commandConfig.getJSONObject("urls").getString("chat")
-        api.call("rpc/?path=${URLEncoder.encode(path, "UTF-8")}", "POST", JSONObject().put("pesan", text).put("kanal", channel))
+        api.call("rpc/?path=${encoded(path)}", "POST", JSONObject().put("pesan", text).put("kanal", channel))
         sent(); pollChat(channel)
     }
-    fun sharePosition(lat: Double, lng: Double, accuracy: Double) {
+    /** Berbagi posisi ke koordinator: tetap berjalan saat berpindah layar, berhenti saat aplikasi ditinggalkan. */
+    var sharing by mutableStateOf(false); private set
+    var sharingNote by mutableStateOf(""); private set
+    private var lastSent = 0L
+    private val locations = application.getSystemService(LocationManager::class.java)
+    private val listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            if (System.currentTimeMillis() - lastSent < 15_000) return
+            lastSent = System.currentTimeMillis()
+            val data = JSONObject().put("lat", location.latitude).put("lng", location.longitude).put("accuracy", location.accuracy.toDouble())
+            sharingNote = "Posisi sedang dibagikan."
+            position(data) { sharingNote = "Posisi belum terkirim. Periksa jaringan." }
+        }
+        @Deprecated("Diperlukan Android 10 ke bawah") override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
+        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderDisabled(provider: String) { sharingNote = "Layanan lokasi dimatikan." }
+    }
+    @android.annotation.SuppressLint("MissingPermission")
+    fun startSharing() {
+        val context = getApplication<Application>()
+        try {
+            val precise = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val provider = if (precise && locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
+            locations.requestLocationUpdates(provider, 15_000L, 5f, listener, Looper.getMainLooper())
+            sharing = true; lastSent = 0; sharingNote = "Menunggu lokasi perangkat…"
+        } catch (_: Exception) { sharing = false; sharingNote = "Lokasi belum tersedia. Periksa GPS dan izin lokasi." }
+    }
+    /** Server juga menghapus posisi yang tidak aktif. */
+    fun stopSharing(note: String = "Berbagi posisi dihentikan.") {
+        if (!sharing) { sharingNote = note; return }
+        locations.removeUpdates(listener); sharing = false; sharingNote = note
+        position(JSONObject().put("stop", "1")) { }
+    }
+    private fun position(data: JSONObject, failed: () -> Unit) {
         val owner = store.owner()
         val path = commandConfig.optJSONObject("urls")?.text("position").orEmpty()
         if (path.isBlank()) return
@@ -485,24 +705,11 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         positionJob = viewModelScope.launch {
             previous?.join()
             if (store.owner() != owner || !api.hasSession) return@launch
-            try {
-                api.call("rpc/?path=${URLEncoder.encode(path, "UTF-8")}", "POST", JSONObject().put("lat", lat).put("lng", lng).put("accuracy", accuracy))
-            } catch (_: Exception) { if (store.owner() == owner) commandNetwork = "Posisi belum terkirim. Periksa jaringan." }
+            try { api.call("rpc/?path=${encoded(path)}", "POST", data) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { if (store.owner() == owner) failed() }
         }
     }
-    fun stopSharing() {
-        val owner = store.owner()
-        val path = commandConfig.optJSONObject("urls")?.text("position").orEmpty()
-        if (path.isBlank()) return
-        val previous = positionJob
-        positionJob = viewModelScope.launch {
-            previous?.join()
-            if (store.owner() != owner || !api.hasSession) return@launch
-            try { api.call("rpc/?path=${URLEncoder.encode(path, "UTF-8")}", "POST", JSONObject().put("stop", "1")) }
-            catch (_: Exception) { /* The server also expires inactive positions. */ }
-        }
-    }
-    fun outboxItems(): List<JSONObject> = JSONArray(store.get("outbox") ?: "[]").objects()
     fun discardOutbox(id: String) = task {
         val queue = outboxItems().filter { it.text("id") != id }
         store.put("outbox", JSONArray(queue).toString()); outboxCount = queue.size
@@ -510,17 +717,17 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         notice = "Laporan dihapus dari antrean perangkat."
     }
     fun sendOutbox(id: String? = null) = task {
-        val queue = JSONArray(store.get("outbox") ?: "[]")
+        val queue = JSONArray(outboxItems())
         while (queue.length() > 0) {
             val index = if (id == null) 0 else (0 until queue.length()).firstOrNull { queue.getJSONObject(it).text("id") == id } ?: break
             val item = queue.getJSONObject(index)
             val files = item.getJSONObject("files").let { json -> json.keys().asSequence().associateWith { File(json.getString(it)) } }
             require(files.values.all { it.isFile }) { "Lampiran antrean tidak tersedia. Hapus item yang rusak lalu isi ulang laporan." }
-            api.call("rpc/?path=${URLEncoder.encode(item.getString("path"), "UTF-8")}", "POST", item.getJSONObject("data"), files)
+            api.call("rpc/?path=${encoded(item.getString("path"))}", "POST", item.getJSONObject("data"), files)
             queue.remove(index); store.put("outbox", queue.toString()); outboxCount = queue.length()
             File(getApplication<Application>().filesDir, "outbox/${item.getString("id")}").deleteRecursively()
             if (id != null) break
         }
-        notice = if (outboxCount == 0) "Seluruh antrean berhasil diterima server." else "Laporan diterima server. $outboxCount laporan masih dalam antrean."
+        notice = if (outboxCount == 0) "Semua laporan tertunda sudah terkirim." else "Laporan terkirim. $outboxCount laporan masih menunggu."
     }
 }

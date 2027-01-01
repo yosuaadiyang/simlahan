@@ -14,19 +14,23 @@ import MapKit
     @Published var hiddenOutlines: Set<String> = []
     @Published var layers: Set<String> = []
     @Published private(set) var camera = KawasanCamera()
-    private var opened = false
+    /// Alamat halaman peta yang sedang ditampilkan; kosong = belum pernah dibuka.
+    private var page = ""
 
-    /// Isi baru dari server: yang pertama membingkai peta, berikutnya mempertahankan pilihan pengguna.
-    func open(_ data: KawasanData, focus: String) {
+    /// Isi baru dari server: yang pertama membingkai peta, berikutnya mempertahankan pilihan pengguna
+    /// kecuali alamatnya meminta lot lain.
+    func open(_ data: KawasanData, focus: String, page: String) {
         if data.mode(mode)?.key != mode { mode = data.modes.first?.key ?? ""; keys = [] }
         if !data.zones.contains(where: { $0.key == zone }) { zone = "" }
         picked.removeAll { data.lot($0) == nil }
         if data.lot(selected) == nil { selected = nil }
-        guard !opened else { return }
-        opened = true
-        layers = Set(data.layers.filter(\.visible).map(\.url))
-        selected = data.lot(focus)?.code
-        aim(selected.map { .lot($0) } ?? .everything)
+        let wanted = data.lot(focus)?.code
+        if self.page != page {
+            self.page = page; picking = false; picked = []
+            layers = Set(data.layers.filter(\.visible).map(\.url))
+            selected = wanted
+            aim(wanted.map { .lot($0) } ?? .everything)
+        } else if let wanted, wanted != selected, !picking { select(wanted, move: true) }
     }
     private func aim(_ target: KawasanCamera.Target) { camera = KawasanCamera(target: target, request: camera.request + 1) }
     /// Pilih satu lot. `move` = kamera ikut menuju lot (dari daftar), bukan ketukan di peta.
@@ -47,19 +51,18 @@ struct KawasanView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.verticalSizeClass) private var verticalSize
     let data: KawasanData
-    let focus: String
-    @StateObject private var view = KawasanViewState()
+    /// Pilihan pengguna; milik layarnya (PageRoute), jadi bertahan saat kembali dari rincian atau formulir.
+    @ObservedObject var view: KawasanViewState
     @StateObject private var location = NativeLocation()
     @State private var expanded = false
     @State private var headHeight: CGFloat = 100
     @State private var actionsHeight: CGFloat = 0
     @State private var choosingLayers = false
     @State private var layers: [KawasanLayerContent] = []
-    @State private var document: SharedDocument?
 
     private var mode: KawasanMode? { data.mode(view.mode) }
     private func panel(_ shown: [KawasanLot]) -> some View {
-        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, actionsHeight: $actionsHeight, download: { path in Task { await download(path) } })
+        KawasanPanel(data: data, view: view, mode: mode, shown: shown, headHeight: $headHeight, actionsHeight: $actionsHeight)
     }
     var body: some View {
         let shown = data.filter(query: view.query, mode: mode, keys: view.keys, zone: view.zone)
@@ -91,12 +94,8 @@ struct KawasanView: View {
                     .accessibilityLabel("Peta dasar dan lapisan").accessibilityIdentifier("kawasan.layers")
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .slChrome(data.title)
         .sheet(isPresented: $choosingLayers) { KawasanLayerSheet(data: data, view: view) { choosingLayers = false } }
-        .sheet(item: $document) { FileShare(url: $0.url) }
-        .onAppear { view.open(data, focus: focus) }
-        .onChange(of: ObjectIdentifier(data)) { view.open(data, focus: focus) }
         // Memilih lot dari daftar menurunkan panel supaya lotnya terlihat di peta.
         .onChange(of: view.camera.request) { expanded = false }
         .onChange(of: view.picking) { expanded = false }
@@ -129,9 +128,6 @@ struct KawasanView: View {
     }
     private func reportLocation() {
         if location.message.hasPrefix("Izin") || location.message.hasPrefix("Lokasi belum") { model.error = location.message }
-    }
-    private func download(_ path: String) async {
-        await model.perform { if case .file(let url) = try await model.openPage(path) { document = SharedDocument(url: url) } }
     }
     private func loadLayers() async {
         var loaded: [KawasanLayerContent] = []
@@ -316,7 +312,6 @@ private struct KawasanPanel: View {
     let shown: [KawasanLot]
     @Binding var headHeight: CGFloat
     @Binding var actionsHeight: CGFloat
-    let download: (String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -394,7 +389,7 @@ private struct KawasanPanel: View {
                 if !lot.name.isEmpty { Text(lot.name).font(.subheadline).foregroundStyle(SlColor.textMuted).lineLimit(1) }
             }
             if let main = mainAction(lot) {
-                NavigationLink { WorkflowView(path: main.path) } label: { Text(main.label).font(.headline).frame(maxWidth: .infinity) }
+                Button { model.openPage(main.path, label: main.label) } label: { Text(main.label).font(.headline).frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large).tint(SlColor.primary).accessibilityIdentifier("kawasan.main")
             }
             Group {
@@ -413,10 +408,10 @@ private struct KawasanPanel: View {
         if let latitude = lot.latitude, let longitude = lot.longitude {
             Button { openURL(URL(string: "https://maps.apple.com/?daddr=\(latitude),\(longitude)&dirflg=d")!) } label: { tile("Arah", "arrow.triangle.turn.up.right.diamond") }
         }
-        if !lot.detail.isEmpty { NavigationLink { WorkflowView(path: lot.detail) } label: { tile("Rincian", "info.circle") } }
+        if !lot.detail.isEmpty { Button { model.openPage(lot.detail, label: lot.code) } label: { tile("Rincian", "info.circle") } }
     }
     @ViewBuilder private func moreActions(_ lot: KawasanLot) -> some View {
-        if !lot.kml.isEmpty { Button { download(lot.kml) } label: { tile("Unduh KML", "arrow.down.circle") }.disabled(model.busy) }
+        if !lot.kml.isEmpty { Button { model.openFile(lot.kml) } label: { tile("Unduh KML", "arrow.down.circle") }.disabled(model.busy) }
         Button { view.startPicking() } label: { tile("Tambah lot", "plus.square.on.square") }
     }
     private func title(_ text: String) -> some View { Text(text).font(.title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) }
@@ -490,12 +485,12 @@ private struct KawasanPanel: View {
             }
             HStack(spacing: 10) {
                 if !data.multiRequest.isEmpty {
-                    NavigationLink { WorkflowView(path: chosen.requestPath) } label: {
+                    Button { model.openPage(chosen.requestPath, label: "Ajukan LoI") } label: {
                         Text(chosen.requestCount > 0 ? "Ajukan LoI \(chosen.requestCount) lot" : "Ajukan LoI").font(.headline).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent).disabled(chosen.requestPath.isEmpty).accessibilityIdentifier("kawasan.request")
                 }
-                Button { download(chosen.kmlPath) } label: { Label("Unduh KML", systemImage: "arrow.down.circle").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
+                Button { model.openFile(chosen.kmlPath) } label: { Label("Unduh KML", systemImage: "arrow.down.circle").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).disabled(model.busy || chosen.kmlPath.isEmpty)
             }
             .controlSize(.large).tint(SlColor.primary)
