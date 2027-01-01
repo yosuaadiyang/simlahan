@@ -5,7 +5,6 @@ import LocalAuthentication
 import Network
 import SwiftUI
 
-let kawasanPath = "/portal/kawasan/peta/"
 let guidePath = "/akun/panduan/"
 private let loiPath = "/portal/investasi/ajukan/"
 let extraAttachedNotice = "Berkas dibuat dan dilampirkan ke isian."
