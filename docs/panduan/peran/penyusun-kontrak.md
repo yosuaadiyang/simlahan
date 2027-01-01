@@ -76,7 +76,7 @@ Menyusun kontrak sewa dan perubahannya.
 ### Batas akses
 
 - Tidak membuat sewa atau penyewa baru dan tidak mengelola tagihan.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

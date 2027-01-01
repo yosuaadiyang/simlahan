@@ -22,7 +22,7 @@ Tulisan **tebal** adalah nama menu, tombol, atau kolom persis seperti di layar. 
 | [6](21-investasi-petugas.md) | Permintaan investasi (panel admin) | Petugas Alokasi |
 | [7](22-dokumen-perizinan.md) | Dokumen & perizinan, tanda tangan elektronik | Petugas Alokasi, Tim Verifikasi, Petugas Hukum |
 | [8](30-aset-lahan.md) | Manajemen aset lahan | Petugas Aset, Petugas Hukum |
-| [9](31-aplikasi-lapangan.md) | Aplikasi lapangan dan peta berbagi | Petugas Aset, Petugas Lapangan |
+| [9](31-aplikasi-lapangan.md) | Laporan aset di lapangan dan peta berbagi | Petugas Aset, Petugas Lapangan |
 | [10](40-pusat-komando.md) | Pusat komando (`/komando/`) | Petugas Lapangan, Koordinator Wilayah |
 | [11](41-panel-pusat-komando.md) | Data pusat komando di panel admin | Koordinator Wilayah, Administrator |
 | [12](50-portal-publik.md) | Portal publik (`/portal/`) | Masyarakat |
@@ -51,7 +51,7 @@ Tulisan **tebal** adalah nama menu, tombol, atau kolom persis seperti di layar. 
 | Instansi Yang Memerlukan Tanah | Aplikasi utama (pengadaan tanah) | [instansi-yang-memerlukan-tanah.md](peran/instansi-yang-memerlukan-tanah.md) |
 | Petugas Alokasi Lahan | Panel admin | [petugas-alokasi-lahan.md](peran/petugas-alokasi-lahan.md) |
 | Tim Verifikasi Teknis | Panel admin | [tim-verifikasi-teknis.md](peran/tim-verifikasi-teknis.md) |
-| Petugas Aset Lahan | Panel admin, aplikasi lapangan | [petugas-aset-lahan.md](peran/petugas-aset-lahan.md) |
+| Petugas Aset Lahan | Panel admin, Pusat Komando | [petugas-aset-lahan.md](peran/petugas-aset-lahan.md) |
 | Petugas Hukum | Panel admin | [petugas-hukum.md](peran/petugas-hukum.md) |
 | Petugas Lapangan | Pusat komando di HP | [petugas-lapangan.md](peran/petugas-lapangan.md) |
 | Koordinator Wilayah | Pusat komando di HP | [koordinator-wilayah.md](peran/koordinator-wilayah.md) |

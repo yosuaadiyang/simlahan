@@ -75,11 +75,13 @@ tenggat, hari libur, dsb.), menyetel izin grup, dan membuat admin awal.
 |---|---|
 | `/` | Aplikasi petugas |
 | `/portal/` | Portal publik & pemohon alokasi lahan |
-| `/portal/investasi/` | Portal investor: peta peluang, kawasan, bandingkan, ajukan minat |
+| `/portal/investasi/` | Portal investor: sektor, kawasan, bandingkan, ajukan minat |
+| `/portal/kawasan/peta/`, `/portal/lahan/` | Peta Kawasan dan Daftar Lahan (semua lahan & lot) |
+| `/portal/verifikasi/` | Cek keaslian semua dokumen: alokasi, tanda tangan elektronik, dan surat |
+| `/komando/` | Pusat komando: operasi lapangan dan laporan aset |
 | `/admin/alokasi/` | Panel petugas alokasi lahan |
 | `/admin/dokumen/dasbor/` | Dasbor dokumen & perizinan (petugas) |
 | `/portal/dokumen/` | Dokumen perizinan, tanda tangan & permintaan unduh pemegang hak |
-| `/portal/dokumen/verifikasi/` | Cek keaslian dokumen bertanda tangan elektronik |
 | `/admin/` | Panel admin SimLahan (pengguna, grup, unit layanan, data master) |
 | `/docs/` | Dokumentasi API (Swagger), perlu masuk |
 | `/healthz`, `/readiness` | Pemeriksaan kesehatan |
@@ -200,7 +202,7 @@ Grup manajemen aset lahan (anggotanya otomatis diberi akses `/admin/`):
 |---|---|
 | Petugas Aset Lahan | seluruh data aset, keuangan, okupasi, permukiman kembali, pengaduan, lelang, dokumen, peta berbagi; baca perkara |
 | Petugas Hukum | perkara, advokat & jadwal sidang, dokumen perkara; tindak lanjut okupasi & pengaduan, urusan instansi, tugas; baca aset, kepemilikan, pemangku kepentingan & survei (tanpa penilaian, pajak, transaksi, dan peta berbagi) |
-| Petugas Lapangan | aplikasi lapangan, laporan & foto lapangan, okupasi & tindakan teguran, survei, tindak lanjut pengaduan, pembaruan status & progres tugas sendiri; di pusat komando: absen, lapor kegiatan & uji tanah, data warga, chat, SOS |
+| Petugas Lapangan | laporan aset & foto lapangan, okupasi & tindakan teguran, survei, tindak lanjut pengaduan, pembaruan status & progres tugas sendiri; di pusat komando: absen, lapor kegiatan, uji tanah & aset, data warga, chat, SOS |
 | Koordinator Wilayah | semua hak petugas lapangan di pusat komando untuk Korwil yang dipimpin, ditambah verifikasi laporan, penanganan SOS, KPI anggota, dan tugas wilayah (hanya tugas Korwil yang dipimpin/diikuti) |
 
 Petugas hanya melihat data unit layanannya (data tanpa unit layanan terlihat
@@ -232,8 +234,8 @@ docker compose exec backend python manage.py pengguna_contoh --hapus       # hap
 Nama pengguna `contoh.<peran>` (mis. `contoh.penilai`, `contoh.korwil`),
 pemohon `pemohon@contoh.simlahan.invalid`, dan investor
 `investor@contoh.simlahan.invalid`. Semua petugas masuk di `/` dan
-langsung dibawa ke halaman kerjanya (aplikasi petugas, panel admin, pusat
-komando, atau aplikasi lapangan); petugas lapangan dan koordinator wilayah
+langsung dibawa ke halaman kerjanya (aplikasi petugas, panel admin, atau
+pusat komando); petugas lapangan dan koordinator wilayah
 juga bisa masuk langsung di `/komando/masuk/`; pemohon dan investor masuk di
 `/portal/masuk/`. Jalankan data contoh pengadaan, alokasi, dan pusat komando
 lebih dahulu agar Penilai/Instansi ditugaskan ke proyek contoh,
@@ -434,7 +436,7 @@ perubahan tercatat di riwayat.
    berurutan, minta persetujuan internal bila perlu, lalu **Kirim**. Penerima
    tanpa akun memakai OTP surel. Setelah selesai terbit PDF final dengan
    lembar pengesahan, sertifikat audit, dan kode QR yang dapat dicek di
-   `/portal/dokumen/verifikasi/`; PDF itu otomatis menjadi versi terverifikasi
+   `/portal/verifikasi/`; PDF itu otomatis menjadi versi terverifikasi
    dokumen perizinan terkait.
 4. **Unduhan**: semua unduhan (petugas maupun pemegang hak) lewat
    **Permintaan unduh** dengan alasan & keperluan → disetujui/ditolak oleh
@@ -481,7 +483,7 @@ di **Pengaturan modul**.
 | Asisten AI (tanya data dengan bahasa sehari-hari; tiap tabel jawaban dapat diunduh Excel/PDF/CSV) | **Asisten AI** |
 | Pengaduan masyarakat (nomor + kode akses, cek status) | Portal `/portal/pengaduan/` |
 | Lelang/seleksi pemanfaatan lahan dan penawaran daring | Portal `/portal/lelang/` |
-| Aplikasi petugas lapangan (GPS, foto, luring, dapat dipasang di ponsel) | `/aset/lapangan/` |
+| Laporan aset di lapangan (GPS, foto, luring, dapat dipasang di ponsel) | Pusat komando `/komando/` → Lapor → **Aset** |
 | API baca-saja untuk sistem lain (JWT atau OAuth2) | `/v1/aset/asset/`, `tax/`, `transaction/`, `legal_case/`, `encroachment/`, `task/`, `grievance/`, `tender/` |
 
 Pengingat harian 06.30 WIB (`asetlahan_pengingat --email`): sewa dan hak atas

@@ -9,7 +9,7 @@ Modul ini adalah **bank tanah**: daftar seluruh aset lahan beserta alas hak, nil
 | Petugas Aset Lahan | Membuat dan mengubah aset, penilaian, pajak, transaksi, okupasi, permukiman kembali, pengaduan, lelang, dokumen, dan tugas. Membaca perkara. Hanya data unit layanannya. |
 | Petugas Hukum | Mengelola perkara, advokat, jadwal sidang, dan dokumen perkara; menindaklanjuti okupasi dan pengaduan; mengelola urusan instansi dan tugas. Membaca aset, kepemilikan, pemangku kepentingan, dan survei. Tidak melihat penilaian, pajak, transaksi, dan peta berbagi. |
 | Administrator | Semua, termasuk **Pengaturan modul aset lahan**. |
-| Petugas Lapangan | Membuat laporan lapangan, okupasi dan tindakan teguran; menindaklanjuti pengaduan, survei, dan tugas (lihat [Bab 9](31-aplikasi-lapangan.md) dan [Bab 10](40-pusat-komando.md)). |
+| Petugas Lapangan | Mengirim laporan aset dari Pusat Komando, membuat okupasi dan tindakan teguran; menindaklanjuti pengaduan, survei, dan tugas (lihat [Bab 9](31-aplikasi-lapangan.md) dan [Bab 10](40-pusat-komando.md)). |
 
 > **Unit layanan:** setiap data punya kolom **Unit layanan / lokasi**. Petugas hanya melihat data unit layanannya sendiri. Data dengan unit layanan kosong terlihat oleh semua petugas, jadi data yang Anda buat wajib diberi unit layanan: terisi otomatis dari aset/objek yang ditautkan atau dari unit tunggal akun Anda; bila akun Anda punya beberapa unit, pilih salah satunya (juga saat impor aset). Hanya Administrator yang dapat membuat data bersama tanpa unit.
 
@@ -188,7 +188,7 @@ Klik **Tambahkan Kasus okupasi / perambahan** (atau **Catat okupasi** dari halam
 
 1. Isi **Judul** kasus (nomor 1) dan pilih **Aset** yang diokupasi (nomor 2).
 2. Pilih **Status** (nomor 3) dan **Tingkat** keparahan (nomor 4), lalu unit layanan dan penanggung jawab.
-3. Bagian **Temuan**: isi tanggal ditemukan, **Cara ditemukan** (patroli, laporan masyarakat, perbandingan citra, drone, survei, analisis tumpang tindih), **Bentuk okupasi** (bangunan permanen/semi permanen, kebun, pagar/patok, galian/timbunan), nama pelaku, dan jumlah penghuni.
+3. Bagian **Temuan**: isi tanggal ditemukan, **Cara ditemukan** (patroli, laporan masyarakat, perbandingan citra, drone, survei, analisis tumpang tindih), **Bentuk okupasi** (bangunan permanen/semi permanen, kebun, pagar/patok, galian/timbunan), nama pelaku, dan jumlah penghuni. Kolom **Asal temuan** menautkan temuan ilegal atau laporan lapangan yang menjadi sumber kasus.
 4. Bagian **Lokasi**: tandai titik dan gambar area di peta, lalu isi luas yang diokupasi.
 5. Bagian **Bukti citra**: pilih citra sebelum dan sesudah, serta tautan pembanding.
 6. Gulir ke **Tindakan penanganan** (nomor 1 pada gambar di bawah). Tambah satu baris untuk setiap langkah yang sudah dilakukan, berurutan: Verifikasi lapangan → Surat teguran I → II → III → Mediasi → Penertiban → Laporan polisi → Lahan kembali dikuasai.
@@ -197,6 +197,8 @@ Klik **Tambahkan Kasus okupasi / perambahan** (atau **Catat okupasi** dari halam
 
 7. Klik **Simpan**. Status kasus ikut berubah sesuai tindakan terakhir (Dilaporkan, Terverifikasi, Teguran I–III, Penertiban, Dilimpahkan ke perkara, Selesai / lahan kembali, Tidak terbukti).
 8. Bila kasus harus dibawa ke pengadilan: di daftar okupasi, centang kasusnya, pilih aksi (nomor 1 pada gambar daftar) **Limpahkan ke perkara baru**, lalu klik **Jalankan**. Perkara baru dibuat dan ditautkan.
+
+**Dari temuan petugas lapangan:** buka **Panel admin → Pusat komando operasi lapangan → Temuan ilegal**, centang temuannya, pilih aksi **Jadikan kasus okupasi**, lalu klik **Jalankan**. Lokasi, aktivitas, pemilik, dan luasnya ikut tersalin, jadi temuan tidak perlu diketik ulang. Satu temuan hanya bisa menjadi satu kasus.
 
 ## 8.7 Pengaduan masyarakat
 
@@ -330,7 +332,7 @@ Yang mengerjakan tugas tidak bisa menandainya **Selesai** sendiri: bila ia memil
 
 ![Tim internal](gambar/aset/tim.png)
 
-**Laporan lapangan** dikirim petugas dari aplikasi lapangan (patroli rutin, temuan okupasi, kondisi aset, catatan survei, patok batas) beserta foto dan titik GPS. Bila berisi temuan penyerobotan, centang laporan dan pilih aksi **Jadikan kasus okupasi**.
+**Laporan lapangan** berisi laporan patroli rutin, kondisi aset, catatan survei, patok batas, dan temuan okupasi beserta foto dan titik GPS. Petugas mengirimnya dari Pusat Komando, tab **Lapor → Aset** ([Bab 9.1](31-aplikasi-lapangan.md#91-laporan-aset-di-pusat-komando)). Bila berisi temuan penyerobotan, centang laporan dan pilih aksi **Jadikan kasus okupasi**.
 
 ![Laporan lapangan](gambar/aset/laporan-lapangan.png)
 

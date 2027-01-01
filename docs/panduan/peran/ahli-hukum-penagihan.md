@@ -78,7 +78,7 @@ Menangani penagihan hukum sewa serta keberatan dan konsinyasi pengadaan tanah.
 ### Batas akses
 
 - Tidak membuat atau menghapus tagihan dan pembayaran.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

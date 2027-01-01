@@ -48,8 +48,8 @@ LEASE_TAIL_MENUS = (
     "Pencarian area",
 )
 NO_OTHER_MODULES = (
-    "Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat "
-    "komando, atau aplikasi lapangan."
+    "Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau "
+    "pusat komando."
 )
 ACQUISITION_ONLY = (
     "Hanya modul pengadaan tanah; modul sewa, alokasi, aset, pusat komando, dan "
@@ -98,7 +98,7 @@ COMMAND_TABS = (
     "referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), "
     "Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli "
     "Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, "
-    "laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; "
+    "aset bagi petugas lapangan, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; "
     "tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, "
     "radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: "
     "Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren "
@@ -112,8 +112,8 @@ COMMAND_TABS = (
     "uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh "
     "Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, "
     "AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron "
-    "Excel), pindah ke aplikasi lain (utama, panel admin, aplikasi lapangan, "
-    "portal) sesuai hak; tombol **⇄ Utama** di bilah atas"
+    "Excel), pindah ke aplikasi lain (utama, panel admin, portal) sesuai hak; "
+    "tombol **⇄ Utama** di bilah atas"
 )
 
 ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
@@ -280,7 +280,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "wilayah dan pesan Kontak Kami)",
             "Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & "
             "sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi "
-            "lahan, Laporan & asisten AI, Aplikasi lapangan",
+            "lahan, Laporan & asisten AI",
             "Pusat Komando: Buka Pusat Komando (aplikasi tersendiri, juga lewat "
             "tombol **Pusat Komando** di bilah atas), Korwil, warga & laporan, "
             "temuan ilegal, patroli Taman Buru, jejak patroli SMART (impor .json), "
@@ -495,10 +495,9 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Panel admin, Manajemen aset lahan: dasbor, peta tematik, data aset, "
             "keuangan (penilaian, pajak, transaksi), okupasi, permukiman kembali, "
             "pengaduan, lelang, dokumen, peta berbagi, laporan & asisten AI",
-            "Aplikasi lapangan (`/aset/lapangan/`)",
             "Pusat komando (`/komando/`, tombol **Pusat Komando** di panel "
-            "admin) sebagai pengawas: Peta, Absen, Lapor (hanya Laporan "
-            "saya/tim), Warga, Tugas, Kinerja, Chat; Menu: Beranda, Peta & "
+            "admin) sebagai pengawas: Peta, Absen, Lapor (Aset dan "
+            "Laporan saya/tim), Warga, Tugas, Kinerja, Chat; Menu: Beranda, Peta & "
             "spasial, Persetujuan, Laporan harian (termasuk rekap Excel), "
             "Peringkat tim, Historis, Uji tanah PLTS (baca & unduh Excel), Alat & "
             "tiket",
@@ -507,6 +506,9 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Membuat dan mengubah aset, penilaian, pajak, transaksi, okupasi, "
             "permukiman kembali, pengaduan, lelang, dokumen, dan tugas.",
             "Membaca perkara hukum.",
+            "Mengirim laporan kondisi aset, patok, patroli, atau okupasi dengan "
+            "foto dan titik GPS dari tab Lapor → Aset di pusat komando, juga tanpa "
+            "sinyal.",
             "Memantau petugas dan Korwil di unit layanannya di pusat komando.",
             "Menandai zona ancaman; membaca bidang penguasaan lahan, foto 360°, "
             "tumpang tindih lapisan, dan audit RTRW (tidak mengubah status bidang).",
@@ -548,7 +550,7 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Tidak melihat penilaian, pajak, transaksi, dan peta berbagi.",
             "Tidak memverifikasi dokumen perizinan dan tidak menyetujui permintaan "
             "unduh.",
-            "Tidak membuka pusat komando, aplikasi lapangan, atau modul lain.",
+            "Tidak membuka pusat komando atau modul lain.",
         ),
     ),
     UserGroup.PETUGAS_LAPANGAN: RoleGuide(
@@ -559,7 +561,6 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
         home="Pusat komando (`/komando/`).",
         menus=(
             COMMAND_TABS,
-            "Aplikasi lapangan (`/aset/lapangan/`): laporan & foto lapangan",
             "Panel admin: okupasi, pengaduan, survei, tugas, Korwil, warga, "
             "kegiatan, temuan ilegal, patroli Taman Buru, jejak patroli SMART, "
             "uji tanah, uji tanah PLTS, jabatan & atasan petugas, riwayat & poin "
@@ -571,7 +572,8 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
             "Komsos dengan beberapa warga baru sekaligus; mencatat temuan ilegal "
             "(baru atau kunjungan berulang) dan patroli Taman Buru (temuan, bibit, "
             "impor berkas SMART); menilai dampak Kegiatan lainnya.",
-            "Membuat laporan lapangan, okupasi dan tindakan teguran; "
+            "Mengirim laporan aset (kondisi aset, patok, survei, patroli) dari tab "
+            "Lapor → Aset; membuat okupasi dan tindakan teguran; "
             "menindaklanjuti pengaduan dan survei.",
             "Mengerjakan tugas: mulai, laporkan selesai (catatan, foto bukti, "
             "GPS), atau tandai ada kendala; poin tugas yang diverifikasi masuk KPI "
@@ -640,8 +642,8 @@ ROLE_GUIDES: dict[UserGroup, RoleGuide] = {
         ),
         limits=(
             "Hanya Korwil yang dipimpinnya dan tugas Korwil yang " "dipimpin/diikuti.",
-            "Tidak membuka aplikasi lapangan aset atau modul lain; tidak melihat "
-            "NIK warga.",
+            "Tidak mengirim laporan aset (Lapor → Aset) dan tidak membuka modul "
+            "lain; tidak melihat NIK warga.",
             "Tidak menangani tiket orang lain (hanya melihat tiket miliknya).",
         ),
     ),
@@ -699,7 +701,7 @@ APPLICANT_GUIDE = RoleGuide(
     home="Portal → Akun saya.",
     menus=(
         "Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar "
-        "Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), "
+        "Lahan, Investasi (sektor, kawasan, bandingkan, ajukan LoI), "
         "Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, "
         "Pengaduan), Akun saya (permohonan, permintaan investasi, lahan "
         "tersimpan, tagihan, profil, sandi)",
@@ -716,7 +718,7 @@ APPLICANT_GUIDE = RoleGuide(
         "revisi PL, pengukuran ulang, penyesuaian, rekomendasi, hak tanggungan, "
         "lelang, dokumen pengganti, KPT & PPT baru/perubahan, dan buka blokir "
         "(bila penetapan lokasi diblokir hanya buka blokir yang bisa diajukan).",
-        "Menjelajah peta investasi tanpa masuk; setelah masuk: menyimpan lahan, "
+        "Menjelajah peta kawasan dan daftar lahan tanpa masuk; setelah masuk: menyimpan lahan, "
         "mengajukan minat sewa/alokasi/kerja sama (memilih lahan atau menggambar "
         "usulan lokasi), berkirim pesan dengan petugas, serta menerima atau "
         "menolak penawaran.",
@@ -749,7 +751,7 @@ INVESTOR_GUIDE = RoleGuide(
     home="Portal → Akun saya (dasbor investor).",
     menus=(
         "Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan "
-        "LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, "
+        "LoI), Daftar Lahan, Investasi (beranda peluang, sektor, kawasan, "
         "bandingkan), Layanan, Informasi, Bantuan → Panduan investor",
         "Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI "
         "di alur internal dan progres lot (tahap, HPL/PL/C&C)",
@@ -789,7 +791,7 @@ GENERAL_STEPS = (
         "Masuk",
         "Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa "
         "ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel "
-        "admin, pusat komando, dan aplikasi lapangan sesuai hak Anda. Halaman "
+        "admin dan pusat komando sesuai hak Anda. Halaman "
         "masuk portal (`/portal/masuk/`) juga menerima akun petugas dan langsung "
         "membawa Anda ke aplikasi kerja.",
     ),
@@ -803,8 +805,8 @@ GENERAL_STEPS = (
     ),
     (
         "Pindah aplikasi",
-        "Setiap halaman (aplikasi utama, panel admin, pusat komando, aplikasi "
-        "lapangan, portal, dan halaman akun) punya tombol **⇄** ke aplikasi lain "
+        "Setiap halaman (aplikasi utama, panel admin, pusat komando, portal, "
+        "dan halaman akun) punya tombol **⇄** ke aplikasi lain "
         "yang boleh Anda buka. Halaman masuk dan halaman galat menautkan ke "
         "halaman masuk aplikasi lain.",
     ),

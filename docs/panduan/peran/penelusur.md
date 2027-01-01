@@ -76,7 +76,7 @@ Menelusuri data sewa dan pengadaan tanah tanpa mengubahnya.
 
 - Tidak bisa menambah, mengubah, atau menghapus data.
 - Tidak melihat tagihan dan laporan statistik.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

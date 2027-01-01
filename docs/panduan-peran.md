@@ -31,9 +31,9 @@ Panduan yang sama tersedia di aplikasi (`/akun/panduan/`) dan hanya menampilkan 
 
 ## Dasar penggunaan
 
-- **Masuk.** Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel admin, pusat komando, dan aplikasi lapangan sesuai hak Anda. Halaman masuk portal (`/portal/masuk/`) juga menerima akun petugas dan langsung membawa Anda ke aplikasi kerja.
+- **Masuk.** Buka alamat SimLahan, isi nama pengguna dan sandi. Anda langsung dibawa ke halaman kerja peran Anda. Satu kali masuk berlaku juga untuk panel admin dan pusat komando sesuai hak Anda. Halaman masuk portal (`/portal/masuk/`) juga menerima akun petugas dan langsung membawa Anda ke aplikasi kerja.
 - **Pusat komando.** Pusat komando adalah aplikasi tersendiri dengan halaman masuk sendiri di `/komando/masuk/` (seperti portal). Pindah tanpa masuk ulang: tombol **Pusat Komando** di bilah atas aplikasi utama dan panel admin, dan tombol **⇄ Utama** di bilah atas pusat komando. **Keluar** di salah satunya mengakhiri keduanya di perangkat itu.
-- **Pindah aplikasi.** Setiap halaman (aplikasi utama, panel admin, pusat komando, aplikasi lapangan, portal, dan halaman akun) punya tombol **⇄** ke aplikasi lain yang boleh Anda buka. Halaman masuk dan halaman galat menautkan ke halaman masuk aplikasi lain.
+- **Pindah aplikasi.** Setiap halaman (aplikasi utama, panel admin, pusat komando, portal, dan halaman akun) punya tombol **⇄** ke aplikasi lain yang boleh Anda buka. Halaman masuk dan halaman galat menautkan ke halaman masuk aplikasi lain.
 - **Kode OTP.** Bila instansi mengaktifkan OTP, masukkan kode yang dikirim ke surel Anda setiap kali masuk.
 - **Menu sesuai peran.** Menu hanya menampilkan halaman yang boleh Anda buka. Membuka alamat lain secara langsung akan ditolak.
 - **Unit layanan.** Data sewa dan aset dibatasi per unit layanan. Bila Anda punya lebih dari satu unit, pilih unit aktif di bilah atas atau menu nama Anda.
@@ -80,7 +80,7 @@ Menelusuri data sewa dan pengadaan tanah tanpa mengubahnya.
 
 - Tidak bisa menambah, mengubah, atau menghapus data.
 - Tidak melihat tagihan dan laporan statistik.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Penyusun
 
@@ -113,7 +113,7 @@ Menyiapkan sewa: data sewa, penyewa, area, dasar sewa, dan inspeksi.
 **Batas akses**
 
 - Tidak mengubah kontrak, jaminan, keputusan, tagihan, atau pembayaran.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Penyusun Kontrak
 
@@ -144,7 +144,7 @@ Menyusun kontrak sewa dan perubahannya.
 **Batas akses**
 
 - Tidak membuat sewa atau penyewa baru dan tidak mengelola tagihan.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Operator Entri Data
 
@@ -175,7 +175,7 @@ Memasukkan dan memperbarui data sewa secara lengkap.
 **Batas akses**
 
 - Tidak mengelola tagihan, pembayaran, atau penagihan hukum.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Ahli Hukum Penagihan
 
@@ -208,7 +208,7 @@ Menangani penagihan hukum sewa serta keberatan dan konsinyasi pengadaan tanah.
 **Batas akses**
 
 - Tidak membuat atau menghapus tagihan dan pembayaran.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Petugas Penagihan
 
@@ -239,7 +239,7 @@ Mengelola tagihan sewa dan pembayaran ganti kerugian pengadaan tanah.
 **Batas akses**
 
 - Tidak mengubah isi sewa, kontrak, atau keputusan.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 ## Administrator
 
@@ -254,7 +254,7 @@ Mengelola seluruh modul dan data master SimLahan.
 - Sewa
 - Pengadaan Tanah: Dasbor & tenggat, Proyek pengadaan, Kalender & aturan tenggat
 - Alokasi Lahan: Permohonan & verifikasi, Tagihan & pembayaran, Alokasi & lahan tidur, Data lahan, Portal investasi (permintaan investasi, sektor, kawasan), Portal publik (termasuk tarif UWT per wilayah dan pesan Kontak Kami)
-- Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi lahan, Laporan & asisten AI, Aplikasi lapangan
+- Manajemen Aset Lahan: Dasbor aset, Data aset & peta, Perkara & sidang, Okupasi & perambahan, Pengaduan masyarakat, Lelang & seleksi lahan, Laporan & asisten AI
 - Pusat Komando: Buka Pusat Komando (aplikasi tersendiri, juga lewat tombol **Pusat Komando** di bilah atas), Korwil, warga & laporan, temuan ilegal, patroli Taman Buru, jejak patroli SMART (impor .json), pengaturan poin usaha, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang, bidang penguasaan lahan, zona ancaman, foto situs 360°, jejak GPS petugas, tiket & masukan (arsip), uji tanah PLTS (titik, foto, riwayat, unduh Excel)
 - Kerja Sama Kawasan: Peta kawasan (ruang kerja satu layar: lot per tahap/ketersediaan/peruntukan, 3D, permohonan LoI, tugas, lapisan, dan impor berkas peta), Papan permohonan (alur antar direktorat, terima LoI), Tugas tim, Register perusahaan, Rekap status kawasan (CSV/cetak), Lot kawasan, Wilayah, Zona, Peruntukan & intensitas ruang, Tahap kerja sama, Direktorat & alur internal
 - Dokumen & Perizinan: Dasbor dokumen, Pemanfaatan lahan, Dokumen perizinan, Dokumen tanda tangan, Templat dokumen, Permintaan unduh
@@ -451,13 +451,13 @@ Mengelola seluruh data aset lahan unit layanannya.
 **Menu**
 
 - Panel admin, Manajemen aset lahan: dasbor, peta tematik, data aset, keuangan (penilaian, pajak, transaksi), okupasi, permukiman kembali, pengaduan, lelang, dokumen, peta berbagi, laporan & asisten AI
-- Aplikasi lapangan (`/aset/lapangan/`)
-- Pusat komando (`/komando/`, tombol **Pusat Komando** di panel admin) sebagai pengawas: Peta, Absen, Lapor (hanya Laporan saya/tim), Warga, Tugas, Kinerja, Chat; Menu: Beranda, Peta & spasial, Persetujuan, Laporan harian (termasuk rekap Excel), Peringkat tim, Historis, Uji tanah PLTS (baca & unduh Excel), Alat & tiket
+- Pusat komando (`/komando/`, tombol **Pusat Komando** di panel admin) sebagai pengawas: Peta, Absen, Lapor (Aset dan Laporan saya/tim), Warga, Tugas, Kinerja, Chat; Menu: Beranda, Peta & spasial, Persetujuan, Laporan harian (termasuk rekap Excel), Peringkat tim, Historis, Uji tanah PLTS (baca & unduh Excel), Alat & tiket
 
 **Yang bisa dilakukan**
 
 - Membuat dan mengubah aset, penilaian, pajak, transaksi, okupasi, permukiman kembali, pengaduan, lelang, dokumen, dan tugas.
 - Membaca perkara hukum.
+- Mengirim laporan kondisi aset, patok, patroli, atau okupasi dengan foto dan titik GPS dari tab Lapor → Aset di pusat komando, juga tanpa sinyal.
 - Memantau petugas dan Korwil di unit layanannya di pusat komando.
 - Menandai zona ancaman; membaca bidang penguasaan lahan, foto 360°, tumpang tindih lapisan, dan audit RTRW (tidak mengubah status bidang).
 - Mengirim tiket & masukan; memakai OCR, AI dokumen → laporan, AI foto lapangan, dan sinkron Excel.
@@ -495,7 +495,7 @@ Menangani perkara dan sidang terkait aset lahan.
 
 - Tidak melihat penilaian, pajak, transaksi, dan peta berbagi.
 - Tidak memverifikasi dokumen perizinan dan tidak menyetujui permintaan unduh.
-- Tidak membuka pusat komando, aplikasi lapangan, atau modul lain.
+- Tidak membuka pusat komando atau modul lain.
 
 ## Petugas Lapangan
 
@@ -507,15 +507,14 @@ Bekerja di lapangan untuk Korwil tempatnya menjadi anggota.
 
 **Menu**
 
-- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, aplikasi lapangan, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
-- Aplikasi lapangan (`/aset/lapangan/`): laporan & foto lapangan
+- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, aset bagi petugas lapangan, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
 - Panel admin: okupasi, pengaduan, survei, tugas, Korwil, warga, kegiatan, temuan ilegal, patroli Taman Buru, jejak patroli SMART, uji tanah, uji tanah PLTS, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang (baca saja), tiket saya
 
 **Yang bisa dilakukan**
 
 - Absen, melapor kegiatan dan uji tanah, mendata warga, chat, dan SOS di pusat komando.
 - Komsos dengan beberapa warga baru sekaligus; mencatat temuan ilegal (baru atau kunjungan berulang) dan patroli Taman Buru (temuan, bibit, impor berkas SMART); menilai dampak Kegiatan lainnya.
-- Membuat laporan lapangan, okupasi dan tindakan teguran; menindaklanjuti pengaduan dan survei.
+- Mengirim laporan aset (kondisi aset, patok, survei, patroli) dari tab Lapor → Aset; membuat okupasi dan tindakan teguran; menindaklanjuti pengaduan dan survei.
 - Mengerjakan tugas: mulai, laporkan selesai (catatan, foto bukti, GPS), atau tandai ada kendala; poin tugas yang diverifikasi masuk KPI penerima, kontributor, dan pemberi tugas.
 - Mengirim laporan harian ke atasan langsung (bisa disusun otomatis dari kegiatan yang belum dilaporkan, dengan lampiran), memperbaiki laporan yang dikembalikan, melacak posisinya, dan mengunduh rekap Excel.
 - Mengimpor bidang dari KML/KMZ/GeoJSON (bidang baru atau hasil penguasaan yang dicocokkan otomatis) dan memperbarui status penguasaan bidang di Korwilnya; mengunggah foto situs 360°.
@@ -544,7 +543,7 @@ Memimpin tim lapangan di Korwil yang dipimpinnya.
 
 **Menu**
 
-- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, aplikasi lapangan, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
+- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, aset bagi petugas lapangan, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
 - Panel admin: Korwil, warga, kegiatan, uji tanah, uji tanah PLTS, SOS, tugas, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang (baca saja), tiket saya
 
 **Yang bisa dilakukan**
@@ -561,7 +560,7 @@ Memimpin tim lapangan di Korwil yang dipimpinnya.
 **Batas akses**
 
 - Hanya Korwil yang dipimpinnya dan tugas Korwil yang dipimpin/diikuti.
-- Tidak membuka aplikasi lapangan aset atau modul lain; tidak melihat NIK warga.
+- Tidak mengirim laporan aset (Lapor → Aset) dan tidak membuka modul lain; tidak melihat NIK warga.
 - Tidak menangani tiket orang lain (hanya melihat tiket miliknya).
 
 ## Staf Persuratan
@@ -600,7 +599,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 **Menu**
 
-- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (sektor, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
 - Layanan & informasi: Formulir permohonan, Pemenang alokasi terbuka, Simulasi biaya UWT (per lahan atau per wilayah dengan denda), Buku panduan; Bantuan → Kontak kami
 - Akun saya → Dokumen & perizinan (`/portal/dokumen/`): pemanfaatan lahan, dokumen tanda tangan, permintaan unduh, tanda tangan saya
 
@@ -608,7 +607,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 - Mengajukan dan melengkapi permohonan, membayar tagihan, melacak status, dan mengunduh dokumen terbit (KPT, PPT, Penetapan Lokasi + sketsa bidang).
 - Mengajukan layanan atas alokasinya: perpanjangan/pembaruan, pecah/gabung/revisi PL, pengukuran ulang, penyesuaian, rekomendasi, hak tanggungan, lelang, dokumen pengganti, KPT & PPT baru/perubahan, dan buka blokir (bila penetapan lokasi diblokir hanya buka blokir yang bisa diajukan).
-- Menjelajah peta investasi tanpa masuk; setelah masuk: menyimpan lahan, mengajukan minat sewa/alokasi/kerja sama (memilih lahan atau menggambar usulan lokasi), berkirim pesan dengan petugas, serta menerima atau menolak penawaran.
+- Menjelajah peta kawasan dan daftar lahan tanpa masuk; setelah masuk: menyimpan lahan, mengajukan minat sewa/alokasi/kerja sama (memilih lahan atau menggambar usulan lokasi), berkirim pesan dengan petugas, serta menerima atau menolak penawaran.
 - Melihat status setiap dokumen perizinan pemanfaatan lahannya, mengunduh format templat, mengunggah dokumen atau revisi, serta menandatangani dokumen secara elektronik (mengisi kolom isian, melampirkan berkas, dan memakai tanda tangan tersimpan yang diaktifkan dengan kata sandi).
 - Mengajukan permintaan unduh dokumen; unduhan terbuka setelah disetujui petugas, diberi tanda air, dan tercatat.
 - Mengubah profil dan sandi; memakai Lupa sandi bila lupa.
@@ -627,7 +626,7 @@ Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa
 
 **Menu**
 
-- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, sektor, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
 - Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI di alur internal dan progres lot (tahap, HPL/PL/C&C)
 - Akun saya, menu samping: Dasbor (permintaan berjalan dan peta lot Anda, penawaran, jadwal konsultasi, lahan sesuai minat), Buat permohonan, Data dan riwayat, Lahan tersimpan, Dokumen, Pengaturan akun (sektor minat, asal modal, negara asal, situs web, kata sandi)
 

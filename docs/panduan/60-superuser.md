@@ -86,7 +86,7 @@ Unit layanan mencatat unit atau kantor layanan. Unit layanan dipakai untuk memba
 
 ## 16.4 OTP surel untuk petugas
 
-Bila diaktifkan, petugas harus memasukkan kode 6 angka yang dikirim ke surelnya setiap kali masuk (aplikasi utama, panel admin, pusat komando, aplikasi lapangan). Pengaturan ini dilakukan petugas TI di berkas `.env` server:
+Bila diaktifkan, petugas harus memasukkan kode 6 angka yang dikirim ke surelnya setiap kali masuk (aplikasi utama, panel admin, pusat komando). Pengaturan ini dilakukan petugas TI di berkas `.env` server:
 
 ```
 OFFICER_OTP_REQUIRED=True
@@ -102,7 +102,7 @@ Selama OTP diwajibkan, token API statis (`Authorization: Token ...`) ditolak kar
 ADMIN_ALLOWED_NETWORKS=203.0.113.10/32,10.8.0.0/24
 ```
 
-Pengunjung dari jaringan lain mendapat halaman "tidak ditemukan", seolah panel tidak ada. Portal, aplikasi utama, pusat komando, aplikasi lapangan, dan aplikasi HP tidak terpengaruh. Bila kosong, panel terbuka dari mana saja; dalam keadaan itu `cek_produksi` mengingatkan agar OTP dinyalakan. Pastikan alamat Anda sendiri ikut terdaftar sebelum menyimpan, agar tidak terkunci dari panel.
+Pengunjung dari jaringan lain mendapat halaman "tidak ditemukan", seolah panel tidak ada. Portal, aplikasi utama, pusat komando, dan aplikasi HP tidak terpengaruh. Bila kosong, panel terbuka dari mana saja; dalam keadaan itu `cek_produksi` mengingatkan agar OTP dinyalakan. Pastikan alamat Anda sendiri ikut terdaftar sebelum menyimpan, agar tidak terkunci dari panel.
 
 ## 16.5 Kunci hidup sistem
 
@@ -164,7 +164,7 @@ docker compose exec backend python manage.py <perintah>
 | `pengguna_contoh` | Membuat akun contoh untuk setiap peran (`contoh.<peran>`, `pemohon@contoh.simlahan.invalid`, `investor@contoh.simlahan.invalid`). `--sandi` menetapkan satu sandi untuk semua, `--sandi-baru` membuat sandi acak baru, `--hapus` menghapus akun contoh. |
 | `hapus_data_contoh` | Menghapus **semua** data contoh dan akun contoh sebelum dibuka untuk publik. Data kerja nyata tidak disentuh. |
 | `cek_produksi` | Memeriksa kesiapan publik (pengaturan, surel, alamat publik, akun & data contoh, sandi admin awal, panel admin terbuka tanpa OTP atau batas jaringan). Harus mencetak "Siap dibuka untuk publik". |
-| `cek_halaman` | Membuka semua halaman (panel, portal, komando, aplikasi lapangan, akun, API) sebagai superuser dan pengunjung, lalu melaporkan halaman error dan tautan rusak. Hanya membaca, tidak mengirim formulir. `--pengguna <nama>` (boleh diulang) untuk memeriksa peran tertentu, `--rinci` untuk melihat halaman 400/403. Harus mencetak "Semua halaman terbuka tanpa error". |
+| `cek_halaman` | Membuka semua halaman (panel, portal, komando, akun, API) sebagai superuser dan pengunjung, lalu melaporkan halaman error dan tautan rusak. Hanya membaca, tidak mengirim formulir. `--pengguna <nama>` (boleh diulang) untuk memeriksa peran tertentu, `--rinci` untuk melihat halaman 400/403. Harus mencetak "Semua halaman terbuka tanpa error". |
 | `panduan_peran` | Mencetak panduan peran dalam format Markdown (sumber `docs/panduan-peran.md`). |
 | `impor_komando` | Mengimpor data pusat komando lama (berkas cadangan). `--coba` untuk uji coba tanpa menyimpan. Jalankan `hapus_data_contoh` lebih dulu. |
 | `impor_peta_rempang` | Memuat berkas KMZ/KML data spasial Rempang (tata ruang, kawasan hutan, lot, persil, NLP, status lahan, batas) sebagai lapisan peta referensi. `--coba` untuk uji coba, `--hapus` untuk menghapus lapisannya. Aman diulang. |

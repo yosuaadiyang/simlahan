@@ -103,7 +103,7 @@ Beranda panel admin berisi kotak per modul. Nomor pada gambar:
 2. **Tambah**: langsung membuka formulir data baru untuk menu itu.
 3. **Ubah** (atau **Lihat** bila Anda hanya boleh membaca): membuka daftar data menu itu.
 4. **Tindakan terbaru**: data yang terakhir Anda tambah atau ubah.
-5. Bilah atas: tombol **⇄ Aplikasi utama**, **⇄ Pusat Komando**, **⇄ Aplikasi lapangan**, **⇄ Portal** (sesuai hak), lalu **Panduan peran**, **Ubah kata sandi**, **Keluar**, dan tombol tema (terang/gelap/otomatis).
+5. Bilah atas: tombol **⇄ Aplikasi utama**, **⇄ Pusat Komando**, **⇄ Portal** (sesuai hak), lalu **Panduan peran**, **Ubah kata sandi**, **Keluar**, dan tombol tema (terang/gelap/otomatis).
 
 Setelah Anda membuka salah satu menu, daftar semua menu tampil di **kolom kiri**. Kotak **Mulai mengetik untuk menyaring…** di atasnya membantu mencari menu dengan cepat; tanda **«** menyembunyikan kolom itu.
 
@@ -161,9 +161,8 @@ Setiap aplikasi punya tombol **⇄** ke aplikasi lain yang boleh Anda buka:
 | Dari | Tombol |
 |---|---|
 | Aplikasi utama | **Pusat Komando**, **Panel admin**, **Portal** di bilah atas |
-| Panel admin | **⇄ Aplikasi utama**, **⇄ Pusat Komando**, **⇄ Aplikasi lapangan**, **⇄ Portal** |
+| Panel admin | **⇄ Aplikasi utama**, **⇄ Pusat Komando**, **⇄ Portal** |
 | Pusat Komando | **⇄ Utama** di bilah atas; Menu → tombol aplikasi lain |
-| Aplikasi lapangan | Tautan **⇄** di bagian bawah |
 | Portal | Tautan di kaki halaman (untuk petugas yang sedang masuk) |
 
 **Keluar** di salah satu aplikasi petugas mengakhiri sesi di semua aplikasi petugas pada perangkat itu.
@@ -196,7 +195,7 @@ Aturan sandi: minimal 10 karakter, tidak mirip nama pengguna atau nama Anda, buk
 
 ## 2.9 Memakai SimLahan di HP
 
-- **Pusat Komando** dan **Aplikasi lapangan** dirancang untuk HP. Ketuk tombol **Pasang** di bilah atas (atau menu peramban → *Tambahkan ke Layar Utama*) agar muncul sebagai ikon aplikasi.
+- **Pusat Komando** dirancang untuk HP. Ketuk tombol **Pasang** di bilah atas (atau menu peramban → *Tambahkan ke Layar Utama*) agar muncul sebagai ikon aplikasi.
 - Izinkan **Lokasi** dan **Kamera** saat peramban meminta. Tanpa izin lokasi, absen dan laporan tidak bisa mencatat koordinat GPS.
 - **Bekerja tanpa sinyal**: laporan yang disimpan saat luring masuk ke **Antrean kirim** dan terkirim otomatis begitu ada sinyal. Tanda **Daring/Luring** di bilah atas menunjukkan status sambungan.
 - Aplikasi utama dan panel admin juga bisa dibuka di HP; tabel lebar dapat digeser ke samping.

@@ -76,7 +76,7 @@ Mengelola tagihan sewa dan pembayaran ganti kerugian pengadaan tanah.
 ### Batas akses
 
 - Tidak mengubah isi sewa, kontrak, atau keputusan.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

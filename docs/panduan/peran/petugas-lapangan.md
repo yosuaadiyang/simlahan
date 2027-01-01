@@ -69,15 +69,14 @@ Bekerja di lapangan untuk Korwil tempatnya menjadi anggota.
 
 ### Menu yang Anda lihat
 
-- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, aplikasi lapangan, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
-- Aplikasi lapangan (`/aset/lapangan/`): laporan & foto lapangan
+- Pusat komando (`/komando/`): Peta (termasuk lapisan Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, lapisan referensi seperti RTRW/hutan/kawasan proyek, dan gaya peta taktis), Absen, Lapor (Komsos, Topografi, Temuan ilegal, Patroli Taman Buru dengan impor SMART, Kegiatan lainnya, jenis lain, uji tanah, aset bagi petugas lapangan, laporan saya), Warga, Tugas (saya, tim, verifikasi, terlambat, semua; tombol Beri tugas bagi koordinator), Kinerja (grafik harian/mingguan, radar, kalender 90 hari, sebaran titik kerja di peta, wawasan), Chat; Menu: Beranda (anomali & peringatan, skor risiko Korwil, ringkasan sikap, tren dukungan, detail Korwil), Peta & spasial (penguasaan lahan dengan skor prioritas dan impor KML/KMZ, tumpang tindih lapisan, audit RTRW, peta panas, jejak GPS bagi pimpinan, zona ancaman, foto 360°), Persetujuan, Laporan harian (buat, masuk, lacak, rekap Excel), Peringkat tim (periode, Korwil, tingkat, 10 teratas/terbawah, lencana, Excel, wawasan), Struktur tim, Historis (bagi koordinator dan atasan: komsos, perubahan sikap, luas lahan), Feed aktivitas, Asisten AI, Uji tanah PLTS (progres titik bor/sumur uji/resistivitas/sondir/termal, aksi cepat, foto, riwayat, impor & unduh Excel), Alat & tiket (tiket & masukan, OCR dokumen, AI dokumen → laporan, AI foto lapangan, audit data bagi koordinator, cek perangkat, sinkron Excel), pindah ke aplikasi lain (utama, panel admin, portal) sesuai hak; tombol **⇄ Utama** di bilah atas
 - Panel admin: okupasi, pengaduan, survei, tugas, Korwil, warga, kegiatan, temuan ilegal, patroli Taman Buru, jejak patroli SMART, uji tanah, uji tanah PLTS, jabatan & atasan petugas, riwayat & poin tugas, laporan harian berjenjang (baca saja), tiket saya
 
 ### Yang bisa Anda lakukan
 
 - Absen, melapor kegiatan dan uji tanah, mendata warga, chat, dan SOS di pusat komando.
 - Komsos dengan beberapa warga baru sekaligus; mencatat temuan ilegal (baru atau kunjungan berulang) dan patroli Taman Buru (temuan, bibit, impor berkas SMART); menilai dampak Kegiatan lainnya.
-- Membuat laporan lapangan, okupasi dan tindakan teguran; menindaklanjuti pengaduan dan survei.
+- Mengirim laporan aset (kondisi aset, patok, survei, patroli) dari tab Lapor → Aset; membuat okupasi dan tindakan teguran; menindaklanjuti pengaduan dan survei.
 - Mengerjakan tugas: mulai, laporkan selesai (catatan, foto bukti, GPS), atau tandai ada kendala; poin tugas yang diverifikasi masuk KPI penerima, kontributor, dan pemberi tugas.
 - Mengirim laporan harian ke atasan langsung (bisa disusun otomatis dari kegiatan yang belum dilaporkan, dengan lampiran), memperbaiki laporan yang dikembalikan, melacak posisinya, dan mengunduh rekap Excel.
 - Mengimpor bidang dari KML/KMZ/GeoJSON (bidang baru atau hasil penguasaan yang dicocokkan otomatis) dan memperbarui status penguasaan bidang di Korwilnya; mengunggah foto situs 360°.
@@ -108,7 +107,7 @@ Satu hari kerja di lapangan:
 4. **Sore:** **Menu → Laporan harian → Buat** → **✨ Susun otomatis** → **📤 Kirim ke atasan** ([Laporan harian berjenjang](#laporan-harian-berjenjang)).
 5. **Pulang:** pastikan antrean kirim (⏳) kosong, lalu **Absen pulang**.
 6. **Darurat:** ketuk **🆘 SOS** ([10.2.3 Mode Live dan SOS](#1023-mode-live-dan-sos)).
-7. **Laporan kondisi aset, patok, atau okupasi:** pakai aplikasi lapangan ([9.1 Aplikasi lapangan (`/aset/lapangan/`)](#91-aplikasi-lapangan-asetlapangan)).
+7. **Laporan kondisi aset, patok, atau survei:** tab **Lapor → Aset** ([9.1 Laporan aset di Pusat Komando](#91-laporan-aset-di-pusat-komando)). Pendudukan atau penyerobotan lahan dicatat sebagai **Temuan ilegal** ([10.4 Lapor kegiatan](#104-lapor-kegiatan)).
 
 ## Bagian A – Pusat komando
 
@@ -153,7 +152,7 @@ Ketuk titik atau wilayah di peta untuk membuka rinciannya (warga, Korwil, bidang
 
 ![Lapisan peta](../gambar/komando/legenda-lapisan.png)
 
-5. Centang lapisan yang ingin ditampilkan (nomor 1), misalnya Batas Korwil, Warga terdata, Kegiatan (90 hari), Uji tanah, Petugas Live, SOS aktif, Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, Uji tanah PLTS, serta lapisan dari modul lain (RTRW, aset lahan, okupasi, bidang pengadaan, lahan alokasi, hunian permukiman kembali, hasil survei, laporan lapangan). Hapus centang untuk menyembunyikannya.
+5. Centang lapisan yang ingin ditampilkan (nomor 1), misalnya Batas Korwil, Warga terdata, Kegiatan (90 hari), Uji tanah, Petugas Live, SOS aktif, Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, Uji tanah PLTS, Aset & okupasi, serta lapisan dari modul lain (RTRW, bidang pengadaan, lahan alokasi, hunian permukiman kembali, hasil survei, laporan lapangan). Hapus centang untuk menyembunyikannya.
 6. Di bagian paling bawah, pilih **Peta dasar**: OpenStreetMap, Citra satelit (Esri), atau Topografi.
 7. Ketuk ✕ untuk menutup panel.
 
@@ -224,7 +223,7 @@ Pengajuan yang sama juga bisa diputus dari **Menu → Persetujuan** (10.9) atau 
 
 ### 10.4 Lapor kegiatan
 
-Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Laporan saya**.
+Tab **Lapor** punya empat bagian: **Lapor kegiatan**, **Uji tanah**, **Aset** (bagi petugas yang mengirim laporan aset), dan **Laporan saya**.
 
 #### Langkah umum
 
@@ -232,11 +231,11 @@ Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Lapora
 
 ![Tab Lapor](../gambar/komando/hp-lapor.png)
 
-2. Pastikan bagian **Lapor kegiatan** (nomor 1) aktif. **Uji tanah** (nomor 2) dan **Laporan saya** (nomor 3) dibahas di bawah.
-3. Ketuk kartu jenis kegiatan yang sering dipakai (nomor 4): Komsos, Topografi, Temuan ilegal, Patroli Taman Buru, atau Kegiatan lainnya. Jenis lain dipilih di kotak **Jenis kegiatan** (nomor 5): Pemetaan / penguasaan lahan, Sosialisasi, Pendataan warga, Kunjungan / pendekatan warga, Verifikasi data, Pengukuran / pematokan, Uji tanah, Patroli, Mediasi / musyawarah, Rapat koordinasi, atau Pendampingan relokasi. Isian di bawahnya menyesuaikan jenis yang dipilih.
-4. Isi **Judul** (nomor 6). Boleh dikosongkan; judul dibuat otomatis.
-5. Periksa **Waktu** (nomor 7). Isinya otomatis waktu sekarang; ubah bila kegiatan sudah lewat.
-6. Periksa **Korwil** (nomor 8). Isinya otomatis dari lokasi Anda.
+2. Pastikan bagian **Lapor kegiatan** (nomor 1) aktif. **Uji tanah** (nomor 2), **Aset** (nomor 3), dan **Laporan saya** (nomor 4) dibahas di bawah.
+3. Ketuk kartu jenis kegiatan yang sering dipakai (nomor 5): Komsos, Topografi, Temuan ilegal, Patroli Taman Buru, atau Kegiatan lainnya. Jenis lain dipilih di kotak **Jenis kegiatan** (nomor 6): Pemetaan / penguasaan lahan, Sosialisasi, Pendataan warga, Kunjungan / pendekatan warga, Verifikasi data, Pengukuran / pematokan, Uji tanah, Patroli, Mediasi / musyawarah, Rapat koordinasi, atau Pendampingan relokasi. Isian di bawahnya menyesuaikan jenis yang dipilih.
+4. Isi **Judul** (nomor 7). Boleh dikosongkan; judul dibuat otomatis.
+5. Periksa **Waktu** (nomor 8). Isinya otomatis waktu sekarang; ubah bila kegiatan sudah lewat.
+6. Periksa **Korwil** (nomor 9). Isinya otomatis dari lokasi Anda.
 7. Gulir ke bawah:
 
 ![Isian kegiatan](../gambar/komando/hp-lapor-komsos.png)
@@ -259,7 +258,7 @@ Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Lapora
 
 #### Komsos (komunikasi sosial)
 
-1. Ketuk kartu **Komsos** (nomor 4 pada gambar tab Lapor).
+1. Ketuk kartu **Komsos** (nomor 5 pada gambar tab Lapor).
 2. Warga yang sudah pernah ditemui: cari di **Warga terkait** (langkah 13 di atas).
 3. Warga baru: ketuk **＋ Warga baru** (nomor 3 pada gambar isian kegiatan). Formulir warga baru terbuka:
 
@@ -299,9 +298,13 @@ Untuk **Kegiatan lainnya**, isi **Penilaian dampak**: **Cakupan / siapa terdampa
 7. Bila sampel diambil di titik lain, ketuk titiknya di peta lalu centang **Pakai titik yang saya ketuk di peta** (nomor 5).
 8. Ketuk **Simpan uji tanah** (nomor 6).
 
+#### Aset
+
+Kondisi aset, patok, catatan survei, dan patroli aset dilaporkan di tab **Lapor → Aset** (nomor 3 pada gambar tab Lapor). Langkahnya ada di [Bab 9.1](../31-aplikasi-lapangan.md#91-laporan-aset-di-pusat-komando).
+
 #### Laporan saya
 
-1. Di tab **Lapor**, ketuk **Laporan saya** (nomor 3 pada gambar tab Lapor).
+1. Di tab **Lapor**, ketuk **Laporan saya** (nomor 4 pada gambar tab Lapor).
 
 ![Laporan saya](../gambar/komando/hp-lapor-saya.png)
 
@@ -713,70 +716,50 @@ Aliran kejadian terbaru: kegiatan, perubahan sikap warga, SOS, uji tanah, dan la
 
 <!-- akhir sisip -->
 
-## Bagian C – Aplikasi lapangan aset
+## Bagian C – Laporan aset
 
-<!-- sisip: 31-aplikasi-lapangan.md#91-aplikasi-lapangan-asetlapangan -->
+<!-- sisip: 31-aplikasi-lapangan.md#91-laporan-aset-di-pusat-komando -->
 
-### 9.1 Aplikasi lapangan (`/aset/lapangan/`)
+### 9.1 Laporan aset di Pusat Komando
 
-Aplikasi ringan di HP untuk mengirim **laporan lapangan** (patroli, temuan okupasi, kondisi aset, catatan survei, patok batas) lengkap dengan titik GPS dan foto. Aplikasi tetap bisa dipakai **tanpa sinyal**: laporan disimpan di HP dan dikirim otomatis saat sinyal kembali.
+Laporan aset mencatat hasil pengecekan lahan di lapangan (patroli, kondisi aset, catatan survei, patok batas) lengkap dengan titik GPS dan foto. Laporan dibuat di **Pusat Komando**, tab **Lapor → Aset**, dan tetap bisa dibuat **tanpa sinyal**: laporan disimpan di HP dan dikirim otomatis saat sinyal kembali.
 
-**Siapa memakai:** Petugas Lapangan dan Petugas Aset Lahan. Peran lain yang membuka alamat ini melihat pesan "tidak berhak".
+**Siapa memakai:** Petugas Lapangan, Petugas Aset Lahan, dan Administrator.
 
-#### Membuka dan memasang aplikasi
+> Dulu laporan ini dikirim dari aplikasi tersendiri di `/aset/lapangan/`. Alamat lama itu sekarang langsung membuka Pusat Komando, dan laporan Anda yang belum terkirim di HP ikut dipindahkan ke **Antrean kirim** Pusat Komando.
 
-1. Di HP, buka `https://<alamat-simlahan>/aset/lapangan/`. Bila belum masuk, Anda diarahkan ke halaman masuk panel admin; masuk dengan nama pengguna dan kata sandi Anda.
-2. Izinkan akses **lokasi** saat diminta browser. Titik biru di peta adalah posisi Anda.
-3. Klik **Pasang** (bila muncul) agar aplikasi punya ikon sendiri di layar HP. Buka aplikasi sekali saat ada sinyal agar batas bidang tersimpan untuk dipakai luring.
+#### Mengirim laporan aset
 
-Di komputer, formulir tampil di sebelah kanan peta:
+1. Buka Pusat Komando (`/komando/`), ketuk tab **Lapor**, lalu **Aset** (nomor 1).
 
-![Aplikasi lapangan di komputer](../gambar/lapangan/aset-lapangan.png)
+![Lapor aset](../gambar/komando/hp-lapor-aset.png)
 
-Bagian layar di HP:
+2. Pilih **Jenis laporan** (nomor 2): **Patroli rutin**, **Kondisi aset**, **Catatan survei**, atau **Patok batas**. Petugas Aset Lahan juga punya pilihan **Temuan okupasi / perambahan**.
+3. Tulis **Catatan** (nomor 3): kondisi aset atau patok, pihak yang ditemui.
+4. Ketuk **Foto** (nomor 4) untuk memotret atau memilih foto.
+5. Lokasi diambil dari GPS. Bila laporan untuk titik lain, ketuk titiknya di tab **Peta**, lalu centang **Pakai titik yang saya ketuk di peta** (nomor 5).
+6. Ketuk **Simpan laporan aset** (nomor 6). Laporan otomatis ditautkan ke aset di titik itu.
+   - Saat daring: muncul "Laporan aset disimpan, mengirim…".
+   - Saat luring: muncul "Tanpa sinyal: laporan disimpan di perangkat."
+7. Laporan yang belum terkirim tampil di **Laporan saya → Antrean kirim** ([Bab 10.4](../40-pusat-komando.md#laporan-saya)).
 
-![Aplikasi lapangan di HP](../gambar/lapangan/hp-lapangan.png)
+**Menemukan pendudukan atau penyerobotan lahan?** Petugas Lapangan mencatatnya sebagai **Temuan ilegal** di **Lapor kegiatan** ([Bab 10.4](../40-pusat-komando.md#temuan-ilegal)); tautannya ada di bawah formulir laporan aset. Petugas Aset kemudian menjadikannya kasus okupasi.
 
-Nomor pada gambar:
+Laporan yang terkirim masuk ke **Panel admin → Manajemen aset lahan → Laporan lapangan** ([Bab 8.12](../30-aset-lahan.md#812-dokumen--arsip-tugas-tim-laporan-lapangan)).
 
-1. **Daring** / **Luring**: status sinyal. Saat **Luring**, laporan disimpan di HP dulu.
-2. **Panduan**: membuka panduan peran Anda.
-3. **Tombol lapisan**: pilih **Peta jalan**, **Citra satelit**, dan **Batas aset & okupasi**. Titik biru di peta adalah posisi Anda.
-4. **GPS:** koordinat posisi Anda dan ketelitiannya (misalnya `±5 m`).
-5. **Jenis laporan**.
-6. **Catatan**.
+#### Melihat batas aset di peta
 
-#### Mengirim laporan
-
-1. Tunggu sampai baris **GPS:** (nomor 4 pada gambar HP di atas) menampilkan koordinat dan ketelitian. Bila GPS tidak tersedia, ketuk peta untuk menandai titik.
-2. Pilih **Jenis laporan** (nomor 5 pada gambar HP di atas): Patroli rutin, Temuan okupasi / perambahan, Kondisi aset, Catatan survei, atau Patok batas.
-3. Tulis **Catatan** (nomor 6 pada gambar HP di atas): uraian temuan, kondisi patok, pihak yang ditemui.
-4. Geser formulir ke atas untuk melihat bagian bawahnya:
-
-![Bagian bawah formulir laporan](../gambar/lapangan/hp-lapangan-form.png)
-
-5. Ketuk **Foto (opsional)** (nomor 1) untuk memotret atau memilih foto.
-6. Bila lokasi laporan bukan posisi Anda sekarang, ketuk titik yang benar di peta, lalu centang **Pakai titik yang saya ketuk di peta** (nomor 2).
-7. Ketuk **Simpan laporan** (nomor 3).
-   - Saat daring: muncul "Laporan tersimpan, mengirim…" lalu "laporan terkirim".
-   - Saat luring: muncul "Laporan tersimpan di perangkat; akan dikirim saat daring".
-8. **Antrean kirim** (nomor 4) menunjukkan jumlah laporan yang belum terkirim. Setelah sinyal ada, ketuk **Kirim sekarang** (nomor 5). Laporan di antrean bisa dihapus dengan tombol hapus di barisnya.
-
-Laporan yang terkirim masuk ke **Panel admin → Manajemen aset lahan → Laporan lapangan** (lihat [Bab 8.12](../30-aset-lahan.md#812-dokumen--arsip-tugas-tim-laporan-lapangan)). Petugas Aset dapat menjadikannya kasus okupasi.
+Di tab **Peta**, buka **Legenda & lapisan**, lalu centang **Aset & okupasi** ([Bab 10.2](../40-pusat-komando.md#102-peta)). Ketuk bidang untuk melihat kode, nama, status, dan luasnya. Buka peta sekali saat ada sinyal agar batasnya tersimpan untuk dipakai luring.
 
 #### Bila ada masalah
 
 | Pesan | Yang harus dilakukan |
 |---|---|
-| Lokasi belum ada. Tunggu sinyal GPS atau ketuk titik di peta. | Tunggu beberapa detik di tempat terbuka, atau ketuk peta. |
-| GPS tidak tersedia (izin lokasi ditolak) | Izinkan lokasi di pengaturan browser HP, lalu muat ulang. |
-| Sesi masuk berakhir. Masuk lagi | Ketuk **Masuk lagi**. Laporan tetap tersimpan di HP. |
-| Pengiriman tertunda; akan dicoba lagi saat sinyal stabil. | Tidak perlu apa-apa; laporan dikirim otomatis. |
-| Batas bidang belum tersedia luring. | Buka aplikasi sekali saat ada sinyal. |
+| Lokasi wajib untuk laporan aset. Ketuk peta bila GPS tidak tersedia. | Izinkan lokasi di pengaturan peramban HP dan tunggu di tempat terbuka, atau ketuk titiknya di peta lalu centang **Pakai titik yang saya ketuk di peta**. |
+| Titik ini di luar aset unit Anda | Periksa titiknya. Laporan aset harus berada di aset unit layanan Anda. |
+| Sesi masuk berakhir | Masuk lagi. Laporan tetap tersimpan di HP. |
 
 > Batas bidang di peta bersifat informatif dan bukan pengganti dokumen resmi pertanahan.
-
-Tautan di bawah formulir (**⇄ Panel admin**, **⇄ Pusat Komando**, **⇄ Portal**) berpindah ke aplikasi lain tanpa masuk ulang. Laporan kegiatan harian, absen, dan tugas Korwil dikerjakan di **Pusat komando** ([Bab 10](../40-pusat-komando.md)), bukan di aplikasi ini.
 
 <!-- akhir sisip -->
 

@@ -700,10 +700,6 @@
       [
        "#user-tools a:has-text('Pusat Komando')",
        7
-      ],
-      [
-       "#user-tools a:has-text('Aplikasi lapangan')",
-       8
       ]
      ]
     },
