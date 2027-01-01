@@ -1,9 +1,8 @@
 """Portal publik dan akun pemohon (/portal/)."""
 
-import json
 import mimetypes
 import os
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from functools import wraps
 from urllib.parse import urlencode
 
@@ -16,14 +15,15 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, Prefetch, Q, Sum
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.db.models import Case, Count, F, Prefetch, Q, Sum, When
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 from django.views.decorators.http import require_POST
 
 from alokasi import documents, enums, services
@@ -56,6 +56,8 @@ from alokasi.models import (
     ContactMessage,
     DevelopmentReport,
     InfoPage,
+    InvestmentSector,
+    InvestmentZone,
     Invoice,
     IssuedDocument,
     LandPlot,
@@ -69,6 +71,7 @@ from file_operations.errors import FileScanError, FileScanPendingError, FileUnsa
 from utils import ratelimit
 from utils.app_links import officer_home
 from utils.client_ip import client_ip
+from utils.native import is_native
 
 User = get_user_model()
 S = enums.ApplicationStatus
@@ -243,24 +246,85 @@ def _status_filter(status: str) -> Q:
     return Q(status=status)
 
 
+# Urutan daftar lahan: kode -> kolom pengurut.
+PLOT_ORDERS = {
+    "": (_lazy("Kode lahan"), ("code",)),
+    "unggulan": (_lazy("Unggulan"), ("-is_featured", "code")),
+    "luas-desc": (_lazy("Luas terbesar"), ("-area_m2", "code")),
+    "luas-asc": (_lazy("Luas terkecil"), ("area_m2", "code")),
+    "tarif-asc": (_lazy("Tarif termurah"), ("rate", "code")),
+}
+# Saringan "Filter lainnya" pada daftar lahan (dibuka otomatis bila terpakai).
+MORE_PLOT_FILTERS = (
+    "jenis",
+    "kecamatan",
+    "kawasan",
+    "min",
+    "max",
+    "siap",
+    "dokumen",
+    "simpan",
+)
+
+
+def _hectares(value: str) -> Decimal | None:
+    """Luas (ha) dari kotak filter; "1,5" dan "1.5" sama-sama diterima."""
+    try:
+        number = Decimal(value.replace(",", "."))
+    except InvalidOperation:
+        return None
+    return number if number.is_finite() and 0 <= number < 10**9 else None
+
+
+def _filter_offer(plots, filters, applicant):
+    """Saringan penawaran: skema, sektor, kawasan, luas, kesiapan, tersimpan."""
+    if filters["skema"] == "sewa":
+        plots = plots.filter(offer_lease=True)
+    elif filters["skema"] == "alokasi":
+        plots = plots.filter(offer_allocation=True)
+    if filters["sektor"]:
+        plots = plots.filter(
+            sector__slug__in=filters["sektor"].split(","), sector__is_active=True
+        )
+    if filters["kawasan"]:
+        plots = plots.filter(zone__slug=filters["kawasan"], zone__is_published=True)
+    for key, lookup in (("min", "area_m2__gte"), ("max", "area_m2__lte")):
+        area = _hectares(filters[key])
+        if area is not None:
+            plots = plots.filter(**{lookup: area * 10000})
+        else:
+            filters[key] = ""
+    if filters["siap"]:
+        plots = plots.filter(land_preparation_done=True)
+    if filters["dokumen"]:
+        plots = plots.filter(has_technical_documents=True)
+    if applicant is None:
+        filters["simpan"] = ""
+    elif filters["simpan"]:
+        plots = plots.filter(pk__in=applicant.saved_plots.values("plot"))
+    return plots
+
+
 def _plot_queryset(request):
     plots = LandPlot.objects.filter(is_published=True).exclude(
         status=enums.PlotStatus.CLOSED
     )
     filters = {
-        "q": request.GET.get("q", "").strip(),
-        "jenis": request.GET.get("jenis", ""),
-        "status": request.GET.get("status", ""),
-        "kecamatan": request.GET.get("kecamatan", ""),
+        key: request.GET.get(key, "").strip()
+        for key in ("q", "status", "skema", "sektor", "urut", *MORE_PLOT_FILTERS)
     }
-    if filters["q"]:
-        q = filters["q"]
+    # Tiap kata dicari terpisah: "industri galang" menemukan lahan industri
+    # di Kecamatan Galang.
+    for word in filters["q"].split()[:8]:
         plots = plots.filter(
-            Q(code__icontains=q)
-            | Q(name__icontains=q)
-            | Q(village__icontains=q)
-            | Q(intended_use__icontains=q)
-            | Q(zoning__icontains=q)
+            Q(code__icontains=word)
+            | Q(name__icontains=word)
+            | Q(village__icontains=word)
+            | Q(district__icontains=word)
+            | Q(intended_use__icontains=word)
+            | Q(zoning__icontains=word)
+            | Q(sector__name__icontains=word, sector__is_active=True)
+            | Q(zone__name__icontains=word, zone__is_published=True)
         )
     if filters["jenis"] in enums.AllocationType.values:
         plots = plots.filter(allocation_type=filters["jenis"])
@@ -268,11 +332,33 @@ def _plot_queryset(request):
         plots = plots.filter(_status_filter(filters["status"]))
     if filters["kecamatan"]:
         plots = plots.filter(district=filters["kecamatan"])
-    return plots, filters
+    return _filter_offer(plots, filters, _applicant_of(request)), filters
+
+
+def _applicant_of(request):
+    if not request.user.is_authenticated:
+        return None
+    return getattr(request.user, "pemohon", None)
+
+
+def _ordered_plots(plots, filters):
+    """Urutkan daftar lahan; tarif mengikuti skema yang sedang disaring."""
+    rate = F("lease_rate_per_m2_year")
+    uwt = F("uwt_rate_per_m2_year")
+    if filters["skema"] == "alokasi":
+        rate = uwt
+    elif filters["skema"] != "sewa":
+        rate = Case(When(offer_lease=True, then=rate), default=uwt)
+    if filters["urut"] not in PLOT_ORDERS:
+        filters["urut"] = ""
+    return plots.annotate(rate=rate).order_by(*PLOT_ORDERS[filters["urut"]][1])
 
 
 def plot_list(request):
+    """Satu-satunya daftar lahan portal: cari, saring, urutkan, simpan, dan
+    bandingkan. Petanya satu juga: Peta Kawasan."""
     plots, filters = _plot_queryset(request)
+    plots = _ordered_plots(plots, filters).select_related("sector", "zone")
     districts = (
         LandPlot.objects.filter(is_published=True)
         .exclude(district="")
@@ -282,49 +368,30 @@ def plot_list(request):
     )
     query = request.GET.copy()
     query.pop("page", None)
+    applicant = _applicant_of(request)
     context = {
-        "page": _paginate(request, plots.order_by("code")),
+        "page": _paginate(request, plots),
         "filters": filters,
+        "sectors": InvestmentSector.objects.filter(is_active=True),
+        "zones": InvestmentZone.objects.filter(is_published=True),
         "districts": districts,
         "allocation_types": enums.AllocationType.choices,
         "statuses": [
             s for s in enums.PlotStatus.choices if s[0] != enums.PlotStatus.CLOSED
         ],
-        "geojson_url": reverse("portal:plot_geojson")
-        + (f"?{query.urlencode()}" if query else ""),
+        "orders": [(key, label) for key, (label, _columns) in PLOT_ORDERS.items()],
+        "more_active": sum(bool(filters[key]) for key in MORE_PLOT_FILTERS),
+        "is_applicant": applicant is not None,
+        "saved_codes": (
+            set(applicant.saved_plots.values_list("plot__code", flat=True))
+            if applicant
+            else set()
+        ),
+        # Aplikasi HP membaca tabel ini; tombol peramban tidak ikut.
+        "native": is_native(request),
         "querystring": query.urlencode(),
     }
     return render(request, "alokasi/portal/plot_list.html", context)
-
-
-def plot_geojson(request):
-    from kawasan.services import held_plots, plot_badge
-
-    plots, _filters = _plot_queryset(request)
-    held = held_plots()
-    features = []
-    for plot in plots.exclude(geometry__isnull=True):
-        status, status_label = plot_badge(plot, held)
-        features.append(
-            {
-                "type": "Feature",
-                "geometry": json.loads(plot.geometry.geojson),
-                "properties": {
-                    "code": plot.code,
-                    "name": plot.name,
-                    "status": status,
-                    "status_label": status_label,
-                    "allocation_type": plot.get_allocation_type_display(),
-                    "area_m2": float(plot.area_m2),
-                    "intended_use": plot.intended_use,
-                    "url": reverse("portal:plot_detail", args=[plot.code]),
-                },
-            }
-        )
-    response = JsonResponse({"type": "FeatureCollection", "features": features})
-    # Status lahan berubah real time: boleh disimpan, tetapi selalu dicek ulang.
-    response["Cache-Control"] = "public, no-cache"
-    return response
 
 
 def plot_detail(request, code):
@@ -769,7 +836,27 @@ def info_image(request, slug):
     return serve_file(page.image, inline=True)
 
 
+def _other_document_url(token) -> str | None:
+    """Halaman keaslian untuk kode milik modul lain: dokumen bertanda tangan
+    elektronik atau surat keluar."""
+    from dokumen.enums import SigningStatus
+    from dokumen.models import SigningDocument
+    from persuratan.enums import Status as LetterStatus
+    from persuratan.models import Letter
+
+    signed = SigningDocument.objects.filter(verify_token=token)
+    if signed.exclude(status=SigningStatus.DRAFT).exists():
+        return reverse("dokumen_portal:verify_token", args=[token])
+    if Letter.objects.filter(
+        verify_token=token, status=LetterStatus.PUBLISHED
+    ).exists():
+        return reverse("persuratan-verify", args=[token])
+    return None
+
+
 def verify_document(request, token=None):
+    """Satu pintu cek keaslian: dokumen alokasi, dokumen bertanda tangan
+    elektronik, dan surat keluar memakai kotak kode yang sama."""
     document = None
     form = VerifyCodeForm(request.GET or None)
     if token is None and form.is_valid():
@@ -783,6 +870,9 @@ def verify_document(request, token=None):
             .filter(token=token)
             .first()
         )
+        other = None if document else _other_document_url(token)
+        if other:
+            return redirect(other)
     # Setelah peralihan hak, KPT/PPT (atau IPH) sebelumnya tetap terdaftar
     # tetapi tidak lagi menunjukkan pemegang hak yang berlaku.
     transfer = None

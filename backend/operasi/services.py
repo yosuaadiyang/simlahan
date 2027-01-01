@@ -14,8 +14,10 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from asetlahan import enums as aset_enums
+from asetlahan import geo as aset_geo
 from asetlahan import scope as aset_scope
 from asetlahan import services as aset_services
+from asetlahan.models import EncroachmentCase
 from operasi import enums, geo
 from operasi.models import (
     RELEASED_PARCEL_STATUSES,
@@ -25,6 +27,7 @@ from operasi.models import (
     ChatMessage,
     CommandSettings,
     HuntingParkFinding,
+    IllegalFinding,
     Korwil,
     OfficerPosition,
     PatrolSession,
@@ -384,14 +387,6 @@ def leave_requests(user):
         Attendance.objects.filter(pk__in=pks)
         .select_related("user", "korwil")
         .order_by("date", "pk")
-    )
-
-
-def can_decide_leave(user, attendance) -> bool:
-    allowed = leave_deciders_q(user)
-    return (
-        allowed is not None
-        and Attendance.objects.filter(allowed, pk=attendance.pk).exists()
     )
 
 
@@ -1157,3 +1152,43 @@ def search(user, query: str, limit: int = 8) -> list[dict]:
         if user.has_perm(permission):
             results.extend(source(user, query, limit))
     return results
+
+
+# --------------------------------------------------------------------------
+# Temuan ilegal
+# --------------------------------------------------------------------------
+
+
+@transaction.atomic
+def open_encroachment_case(finding, user) -> EncroachmentCase:
+    """Buka kasus okupasi dari temuan ilegal; temuan yang sama tidak dibuka dua kali.
+
+    Temuan mencatat hasil kunjungan lapangan, sedangkan kasus okupasi mengurus
+    penertibannya (teguran, perkara, penyelesaian)."""
+    finding = IllegalFinding.objects.select_for_update().get(pk=finding.pk)
+    if finding.encroachment_id is not None:
+        return finding.encroachment
+    asset = (
+        aset_geo.asset_at(finding.location, user)
+        if finding.location is not None
+        else None
+    )
+    case = EncroachmentCase.objects.create(
+        title=f"{finding.get_activity_kind_display()} – {finding.location_name}"[:255],
+        asset=asset,
+        detection_method=aset_enums.DetectionMethod.PATROL,
+        location=finding.location,
+        detected_on=timezone.localtime(finding.created_at).date(),
+        encroacher_name=finding.owner_name,
+        encroached_area_m2=(
+            finding.area_ha * 10_000 if finding.area_ha is not None else None
+        ),
+        description="\n".join(
+            filter(None, [_("Temuan ilegal %s") % finding.number, finding.note])
+        ),
+        service_unit=asset.service_unit if asset else aset_scope.default_unit(user),
+        responsible=user,
+    )
+    finding.encroachment = case
+    finding.save(update_fields=["encroachment", "modified_at"])
+    return case

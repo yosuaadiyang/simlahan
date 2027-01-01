@@ -34,29 +34,31 @@ def _report(asset, **extra):
     return payload
 
 
-def test_field_app_pages(client, field_officer, make_asset):
-    make_asset()
+def test_old_field_app_address_opens_the_command_center(client, field_officer):
+    """Aplikasi lapangan lama kini tab Lapor di pusat komando."""
+    url = reverse("asetlahan-field")
+    assert client.get(url).url == reverse("operasi-command")
     client.force_login(field_officer)
-    page = client.get(reverse("asetlahan-field"))
-    assert page.status_code == 200 and b"field-config" in page.content
-    manifest = client.get(reverse("asetlahan-field-manifest")).json()
-    assert manifest["start_url"] == reverse("asetlahan-field")
+    assert client.get(url, follow=True).status_code == 200
+
+
+def test_old_service_worker_cleans_up_and_unregisters(client):
     worker = client.get(reverse("asetlahan-field-sw"))
     assert worker["Content-Type"].startswith("application/javascript")
-    assert b"lapangan-shell-" in worker.content
-    boundaries = client.get(reverse("asetlahan-field-boundaries")).json()
-    assert len(boundaries["features"]) == 1
+    assert worker["Cache-Control"] == "no-cache"
+    body = worker.content.decode()
+    assert "registration.unregister()" in body and "lapangan-" in body
+    assert "fetch" not in body
 
 
-def test_field_app_requires_permission(client, lawyer):
+def test_sync_permissions(client, lawyer, field_officer, make_asset):
+    url = reverse("asetlahan-field-sync")
+    # JSON 401, bukan pengalihan: antrean di ponsel tidak boleh mengira terkirim.
+    response = client.post(url, _report(make_asset()))
+    assert response.status_code == 401 and response.json()["error"]
     client.force_login(lawyer)
-    assert client.get(reverse("asetlahan-field")).status_code == 403
-    assert client.post(reverse("asetlahan-field-sync"), {}).status_code == 403
-
-
-def test_field_app_requires_login(client, seeded):
-    response = client.get(reverse("asetlahan-field"))
-    assert response.status_code == 302 and "/admin/login/" in response["Location"]
+    assert client.post(url, {}).status_code == 403
+    assert not FieldReport.objects.exists()
 
 
 def test_sync_is_idempotent_and_links_asset(client, field_officer, make_asset, units):
@@ -116,34 +118,3 @@ def test_expired_or_inactive_share_is_gone(client, make_asset):
         client.get(reverse("asetlahan-share-data", args=[share.token])).status_code
         == 404
     )
-
-
-def test_field_app_purges_offline_data_between_users(client, field_officer):
-    """Batas bidang & halaman tidak tersisa untuk pengguna berikutnya, dan
-    antrean laporan hanya milik petugas yang sedang masuk."""
-    import json
-    import subprocess
-
-    from django.contrib.staticfiles import finders
-
-    client.force_login(field_officer)
-    page = client.get(reverse("asetlahan-field")).content.decode()
-    config = json.loads(
-        page.split('id="field-config" type="application/json">')[1].split("</script>")[
-            0
-        ]
-    )
-    assert config["userId"] == field_officer.pk
-    worker = client.get(reverse("asetlahan-field-sw")).content.decode()
-    assert "purgePersonal" in worker and "response.redirected" in worker
-    assert "response.status === 401" in worker
-    script = open(finders.find("asetlahan/field.js"), encoding="utf-8").read()
-    assert "owner: config.userId" in script and "purgeOfflineData" in script
-    assert "item.owner === config.userId" in script
-    try:
-        result = subprocess.run(
-            ["node", "--check", "-"], input=worker, text=True, capture_output=True
-        )
-    except FileNotFoundError:  # pragma: no cover - Node tidak terpasang
-        return
-    assert result.returncode == 0, result.stderr

@@ -1,53 +1,33 @@
-"""Halaman publik /aset/: peta berbagi baca-saja dan aplikasi petugas lapangan (PWA).
+"""Halaman publik /aset/: peta berbagi baca-saja dan penerima laporan lapangan aset.
 
-Aplikasi lapangan dapat dipasang di ponsel (Android/iOS) dari peramban,
-bekerja luring (batas bidang & antrean laporan disimpan di perangkat), dan
-menyinkronkan laporan saat sinyal kembali. Sinkronisasi idempoten lewat
-``client_id`` sehingga pengiriman ulang tidak membuat laporan ganda.
+Laporan direkam petugas di pusat komando (tab Lapor, "Aset"), disimpan di
+perangkat bila tanpa sinyal, lalu dikirim ke ``field_sync``. Sinkronisasi
+idempoten lewat ``client_id`` sehingga pengiriman ulang tidak membuat laporan
+ganda. Alamat aplikasi lapangan yang lama dialihkan ke pusat komando.
 """
 
 import datetime
-import json
 import uuid
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import F
-from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
-from django.templatetags.static import static
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
-from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from alokasi.templatetags.alokasi_tags import angka
 from asetlahan import enums, geo, scope
-from asetlahan.models import EncroachmentCase, FieldReport, LandAsset, MapShare
-from utils import realtime
-from utils.pwa import shell_version
+from asetlahan.models import FieldReport, MapShare
 
 MAX_FEATURES = 5000
-# Versi dasar; sidik isi SHELL_STATIC ditambahkan otomatis (utils.pwa).
-SW_VERSION = "2"
-SHELL_STATIC = (
-    "asetlahan/field.js",
-    "asetlahan/field.css",
-    "simlahan/live.js",
-    "asetlahan/field-icon.svg",
-    "simlahan/tokens.css",
-    "simlahan/fonts/plus-jakarta-sans-latin-wght-normal.woff2",
-    "alokasi/vendor/leaflet/leaflet.js",
-    "alokasi/vendor/leaflet/leaflet.css",
-    "alokasi/vendor/leaflet/images/marker-icon.png",
-    "alokasi/vendor/leaflet/images/marker-shadow.png",
-)
 
 # --------------------------------------------------------------------------
 # Peta berbagi (tautan publik baca-saja)
@@ -194,151 +174,25 @@ def shared_map_data(request, token):
 
 
 # --------------------------------------------------------------------------
-# Aplikasi petugas lapangan (PWA)
+# Laporan lapangan aset (dikirim dari pusat komando, termasuk saat luring)
 # --------------------------------------------------------------------------
 
 
-def _field_user(request):
-    if not request.user.has_perm("asetlahan.add_fieldreport"):
-        return render(request, "asetlahan/field_forbidden.html", status=403)
-    return None
-
-
-@never_cache
-@staff_member_required
+@require_safe
 def field_app(request):
-    denied = _field_user(request)
-    if denied:
-        return denied
-    config = {
-        "center": [settings.MAP_CENTER_LAT, settings.MAP_CENTER_LNG],
-        "zoom": settings.MAP_DEFAULT_ZOOM,
-        # Batas bidang dimuat ulang saat aset/okupasi berubah (utils.realtime).
-        "realtimeSince": realtime.now_ms(),
-        "boundaries": reverse("asetlahan-field-boundaries"),
-        "sync": reverse("asetlahan-field-sync"),
-        "serviceWorker": reverse("asetlahan-field-sw"),
-        "scope": reverse("asetlahan-field"),
-        "login": reverse("admin:login") + "?next=" + reverse("asetlahan-field"),
-        "reportTypes": [
-            {"value": value, "label": str(label)}
-            for value, label in enums.FieldReportType.choices
-        ],
-        "user": request.user.get_full_name() or request.user.get_username(),
-        "userId": request.user.pk,
-    }
-    return render(request, "asetlahan/field_app.html", {"field_config": config})
-
-
-@require_GET
-def field_manifest(request):
-    start = reverse("asetlahan-field")
-    manifest = {
-        "name": _("SimLahan Lapangan"),
-        "short_name": _("Lapangan"),
-        "description": _(
-            "Patroli, temuan okupasi, dan foto lapangan, termasuk saat tanpa sinyal."
-        ),
-        "start_url": start,
-        "scope": start,
-        "display": "standalone",
-        "orientation": "portrait",
-        "background_color": "#ffffff",
-        "theme_color": "#1d82f5",
-        "lang": "id",
-        "icons": [
-            {
-                "src": static("asetlahan/field-icon.svg"),
-                "sizes": "any",
-                "type": "image/svg+xml",
-                "purpose": "any",
-            },
-            {
-                "src": static("asetlahan/field-icon-192.png"),
-                "sizes": "192x192",
-                "type": "image/png",
-            },
-            {
-                "src": static("asetlahan/field-icon-512.png"),
-                "sizes": "512x512",
-                "type": "image/png",
-            },
-        ],
-    }
-    return HttpResponse(json.dumps(manifest), content_type="application/manifest+json")
+    """Alamat lama aplikasi lapangan: kini tab Lapor di pusat komando."""
+    return redirect("operasi-command")
 
 
 @require_GET
 def field_service_worker(request):
-    shell = [
-        reverse("asetlahan-field"),
-        reverse("asetlahan-field-manifest"),
-    ] + [static(path) for path in SHELL_STATIC]
-    body = render(
+    """Pembersih untuk ponsel yang masih memasang aplikasi lapangan lama."""
+    response = render(
         request,
         "asetlahan/field_sw.js",
-        {
-            "shell": json.dumps(shell),
-            "boundaries": json.dumps(reverse("asetlahan-field-boundaries")),
-            "version": json.dumps(shell_version(SW_VERSION, *SHELL_STATIC)),
-        },
-        content_type="application/javascript",
-    ).content
-    response = HttpResponse(body, content_type="application/javascript; charset=utf-8")
+        content_type="application/javascript; charset=utf-8",
+    )
     response["Cache-Control"] = "no-cache"
-    return response
-
-
-@require_GET
-@staff_member_required
-def field_boundaries(request):
-    denied = _field_user(request)
-    if denied:
-        return denied
-    # Izin kirim laporan saja tidak cukup untuk melihat batas aset/kasus.
-    assets = scope.scoped(
-        LandAsset.objects.exclude(geometry__isnull=True), request.user
-    )
-    if not request.user.has_perm("asetlahan.view_landasset"):
-        assets = assets.none()
-    features = [
-        geo.feature(
-            asset.geometry,
-            {
-                "id": asset.pk,
-                "title": f"{asset.code} – {asset.name}",
-                "color": asset.status_color,
-                "kind": "aset",
-                "rows": [
-                    [_("Status"), asset.get_status_display()],
-                    [_("Luas"), f"{angka(asset.area_m2 or 0, 2)} m²"],
-                ],
-            },
-        )
-        for asset in assets[:MAX_FEATURES]
-    ]
-    cases = scope.scoped(
-        EncroachmentCase.objects.filter(status__in=enums.OPEN_ENCROACHMENT_STATUSES),
-        request.user,
-    )
-    if not request.user.has_perm("asetlahan.view_encroachmentcase"):
-        cases = cases.none()
-    features.extend(
-        geo.feature(
-            case.area_geometry or case.location,
-            {
-                "title": f"{case.number} {case.title}",
-                "color": "#cf222e",
-                "kind": "okupasi",
-                "rows": [[_("Status"), case.get_status_display()]],
-            },
-        )
-        for case in cases.exclude(area_geometry__isnull=True, location__isnull=True)[
-            :MAX_FEATURES
-        ]
-    )
-    response = JsonResponse(geo.collection(features))
-    response["Cache-Control"] = "private, no-cache"
     return response
 
 
@@ -438,9 +292,15 @@ def _place_report(report, user) -> None:
 
 
 @require_POST
-@staff_member_required
 def field_sync(request):
-    if not request.user.has_perm("asetlahan.add_fieldreport"):
+    user = request.user
+    if not (user.is_authenticated and user.is_active and user.is_staff):
+        # JSON 401, bukan pengalihan ke halaman masuk: pengalihan dibaca antrean
+        # di ponsel sebagai "terkirim" dan laporannya ikut terhapus.
+        return JsonResponse(
+            {"error": _("Sesi berakhir. Silakan masuk kembali.")}, status=401
+        )
+    if not user.has_perm("asetlahan.add_fieldreport"):
         return JsonResponse(
             {"error": _("Tidak berhak mengirim laporan lapangan.")}, status=403
         )

@@ -1,46 +1,67 @@
-{% extends "alokasi/portal/base.html" %}{% load alokasi_tags %}
-{% block title %}Peta & Ketersediaan Lahan{% endblock %}
-{% block head %}{% include "alokasi/portal/_leaflet.html" %}{% endblock %}
+{% extends "alokasi/portal/base.html" %}{% load static alokasi_tags %}
+{% block title %}Daftar Lahan{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
-<h1>Peta & ketersediaan lahan</h1>
-<form class="filters" method="get" role="search">
-  <div><label class="small muted" for="q">Cari</label><input id="q" type="search" name="q" value="{{ filters.q }}" placeholder="Kode, nama, kelurahan, peruntukan"></div>
-  <div><label class="small muted" for="jenis">Jenis alokasi</label>
-    <select id="jenis" name="jenis"><option value="">Semua</option>{% for v, l in allocation_types %}<option value="{{ v }}"{% if filters.jenis == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-  <div><label class="small muted" for="status">Status</label>
-    <select id="status" name="status"><option value="">Semua</option>{% for v, l in statuses %}<option value="{{ v }}"{% if filters.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-  <div><label class="small muted" for="kecamatan">Kecamatan</label>
-    <select id="kecamatan" name="kecamatan"><option value="">Semua</option>{% for d in districts %}<option value="{{ d }}"{% if filters.kecamatan == d %} selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
-  <div><button class="btn" type="submit">Terapkan</button></div>
+<div class="section-head" style="margin-top:0">
+  <div><h1 style="margin:0">Daftar lahan</h1><p>Saring lahan menurut kebutuhan usaha, lalu bandingkan, simpan, atau ajukan minat.</p></div>
+  <a class="btn btn-outline" href="{% url 'kawasan-public-map' %}">Lihat di peta</a>
+</div>
+<form class="plot-filters" method="get" role="search">
+  <div class="filters">
+    <div><label for="q">Cari</label><input id="q" type="search" name="q" value="{{ filters.q }}" placeholder="Kode, nama, lokasi, peruntukan"></div>
+    <div><label for="status">Status</label>
+      <select id="status" name="status"><option value="">Semua</option>{% for v, l in statuses %}<option value="{{ v }}"{% if filters.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label for="skema">Skema</label>
+      <select id="skema" name="skema"><option value="">Semua</option><option value="sewa"{% if filters.skema == "sewa" %} selected{% endif %}>Sewa</option><option value="alokasi"{% if filters.skema == "alokasi" %} selected{% endif %}>Alokasi (UWT)</option></select></div>
+    <div><label for="sektor">Sektor usaha</label>
+      <select id="sektor" name="sektor"><option value="">Semua</option>{% for s in sectors %}<option value="{{ s.slug }}"{% if filters.sektor == s.slug %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    <div><button class="btn" type="submit">Terapkan</button></div>
+  </div>
+  <details class="more-filters"{% if more_active %} open{% endif %}>
+    <summary>Filter lainnya{% if more_active %} ({{ more_active }} aktif){% endif %}</summary>
+    <div class="grid-filters">
+      <div><label for="jenis">Jenis alokasi</label>
+        <select id="jenis" name="jenis"><option value="">Semua</option>{% for v, l in allocation_types %}<option value="{{ v }}"{% if filters.jenis == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      {% if zones %}<div><label for="kawasan">Kawasan</label>
+        <select id="kawasan" name="kawasan"><option value="">Semua</option>{% for z in zones %}<option value="{{ z.slug }}"{% if filters.kawasan == z.slug %} selected{% endif %}>{{ z.name }}</option>{% endfor %}</select></div>{% endif %}
+      <div><label for="kecamatan">Kecamatan</label>
+        <select id="kecamatan" name="kecamatan"><option value="">Semua</option>{% for d in districts %}<option value="{{ d }}"{% if filters.kecamatan == d %} selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+      <div><label for="min">Luas minimum (ha)</label><input id="min" name="min" type="text" inputmode="decimal" value="{{ filters.min }}"></div>
+      <div><label for="max">Luas maksimum (ha)</label><input id="max" name="max" type="text" inputmode="decimal" value="{{ filters.max }}"></div>
+      <div><label for="urut">Urutkan</label>
+        <select id="urut" name="urut">{% for v, l in orders %}<option value="{{ v }}"{% if filters.urut == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <label class="check"><input type="checkbox" name="siap" value="1"{% if filters.siap %} checked{% endif %}> Siap bangun (pematangan lahan selesai)</label>
+      <label class="check"><input type="checkbox" name="dokumen" value="1"{% if filters.dokumen %} checked{% endif %}> Dokumen teknis tersedia</label>
+      {% if is_applicant %}<label class="check"><input type="checkbox" name="simpan" value="1"{% if filters.simpan %} checked{% endif %}> Hanya lahan tersimpan</label>{% endif %}
+    </div>
+  </details>
 </form>
 
-<div id="peta" class="map" data-map="list" data-geojson="{{ geojson_url }}" role="region" aria-label="Peta lahan"></div>
-<div class="legend">
-  <span style="--c:#059669">Tersedia</span>
-  <span style="--c:#d97706">Dalam proses permohonan</span>
-  <span style="--c:#7c3aed">Sudah dialokasikan</span>
-  <span style="--c:#db2777">Sudah disewakan</span>
-  <span style="--c:#64748b">Hubungi pengelola</span>
-</div>
-
+<p class="muted small plot-count" aria-live="polite">{{ page.paginator.count }} lahan{% if querystring %} · <a href="{% url 'portal:plot_list' %}">Hapus semua filter</a>{% endif %}</p>
 <div class="table-wrap">
 <table class="data">
-  <thead><tr><th>Kode</th><th>Nama / lokasi</th><th>Jenis</th><th>Luas</th><th>Arahan pemanfaatan</th><th>Status</th></tr></thead>
+  <thead><tr><th>Kode</th><th>Nama / lokasi</th><th>Luas</th><th>Arahan pemanfaatan</th><th>Skema & tarif per m²/tahun</th><th>Status</th>{% if not native %}<th><span class="skip">Aksi</span></th>{% endif %}</tr></thead>
   <tbody>
   {% for plot in page %}
     <tr>
       <td><a href="{% url 'portal:plot_detail' plot.code %}">{{ plot.code }}</a></td>
       <td>{{ plot.name }}{% if plot.village or plot.district %}<br><span class="small muted">{% if plot.village %}Kel. {{ plot.village }}{% endif %}{% if plot.village and plot.district %}, {% endif %}{% if plot.district %}Kec. {{ plot.district }}{% endif %}</span>{% endif %}</td>
-      <td>{{ plot.get_allocation_type_display }}</td>
-      <td style="white-space:nowrap">{{ plot.area_m2|angka:0 }}&nbsp;m²</td>
-      <td>{{ plot.intended_use|default:"-" }}</td>
+      <td style="white-space:nowrap">{{ plot.area_m2|hektare }}<br><span class="small muted">{{ plot.area_m2|angka:0 }}&nbsp;m²</span></td>
+      <td>{{ plot.intended_use|default:"-" }}{% if plot.sector and plot.sector.is_active %}<br><span class="small muted">{{ plot.sector.name }}</span>{% endif %}</td>
+      <td>{% if plot.offer_lease %}Sewa {{ plot.lease_rate_per_m2_year|rupiah }}{% endif %}{% if plot.offer_lease and plot.offer_allocation %}<br>{% endif %}{% if plot.offer_allocation %}{{ plot.get_allocation_type_display }}{% if plot.uwt_rate_per_m2_year %}, UWT {{ plot.uwt_rate_per_m2_year|rupiah }}{% endif %}{% endif %}{% if not plot.offer_lease and not plot.offer_allocation %}-{% endif %}</td>
       <td>{% status_lahan plot %}</td>
+      {% if not native %}<td><div class="tile-actions">
+        <button type="button" class="btn-icon" data-compare="{{ plot.code }}" aria-pressed="false" aria-label="Bandingkan {{ plot.code }}">Bandingkan</button>
+        {% if is_applicant %}<button type="button" class="btn-icon save-btn" data-save="{{ plot.code }}" data-save-url="{% url 'portal:plot_save' plot.code %}" aria-pressed="{% if plot.code in saved_codes %}true{% else %}false{% endif %}" aria-label="Simpan {{ plot.code }}"><span>{% if plot.code in saved_codes %}Tersimpan{% else %}Simpan{% endif %}</span></button>{% endif %}
+      </div></td>{% endif %}
     </tr>
   {% empty %}
-    <tr><td colspan="6" class="muted">Tidak ada lahan yang cocok dengan pencarian.</td></tr>
+    <tr><td colspan="{% if native %}6{% else %}7{% endif %}" class="muted">Tidak ada lahan yang cocok dengan pencarian. <a href="{% url 'portal:investment_request_create' %}">Ajukan usulan lokasi</a>.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% include "alokasi/portal/_pagination.html" %}
+{% include "alokasi/portal/investasi/_compare_bar.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'alokasi/investasi.js' %}"></script>{% endblock %}

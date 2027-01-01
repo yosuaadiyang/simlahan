@@ -10,7 +10,7 @@
     <div class="chips">{% for s in zone.sectors.all %}<span class="chip chip-sector" style="--c:{{ s.color }}">{{ s.icon }} {{ s.name }}</span>{% endfor %}</div>
   </div>
   <div class="actions-row">
-    <a class="btn btn-outline" href="{% url 'portal:investment_map' %}?kawasan={{ zone.slug }}">Buka di peta investasi</a>
+    <a class="btn btn-outline" href="{% url 'portal:plot_list' %}?kawasan={{ zone.slug }}">Saring di daftar lahan</a>
     <a class="btn btn-accent" href="{% url 'portal:investment_request_create' %}?kawasan={{ zone.slug }}">Ajukan minat di kawasan ini</a>
   </div>
 </div>

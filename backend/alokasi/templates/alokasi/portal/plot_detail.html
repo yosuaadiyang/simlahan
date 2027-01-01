@@ -2,7 +2,7 @@
 {% block title %}{{ plot.code }} {{ plot.name }}{% endblock %}
 {% block head %}{% include "alokasi/portal/_leaflet.html" %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
-<p class="small"><a href="{% url 'portal:investment_map' %}?lahan={{ plot.code|urlencode }}">‹ Peta investasi</a> · <a href="{% url 'portal:plot_list' %}">Peta lahan</a></p>
+<p class="small"><a href="{% url 'portal:plot_list' %}">‹ Daftar lahan</a>{% if plot.geometry %} · <a href="{% url 'kawasan-public-map' %}?lot={{ plot.code|urlencode }}">Lihat di peta kawasan</a>{% endif %}</p>
 <div class="actions-row" style="justify-content:space-between;align-items:flex-start">
   <div>
     <h1 style="margin-bottom:4px">{{ plot.name }} {% status_lahan plot %}</h1>
@@ -126,7 +126,7 @@
           </div>
         {% endif %}
       {% elif not can_interest and not own_investment %}
-        <p class="muted">Lahan ini sedang tidak menerima permohonan. <a href="{% url 'portal:investment_map' %}">Cari lahan lain</a>.</p>
+        <p class="muted">Lahan ini sedang tidak menerima permohonan. <a href="{% url 'portal:plot_list' %}?status=tersedia">Cari lahan lain</a>.</p>
       {% endif %}
     </div>
   </aside>

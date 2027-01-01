@@ -2,7 +2,7 @@
 {% block title %}Cek Keaslian Dokumen{% endblock %}
 {% block content %}
 <h1>Cek keaslian dokumen</h1>
-<p>Pindai kode QR pada KPT, PPT, Penetapan Lokasi, Surat Izin Peralihan Hak, atau surat layanan lainnya, atau masukkan kode verifikasinya.</p>
+<p>Pindai kode QR pada dokumen, atau masukkan kode verifikasi yang tercetak di dekatnya. Berlaku untuk semua dokumen SimLahan: dokumen alokasi (KPT, PPT, Penetapan Lokasi, Surat Izin Peralihan Hak), dokumen bertanda tangan elektronik, dan surat keluar.</p>
 <form method="get" action="{% url 'portal:verify' %}" class="card" style="max-width:640px">
   {% include "alokasi/portal/_form.html" with grid_class="stack" %}
   <button class="btn" type="submit">Periksa</button>

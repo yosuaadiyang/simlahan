@@ -50,7 +50,6 @@ ALLOWED = {
     "/admin/pengadaan/acquisitionproject/": {"administrator"},
     "/komando/": COMMAND,
     "/komando/api/warga/": COMMAND,
-    "/aset/lapangan/": {"administrator", "aset", "lapangan"},
     "/v1/lease/": LEASING | {"administrator"},
     "/v1/invoice/": (LEASING - {"penelusur"}) | {"administrator"},
     "/v1/pengadaan/project/": LEASING | ACQUISITION | {"administrator"},

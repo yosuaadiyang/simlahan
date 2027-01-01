@@ -61,6 +61,7 @@ from operasi.models import (
     ThreatZone,
     Ticket,
 )
+from utils.admin_links import current_request
 from utils.spreadsheet import neutralize_formula
 
 
@@ -1335,7 +1336,7 @@ class IllegalFindingVisitInline(admin.TabularInline):
 @admin.register(IllegalFinding)
 class IllegalFindingAdmin(OperasiGISAdmin):
     owner_field = "created_by"
-    list_select_related = ("korwil",)
+    list_select_related = ("korwil", "encroachment")
     list_display = (
         "number",
         "kind_badge",
@@ -1344,14 +1345,15 @@ class IllegalFindingAdmin(OperasiGISAdmin):
         "owner_name",
         "area_ha",
         "visit_count",
+        "case_link",
         "created_at",
     )
     list_display_links = ("number", "location_name")
     list_filter = ("activity_kind", "korwil")
     search_fields = ("number", "location_name", "owner_name", "manager_name")
-    readonly_fields = ("number", "created_by")
+    readonly_fields = ("number", "created_by", "case_link")
     inlines = (IllegalFindingVisitInline,)
-    actions = ("export_csv",)
+    actions = ("to_encroachment", "export_csv")
     fieldsets = (
         (
             None,
@@ -1381,7 +1383,7 @@ class IllegalFindingAdmin(OperasiGISAdmin):
             _("Lahan & usaha"),
             {"fields": ("area_ha", "forest_status", "business_started")},
         ),
-        (_("Catatan"), {"fields": ("note", "created_by")}),
+        (_("Catatan"), {"fields": ("note", "case_link", "created_by")}),
     )
 
     def get_queryset(self, request):
@@ -1397,6 +1399,47 @@ class IllegalFindingAdmin(OperasiGISAdmin):
     @admin.display(description=_("Kunjungan"), ordering="_visits")
     def visit_count(self, obj):
         return obj._visits
+
+    @admin.display(
+        description=_("Kasus okupasi"), ordering="encroachment", empty_value="-"
+    )
+    def case_link(self, obj):
+        case = obj.encroachment
+        if case is None:
+            return None
+        request = current_request.get()
+        if request is None or not request.user.has_perm(
+            "asetlahan.view_encroachmentcase"
+        ):
+            return case.number
+        return format_html(
+            '<a href="{}">{}</a> ({})',
+            reverse("admin:asetlahan_encroachmentcase_change", args=[case.pk]),
+            case.number,
+            case.get_status_display(),
+        )
+
+    def has_to_encroachment_permission(self, request):
+        return self.has_change_permission(request) and request.user.has_perm(
+            "asetlahan.add_encroachmentcase"
+        )
+
+    @admin.action(
+        description=_("Jadikan kasus okupasi"), permissions=["to_encroachment"]
+    )
+    def to_encroachment(self, request, queryset):
+        created = 0
+        for finding in queryset.filter(encroachment__isnull=True):
+            services.open_encroachment_case(finding, request.user)
+            created += 1
+        self.message_user(
+            request,
+            (
+                _("%d kasus okupasi dibuat.") % created
+                if created
+                else _("Temuan yang dipilih sudah punya kasus okupasi.")
+            ),
+        )
 
     def save_model(self, request, obj, form, change):
         if not change and obj.created_by_id is None:

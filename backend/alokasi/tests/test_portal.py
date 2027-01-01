@@ -68,7 +68,7 @@ def test_public_pages(client, plot, seeded):
     )
 
 
-def test_plot_list_filters_and_geojson(client, make_plot):
+def test_plot_list_filters(client, make_plot):
     a = make_plot(
         name="Kavling Pariwisata",
         allocation_type=enums.AllocationType.OPEN,
@@ -80,10 +80,72 @@ def test_plot_list_filters_and_geojson(client, make_plot):
         reverse("portal:plot_list"), {"jenis": "terbuka"}
     ).content.decode()
     assert a.code in page and b.code not in page and "Tersembunyi" not in page
-    data = client.get(reverse("portal:plot_geojson"), {"kecamatan": "Bulang"}).json()
-    assert data["type"] == "FeatureCollection"
-    assert [f["properties"]["code"] for f in data["features"]] == [b.code]
-    assert data["features"][0]["geometry"]["type"] == "MultiPolygon"
+    page = client.get(
+        reverse("portal:plot_list"), {"kecamatan": "Bulang"}
+    ).content.decode()
+    assert b.code in page and a.code not in page
+
+
+def _codes(client, **query):
+    page = client.get(reverse("portal:plot_list"), query).context["page"]
+    return [plot.code for plot in page]
+
+
+def test_plot_list_covers_the_old_investment_map_filters(client, make_plot):
+    """Saringan peta investasi lama semuanya ada di daftar lahan."""
+    make_plot(
+        code="SEWA-1",
+        name="Gudang",
+        district="Galang",
+        offer_lease=True,
+        offer_allocation=False,
+        lease_rate_per_m2_year=7000,
+        land_preparation_done=True,
+        area_m2=15_000,
+    )
+    make_plot(
+        code="ALOK-1",
+        name="Industri",
+        district="Bulang",
+        offer_lease=False,
+        offer_allocation=True,
+        uwt_rate_per_m2_year=3000,
+        has_technical_documents=True,
+        area_m2=90_000,
+    )
+    assert _codes(client, skema="sewa") == ["SEWA-1"]
+    assert _codes(client, skema="alokasi") == ["ALOK-1"]
+    assert _codes(client, siap="1") == ["SEWA-1"]
+    assert _codes(client, dokumen="1") == ["ALOK-1"]
+    assert _codes(client, min="1,5", max="2") == ["SEWA-1"]
+    assert _codes(client, q="industri bulang") == ["ALOK-1"]
+    assert _codes(client, urut="tarif-asc") == ["ALOK-1", "SEWA-1"]
+    assert _codes(client, urut="luas-desc") == ["ALOK-1", "SEWA-1"]
+    # Isian ngawur tidak membuat halaman gagal.
+    assert len(_codes(client, min="abc", max="NaN", urut="x", status="x")) == 2
+
+
+def test_plot_list_only_saved_plots(client, applicant, make_plot):
+    saved, other = make_plot(code="SIMPAN-1"), make_plot(code="LAIN-1")
+    client.force_login(applicant.user)
+    client.post(reverse("portal:plot_save", args=[saved.code]))
+    assert _codes(client, simpan="1") == [saved.code]
+    client.logout()
+    assert len(_codes(client, simpan="1")) == 2
+    assert other.code
+
+
+def test_old_investment_map_address_redirects(client, make_plot):
+    plot = make_plot()
+    url = reverse("portal:investment_map")
+    assert client.get(url).url == reverse("portal:plot_list") + "?status=tersedia"
+    assert (
+        client.get(url, {"skema": "sewa", "semua": "1", "asing": "x"}).url
+        == reverse("portal:plot_list") + "?skema=sewa"
+    )
+    response = client.get(url, {"lahan": plot.code})
+    assert response.url == f"{reverse('kawasan-public-map')}?lot={plot.code}"
+    assert client.get(url, follow=True).status_code == 200
 
 
 def test_unpublished_plot_hidden(client, make_plot):

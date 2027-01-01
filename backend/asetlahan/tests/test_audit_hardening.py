@@ -11,7 +11,7 @@ from django.urls import resolve, reverse
 from rest_framework.request import Request
 from rest_framework.test import APIClient, APIRequestFactory
 
-from asetlahan.models import FieldReport
+from asetlahan.models import EncroachmentCase, FieldReport
 from asetlahan.tests.conftest import make_user
 from utils.group_permissions import UserGroup
 
@@ -69,14 +69,28 @@ def test_officer_file_respects_module_switch(client, admin, seeded):
     assert client.get(url).status_code == 404
 
 
-def test_field_boundaries_need_view_permissions(client, seeded, units, make_asset):
-    make_asset(service_unit=units[0], name="Aset Batas")
+def test_command_asset_layer_needs_view_permissions(client, seeded, units, make_asset):
+    """Lapisan "Aset & okupasi": izin lihat per jenis data, dan sesuai unit."""
+    asset = make_asset(service_unit=units[0], name="Aset Batas")
+    make_asset(service_unit=units[1], name="Aset Unit Lain")
+    EncroachmentCase.objects.create(
+        title="Kasus Batas", asset=asset, location=asset.geometry.centroid
+    )
+    url = reverse("operasi-layer", args=["aset"])
     user = make_user("hanya-lapor", units=[units[0]])
-    user.user_permissions.add(Permission.objects.get(codename="add_fieldreport"))
-    client.force_login(user)
-    response = client.get(reverse("asetlahan-field-boundaries"))
-    assert response.status_code == 200
-    assert "Aset Batas" not in response.content.decode()
+
+    def grant(*codenames):
+        user.user_permissions.add(*Permission.objects.filter(codename__in=codenames))
+        client.force_login(type(user).objects.get(pk=user.pk))
+
+    grant("add_fieldreport", "view_korwil")
+    assert client.get(url).status_code == 403
+    grant("view_landasset")
+    body = client.get(url).content.decode()
+    assert "Aset Batas" in body
+    assert "Kasus Batas" not in body and "Aset Unit Lain" not in body
+    grant("view_encroachmentcase")
+    assert "Kasus Batas" in client.get(url).content.decode()
 
 
 def test_field_report_without_unit_rejected_for_multi_unit_officer(

@@ -34,7 +34,6 @@ SEEDS = [
     "/portal/investasi/",
     "/portal/kawasan/lacak/",
     "/komando/",
-    "/aset/lapangan/",
     "/akun/panduan/",
     "/akun/sandi/",
     "/v1/",
@@ -186,7 +185,7 @@ class _Crawl:
 
 class Command(BaseCommand):
     help = (
-        "Buka semua halaman (panel, portal, komando, aplikasi lapangan, akun, "
+        "Buka semua halaman (panel, portal, komando, akun, "
         "API) sebagai pengguna tertentu dan laporkan halaman yang error (5xx) "
         "serta tautan rusak (404). Keluar dengan kode 1 bila ada error."
     )

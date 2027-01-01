@@ -213,7 +213,7 @@ class InvestmentRequestForm(forms.ModelForm):
                 "Jelaskan jenis usaha, produk/layanan, tahapan pembangunan, dan "
                 "manfaatnya bagi daerah."
             ),
-            "plots": _("Opsional. Pilih hingga 10 lahan dari peta investasi."),
+            "plots": _("Opsional. Pilih hingga 10 lahan dari daftar lahan."),
             "requested_area_m2": _(
                 "Isi bila belum memilih lahan, atau bila kebutuhan berbeda dari luas lahan."
             ),

@@ -7,15 +7,16 @@
     <span class="eyebrow">Portal investasi & penggunaan lahan</span>
     <h1>Temukan lahan untuk usaha Anda, sewa atau alokasi, dalam satu portal</h1>
     <p>{{ config.investment_intro }}</p>
-    <form class="inv-search" method="get" action="{% url 'portal:investment_map' %}" role="search">
+    <form class="inv-search" method="get" action="{% url 'portal:plot_list' %}" role="search">
+      <input type="hidden" name="status" value="tersedia">
       <label class="skip" for="inv-q">Cari lahan</label>
       <input id="inv-q" type="search" name="q" placeholder="Cari kawasan, kelurahan, peruntukan…" autocomplete="off">
-      <button class="btn" type="submit">Jelajahi peta</button>
+      <button class="btn" type="submit">Cari lahan</button>
     </form>
     <div class="quick" aria-label="Pintasan">
-      <a href="{% url 'portal:investment_map' %}?skema=sewa">Lahan untuk disewa</a>
-      <a href="{% url 'portal:investment_map' %}?skema=alokasi">Lahan alokasi (UWT)</a>
-      <a href="{% url 'portal:investment_map' %}?siap=1">Siap bangun</a>
+      <a href="{% url 'portal:plot_list' %}?status=tersedia&amp;skema=sewa">Lahan untuk disewa</a>
+      <a href="{% url 'portal:plot_list' %}?status=tersedia&amp;skema=alokasi">Lahan alokasi (UWT)</a>
+      <a href="{% url 'portal:plot_list' %}?status=tersedia&amp;siap=1">Siap bangun</a>
       <a href="{% url 'portal:investment_request_create' %}">Ajukan minat investasi</a>
       {% if portal_applicant %}<a href="{% url 'portal:dashboard' %}">Dasbor saya</a>{% else %}<a href="{% url 'portal:investor_register' %}">Daftar sebagai investor</a>{% endif %}
     </div>
@@ -31,12 +32,12 @@
 </div>
 
 <div class="section-head">
-  <div><h2>Sektor usaha</h2><p>Pilih sektor untuk melihat lahan yang sesuai di peta.</p></div>
-  <a href="{% url 'portal:investment_map' %}">Lihat semua di peta ›</a>
+  <div><h2>Sektor usaha</h2><p>Pilih sektor untuk melihat lahan yang sesuai.</p></div>
+  <a href="{% url 'kawasan-public-map' %}">Lihat semua di peta ›</a>
 </div>
 <div class="sector-grid">
   {% for sector, count in sectors %}
-  <a class="sector-card" style="--c:{{ sector.color }}" href="{% url 'portal:investment_map' %}?sektor={{ sector.slug }}">
+  <a class="sector-card" style="--c:{{ sector.color }}" href="{% url 'portal:plot_list' %}?status=tersedia&amp;sektor={{ sector.slug }}">
     <span class="ico" aria-hidden="true">{{ sector.icon|default:"📍" }}</span>
     <span><strong>{{ sector.name }}</strong><span class="small">{{ count }} lahan tersedia</span></span>
   </a>
@@ -64,7 +65,7 @@
 {% if featured_plots %}
 <div class="section-head">
   <div><h2>Lahan pilihan</h2><p>Bandingkan hingga 4 lahan, simpan, atau langsung ajukan minat.</p></div>
-  <a href="{% url 'portal:investment_map' %}">Semua lahan ›</a>
+  <a href="{% url 'portal:plot_list' %}?status=tersedia">Semua lahan ›</a>
 </div>
 <div class="grid grid-3">
   {% for plot in featured_plots %}{% include "alokasi/portal/investasi/_plot_tile.html" %}{% endfor %}
@@ -92,7 +93,7 @@
 
 <div class="section-head"><div><h2>Alur investasi</h2></div></div>
 <ol class="steps">
-  <li><strong>Jelajahi</strong><br><span class="small muted">Saring lahan di peta menurut sektor, skema, luas, dan kesiapan.</span></li>
+  <li><strong>Jelajahi</strong><br><span class="small muted">Saring daftar lahan menurut sektor, skema, luas, dan kesiapan.</span></li>
   <li><strong>Ajukan minat</strong><br><span class="small muted">Pilih lahan atau gambar usulan lokasi, lalu jelaskan rencana usaha.</span></li>
   <li><strong>Konsultasi</strong><br><span class="small muted">Petugas meninjau, menjadwalkan pertemuan, atau kunjungan lapangan.</span></li>
   <li><strong>Penawaran</strong><br><span class="small muted">Terima penawaran lahan, tarif, dan jangka waktu di portal.</span></li>

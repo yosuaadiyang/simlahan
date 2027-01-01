@@ -103,7 +103,7 @@ OFFICERS = [
         "contoh.lapangan",
         UserGroup.PETUGAS_LAPANGAN,
         "Petugas Lapangan",
-        "/aset/lapangan/",
+        "/komando/",
     ),
     (
         "contoh.korwil",

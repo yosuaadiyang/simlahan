@@ -6,7 +6,6 @@ sesuai SKB 3 Menteri).
 """
 
 import datetime
-from functools import lru_cache
 
 
 def _holidays_between(start: datetime.date, end: datetime.date) -> set[datetime.date]:
@@ -74,10 +73,3 @@ def add_years(start: datetime.date, years: int) -> datetime.date:
     except ValueError:
         # 29 Februari → 28 Februari
         return start.replace(year=start.year + years, day=28)
-
-
-@lru_cache(maxsize=1)
-def unit_labels():
-    from django.utils.translation import gettext_lazy as _
-
-    return {"workdays": _("working days"), "days": _("days"), "years": _("years")}

@@ -4,7 +4,7 @@ Modul ini melengkapi pengadaan tanah, alokasi lahan, dan sewa dengan bank
 tanah terpusat: riwayat & silsilah kepemilikan, pemangku kepentingan,
 penilaian & pajak, keuangan lahan, perkara & advokat, okupasi/perambahan,
 citra satelit, survei, permukiman kembali, pengaduan, lelang, tugas & tim,
-urusan instansi, dokumen ber-OCR, peta tematik, dan aplikasi lapangan.
+urusan instansi, dokumen ber-OCR, peta tematik, dan laporan lapangan.
 """
 
 from django.db import models

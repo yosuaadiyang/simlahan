@@ -1054,6 +1054,16 @@ class IllegalFinding(TimeStampedModel):
     business_started = models.CharField(
         _("Mulai usaha berjalan"), max_length=128, blank=True, default=""
     )
+    encroachment = models.ForeignKey(
+        "asetlahan.EncroachmentCase",
+        verbose_name=_("Kasus okupasi"),
+        related_name="illegal_findings",
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.SET_NULL,
+        help_text=_("Kasus penertiban yang menindaklanjuti temuan ini."),
+    )
     created_by = _user_field(_("Dicatat oleh"))
     note = models.TextField(_("Catatan"), blank=True, default="")
 
