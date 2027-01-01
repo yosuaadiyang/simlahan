@@ -376,7 +376,7 @@
           ]
         },
         {
-          "url": "/admin/kawasan/papan/INV-2026-00001/terima-loi/",
+          "url": "/admin/kawasan/papan/INV-{TAHUN}-00001/terima-loi/",
           "name": "terima-loi",
           "mark": [
             [
@@ -591,10 +591,10 @@
           "actions": [
             {
               "fill": "#id_number",
-              "value": "INV-2026-00001"
+              "value": "INV-{TAHUN}-00001"
             },
             {
-              "js": "(async () => { const html = await (await fetch('/portal/investasi/permintaan/INV-2026-00001/')).text(); const pin = (html.match(/<dt>PIN<\\/dt><dd><strong>([0-9A-F]+)</) || [])[1] || ''; document.querySelector('#id_pin').value = pin; })()"
+              "js": "(async () => { const html = await (await fetch('/portal/investasi/permintaan/INV-{TAHUN}-00001/')).text(); const pin = (html.match(/<dt>PIN<\\/dt><dd><strong>([0-9A-F]+)</) || [])[1] || ''; document.querySelector('#id_pin').value = pin; })()"
             },
             {
               "click": "main button[type=submit]"

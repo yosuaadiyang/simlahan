@@ -604,10 +604,6 @@ class PlotApplicationPage extends Component<Props & WithRouterProps, State> {
                 //isApplicationFormDirty,
                 hasError: isSaveClicked && !areFormsValid,
               },
-              {
-                label: "Riwayat perubahan",
-                allow: true,
-              },
             ]}
             onTabClick={this.handleTabClick}
           />
@@ -627,10 +623,6 @@ class PlotApplicationPage extends Component<Props & WithRouterProps, State> {
               <ContentContainer>
                 {isEditMode ? <PlotApplicationEdit /> : <PlotApplication />}
               </ContentContainer>
-            </TabPane>
-
-            <TabPane>
-              <ContentContainer>{"Riwayat perubahan"}</ContentContainer>
             </TabPane>
           </TabContent>
         </PageContainer>

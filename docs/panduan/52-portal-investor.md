@@ -1,6 +1,6 @@
 # Bab 14 – Portal untuk investor
 
-Bab ini untuk **investor** dan pelaku usaha yang ingin **menyewa**, mendapat **alokasi (UWT)**, atau **bekerja sama** memanfaatkan lahan. Investor menjelajahi peta investasi, menyimpan dan membandingkan lahan, mengirim Letter of Intent (LoI), berkonsultasi dengan petugas, lalu menerima penawaran di portal.
+Bab ini untuk **investor** dan pelaku usaha yang ingin **menyewa**, mendapat **alokasi (UWT)**, atau **bekerja sama** memanfaatkan lahan. Investor mencari lahan di peta kawasan dan daftar lahan, menyimpan dan membandingkan lahan, mengirim Letter of Intent (LoI), berkonsultasi dengan petugas, lalu menerima penawaran di portal.
 
 Alur investasi:
 
@@ -49,8 +49,8 @@ Di bawahnya ada **Dokumen & perizinan** ([Bab 15](53-portal-dokumen.md)), **Pera
 
 ## 14.3 Mencari, menyimpan, dan membandingkan lahan
 
-1. Klik **Investasi** di menu atas, lalu **Jelajahi peta**. Cara menyaring (skema, sektor, **Filter lainnya**, **Urutkan**) dijelaskan di [Bab 12.3](50-portal-publik.md#123-investasi). Investor juga mendapat centang **Hanya lahan tersimpan** di **Filter lainnya**.
-2. Klik kartu lahan untuk membuka detailnya.
+1. Klik **Daftar Lahan** di menu atas. Cara menyaring (status, skema, sektor, **Filter lainnya**) dijelaskan di [Bab 12.2](50-portal-publik.md#122-daftar-lahan-dan-detail-lahan). Setelah masuk, di **Filter lainnya** ada juga centang **Hanya lahan tersimpan**. Ingin memilih dari peta? Buka **Peta Kawasan**.
+2. Klik kode lahan untuk membuka detailnya.
 
 ![Detail lahan bagi investor](gambar/portal/investor-lahan-detail.png)
 
@@ -63,7 +63,7 @@ Semua lahan yang disimpan ada di **Lahan tersimpan** (dari menu akun atau kartu 
 
 ![Lahan tersimpan](gambar/portal/investor-tersimpan.png)
 
-1. **Lihat di peta** (nomor 1) membuka peta investasi berisi lahan tersimpan saja.
+1. **Saring di daftar lahan** (nomor 1) membuka daftar lahan yang hanya berisi lahan tersimpan, lengkap dengan filternya.
 2. **Bandingkan** (nomor 2) di kartu lahan menambahkannya ke perbandingan.
 3. **Tersimpan** (nomor 3) menghapus lahan dari daftar.
 

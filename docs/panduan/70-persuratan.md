@@ -151,7 +151,7 @@ Setelah terbit, halaman surat menampilkan hasilnya:
 
 ## 17.7 Verifikasi keaslian
 
-Setiap PDF final memuat kode QR menuju halaman verifikasi di portal (`/portal/persuratan/verifikasi/…`). Penerima surat cukup memindai QR dengan kamera HP; tidak perlu akun.
+Setiap PDF final memuat kode QR menuju halaman verifikasi di portal (`/portal/persuratan/verifikasi/…`). Penerima surat cukup memindai QR dengan kamera HP, atau mengetik kode verifikasinya di portal (**Lainnya → Cek Dokumen**, [Bab 12.9](50-portal-publik.md#129-cek-keaslian-dokumen)); tidak perlu akun.
 
 ![Halaman verifikasi surat](gambar/persuratan/verifikasi.png)
 

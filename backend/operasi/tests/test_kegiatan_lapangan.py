@@ -13,8 +13,10 @@ from unittest import mock
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
 from django.utils import timezone
 
+from asetlahan.models import EncroachmentCase
 from operasi import enums, patrol, services
 from operasi.models import (
     Activity,
@@ -536,3 +538,67 @@ def test_field_officer_permissions_on_new_models(field):
     aset = make_user("aset", UserGroup.PETUGAS_ASET)
     assert aset.has_perm("operasi.view_illegalfinding")
     assert not aset.has_perm("operasi.add_illegalfinding")
+
+
+# --------------------------------------------------------------------------
+# Temuan ilegal -> kasus okupasi
+# --------------------------------------------------------------------------
+
+
+def test_illegal_finding_opens_one_encroachment_case(admin_user, korwil):
+    """Temuan lapangan diteruskan ke kasus penertiban, tidak dicatat ulang."""
+    finding = IllegalFinding.objects.create(
+        activity_kind=enums.IllegalActivityKind.OTHER,
+        location_name="Hutan Pos 500",
+        location=inside(korwil),
+        owner_name="Pemilik Uji",
+        area_ha="1.5000",
+        note="Pondok kayu baru",
+    )
+    client = login(admin_user)
+    url = reverse("admin:operasi_illegalfinding_changelist")
+    data = {"action": "to_encroachment", "_selected_action": [finding.pk]}
+    for _attempt in range(2):
+        assert client.post(url, data, follow=True).status_code == 200
+    case = EncroachmentCase.objects.get()
+    finding.refresh_from_db()
+    assert finding.encroachment == case
+    assert case.encroacher_name == "Pemilik Uji"
+    assert case.encroached_area_m2 == 15_000
+    assert case.location == finding.location
+    assert finding.number in case.description and "Pondok" in case.description
+    page = client.get(
+        reverse("admin:operasi_illegalfinding_change", args=[finding.pk])
+    ).content.decode()
+    assert case.number in page
+    case_page = client.get(
+        reverse("admin:asetlahan_encroachmentcase_change", args=[case.pk])
+    )
+    assert finding.number in case_page.content.decode()
+    # Kasus dihapus: temuannya tetap ada.
+    case.delete()
+    finding.refresh_from_db()
+    assert finding.encroachment is None
+
+
+def test_coordinator_cannot_open_encroachment_case(coordinator, korwil):
+    finding = IllegalFinding.objects.create(
+        location_name="Kebun", location=inside(korwil), korwil=korwil
+    )
+    login(coordinator).post(
+        reverse("admin:operasi_illegalfinding_changelist"),
+        {"action": "to_encroachment", "_selected_action": [finding.pk]},
+    )
+    assert not EncroachmentCase.objects.exists()
+
+
+def test_asset_report_types_do_not_duplicate_illegal_findings(field, seeded, units):
+    """Okupasi dilaporkan lewat satu pintu: Temuan ilegal bila petugas berhak."""
+    from operasi.views import _asset_report_choices
+
+    asset_officer = make_user("aset", UserGroup.PETUGAS_ASET, units=[units[0]])
+    assert "okupasi" not in {c["value"] for c in _asset_report_choices(field)}
+    assert "okupasi" in {c["value"] for c in _asset_report_choices(asset_officer)}
+    for user in (field, asset_officer):
+        page = login(user).get(reverse("operasi-command")).content.decode()
+        assert 'data-sub="aset"' in page and '"laporAset": true' in page

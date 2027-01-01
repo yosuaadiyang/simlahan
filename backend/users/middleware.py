@@ -1,4 +1,4 @@
-"""Wajibkan OTP surel bagi petugas yang masuk lewat sesi (panel /admin/, aplikasi lapangan).
+"""Wajibkan OTP surel bagi petugas yang masuk lewat sesi (panel /admin/, pusat komando).
 
 Login JWT aplikasi petugas memeriksa OTP di ``users.auth_views``; middleware
 ini menangani sesi Django. Aktif hanya bila ``OFFICER_OTP_REQUIRED=True``.

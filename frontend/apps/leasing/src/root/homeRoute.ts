@@ -16,7 +16,7 @@ const HOME_ROUTES: Array<[string, string]> = [
 ];
 
 /**
- * Halaman di luar aplikasi ini (panel admin, aplikasi lapangan, pusat komando)
+ * Halaman di luar aplikasi ini (panel admin, pusat komando)
  * untuk peran yang tidak memiliki halaman di aplikasi petugas.
  */
 const EXTERNAL_HOME_PAGES: Array<[string, string]> = [
@@ -31,7 +31,6 @@ const EXTERNAL_HOME_PAGES: Array<[string, string]> = [
   [UsersPermissions.VIEW_ALLOCATION, "/admin/alokasi/allocation/"],
   [UsersPermissions.VIEW_LANDASSET, "/admin/asetlahan/dasbor/"],
   [UsersPermissions.VIEW_LEGALCASE, "/admin/asetlahan/legalcase/"],
-  [UsersPermissions.ADD_FIELDREPORT, "/aset/lapangan/"],
 ];
 
 /**

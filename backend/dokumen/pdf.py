@@ -63,7 +63,7 @@ def _context(document, *, include_body: bool) -> dict:
     }
 
 
-def _merge(parts: list[bytes]) -> bytes:
+def merge_pdfs(parts: list[bytes]) -> bytes:
     from pypdf import PdfReader, PdfWriter
 
     writer = PdfWriter()
@@ -230,7 +230,7 @@ def signing_pdf(document) -> bytes:
     appendix = render_pdf(
         "dokumen/pdf/signed.html", _context(document, include_body=False)
     )
-    return _merge([stamped, appendix])
+    return merge_pdfs([stamped, appendix])
 
 
 def page_count(data: bytes) -> int:

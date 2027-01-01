@@ -79,7 +79,7 @@ Menyiapkan sewa: data sewa, penyewa, area, dasar sewa, dan inspeksi.
 ### Batas akses
 
 - Tidak mengubah kontrak, jaminan, keputusan, tagihan, atau pembayaran.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

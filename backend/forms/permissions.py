@@ -44,19 +44,27 @@ FORMS_GROUP_MODEL_PERMISSIONS: GroupModelPermissions = {
 }
 
 
+def _is_preparer(user) -> bool:
+    return PlotSearch.objects.filter(
+        preparers__in=User.objects.filter(id=user.id)
+    ).exists()
+
+
 class AnswerPermissions(PerMethodPermission):
     def has_permission(self, request, view):
         # Penyiap pencarian kavling boleh membuka/mengubah jawaban dari
         # pencarian yang ia siapkan (diperiksa per objek di bawah), tetapi
         # membuat jawaban baru tetap memerlukan izin forms.add_answer.
-        if (
-            getattr(view, "action", None) != "create"
-            and PlotSearch.objects.filter(
-                preparers__in=User.objects.filter(id=request.user.id)
-            ).exists()
-        ):
+        if getattr(view, "action", None) != "create" and _is_preparer(request.user):
             return True
         return super().has_permission(request, view)
+
+    def allows_method(self, request, method, view):
+        allowed = super().allows_method(request, method, view)
+        # Hanya untuk metadata: cek objek di bawah tetap memakai izin model.
+        if getattr(view, "action", None) == "metadata" and method != "POST":
+            return allowed or _is_preparer(request.user)
+        return allowed
 
     def has_object_permission(self, request, view, obj):
         if (
@@ -79,11 +87,15 @@ class OpeningRecordPermissions(PerMethodPermission):
     def has_permission(self, request, view):
         # Membuat berita acara oleh penyiap diperiksa per jawaban di
         # AnswerOpeningRecordSerializer.create().
-        if PlotSearch.objects.filter(
-            preparers__in=User.objects.filter(id=request.user.id)
-        ).exists():
+        if _is_preparer(request.user):
             return True
         return super().has_permission(request, view)
+
+    def allows_method(self, request, method, view):
+        allowed = super().allows_method(request, method, view)
+        if getattr(view, "action", None) == "metadata":
+            return allowed or _is_preparer(request.user)
+        return allowed
 
     def has_object_permission(self, request, view, obj):
         if obj.answer.statuses.filter(

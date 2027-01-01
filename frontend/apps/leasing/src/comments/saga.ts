@@ -1,5 +1,5 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { initialize, SubmissionError } from "redux-form";
+import { initialize } from "redux-form";
 import {
   attributesNotFound,
   notFound,
@@ -11,6 +11,7 @@ import {
   receiveIsSaveClicked,
 } from "./actions";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { FormNames } from "@/enums";
 import { displayUIMessage } from "@/util/helpers";
 import {
@@ -77,8 +78,7 @@ function* fetchCommentsByLeaseSaga({
         );
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -117,12 +117,12 @@ function* createCommentSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -154,12 +154,12 @@ function* editCommentSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

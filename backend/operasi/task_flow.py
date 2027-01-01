@@ -66,10 +66,6 @@ def worker_id(task):
     return None
 
 
-def last_event(task):
-    return task.komando_events.order_by("-created_at", "-pk").first()
-
-
 def stage(task, last=None) -> str:
     status = task.status
     if status == aset_enums.TaskStatus.DONE:

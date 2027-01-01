@@ -14,8 +14,7 @@ SimLahan terdiri dari beberapa aplikasi yang dibuka lewat peramban (Chrome, Edge
 |---|---|---|---|
 | **Aplikasi utama** | `/` | Petugas sewa, pengadaan tanah, Administrator | Sewa lahan, pengadaan tanah (UU 2/2012), kontak, laporan |
 | **Panel admin** | `/admin/` | Petugas alokasi, verifikasi, aset, hukum, pusat komando, persuratan, Administrator | Alokasi lahan, investasi, dokumen & perizinan, aset lahan, persuratan, data master |
-| **Pusat Komando** | `/komando/` | Petugas Lapangan, Koordinator Wilayah, Petugas Aset, Administrator | Peta operasi, absen, laporan kegiatan, warga, tugas, kinerja, chat (bisa dipasang di HP) |
-| **Aplikasi lapangan** | `/aset/lapangan/` | Petugas Lapangan, Petugas Aset | Laporan & foto lapangan aset, bisa tanpa sinyal |
+| **Pusat Komando** | `/komando/` | Petugas Lapangan, Koordinator Wilayah, Petugas Aset, Administrator | Peta operasi, absen, laporan kegiatan dan laporan aset, warga, tugas, kinerja, chat (bisa dipasang di HP dan dipakai tanpa sinyal) |
 | **Portal** | `/portal/` | Masyarakat, pemohon, investor | Informasi layanan, peta lahan, permohonan alokasi, minat investasi, pengaduan, cek keaslian dokumen |
 | **Halaman akun** | `/akun/panduan/`, `/akun/sandi/` | Semua petugas | Panduan peran singkat dan ganti kata sandi |
 | **Aplikasi HP** | Google Play dan App Store ("SimLahan") | Semua peran | Data, persetujuan, pusat komando, permohonan, dan peta dari HP Android atau iPhone ([Bab 19](72-aplikasi-hp.md)) |

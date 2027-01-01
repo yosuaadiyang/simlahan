@@ -467,7 +467,7 @@ Hanya untuk penawaran yang sudah **diterima** investor.
 
 ### 6.7 Sektor dan kawasan investasi
 
-- **Sektor investasi**: daftar sektor (industri, pariwisata, logistik, dsb.) beserta ikon yang dipakai sebagai saringan di peta investasi.
+- **Sektor investasi**: daftar sektor (industri, pariwisata, logistik, dsb.) beserta ikon yang dipakai sebagai saringan di halaman Investasi dan daftar lahan portal.
 - **Kawasan investasi**: kawasan yang ditampilkan di portal (deskripsi, insentif, infrastruktur, foto, sektor unggulan). Centang **Tampil di portal** dan **Unggulan** sesuai kebutuhan.
 
 ![Sektor investasi](../gambar/alokasi/sektor-investasi.png)
@@ -717,7 +717,7 @@ Setelah semua penerima selesai, status menjadi **Selesai**:
 
 Penerima membuka tautan di surel. Penerima dengan akun portal cukup masuk dengan akunnya; penerima tanpa akun memasukkan **kode verifikasi 6 angka** yang dikirim ke surelnya (berlaku 10 menit) dan, bila diatur, **kode akses** dari petugas. Ia lalu membaca dokumen, mengisi kolom isian, mencentang persetujuan, menggambar atau mengetik tanda tangan (atau memakai tanda tangan tersimpan), dan klik **Tanda tangani** atau **Setujui**. Ia juga bisa **Tolak dokumen** dengan alasan. Alamat IP dan perangkat tercatat. Rinciannya untuk pemegang hak ada di [Bab 15](../53-portal-dokumen.md).
 
-Siapa pun yang memegang PDF final bisa memeriksa keasliannya di portal (**Verifikasi dokumen**, lihat [Bab 12](../50-portal-publik.md)).
+Siapa pun yang memegang PDF final bisa memeriksa keasliannya di portal (**Lainnya → Cek Dokumen**, lihat [Bab 12.9](../50-portal-publik.md#129-cek-keaslian-dokumen)).
 
 <!-- akhir sisip -->
 

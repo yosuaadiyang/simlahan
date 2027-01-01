@@ -4,15 +4,8 @@
 {% block content %}
 <h1>Verifikasi dokumen elektronik</h1>
 {% if not document %}
-  {% if not_found %}<div class="alert alert-danger">Dokumen tidak ditemukan. Pastikan kode QR atau tautan berasal dari dokumen resmi.</div>{% endif %}
-  <section class="card dk-narrow">
-    <p>Masukkan kode verifikasi yang tercetak di bawah kode QR pada lembar pengesahan dokumen.</p>
-    <form method="get" class="dk-inline-form">
-      <label for="kode" class="sr-only">Kode verifikasi</label>
-      <input id="kode" name="kode" required maxlength="64" placeholder="mis. 1b4e28ba-2fa1-11d2-883f-0016d3cca427" autocomplete="off">
-      <button type="submit" class="btn">Periksa</button>
-    </form>
-  </section>
+  <div class="alert alert-danger">Dokumen tidak ditemukan. Pastikan kode QR atau tautan berasal dari dokumen resmi.</div>
+  <p><a class="btn btn-outline" href="{% url 'portal:verify' %}">Masukkan kode lain</a></p>
 {% else %}
   {% if document.status == 'selesai' %}
   <div class="alert alert-ok"><strong>Dokumen terdaftar dan sah ditandatangani secara elektronik.</strong> Selesai {{ document.completed_at|date:"d-m-Y H.i" }}.</div>

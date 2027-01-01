@@ -30,7 +30,7 @@ function* fetchBillingPeriodsSaga({
         yield put(notFound());
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }

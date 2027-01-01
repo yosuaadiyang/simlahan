@@ -48,12 +48,11 @@ def test_reserved_lot_is_not_offered_anywhere(client, taken):
 
 
 def test_plot_list_filters_and_colours_follow_the_lot(client, taken):
-    url, data = reverse("portal:plot_list"), reverse("portal:plot_geojson")
+    url = reverse("portal:plot_list")
     assert taken.code not in client.get(url, {"status": "tersedia"}).content.decode()
     page = client.get(url, {"status": "dipesan"}).content.decode()
     assert taken.code in page and "Sudah dipesan" in page
-    row = client.get(data).json()["features"][0]["properties"]
-    assert (row["status"], row["status_label"]) == ("dipesan", "Sudah dipesan")
+    assert "badge-dipesan" in page
 
 
 def test_open_lot_can_be_requested_again(client, taken):

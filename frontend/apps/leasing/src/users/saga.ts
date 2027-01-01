@@ -32,8 +32,7 @@ function* fetchUsersSaga({
         yield put(receiveUsers(results));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }

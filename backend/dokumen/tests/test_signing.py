@@ -416,8 +416,15 @@ def test_verify_page_and_hash_match(client, draft, officer):
         },
     )
     assert "salinan resmi" in response.content.decode()
+    # Satu kotak kode untuk semua dokumen: alamat lama dialihkan ke sana, dan
+    # kode dokumen bertanda tangan elektronik tetap sampai ke halamannya.
+    general = reverse("portal:verify")
+    assert client.get(reverse("dokumen_portal:verify")).url == general
     response = client.get(reverse("dokumen_portal:verify") + "?kode=bukan-uuid")
-    assert response.status_code == 200
+    assert response.url == f"{general}?code=bukan-uuid"
+    assert client.get(response.url).status_code == 200
+    response = client.get(general, {"code": str(draft.verify_token)})
+    assert response.url == url
 
 
 def test_recipient_tokens_are_unique(draft):

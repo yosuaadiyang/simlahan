@@ -2,6 +2,7 @@ import { all, call, fork, put, takeLatest } from "redux-saga/effects";
 import { SubmissionError } from "redux-form";
 import { navigateTo } from "@/root/navigationService";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import {
   hideEditMode,
@@ -69,8 +70,7 @@ function* fetchRentBasisListSaga({
         yield put(receiveRentBasisList(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -97,10 +97,10 @@ function* fetchSingleRentBasisSaga({
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -134,12 +134,12 @@ function* createRentBasisSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -175,9 +175,9 @@ function* editRentBasisSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

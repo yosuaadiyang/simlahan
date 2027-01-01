@@ -64,7 +64,7 @@ Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa
 
 ### Menu yang Anda lihat
 
-- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, peta, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya, ajukan LoI), Daftar Lahan, Investasi (beranda peluang, sektor, kawasan, bandingkan), Layanan, Informasi, Bantuan → Panduan investor
 - Lacak (`/portal/lacak/`): cukup nomor dan PIN untuk melihat posisi LoI di alur internal dan progres lot (tahap, HPL/PL/C&C)
 - Akun saya, menu samping: Dasbor (permintaan berjalan dan peta lot Anda, penawaran, jadwal konsultasi, lahan sesuai minat), Buat permohonan, Data dan riwayat, Lahan tersimpan, Dokumen, Pengaturan akun (sektor minat, asal modal, negara asal, situs web, kata sandi)
 
@@ -88,7 +88,7 @@ Akun pemohon portal dengan profil investor: mencari lahan, mengajukan minat sewa
 ## Urutan kerja Anda
 
 1. Daftar sebagai investor ([14.1 Mendaftar sebagai investor](#141-mendaftar-sebagai-investor)), lalu masuk ([13.1 Masuk ke portal](#131-masuk-ke-portal)).
-2. Cari lahan di peta investasi, simpan, dan bandingkan ([14.3 Mencari, menyimpan, dan membandingkan lahan](#143-mencari-menyimpan-dan-membandingkan-lahan)).
+2. Cari lahan di peta kawasan atau daftar lahan, simpan, dan bandingkan ([14.3 Mencari, menyimpan, dan membandingkan lahan](#143-mencari-menyimpan-dan-membandingkan-lahan)).
 3. Kirim Letter of Intent: lokasi, rencana usaha, data perusahaan, dan surat minat ([14.4 Mengajukan Letter of Intent](#144-mengajukan-letter-of-intent)).
 4. Pantau jadwal konsultasi dan pesan petugas ([14.5 Memantau permintaan](#145-memantau-permintaan)); terima atau tolak penawaran ([14.6 Menjawab penawaran](#146-menjawab-penawaran)).
 5. Setelah penawaran diterima, lanjutkan ke kontrak atau permohonan alokasi ([14.7 Setelah penawaran diterima](#147-setelah-penawaran-diterima)) dan kelola dokumen perizinan (Bagian B).
@@ -127,8 +127,8 @@ Di bawahnya ada **Dokumen & perizinan** ([Bab 15](../53-portal-dokumen.md)), **P
 
 ### 14.3 Mencari, menyimpan, dan membandingkan lahan
 
-1. Klik **Investasi** di menu atas, lalu **Jelajahi peta**. Cara menyaring (skema, sektor, **Filter lainnya**, **Urutkan**) dijelaskan di [Bab 12.3](../50-portal-publik.md#123-investasi). Investor juga mendapat centang **Hanya lahan tersimpan** di **Filter lainnya**.
-2. Klik kartu lahan untuk membuka detailnya.
+1. Klik **Daftar Lahan** di menu atas. Cara menyaring (status, skema, sektor, **Filter lainnya**) dijelaskan di [Bab 12.2](../50-portal-publik.md#122-daftar-lahan-dan-detail-lahan). Setelah masuk, di **Filter lainnya** ada juga centang **Hanya lahan tersimpan**. Ingin memilih dari peta? Buka **Peta Kawasan**.
+2. Klik kode lahan untuk membuka detailnya.
 
 ![Detail lahan bagi investor](../gambar/portal/investor-lahan-detail.png)
 
@@ -141,7 +141,7 @@ Semua lahan yang disimpan ada di **Lahan tersimpan** (dari menu akun atau kartu 
 
 ![Lahan tersimpan](../gambar/portal/investor-tersimpan.png)
 
-1. **Lihat di peta** (nomor 1) membuka peta investasi berisi lahan tersimpan saja.
+1. **Saring di daftar lahan** (nomor 1) membuka daftar lahan yang hanya berisi lahan tersimpan, lengkap dengan filternya.
 2. **Bandingkan** (nomor 2) di kartu lahan menambahkannya ke perbandingan.
 3. **Tersimpan** (nomor 3) menghapus lahan dari daftar.
 

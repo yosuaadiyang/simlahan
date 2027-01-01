@@ -1,5 +1,4 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import {
   fetchInvoicesByLease,
   receiveInvoiceToCredit,
@@ -12,6 +11,7 @@ import {
   creditInvoiceSet as creditInvoiceSetAction,
 } from "./slice";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import { creditInvoiceSet, fetchInvoiceSetsByLease } from "./requests";
 
@@ -38,7 +38,7 @@ function* fetchInvoiceSetsByLeaseSaga({
         yield put(notFound());
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -74,7 +74,7 @@ function* creditInvoiceSetSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

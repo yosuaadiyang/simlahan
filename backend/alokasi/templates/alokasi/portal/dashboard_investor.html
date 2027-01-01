@@ -68,14 +68,14 @@
 <div class="section-head">
   <div><h2>{% if interest_sectors %}Lahan sesuai minat Anda{% else %}Lahan pilihan{% endif %}</h2>
   {% if interest_sectors %}<div class="chips" style="margin-top:6px">{% for s in interest_sectors %}<span class="chip chip-sector" style="--c:{{ s.color }}">{{ s.icon }} {{ s.name }}</span>{% endfor %}</div>{% else %}<p>Pilih sektor usaha di <a href="{% url 'portal:profile' %}">pengaturan akun</a> agar rekomendasi lebih tepat.</p>{% endif %}</div>
-  <a href="{% url 'portal:investment_map' %}">Semua di peta peluang</a>
+  <a href="{% url 'portal:plot_list' %}?status=tersedia">Semua lahan tersedia</a>
 </div>
 {% if recommended %}
 <div class="grid grid-3 grid-fill">
   {% for plot in recommended %}{% include "alokasi/portal/investasi/_plot_tile.html" %}{% endfor %}
 </div>
 {% else %}
-<div class="card"><p class="muted" style="margin:0">Belum ada lahan baru yang cocok. Lihat semua peluang di <a href="{% url 'portal:investment_map' %}">peta investasi</a> atau minta saran petugas lewat formulir LoI.</p></div>
+<div class="card"><p class="muted" style="margin:0">Belum ada lahan baru yang cocok. Lihat semua peluang di <a href="{% url 'portal:plot_list' %}?status=tersedia">daftar lahan</a> atau minta saran petugas lewat formulir LoI.</p></div>
 {% endif %}
 
 <div class="dasbor-lain">

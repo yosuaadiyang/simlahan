@@ -1,5 +1,4 @@
 import { all, call, fork, put, select, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import {
   hideContactModal,
   hideEditMode,
@@ -13,6 +12,7 @@ import {
 } from "./actions";
 import { navigateTo } from "@/root/navigationService";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import {
   createContact,
@@ -67,8 +67,7 @@ function* fetchContactsSaga({
         break;
 
       case 401:
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -100,7 +99,7 @@ export function* fetchSingleContactSaga({
       case 404:
       case 500:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -138,12 +137,12 @@ function* createContactSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -175,12 +174,12 @@ function* editContactSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -219,12 +218,12 @@ function* createContactOnModalSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -263,12 +262,12 @@ function* editContactOnModalSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

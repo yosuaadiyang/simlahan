@@ -43,8 +43,9 @@ Variabel lingkungan:
 |---|---|
 | `PANDUAN_SANDI` | Sandi akun contoh (wajib). Jangan ditulis ke berkas di repositori. |
 | `PANDUAN_URL` | Alamat sistem latihan. Bawaan `http://localhost:8080`. |
-| `PANDUAN_BERSIHKAN_CACHE` | Perintah pengosong cache sebelum setiap masuk, agar tidak terkena batas percobaan masuk. Contoh: `psql -h localhost -U simlahan simlahan -qc "delete from simlahan_cache"` |
+| `PANDUAN_BERSIHKAN_CACHE` | Perintah pengosong hitungan percobaan masuk sebelum setiap masuk, agar tidak terkena batas percobaan masuk. Contoh: `psql -h localhost -U simlahan simlahan -qc "delete from utils_ratecounter"` |
 | `PANDUAN_CHROMIUM` | Lokasi Chromium bila tidak memakai bawaan Playwright. |
+| `PANDUAN_TAHUN` | Tahun pada nomor data contoh (`{TAHUN}` di `spesifikasi/`, misalnya `ALK-{TAHUN}-00006`). Bawaan: tahun ini. |
 | `PANDUAN_GAMBAR_KE` | Simpan gambar ke folder lain dulu (untuk dibandingkan) alih-alih menimpa `gambar/`. |
 
 ## 3. Mengambil ulang gambar

@@ -207,7 +207,7 @@ def _basemaps():
 
 
 def _extra_layers(request) -> list[dict]:
-    """Lapisan modul lain (aset, okupasi, bidang pengadaan, referensi RTRW, dst.)."""
+    """Lapisan modul lain (bidang pengadaan, lahan alokasi, referensi RTRW, dst.)."""
     from asetlahan.admin_views import _map_layers
 
     if not request.user.has_perm(
@@ -223,10 +223,26 @@ def _extra_layers(request) -> list[dict]:
             "pk", flat=True
         )
     }
+    if request.user.has_perm("asetlahan.view_landasset"):
+        # Sudah ada sebagai lapisan komando "Aset & okupasi".
+        shared |= {"aset", "okupasi"}
     layers = [layer for layer in _map_layers(request) if layer["key"] not in shared]
     for layer in layers:
         layer["visible"] = False
     return layers
+
+
+def _asset_report_choices(user) -> list[dict]:
+    """Jenis laporan aset. Petugas yang bisa mencatat Temuan ilegal melaporkan
+    okupasi hanya lewat temuan itu, supaya satu kejadian tidak tercatat dua kali."""
+    choices = aset_enums.FieldReportType.choices
+    if user.has_perm("operasi.add_activity") and user.has_perm(
+        "operasi.add_illegalfinding"
+    ):
+        choices = [
+            c for c in choices if c[0] != aset_enums.FieldReportType.ENCROACHMENT
+        ]
+    return _choices(choices)
 
 
 def _config(request) -> dict:
@@ -281,6 +297,8 @@ def _base_config(request) -> dict:
         "tugas": user.has_perm("asetlahan.view_task"),
         "ubahTugas": user.has_perm("asetlahan.change_task"),
         "buatTugas": user.has_perm("asetlahan.add_task"),
+        "aset": user.has_perm("asetlahan.view_landasset"),
+        "laporAset": user.has_perm("asetlahan.add_fieldreport"),
         "laporanHarian": user.has_perm("operasi.view_dailyreport"),
         "kirimLaporan": user.has_perm("operasi.add_dailyreport"),
         "rekap": user.has_perm("operasi.view_activity"),
@@ -362,6 +380,7 @@ def _base_config(request) -> dict:
                     if c[0] in enums.ABSENCE_STATUSES
                 ]
             ),
+            "assetReport": _asset_report_choices(user),
             "taskStatus": _choices(aset_enums.TaskStatus.choices),
             "priority": _choices(aset_enums.Priority.choices),
         },
@@ -400,6 +419,7 @@ def _base_config(request) -> dict:
             "tasks": reverse("operasi-tasks"),
             "task": reverse("operasi-task", args=[0]),
             "taskAssignees": reverse("operasi-task-assignees"),
+            "assetReports": reverse("asetlahan-field-sync"),
             "dailyReports": reverse("operasi-daily-reports"),
             "dailyReportCompose": reverse("operasi-daily-report-compose"),
             "dailyReportFinish": reverse("operasi-daily-report-finish"),
@@ -933,6 +953,14 @@ def _patrol_features(request):
             )
 
 
+def _asset_features(request):
+    """Aset dan kasus okupasi terbuka sebagai satu lapisan; bagian dari lapisan
+    komando agar tersimpan di perangkat untuk pemakaian tanpa sinyal."""
+    from asetlahan.admin_views import field_layer_features
+
+    return field_layer_features(request)
+
+
 LAYERS = {
     "korwil": ("operasi.view_korwil", _korwil_features),
     "warga": ("operasi.view_resident", _resident_features),
@@ -942,6 +970,7 @@ LAYERS = {
     "sos": ("operasi.view_sosalert", _sos_features),
     "temuan": ("operasi.view_illegalfinding", _illegal_features),
     "patroli": ("operasi.view_patrolsession", _patrol_features),
+    "aset": ("asetlahan.view_landasset", _asset_features),
 }
 
 

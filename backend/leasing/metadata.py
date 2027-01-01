@@ -60,17 +60,18 @@ class FieldsMetadata(FieldPermissionsMetadataMixin, SimpleMetadata):
                 metadata["methods"] = method_permissions
 
         # Determine methods the user has permission to for custom views
-        # and viewsets that are using PerMethodPermission.
-        if PerMethodPermission in view.permission_classes:
-            permission = PerMethodPermission()
-            method_permissions = {}
-            for method in view.allowed_methods:
-                required_perms = permission.get_required_permissions(method, view)
-                method_permissions[method.upper()] = request.user.has_perms(
-                    required_perms
-                )
-
-            metadata["methods"] = method_permissions
+        # and viewsets that are using PerMethodPermission (or a subclass of it).
+        for permission_class in view.permission_classes:
+            if not (
+                isinstance(permission_class, type)
+                and issubclass(permission_class, PerMethodPermission)
+            ):
+                continue
+            permission = permission_class()
+            metadata["methods"] = {
+                method.upper(): permission.allows_method(request, method.upper(), view)
+                for method in {*view.allowed_methods, *_detail_methods(view)}
+            }
 
         return metadata
 
@@ -122,6 +123,13 @@ class FieldsMetadata(FieldPermissionsMetadataMixin, SimpleMetadata):
             ]
 
         return field_info
+
+
+def _detail_methods(view) -> set[str]:
+    """Metode ubah/hapus satu baris. OPTIONS dipanggil di alamat daftar, padahal
+    halaman detail memakai metadata yang sama untuk tombol Ubah dan Hapus."""
+    handlers = {"PUT": "update", "PATCH": "partial_update", "DELETE": "destroy"}
+    return {method for method, name in handlers.items() if hasattr(view, name)}
 
 
 def _is_pengadaan_serializer(field) -> bool:

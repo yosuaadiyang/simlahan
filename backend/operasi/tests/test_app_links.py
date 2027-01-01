@@ -37,10 +37,10 @@ def test_links_follow_roles(seeded, units, manager, field):
     reader.is_staff = False
     reader.save()
     assert keys(reader) == ["utama", "portal"]
-    assert keys(field) == ["admin", "komando", "lapangan", "portal"]
+    assert keys(field) == ["admin", "komando", "portal"]
     assert keys(manager)[:3] == ["utama", "admin", "komando"]
     asset = make_user("aset", UserGroup.PETUGAS_ASET, units=[units[0]])
-    assert keys(asset) == ["admin", "komando", "lapangan", "portal"]
+    assert keys(asset) == ["admin", "komando", "portal"]
     manager.is_active = False
     assert keys(manager) == ["portal"]
 
@@ -48,11 +48,10 @@ def test_links_follow_roles(seeded, units, manager, field):
 def test_every_officer_surface_links_to_the_others(manager):
     client = login(manager)
     expected = {
-        "/admin/": ("/", "/komando/", "/aset/lapangan/", "/portal/"),
-        "/komando/": ("/", "/admin/", "/aset/lapangan/", "/portal/"),
-        "/aset/lapangan/": ("/", "/admin/", "/komando/", "/portal/"),
-        "/portal/": ("/", "/admin/", "/komando/", "/aset/lapangan/"),
-        "/akun/panduan/": ("/", "/admin/", "/komando/", "/aset/lapangan/", "/portal/"),
+        "/admin/": ("/", "/komando/", "/portal/"),
+        "/komando/": ("/", "/admin/", "/portal/"),
+        "/portal/": ("/", "/admin/", "/komando/"),
+        "/akun/panduan/": ("/", "/admin/", "/komando/", "/portal/"),
     }
     for page, urls in expected.items():
         response = client.get(page)
@@ -62,7 +61,7 @@ def test_every_officer_surface_links_to_the_others(manager):
 
 def test_field_officer_sees_only_permitted_apps(field):
     body = login(field).get("/admin/").content.decode()
-    assert hrefs(body, "/komando/", "/aset/lapangan/", "/portal/") == []
+    assert hrefs(body, "/komando/", "/portal/") == []
     assert "⇄ Aplikasi utama" not in body  # tanpa halaman di aplikasi utama
     body = login(field).get("/portal/akun/").content.decode()
     assert hrefs(body, "/admin/", "/komando/") == []

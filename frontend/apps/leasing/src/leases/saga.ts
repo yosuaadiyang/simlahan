@@ -52,6 +52,7 @@ import {
   fetchLeasesForContactAttributes as fetchLeasesForContactAttributesAction,
 } from "./slice";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import {
   fetchInvoicesByLease,
   receiveIsCreateClicked,
@@ -148,8 +149,7 @@ function* fetchLeasesByBBoxSaga({ payload: query }): Generator<any, any, any> {
         yield put(receiveLeasesByBBox(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFoundByBBox());
         break;
     }
@@ -174,7 +174,7 @@ function* fetchSingleLeaseSaga({ payload: id }): Generator<any, any, any> {
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -205,10 +205,10 @@ function* fetchSingleLeaseAfterEditSaga({ payload }): Generator<any, any, any> {
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -284,12 +284,12 @@ function* createLeaseSaga({ payload }): Generator<any, any, any> {
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -330,12 +330,12 @@ function* deleteLeaseSaga({ payload: leaseId }): Generator<any, any, any> {
       case 400:
       case 401:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -376,9 +376,9 @@ function* patchLeaseSaga({ payload: lease }): Generator<any, any, any> {
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -411,13 +411,7 @@ function* patchLeaseInvoiceNotesSaga({
 
       case 403:
         yield put(notFound());
-        yield put(
-          receiveError(
-            new SubmissionError({
-              ...bodyAsJson,
-            }),
-          ),
-        );
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       case 400:
@@ -432,9 +426,9 @@ function* patchLeaseInvoiceNotesSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -477,9 +471,9 @@ function* sendEmailSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -517,7 +511,7 @@ function* startInvoicingSaga({ payload: leaseId }): Generator<any, any, any> {
 
       default:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -552,7 +546,7 @@ function* stopInvoicingSaga({ payload: leaseId }): Generator<any, any, any> {
 
       default:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -589,7 +583,7 @@ function* setRentInfoCompleteSaga({
 
       default:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -626,7 +620,7 @@ function* setRentInfoUncompleteSaga({
 
       default:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -656,7 +650,7 @@ function* createChargeSaga({ payload }): Generator<any, any, any> {
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -743,8 +737,7 @@ function* fetchLeasesForContactSaga({
         yield put(receiveLeasesForContact(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -768,8 +761,7 @@ function* fetchLeasesForContractNumbersSaga({
         yield put(receiveLeasesForContractNumbers(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }

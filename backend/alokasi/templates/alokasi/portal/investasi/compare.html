@@ -2,10 +2,10 @@
 {% block title %}Bandingkan Lahan{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'alokasi/investasi.css' %}">{% endblock %}
 {% block content %}
-<p class="small"><a href="{% url 'portal:investment_map' %}">‹ Kembali ke peta investasi</a></p>
+<p class="small"><a href="{% url 'portal:plot_list' %}">‹ Daftar lahan</a></p>
 <h1>Bandingkan lahan</h1>
 {% if plots|length < 2 %}
-<div class="alert alert-info">Pilih minimal 2 dan maksimal {{ max_compare }} lahan dengan tombol <strong>Bandingkan</strong> di peta investasi atau halaman lahan.</div>
+<div class="alert alert-info">Pilih minimal 2 dan maksimal {{ max_compare }} lahan dengan tombol <strong>Bandingkan</strong> di daftar lahan atau halaman lahan.</div>
 {% endif %}
 {% if plots %}
 <div class="table-wrap" data-compare-sync="{% for p in plots %}{{ p.code }}{% if not forloop.last %},{% endif %}{% endfor %}">

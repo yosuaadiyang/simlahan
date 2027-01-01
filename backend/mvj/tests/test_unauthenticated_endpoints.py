@@ -80,6 +80,8 @@ PUBLIC_SESSION_PAGES = (
     re.compile(r"^/komando/(masuk|keluar)/$"),
     # Peta berbagi baca-saja; akses dikendalikan token di URL.
     re.compile(r"^/aset/peta/[^/]+/$"),
+    # Alamat lama aplikasi lapangan: hanya pengalihan ke pusat komando.
+    re.compile(r"^/aset/lapangan/$"),
     # Titik akhir protokol OAuth2; klien diautentikasi oleh protokolnya sendiri.
     re.compile(r"^/oauth/"),
 )

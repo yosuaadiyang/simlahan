@@ -10,7 +10,6 @@ urlpatterns = [
     path("", views.home, name="home"),
     # Lahan
     path("lahan/", views.plot_list, name="plot_list"),
-    path("lahan.geojson", views.plot_geojson, name="plot_geojson"),
     path("lahan/<str:code>/", views.plot_detail, name="plot_detail"),
     path("lahan/<str:code>/foto/", views.plot_photo, name="plot_photo"),
     path("lahan/<str:code>/profil.pdf", iv.plot_profile_pdf, name="plot_profile_pdf"),

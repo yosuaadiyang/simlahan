@@ -149,28 +149,32 @@
        "2"
       ],
       [
-       "button[data-sub=riwayat]",
+       "button[data-sub=aset]",
        "3"
       ],
       [
-       "button[data-kartu=komsos] >> xpath=..",
+       "button[data-sub=riwayat]",
        "4"
       ],
       [
-       "#kg-jenis",
+       "button[data-kartu=komsos] >> xpath=..",
        "5"
       ],
       [
-       "#kg-judul",
+       "#kg-jenis",
        "6"
       ],
       [
-       "#kg-waktu",
+       "#kg-judul",
        "7"
       ],
       [
-       "#kg-korwil",
+       "#kg-waktu",
        "8"
+      ],
+      [
+       "#kg-korwil",
+       "9"
       ]
      ]
     },
@@ -464,6 +468,54 @@
       ],
       [
        "button:has-text('Simpan uji tanah')",
+       "6"
+      ]
+     ]
+    },
+    {
+     "url": "/komando/",
+     "name": "lapor-aset",
+     "tinggi": 900,
+     "actions": [
+      {
+       "wait": 2500
+      },
+      {
+       "click": ".tabbar button[data-tab='korwil']"
+      },
+      {
+       "wait": 1200
+      },
+      {
+       "click": "button[data-sub=aset]"
+      },
+      {
+       "wait": 800
+      }
+     ],
+     "mark": [
+      [
+       "button[data-sub=aset]",
+       "1"
+      ],
+      [
+       "#as-jenis",
+       "2"
+      ],
+      [
+       "#form-aset [name=note]",
+       "3"
+      ],
+      [
+       "#form-aset [name=photo]",
+       "4"
+      ],
+      [
+       "label:has(#as-titik)",
+       "5"
+      ],
+      [
+       "#form-aset button[type=submit]",
        "6"
       ]
      ]
@@ -2333,6 +2385,16 @@
       {
        "wait": 2000
       }
+     ],
+     "mark": [
+      [
+       "button[data-sub=aset]",
+       "1"
+      ],
+      [
+       "button[data-sub=riwayat]",
+       "2"
+      ]
      ]
     }
    ]

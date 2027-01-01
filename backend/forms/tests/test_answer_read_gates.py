@@ -207,3 +207,43 @@ def test_preparer_answer_attachments_follow_answer_visibility(
     assert response.status_code == 200, response.content
     response = client.get(reverse("v1:answer-attachments", kwargs={"pk": foreign.pk}))
     assert response.status_code in (403, 404)
+
+
+def _answer_methods(client):
+    response = client.options(reverse("v1:answer-list"))
+    assert response.status_code == 200
+    return response.json()["methods"]
+
+
+def test_options_reports_answer_methods_by_permission(
+    django_db_setup, client, user_factory
+):
+    """Antarmuka menampilkan halaman dan tombol menurut "methods" ini, jadi
+    isinya harus sama dengan yang benar-benar diizinkan server."""
+    _browser(user_factory, client)
+    methods = _answer_methods(client)
+    assert not any(methods[name] for name in ("GET", "POST", "PUT", "PATCH", "DELETE"))
+    assert client.get(reverse("v1:answer-list")).status_code == 403
+
+    officer = user_factory(username="penyiap-izin")
+    officer.user_permissions.add(
+        *Permission.objects.filter(
+            codename__in=("view_answer", "add_answer", "change_answer")
+        )
+    )
+    client.force_login(officer)
+    methods = _answer_methods(client)
+    assert methods["GET"] and methods["POST"] and methods["PATCH"]
+    assert not methods["DELETE"]
+
+
+def test_options_lets_preparer_read_but_not_create_answers(
+    django_db_setup, client, user_factory, plot_search_target
+):
+    preparer = user_factory(username="penyiap-pencarian")
+    plot_search_target.plot_search.preparers.add(preparer)
+    client.force_login(preparer)
+    methods = _answer_methods(client)
+    assert methods["GET"] and methods["PATCH"]
+    assert not methods["POST"]
+    assert client.get(reverse("v1:answer-list")).status_code == 200

@@ -249,10 +249,10 @@ msgid "text"
 msgstr "teks"
 
 msgid "log entry"
-msgstr "entri log"
+msgstr "catatan eksekusi tugas"
 
 msgid "log entries"
-msgstr "entri log"
+msgstr "catatan eksekusi tugas"
 
 #, python-brace-format
 msgid "{run_name}: {kind} entry {linenum}({number})"
@@ -2432,11 +2432,11 @@ msgstr "Tahun angka indeks harga awal"
 
 msgctxt "Model name"
 msgid "Rent"
-msgstr "Sewa"
+msgstr "Ketentuan sewa"
 
 msgctxt "Model name"
 msgid "Rents"
-msgstr "Sewa"
+msgstr "Ketentuan sewa"
 
 msgid "Cannot calculate payable rent. The rent cycle '{}' is not defined."
 msgstr ""
@@ -5672,10 +5672,10 @@ msgid "Queued tasks"
 msgstr "Tugas dalam antrean"
 
 msgid "Scheduled task"
-msgstr "Tugas terjadwal"
+msgstr "Jadwal proses latar"
 
 msgid "Scheduled tasks"
-msgstr "Tugas terjadwal"
+msgstr "Jadwal proses latar"
 
 msgid "Successful task"
 msgstr "Tugas berhasil"

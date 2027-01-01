@@ -131,8 +131,8 @@ def _is_same_origin_json(request) -> bool:
 
 def token_response(request, user) -> Response:
     if _is_same_origin_json(request):
-        # Buat juga sesi peramban agar tautan menu ke /admin/, /aset/lapangan/
-        # dan /komando/ tidak meminta login kedua kalinya. login() mengirim
+        # Buat juga sesi peramban agar tautan menu ke /admin/ dan
+        # /komando/ tidak meminta login kedua kalinya. login() mengirim
         # sinyal user_logged_in (sinkron unit layanan, reset tanda OTP).
         session_login(
             request._request,

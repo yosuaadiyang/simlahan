@@ -1,6 +1,6 @@
 import { all, call, fork, put, select, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import {
   fetchAttributes as fetchAttributesAction,
   receiveAttributes,
@@ -112,7 +112,7 @@ function* uploadCollectionCourtDecisionSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -161,7 +161,7 @@ function* deleteCollectionCourtDecisionSaga({
       }
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

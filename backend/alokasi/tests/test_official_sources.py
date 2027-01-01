@@ -231,3 +231,39 @@ def test_seeded_legal_basis_article_gets_direct_links():
     migration.backwards(global_apps, editor)
     page.refresh_from_db()
     assert page.body == migration.OLD_BODY
+
+
+def test_seeded_investment_article_follows_merged_pages():
+    """Artikel bawaan tidak lagi menyebut peta investasi; suntingan petugas tetap."""
+    import importlib
+
+    from django.apps import apps as global_apps
+    from django.db import connection
+
+    from alokasi.models import InfoPage
+
+    seeds = importlib.import_module("alokasi.migrations.0010_seed_investasi")
+    migration = importlib.import_module(
+        "alokasi.migrations.0023_artikel_minat_investasi"
+    )
+    title, summary, body = seeds.GUIDES[0]
+    page, _created = InfoPage.objects.update_or_create(
+        slug=migration.SLUG,
+        defaults={
+            "category": "investasi",
+            "title": title,
+            "summary": summary,
+            "body": body,
+        },
+    )
+    schema_editor = type("Editor", (), {"connection": connection})()
+
+    migration.forwards(global_apps, schema_editor)
+    page.refresh_from_db()
+    assert page.body == migration.NEW["body"]
+    assert page.summary == migration.NEW["summary"]
+
+    InfoPage.objects.filter(pk=page.pk).update(body="Isi buatan petugas.")
+    migration.forwards(global_apps, schema_editor)
+    page.refresh_from_db()
+    assert page.body == "Isi buatan petugas."
