@@ -5,8 +5,9 @@ apps open that screen instead of a converted web page. Links the signed-in user
 cannot open are left out.
 """
 
+import re
 from functools import lru_cache
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlsplit
 
 from django.contrib import admin
 from django.contrib.admin.utils import unquote
@@ -69,6 +70,19 @@ def reachable(request, path):
             return False
         return _allowed(request, *page)
     return True
+
+
+FILE_NAME = re.compile(r"(?:^|[-_])(?:pdf|kml|download|file|attachment|photo|export)$")
+
+
+def is_file(path):
+    """Whether a link gives a file, so the app needs no screen for it."""
+    parts = urlsplit(path)
+    formats = parse_qs(parts.query).get("format", [])
+    if set(formats) & {"csv", "kml", "pdf", "xlsx"}:
+        return True
+    name = getattr(_match(parts.path), "url_name", None) or ""
+    return not name.startswith("request_") and FILE_NAME.search(name) is not None
 
 
 def native_target(request, path):

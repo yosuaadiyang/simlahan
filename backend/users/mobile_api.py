@@ -1105,6 +1105,7 @@ class RPC(NativeView):
         # Query parameters for the downstream operation are carried separately.
         query = request.query_params.copy()
         query.pop("path", None)
+        blocks = query.pop("blok", None) is not None
         raw.GET = query
         response = match.func(raw, *match.args, **match.kwargs)
         if (
@@ -1117,7 +1118,7 @@ class RPC(NativeView):
             return file_ticket(response, request.user)
         from users.mobile_command import decorate
 
-        return decorate(request, response, match.url_name, target)
+        return decorate(request, response, match.url_name, target, blocks)
 
     def get(self, request):
         return self.dispatch_endpoint(request)

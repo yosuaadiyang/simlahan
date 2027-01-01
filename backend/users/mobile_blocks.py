@@ -411,7 +411,7 @@ class Links:
         return self._internal(path)
 
     def _internal(self, path):
-        from users.mobile_targets import native_target, reachable
+        from users.mobile_targets import is_file, native_target, reachable
 
         clean = urlsplit(path).path
         if clean.endswith(("/keluar/", "/logout/")):
@@ -422,6 +422,8 @@ class Links:
         target = native_target(self.request, path)
         if target:
             link["open"] = target
+        elif is_file(path):
+            link["download"] = True
         return link
 
 
@@ -1507,6 +1509,9 @@ def _parent_link(root, node):
     return None
 
 
+LINK_KEYS = ("path", "open", "download")
+
+
 def _leads(item):
     return any(key in item for key in ("path", "url", "open", "actions"))
 
@@ -1519,7 +1524,7 @@ def _promoted(item):
     if actions[0]["label"].lower() not in OPEN_LABELS:
         return item
     action = item.pop("actions")[0]
-    return {**item, **{k: action[k] for k in ("path", "open") if k in action}}
+    return {**item, **{k: action[k] for k in LINK_KEYS if k in action}}
 
 
 def _style_of(names, label):

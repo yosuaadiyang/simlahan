@@ -103,6 +103,12 @@
        "label": "Layanan",
        "style": "secondary",
        "path": "/portal/layanan/"
+      },
+      {
+       "label": "Unduh profil",
+       "style": "secondary",
+       "path": "/portal/lahan/LOT-1/profil.pdf",
+       "download": true
       }
      ]
     }

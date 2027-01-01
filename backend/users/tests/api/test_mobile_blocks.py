@@ -206,3 +206,12 @@ def test_links_without_permission_are_left_out(page, user_factory):
     html = '<p>Buka <a href="/admin/asetlahan/task/">tugas</a> sekarang</p>'
     (block,) = blocks_of(page, html, user=user, target="/admin/asetlahan/dasbor/")
     assert "links" not in block
+
+
+def test_links_to_files_are_marked(page):
+    (block,) = blocks_of(
+        page,
+        """<p><a class="btn" href="/portal/lahan/A-1/profil.pdf">Unduh profil</a>
+        <a class="btn" href="/portal/lahan/A-1/">Lihat lahan</a></p>""",
+    )
+    assert [item.get("download") for item in block["items"]] == [True, None]
