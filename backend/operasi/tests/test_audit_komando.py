@@ -261,15 +261,6 @@ def test_shell_version_follows_file_content(field, korwil):
     assert f'var VERSION = "{version}";' in body
 
 
-def test_field_app_shell_version_follows_file_content(admin_user):
-    from asetlahan.field_views import SHELL_STATIC, SW_VERSION
-    from utils.pwa import shell_version
-
-    version = shell_version(SW_VERSION, *SHELL_STATIC)
-    body = login(admin_user).get(reverse("asetlahan-field-sw")).content.decode()
-    assert f'"{version}"' in body
-
-
 # --------------------------------------------------------------------------
 # Bilah tab muat di layar ponsel
 # --------------------------------------------------------------------------

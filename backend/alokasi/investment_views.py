@@ -1,7 +1,8 @@
-"""Portal investasi (/portal/investasi/): peta peluang, kawasan, perbandingan,
+"""Portal investasi (/portal/investasi/): peluang, kawasan, perbandingan,
 profil lahan, dan permintaan investasi/penggunaan lahan oleh investor."""
 
 import json
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -135,21 +136,36 @@ def investment_home(request):
     return render(request, "alokasi/portal/investasi/home.html", context)
 
 
+# Saringan peta investasi lama yang juga dikenal daftar lahan.
+OLD_MAP_FILTERS = (
+    "q",
+    "skema",
+    "sektor",
+    "kawasan",
+    "kecamatan",
+    "min",
+    "max",
+    "siap",
+    "dokumen",
+    "simpan",
+    "urut",
+)
+
+
 def investment_map(request):
-    plots = _public_plots()
-    context = {
-        "sectors": InvestmentSector.objects.filter(is_active=True),
-        "zones": InvestmentZone.objects.filter(is_published=True),
-        "districts": plots.exclude(district="")
-        .values_list("district", flat=True)
-        .distinct()
-        .order_by("district"),
-        "data_url": reverse("portal:investment_data"),
-        "saved_codes": _saved_codes(request),
-        "is_applicant": _current_applicant(request) is not None,
-        **_map_context(),
-    }
-    return render(request, "alokasi/portal/investasi/map.html", context)
+    """Alamat lama peta investasi. Petanya kini satu (Peta Kawasan) dan
+    penyaringannya ada di Daftar Lahan; tautan lama tetap sampai tujuan."""
+    code = request.GET.get("lahan", "").strip()
+    if code:
+        return redirect(
+            f"{reverse('kawasan-public-map')}?{urlencode({'lot': code[:64]})}"
+        )
+    query = {key: request.GET[key] for key in OLD_MAP_FILTERS if request.GET.get(key)}
+    # Peta lama hanya menampilkan lahan yang ditawarkan kecuali diminta semua.
+    if request.GET.get("semua") != "1" and "simpan" not in query:
+        query["status"] = enums.PlotStatus.AVAILABLE.value
+    target = reverse("portal:plot_list")
+    return redirect(f"{target}?{urlencode(query)}" if query else target)
 
 
 def _plot_feature(plot: LandPlot, kawasan: dict | None = None) -> dict:
@@ -233,7 +249,7 @@ def _kawasan_context(plots) -> dict:
 
 
 def investment_data(request):
-    """Data peta investasi: semua lahan terbit (kecuali ditutup) + batas kawasan.
+    """Data peta kecil (kawasan & formulir LoI): semua lahan terbit (kecuali ditutup) + batas kawasan.
 
     Penyaringan dilakukan di peramban agar filter terasa instan; angka dikirim
     sebagai teks supaya nominal besar tidak kehilangan presisi."""

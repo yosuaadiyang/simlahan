@@ -112,7 +112,7 @@ Daftar tanda darurat dengan status **Aktif – butuh bantuan**, **Sedang ditanga
 
 | Menu | Isi dan tindakan |
 |---|---|
-| Temuan ilegal | Temuan pembalakan, tambang, perambahan, pembukaan lahan, pembangunan liar beserta kunjungan berulangnya. Saringan **Aktivitas**, **Korwil**. Aksi **Ekspor CSV**. |
+| Temuan ilegal | Temuan pembalakan, tambang, perambahan, pembukaan lahan, pembangunan liar beserta kunjungan berulangnya. Saringan **Aktivitas**, **Korwil**. Aksi **Ekspor CSV** dan **Jadikan kasus okupasi** ([Bab 8.6](30-aset-lahan.md#86-okupasi--perambahan)); kolom **Kasus okupasi** menautkan kasusnya. |
 | Laporan patroli Taman Buru | Patroli beserta temuan dan bibit. Saringan **Situasi**, **Korwil**, **Waktu kegiatan**. |
 | Jejak patroli SMART | Jalur patroli dari SMART Mobile / CyberTracker. Berkas diimpor dengan tombol **Impor patroli SMART (.json)** (lihat gambar di bawah). |
 | Uji tanah | Hasil uji tanah lapangan. Saringan **Kelayakan**, **Jenis / tekstur tanah**, **Korwil**, **Waktu pengambilan**. Aksi **Ekspor CSV**. |

@@ -207,7 +207,7 @@
           ]
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00003/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00003/",
           "name": "revisi-detail",
           "mark": [
             [
@@ -226,7 +226,7 @@
           "tinggi": 1300
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00003/ubah/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00003/ubah/",
           "name": "revisi-ubah",
           "actions": [
             {
@@ -253,7 +253,7 @@
           "tinggi": 1000
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00003/ubah/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00003/ubah/",
           "name": "revisi-catatan",
           "mark": [
             [
@@ -289,7 +289,7 @@
           ]
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00005/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00005/",
           "name": "terbitkan",
           "actions": [
             {
@@ -332,7 +332,7 @@
           "tinggi": 1000
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00006/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00006/",
           "name": "terbit",
           "el": ".dk-summary",
           "mark": [
@@ -405,7 +405,7 @@
           ]
         },
         {
-          "url": "/admin/persuratan/surat/SRT-2026-00002/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00002/",
           "name": "keputusan",
           "actions": [
             {
@@ -447,7 +447,7 @@
         "VERIFIKASI": {
           "login": "admin",
           "user": "contoh.persuratan",
-          "url": "/admin/persuratan/surat/SRT-2026-00006/",
+          "url": "/admin/persuratan/surat/SRT-{TAHUN}-00006/",
           "ambil": "a.button:has-text('Halaman verifikasi')"
         }
       },

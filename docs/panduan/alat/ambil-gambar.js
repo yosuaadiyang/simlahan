@@ -50,7 +50,9 @@ async function shotWithMargin(p, sel, out) {
   const browser = await L.launch();
   let ok = 0, failed = 0;
   for (const file of specFiles()) {
-    const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // {TAHUN}: nomor data contoh (misalnya ALK-{TAHUN}-00006) memakai tahun data itu dibuat.
+    const year = process.env.PANDUAN_TAHUN || String(new Date().getFullYear());
+    const spec = JSON.parse(fs.readFileSync(file, 'utf8').replaceAll('{TAHUN}', year));
     // PANDUAN_GAMBAR_KE=<folder> menyimpan ke folder lain (untuk membandingkan dulu).
     const outDir = process.env.PANDUAN_GAMBAR_KE
       ? path.join(path.resolve(process.env.PANDUAN_GAMBAR_KE), path.basename(spec.out))

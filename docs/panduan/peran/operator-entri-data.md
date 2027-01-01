@@ -77,7 +77,7 @@ Memasukkan dan memperbarui data sewa secara lengkap.
 ### Batas akses
 
 - Tidak mengelola tagihan, pembayaran, atau penagihan hukum.
-- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, pusat komando, atau aplikasi lapangan.
+- Tidak bisa membuka panel admin, alokasi lahan, manajemen aset lahan, atau pusat komando.
 
 <!-- akhir: blok role_guide.py -->
 

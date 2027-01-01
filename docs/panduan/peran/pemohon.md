@@ -76,7 +76,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 ### Menu yang Anda lihat
 
-- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (peta peluang, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
+- Portal: Peta Kawasan (ketersediaan lot, 3D, simulasi biaya), Daftar Lahan, Investasi (sektor, kawasan, bandingkan, ajukan LoI), Layanan, Informasi, Lacak, Lainnya (Cek Dokumen, Bantuan, Lelang, Pengaduan), Akun saya (permohonan, permintaan investasi, lahan tersimpan, tagihan, profil, sandi)
 - Layanan & informasi: Formulir permohonan, Pemenang alokasi terbuka, Simulasi biaya UWT (per lahan atau per wilayah dengan denda), Buku panduan; Bantuan → Kontak kami
 - Akun saya → Dokumen & perizinan (`/portal/dokumen/`): pemanfaatan lahan, dokumen tanda tangan, permintaan unduh, tanda tangan saya
 
@@ -84,7 +84,7 @@ Badan usaha, instansi, atau perorangan yang mengajukan alokasi, sewa, atau layan
 
 - Mengajukan dan melengkapi permohonan, membayar tagihan, melacak status, dan mengunduh dokumen terbit (KPT, PPT, Penetapan Lokasi + sketsa bidang).
 - Mengajukan layanan atas alokasinya: perpanjangan/pembaruan, pecah/gabung/revisi PL, pengukuran ulang, penyesuaian, rekomendasi, hak tanggungan, lelang, dokumen pengganti, KPT & PPT baru/perubahan, dan buka blokir (bila penetapan lokasi diblokir hanya buka blokir yang bisa diajukan).
-- Menjelajah peta investasi tanpa masuk; setelah masuk: menyimpan lahan, mengajukan minat sewa/alokasi/kerja sama (memilih lahan atau menggambar usulan lokasi), berkirim pesan dengan petugas, serta menerima atau menolak penawaran.
+- Menjelajah peta kawasan dan daftar lahan tanpa masuk; setelah masuk: menyimpan lahan, mengajukan minat sewa/alokasi/kerja sama (memilih lahan atau menggambar usulan lokasi), berkirim pesan dengan petugas, serta menerima atau menolak penawaran.
 - Melihat status setiap dokumen perizinan pemanfaatan lahannya, mengunduh format templat, mengunggah dokumen atau revisi, serta menandatangani dokumen secara elektronik (mengisi kolom isian, melampirkan berkas, dan memakai tanda tangan tersimpan yang diaktifkan dengan kata sandi).
 - Mengajukan permintaan unduh dokumen; unduhan terbuka setelah disetujui petugas, diberi tanda air, dan tercatat.
 - Mengubah profil dan sandi; memakai Lupa sandi bila lupa.
@@ -454,7 +454,7 @@ Klik **Lainnya → Bantuan** di menu atas.
 1. **Tanya jawab** (nomor 1): klik pertanyaan (nomor 2) untuk membuka jawabannya.
 2. Kanan: **Regulasi**, **Video tutorial**, **Kontak layanan** (jam layanan), dan **Panduan investor**.
 3. **Kirim pesan ke petugas** (nomor 3) membuka formulir Kontak Kami.
-4. **Panduan cepat** (nomor 4) berisi tautan ke ketentuan umum, kalkulator UWT, formulir, pemenang alokasi terbuka, lacak, cek dokumen, dan verifikasi dokumen elektronik. Buku panduan yang bisa diunduh juga ada di halaman ini.
+4. **Panduan cepat** (nomor 4) berisi tautan ke ketentuan umum, kalkulator UWT, formulir, pemenang alokasi terbuka, lacak, dan cek dokumen. Buku panduan yang bisa diunduh juga ada di halaman ini.
 
 **Mengirim pesan ke petugas:**
 

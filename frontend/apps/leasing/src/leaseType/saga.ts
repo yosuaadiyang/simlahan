@@ -17,8 +17,7 @@ function* fetchLeaseTypesSaga(): Generator<any, any, any> {
         break;
       }
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }

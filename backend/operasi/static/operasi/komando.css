@@ -211,6 +211,7 @@ a { color: var(--sl-link, #0b5fcc); }
 .close { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 8px 0; }
 .card summary { cursor: pointer; font-weight: 600; }
+.link-btn { border: 0; padding: 0; background: none; color: var(--accent-2); font: inherit; text-decoration: underline; cursor: pointer; }
 .segmented { display: flex; background: var(--panel-2); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
 .segmented button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; }
 .segmented button.active { background: var(--sl-chrome, #0f2b46); color: #fff; font-weight: 700; }

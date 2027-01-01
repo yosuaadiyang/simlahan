@@ -97,24 +97,32 @@
               1
             ],
             [
-              "#jenis",
+              "#status",
               2
             ],
             [
-              "#status",
+              "#skema",
               3
             ],
             [
-              "#kecamatan",
+              "#sektor",
               4
             ],
             [
-              "button:text-is('Terapkan')",
+              "summary:has-text('Filter lainnya')",
               5
             ],
             [
-              "table.data tbody tr:first-child td:first-child a",
+              "button:text-is('Terapkan')",
               6
+            ],
+            [
+              "table.data tbody tr:first-child td:first-child a",
+              7
+            ],
+            [
+              "main a.btn:text-is('Lihat di peta')",
+              8
             ]
           ]
         },
@@ -279,7 +287,7 @@
           ]
         },
         {
-          "url": "/portal/lelang/LLG-2026-0001/",
+          "url": "/portal/lelang/LLG-{TAHUN}-0001/",
           "name": "lelang-detail",
           "mark": [
             [
@@ -407,26 +415,12 @@
               1
             ],
             [
-              "dd:has-text('KPT-2026')",
+              "dd:has-text('KPT-')",
               2
             ],
             [
               "dd .badge",
               3
-            ]
-          ]
-        },
-        {
-          "url": "/portal/dokumen/verifikasi/",
-          "name": "verifikasi-dokumen",
-          "mark": [
-            [
-              "#kode",
-              1
-            ],
-            [
-              "button:text-is('Periksa')",
-              2
             ]
           ]
         },
@@ -625,46 +619,11 @@
           ]
         },
         {
-          "url": "/portal/investasi/peta/",
-          "name": "inv-peta",
-          "delay": 2500,
-          "mark": [
-            [
-              "#f-q",
-              1
-            ],
-            [
-              "button[data-scheme='']",
-              2
-            ],
-            [
-              "button[data-sector=industri]",
-              3
-            ],
-            [
-              "summary:has-text('Filter lainnya')",
-              4
-            ],
-            [
-              "#f-sort",
-              5
-            ],
-            [
-              "[data-reset]",
-              6
-            ],
-            [
-              "a:has-text('Lahan belum ada')",
-              7
-            ]
-          ]
-        },
-        {
           "url": "/portal/investasi/kawasan/contoh-kawasan-industri-logistik-rempang/",
           "name": "inv-kawasan",
           "mark": [
             [
-              "a:text-is('Buka di peta investasi')",
+              "a:text-is('Saring di daftar lahan')",
               1
             ],
             [
@@ -824,7 +783,7 @@
         "KPT": {
           "login": "admin",
           "user": "admin",
-          "url": "/admin/alokasi/issueddocument/?q=KPT-2026",
+          "url": "/admin/alokasi/issueddocument/?q=KPT-",
           "ambil": "td.field-verify a"
         },
         "DOK": {
@@ -881,7 +840,37 @@
         {
           "url": "/portal/lahan/",
           "name": "peta-lahan",
-          "delay": 2500
+          "delay": 2500,
+          "mark": [
+            [
+              "#q",
+              1
+            ],
+            [
+              "#status",
+              2
+            ],
+            [
+              "#skema",
+              3
+            ],
+            [
+              "#sektor",
+              4
+            ],
+            [
+              "summary:has-text('Filter lainnya')",
+              5
+            ],
+            [
+              "button:text-is('Terapkan')",
+              6
+            ],
+            [
+              "table.data tbody tr:first-child td:first-child a",
+              7
+            ]
+          ]
         }
       ]
     },
@@ -937,7 +926,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00006/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00006/",
           "name": "permohonan-draf",
           "tinggi": 1080,
           "mark": [
@@ -968,7 +957,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00005/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00005/",
           "name": "permohonan-perbaikan",
           "tinggi": 1040,
           "mark": [
@@ -995,7 +984,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00002/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00002/",
           "name": "permohonan-disetujui",
           "mark": [
             [
@@ -1017,7 +1006,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00001/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00001/",
           "name": "permohonan-terbit",
           "js": "window.scrollTo(0,1890)",
           "mark": [
@@ -1196,7 +1185,7 @@
           ]
         },
         {
-          "url": "/portal/lelang/LLG-2026-0001/tawar/",
+          "url": "/portal/lelang/LLG-{TAHUN}-0001/tawar/",
           "name": "lelang-tawar",
           "mark": [
             [
@@ -1256,7 +1245,7 @@
           ]
         },
         {
-          "url": "/portal/dokumen/pemanfaatan/PML-2026-00004/",
+          "url": "/portal/dokumen/pemanfaatan/PML-{TAHUN}-00004/",
           "name": "dokumen-pemanfaatan",
           "tinggi": 940,
           "mark": [
@@ -1291,7 +1280,7 @@
           ]
         },
         {
-          "url": "/portal/dokumen/pemanfaatan/PML-2026-00004/",
+          "url": "/portal/dokumen/pemanfaatan/PML-{TAHUN}-00004/",
           "name": "dokumen-unggah",
           "js": "(()=>{const s=[...document.querySelectorAll('summary')].find(x=>x.textContent.includes('Unggah versi baru'));s.parentElement.open=true;window.scrollTo(0,820)})()",
           "mark": [
@@ -1608,7 +1597,7 @@
           ]
         },
         {
-          "url": "/portal/investasi/permintaan/INV-2026-00002/",
+          "url": "/portal/investasi/permintaan/INV-{TAHUN}-00002/",
           "name": "permintaan-ditawarkan",
           "tinggi": 1300,
           "js": "document.querySelectorAll('details').forEach(x=>{if(x.textContent.includes('minta penyesuaian'))x.open=true})",
@@ -1644,7 +1633,7 @@
           ]
         },
         {
-          "url": "/portal/investasi/permintaan/INV-2026-00002/",
+          "url": "/portal/investasi/permintaan/INV-{TAHUN}-00002/",
           "name": "permintaan-pesan",
           "js": "(()=>{document.querySelectorAll('details').forEach(x=>{if(x.textContent.includes('Batalkan permintaan'))x.open=true});window.scrollTo(0,760)})()",
           "mark": [
@@ -1680,7 +1669,7 @@
           "tinggi": 1500
         },
         {
-          "url": "/portal/investasi/permintaan/INV-2026-00001/",
+          "url": "/portal/investasi/permintaan/INV-{TAHUN}-00001/",
           "name": "permintaan-konsultasi",
           "mark": [
             [
@@ -1861,7 +1850,7 @@
           "name": "tersimpan",
           "mark": [
             [
-              "main a.btn:text-is('Lihat di peta')",
+              "main a.btn:text-is('Saring di daftar lahan')",
               1
             ],
             [
@@ -1941,7 +1930,7 @@
       "prefix": "pemohon-",
       "items": [
         {
-          "url": "/portal/permohonan/ALK-2026-00006/ubah/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00006/ubah/",
           "name": "permohonan-ubah",
           "mark": [
             [
@@ -1971,7 +1960,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00006/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00006/",
           "name": "permohonan-unggah",
           "js": "window.scrollTo(0,620)",
           "mark": [
@@ -2038,7 +2027,7 @@
           ]
         },
         {
-          "url": "/portal/permohonan/ALK-2026-00002/",
+          "url": "/portal/permohonan/ALK-{TAHUN}-00002/",
           "name": "permohonan-bayar",
           "js": "window.scrollTo(0,1560)",
           "mark": [

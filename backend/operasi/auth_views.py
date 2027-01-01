@@ -2,9 +2,8 @@
 
 Pusat komando tidak lagi menumpang halaman masuk panel admin: petugas
 lapangan dan koordinator wilayah masuk langsung di sini, seperti pemohon di
-portal. Sesi yang dibuat tetap sesi peramban yang sama, jadi panel admin,
-aplikasi lapangan, dan aplikasi utama (lewat /v1/auth/session/) tidak meminta
-login kedua kali.
+portal. Sesi yang dibuat tetap sesi peramban yang sama, jadi panel admin
+dan aplikasi utama (lewat /v1/auth/session/) tidak meminta login kedua kali.
 """
 
 import functools

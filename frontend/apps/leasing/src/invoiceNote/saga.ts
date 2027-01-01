@@ -1,6 +1,6 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import {
   attributesNotFound,
   fetchInvoiceNoteList,
@@ -95,12 +95,12 @@ function* createInvoiceNoteAndFetchListSaga({
 
       case 500:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

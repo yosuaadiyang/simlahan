@@ -349,7 +349,7 @@ dl.props dd { margin: 0; font-weight: 500; }
 .plot-card .code { font-size: .8125rem; color: var(--muted); font-weight: 600; }
 .video { position: relative; padding-top: 56.25%; border-radius: var(--sl-radius); overflow: hidden; background: #000; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.prose { white-space: pre-line; }
+.prose { white-space: pre-line; overflow-wrap: anywhere; }
 .official-disclaimer { margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--sl-border); border-left: 4px solid var(--sl-chrome); border-radius: var(--sl-radius-sm); background: var(--sl-surface); color: var(--sl-gray-700); font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
 .official-disclaimer a { font-weight: 600; white-space: nowrap; }
 .official-sources a { overflow-wrap: anywhere; }

@@ -1,5 +1,4 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import {
   attributesNotFound,
   receiveAttributes,
@@ -7,6 +6,7 @@ import {
 } from "./actions";
 import { fetchSingleInfillDevelopment } from "@/infillDevelopment/actions";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import {
   fetchAttributes,
@@ -62,8 +62,8 @@ function* createInfillDevelopmentAttachmentSaga({
         });
         break;
 
-      case 404:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+      default:
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -91,8 +91,8 @@ function* deleteInfillDevelopmentAttachmentSaga({
         });
         break;
 
-      case 404:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+      default:
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

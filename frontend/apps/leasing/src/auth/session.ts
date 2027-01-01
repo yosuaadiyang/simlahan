@@ -301,10 +301,9 @@ export const restoreFromBrowserSession = async (): Promise<AuthUser | null> => {
  * halaman & lapisan peta serta antrean laporan luring. Tanpa ini data warga
  * dan posisi petugas tetap tersedia luring bagi pengguna berikutnya.
  *
- * Cache aplikasi lapangan (/aset/lapangan/: halaman & batas bidang sesuai
- * unit petugas) ikut dihapus. Antrean laporan lapangan yang belum terkirim
- * tetap disimpan; setiap laporan bertanda pemilik dan hanya ditampilkan &
- * dikirim saat pemiliknya masuk lagi.
+ * Sisa cache aplikasi lapangan lama (kini bagian pusat komando) ikut dihapus.
+ * Antrean laporannya yang belum terkirim tetap disimpan; pusat komando
+ * memindahkan dan mengirimnya saat pemiliknya masuk lagi.
  */
 export const clearKomandoDeviceData = async () => {
   try {

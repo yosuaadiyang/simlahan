@@ -124,7 +124,6 @@ def _request(applicant, plots=(), **overrides):
 def test_public_investment_pages(client, lease_plot, alloc_plot, zone):
     pages = (
         reverse("portal:investment_home"),
-        reverse("portal:investment_map"),
         reverse("portal:investment_zone", args=[zone.slug]),
         reverse("portal:investment_compare")
         + f"?lahan={lease_plot.code},{alloc_plot.code},TIDAK-ADA",

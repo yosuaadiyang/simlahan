@@ -8,7 +8,7 @@ Pusat komando adalah aplikasi operasi lapangan: peta wilayah, absen, laporan keg
 |---|---|
 | Petugas Lapangan | Absen, lapor kegiatan dan uji tanah, mendata warga, mengerjakan tugas, laporan harian, chat, SOS. Hanya Korwil tempatnya menjadi anggota. |
 | Koordinator Wilayah (Korwil) | Semua hak petugas, ditambah: memberi dan memverifikasi tugas, menyetujui izin, memverifikasi laporan, menangani SOS, merangkum laporan harian, Historis, zona ancaman, jejak GPS anggota, audit data. Hanya Korwil yang dipimpinnya. |
-| Petugas Aset Lahan | Pengawas: melihat peta, absen, laporan tim, warga, tugas, kinerja, chat, persetujuan, laporan harian, historis. Tidak melapor kegiatan. |
+| Petugas Aset Lahan | Pengawas: melihat peta, absen, laporan tim, warga, tugas, kinerja, chat, persetujuan, laporan harian, historis. Mengirim laporan aset; tidak melapor kegiatan. |
 | Administrator | Semua Korwil, termasuk NIK warga, tiket, dan pengaturan. |
 
 > **Korwil** (koordinator wilayah) adalah pembagian wilayah kerja lapangan, misalnya Korwil A sampai K. Siapa anggota dan koordinator setiap Korwil diatur di panel admin ([Bab 11](41-panel-pusat-komando.md)).
@@ -74,7 +74,7 @@ Ketuk titik atau wilayah di peta untuk membuka rinciannya (warga, Korwil, bidang
 
 ![Lapisan peta](gambar/komando/legenda-lapisan.png)
 
-5. Centang lapisan yang ingin ditampilkan (nomor 1), misalnya Batas Korwil, Warga terdata, Kegiatan (90 hari), Uji tanah, Petugas Live, SOS aktif, Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, Uji tanah PLTS, serta lapisan dari modul lain (RTRW, aset lahan, okupasi, bidang pengadaan, lahan alokasi, hunian permukiman kembali, hasil survei, laporan lapangan). Hapus centang untuk menyembunyikannya.
+5. Centang lapisan yang ingin ditampilkan (nomor 1), misalnya Batas Korwil, Warga terdata, Kegiatan (90 hari), Uji tanah, Petugas Live, SOS aktif, Temuan ilegal, Patroli SMART, Penguasaan lahan, Zona ancaman, Foto situs 360°, Uji tanah PLTS, Aset & okupasi, serta lapisan dari modul lain (RTRW, bidang pengadaan, lahan alokasi, hunian permukiman kembali, hasil survei, laporan lapangan). Hapus centang untuk menyembunyikannya.
 6. Di bagian paling bawah, pilih **Peta dasar**: OpenStreetMap, Citra satelit (Esri), atau Topografi.
 7. Ketuk ✕ untuk menutup panel.
 
@@ -137,7 +137,7 @@ Pengajuan yang sama juga bisa diputus dari **Menu → Persetujuan** (10.9) atau 
 
 ## 10.4 Lapor kegiatan
 
-Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Laporan saya**.
+Tab **Lapor** punya empat bagian: **Lapor kegiatan**, **Uji tanah**, **Aset** (bagi petugas yang mengirim laporan aset), dan **Laporan saya**.
 
 ### Langkah umum
 
@@ -145,11 +145,11 @@ Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Lapora
 
 ![Tab Lapor](gambar/komando/hp-lapor.png)
 
-2. Pastikan bagian **Lapor kegiatan** (nomor 1) aktif. **Uji tanah** (nomor 2) dan **Laporan saya** (nomor 3) dibahas di bawah.
-3. Ketuk kartu jenis kegiatan yang sering dipakai (nomor 4): Komsos, Topografi, Temuan ilegal, Patroli Taman Buru, atau Kegiatan lainnya. Jenis lain dipilih di kotak **Jenis kegiatan** (nomor 5): Pemetaan / penguasaan lahan, Sosialisasi, Pendataan warga, Kunjungan / pendekatan warga, Verifikasi data, Pengukuran / pematokan, Uji tanah, Patroli, Mediasi / musyawarah, Rapat koordinasi, atau Pendampingan relokasi. Isian di bawahnya menyesuaikan jenis yang dipilih.
-4. Isi **Judul** (nomor 6). Boleh dikosongkan; judul dibuat otomatis.
-5. Periksa **Waktu** (nomor 7). Isinya otomatis waktu sekarang; ubah bila kegiatan sudah lewat.
-6. Periksa **Korwil** (nomor 8). Isinya otomatis dari lokasi Anda.
+2. Pastikan bagian **Lapor kegiatan** (nomor 1) aktif. **Uji tanah** (nomor 2), **Aset** (nomor 3), dan **Laporan saya** (nomor 4) dibahas di bawah.
+3. Ketuk kartu jenis kegiatan yang sering dipakai (nomor 5): Komsos, Topografi, Temuan ilegal, Patroli Taman Buru, atau Kegiatan lainnya. Jenis lain dipilih di kotak **Jenis kegiatan** (nomor 6): Pemetaan / penguasaan lahan, Sosialisasi, Pendataan warga, Kunjungan / pendekatan warga, Verifikasi data, Pengukuran / pematokan, Uji tanah, Patroli, Mediasi / musyawarah, Rapat koordinasi, atau Pendampingan relokasi. Isian di bawahnya menyesuaikan jenis yang dipilih.
+4. Isi **Judul** (nomor 7). Boleh dikosongkan; judul dibuat otomatis.
+5. Periksa **Waktu** (nomor 8). Isinya otomatis waktu sekarang; ubah bila kegiatan sudah lewat.
+6. Periksa **Korwil** (nomor 9). Isinya otomatis dari lokasi Anda.
 7. Gulir ke bawah:
 
 ![Isian kegiatan](gambar/komando/hp-lapor-komsos.png)
@@ -172,7 +172,7 @@ Tab **Lapor** punya tiga bagian: **Lapor kegiatan**, **Uji tanah**, dan **Lapora
 
 ### Komsos (komunikasi sosial)
 
-1. Ketuk kartu **Komsos** (nomor 4 pada gambar tab Lapor).
+1. Ketuk kartu **Komsos** (nomor 5 pada gambar tab Lapor).
 2. Warga yang sudah pernah ditemui: cari di **Warga terkait** (langkah 13 di atas).
 3. Warga baru: ketuk **＋ Warga baru** (nomor 3 pada gambar isian kegiatan). Formulir warga baru terbuka:
 
@@ -212,9 +212,13 @@ Untuk **Kegiatan lainnya**, isi **Penilaian dampak**: **Cakupan / siapa terdampa
 7. Bila sampel diambil di titik lain, ketuk titiknya di peta lalu centang **Pakai titik yang saya ketuk di peta** (nomor 5).
 8. Ketuk **Simpan uji tanah** (nomor 6).
 
+### Aset
+
+Kondisi aset, patok, catatan survei, dan patroli aset dilaporkan di tab **Lapor → Aset** (nomor 3 pada gambar tab Lapor). Langkahnya ada di [Bab 9.1](31-aplikasi-lapangan.md#91-laporan-aset-di-pusat-komando).
+
 ### Laporan saya
 
-1. Di tab **Lapor**, ketuk **Laporan saya** (nomor 3 pada gambar tab Lapor).
+1. Di tab **Lapor**, ketuk **Laporan saya** (nomor 4 pada gambar tab Lapor).
 
 ![Laporan saya](gambar/komando/hp-lapor-saya.png)
 

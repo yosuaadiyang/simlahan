@@ -788,6 +788,18 @@ def _encroachment_features(request):
         )
 
 
+def field_layer_features(request):
+    """Aset dan okupasi terbuka yang boleh dilihat petugas (lapisan pusat komando)."""
+    config = ModuleSettings.load()
+    for key, builder in (
+        ("aset", _asset_features),
+        ("okupasi", _encroachment_features),
+    ):
+        permission, flag = next((row[2], row[3]) for row in MAP_LAYERS if row[0] == key)
+        if request.user.has_perm(permission) and (not flag or getattr(config, flag)):
+            yield from builder(request)
+
+
 def _pengadaan_features(request):
     from pengadaan.access import scope_queryset
     from pengadaan.models import AcquisitionParcel

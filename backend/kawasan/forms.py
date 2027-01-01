@@ -7,6 +7,15 @@ from kawasan.models import Directorate, KawasanTask, Lot, LotLetter, Stage, Zone
 DATE_INPUT = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
 
+def pic_choices(lot):
+    """Petugas yang dapat menjadi PIC internal lot (PIC saat ini tetap ikut)."""
+    users = get_user_model().objects
+    staff = users.filter(is_active=True, is_staff=True)
+    if lot.pic_internal_id:
+        staff = staff | users.filter(pk=lot.pic_internal_id)
+    return staff
+
+
 class ErrorTextMixin:
     def errors_text(self) -> str:
         parts = []
@@ -77,12 +86,7 @@ class LotEditForm(ErrorTextMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        staff = get_user_model().objects.filter(is_active=True, is_staff=True)
-        if self.instance.pic_internal_id:
-            staff = staff | get_user_model().objects.filter(
-                pk=self.instance.pic_internal_id
-            )
-        self.fields["pic_internal"].queryset = staff
+        self.fields["pic_internal"].queryset = pic_choices(self.instance)
         self.fields["zone"].queryset = Zone.objects.select_related("region")
 
     def clean(self):

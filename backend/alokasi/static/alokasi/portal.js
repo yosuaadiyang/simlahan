@@ -35,49 +35,6 @@
     return map;
   }
 
-  function escapeHtml(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function formatArea(value) {
-    return Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " m²";
-  }
-
-  function styleFor(feature) {
-    var color = STATUS_COLORS[feature.properties.status] || "#0b4f8a";
-    return { color: color, weight: 2, fillColor: color, fillOpacity: 0.35 };
-  }
-
-  function initListMap(el) {
-    var map = createMap(el);
-    fetch(el.dataset.geojson, { credentials: "same-origin" })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        var layer = L.geoJSON(data, {
-          style: styleFor,
-          onEachFeature: function (feature, lyr) {
-            var p = feature.properties;
-            lyr.bindPopup(
-              "<strong>" + escapeHtml(p.code) + "</strong> " + escapeHtml(p.name) +
-              "<br>" + escapeHtml(p.allocation_type) +
-              "<br>Luas: " + formatArea(p.area_m2) +
-              "<br>Status: " + escapeHtml(p.status_label) +
-              (p.intended_use ? "<br>Arahan: " + escapeHtml(p.intended_use) : "") +
-              '<br><a href="' + encodeURI(p.url) + '">Lihat detail</a>'
-            );
-          }
-        }).addTo(map);
-        if (data.features && data.features.length) {
-          map.fitBounds(layer.getBounds(), { padding: [20, 20], maxZoom: 16 });
-        }
-      })
-      .catch(function () {
-        el.insertAdjacentHTML("afterend", '<p class="muted small">Peta tidak dapat dimuat.</p>');
-      });
-  }
-
   function initShapeMap(el) {
     var map = createMap(el);
     var geometry = el.dataset.geometry ? JSON.parse(el.dataset.geometry) : null;
@@ -177,7 +134,6 @@
 
     if (typeof L === "undefined") { return; }
     L.Icon.Default.imagePath = (document.body.dataset.leafletImages || "");
-    document.querySelectorAll("[data-map=list]").forEach(initListMap);
     document.querySelectorAll("[data-map=shape]").forEach(initShapeMap);
     document.querySelectorAll("[data-map=pick]").forEach(initPickMap);
   });

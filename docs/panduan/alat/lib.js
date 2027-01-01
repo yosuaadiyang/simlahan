@@ -10,8 +10,8 @@ if (!PW) {
   process.exit(1);
 }
 // Sistem membatasi percobaan masuk beruntun. Perintah ini (opsional) mengosongkan
-// cache sebelum setiap masuk, misalnya:
-//   PANDUAN_BERSIHKAN_CACHE='psql -h localhost -U simlahan simlahan -qc "delete from simlahan_cache"'
+// hitungannya sebelum setiap masuk, misalnya:
+//   PANDUAN_BERSIHKAN_CACHE='psql -h localhost -U simlahan simlahan -qc "delete from utils_ratecounter"'
 const CLEAR = process.env.PANDUAN_BERSIHKAN_CACHE;
 function clearThrottle() {
   if (CLEAR) execSync(CLEAR, { stdio: 'ignore' });

@@ -71,7 +71,7 @@ Menangani perkara dan sidang terkait aset lahan.
 
 - Tidak melihat penilaian, pajak, transaksi, dan peta berbagi.
 - Tidak memverifikasi dokumen perizinan dan tidak menyetujui permintaan unduh.
-- Tidak membuka pusat komando, aplikasi lapangan, atau modul lain.
+- Tidak membuka pusat komando atau modul lain.
 
 <!-- akhir: blok role_guide.py -->
 
@@ -139,7 +139,7 @@ Klik **Tambahkan Kasus okupasi / perambahan** (atau **Catat okupasi** dari halam
 
 1. Isi **Judul** kasus (nomor 1) dan pilih **Aset** yang diokupasi (nomor 2).
 2. Pilih **Status** (nomor 3) dan **Tingkat** keparahan (nomor 4), lalu unit layanan dan penanggung jawab.
-3. Bagian **Temuan**: isi tanggal ditemukan, **Cara ditemukan** (patroli, laporan masyarakat, perbandingan citra, drone, survei, analisis tumpang tindih), **Bentuk okupasi** (bangunan permanen/semi permanen, kebun, pagar/patok, galian/timbunan), nama pelaku, dan jumlah penghuni.
+3. Bagian **Temuan**: isi tanggal ditemukan, **Cara ditemukan** (patroli, laporan masyarakat, perbandingan citra, drone, survei, analisis tumpang tindih), **Bentuk okupasi** (bangunan permanen/semi permanen, kebun, pagar/patok, galian/timbunan), nama pelaku, dan jumlah penghuni. Kolom **Asal temuan** menautkan temuan ilegal atau laporan lapangan yang menjadi sumber kasus.
 4. Bagian **Lokasi**: tandai titik dan gambar area di peta, lalu isi luas yang diokupasi.
 5. Bagian **Bukti citra**: pilih citra sebelum dan sesudah, serta tautan pembanding.
 6. Gulir ke **Tindakan penanganan** (nomor 1 pada gambar di bawah). Tambah satu baris untuk setiap langkah yang sudah dilakukan, berurutan: Verifikasi lapangan → Surat teguran I → II → III → Mediasi → Penertiban → Laporan polisi → Lahan kembali dikuasai.
@@ -148,6 +148,8 @@ Klik **Tambahkan Kasus okupasi / perambahan** (atau **Catat okupasi** dari halam
 
 7. Klik **Simpan**. Status kasus ikut berubah sesuai tindakan terakhir (Dilaporkan, Terverifikasi, Teguran I–III, Penertiban, Dilimpahkan ke perkara, Selesai / lahan kembali, Tidak terbukti).
 8. Bila kasus harus dibawa ke pengadilan: di daftar okupasi, centang kasusnya, pilih aksi (nomor 1 pada gambar daftar) **Limpahkan ke perkara baru**, lalu klik **Jalankan**. Perkara baru dibuat dan ditautkan.
+
+**Dari temuan petugas lapangan:** buka **Panel admin → Pusat komando operasi lapangan → Temuan ilegal**, centang temuannya, pilih aksi **Jadikan kasus okupasi**, lalu klik **Jalankan**. Lokasi, aktivitas, pemilik, dan luasnya ikut tersalin, jadi temuan tidak perlu diketik ulang. Satu temuan hanya bisa menjadi satu kasus.
 
 <!-- akhir sisip -->
 
@@ -249,7 +251,7 @@ Yang mengerjakan tugas tidak bisa menandainya **Selesai** sendiri: bila ia memil
 
 ![Tim internal](../gambar/aset/tim.png)
 
-**Laporan lapangan** dikirim petugas dari aplikasi lapangan (patroli rutin, temuan okupasi, kondisi aset, catatan survei, patok batas) beserta foto dan titik GPS. Bila berisi temuan penyerobotan, centang laporan dan pilih aksi **Jadikan kasus okupasi**.
+**Laporan lapangan** berisi laporan patroli rutin, kondisi aset, catatan survei, patok batas, dan temuan okupasi beserta foto dan titik GPS. Petugas mengirimnya dari Pusat Komando, tab **Lapor → Aset** ([Bab 9.1](../31-aplikasi-lapangan.md#91-laporan-aset-di-pusat-komando)). Bila berisi temuan penyerobotan, centang laporan dan pilih aksi **Jadikan kasus okupasi**.
 
 ![Laporan lapangan](../gambar/aset/laporan-lapangan.png)
 
@@ -393,7 +395,7 @@ Setelah semua penerima selesai, status menjadi **Selesai**:
 
 Penerima membuka tautan di surel. Penerima dengan akun portal cukup masuk dengan akunnya; penerima tanpa akun memasukkan **kode verifikasi 6 angka** yang dikirim ke surelnya (berlaku 10 menit) dan, bila diatur, **kode akses** dari petugas. Ia lalu membaca dokumen, mengisi kolom isian, mencentang persetujuan, menggambar atau mengetik tanda tangan (atau memakai tanda tangan tersimpan), dan klik **Tanda tangani** atau **Setujui**. Ia juga bisa **Tolak dokumen** dengan alasan. Alamat IP dan perangkat tercatat. Rinciannya untuk pemegang hak ada di [Bab 15](../53-portal-dokumen.md).
 
-Siapa pun yang memegang PDF final bisa memeriksa keasliannya di portal (**Verifikasi dokumen**, lihat [Bab 12](../50-portal-publik.md)).
+Siapa pun yang memegang PDF final bisa memeriksa keasliannya di portal (**Lainnya → Cek Dokumen**, lihat [Bab 12.9](../50-portal-publik.md#129-cek-keaslian-dokumen)).
 
 <!-- akhir sisip -->
 

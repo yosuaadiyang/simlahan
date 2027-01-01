@@ -1,4 +1,4 @@
-"""Bantuan service worker (PWA) pusat komando dan aplikasi lapangan."""
+"""Bantuan service worker (PWA) pusat komando."""
 
 import functools
 import hashlib

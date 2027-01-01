@@ -19,6 +19,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 from asetlahan import enums, geo, scope, services
@@ -1468,7 +1469,7 @@ class EncroachmentCaseAdmin(AsetGISAdmin):
     )
     search_fields = ("number", "title", "encroacher_name", "asset__code", "asset__name")
     autocomplete_fields = ("asset", "legal_case")
-    readonly_fields = ("number", "compare_link")
+    readonly_fields = ("number", "compare_link", "origin")
     inlines = (ActionInline, DocumentInline)
     actions = ("create_legal_case",)
     fieldsets = (
@@ -1496,6 +1497,7 @@ class EncroachmentCaseAdmin(AsetGISAdmin):
                     "encroacher_name",
                     "occupant_count",
                     "description",
+                    "origin",
                 )
             },
         ),
@@ -1503,6 +1505,35 @@ class EncroachmentCaseAdmin(AsetGISAdmin):
         (_("Bukti citra"), {"fields": ("before_image", "after_image", "compare_link")}),
         (_("Penyelesaian"), {"fields": ("legal_case", "resolved_on")}),
     )
+
+    @admin.display(description=_("Asal temuan"), empty_value="-")
+    def origin(self, obj):
+        """Temuan ilegal dan laporan lapangan yang menjadi dasar kasus ini."""
+        if obj.pk is None:
+            return None
+        request = current_request.get()
+        if request is None:
+            return None
+        from operasi.geo import scoped as korwil_scoped
+
+        user = request.user
+        sources = (
+            (
+                "operasi",
+                "illegalfinding",
+                korwil_scoped(obj.illegal_findings.all(), user),
+            ),
+            ("asetlahan", "fieldreport", scope.scoped(obj.field_reports.all(), user)),
+        )
+        links = []
+        for app, model, rows in sources:
+            if not user.has_perm(f"{app}.view_{model}"):
+                continue
+            links += [
+                (reverse(f"admin:{app}_{model}_change", args=[row.pk]), str(row))
+                for row in rows
+            ]
+        return format_html_join(mark_safe("<br>"), '<a href="{}">{}</a>', links) or None
 
     @admin.display(description=_("Status"), ordering="status")
     def status_badge(self, obj):

@@ -478,7 +478,7 @@ MAP_SERVICE_WMS_USERNAME = env.str("MAP_SERVICE_WMS_USERNAME")
 MAP_SERVICE_WMS_PASSWORD = env.str("MAP_SERVICE_WMS_PASSWORD")
 MAP_SERVICE_WMS_OWNED_AREAS_LAYER = env.str("MAP_SERVICE_WMS_OWNED_AREAS_LAYER")
 
-# Peta modul aset lahan (peta tematik, peta berbagi, aplikasi lapangan).
+# Peta modul aset lahan (peta tematik, peta berbagi, pusat komando).
 MAP_CENTER_LAT = env.float("MAP_CENTER_LAT")
 MAP_CENTER_LNG = env.float("MAP_CENTER_LNG")
 MAP_DEFAULT_ZOOM = env.int("MAP_DEFAULT_ZOOM")

@@ -22,6 +22,7 @@ import {
   deleteInvoice as deleteInvoiceAction,
 } from "./slice";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import {
   exportInvoiceToLaske,
@@ -94,8 +95,8 @@ function* fetchInvoicesByLeaseSaga({
         );
         break;
 
-      case 404:
-      case 500:
+      default:
+        yield put(notFound());
         break;
     }
   } catch (error) {
@@ -125,10 +126,10 @@ function* createInvoiceSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         yield put(receiveError(bodyAsJson));
         break;
@@ -166,7 +167,7 @@ function* creditInvoiceSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -210,18 +211,12 @@ function* patchInvoiceSaga({
 
       case 403:
         yield put(notFound());
-        yield put(
-          receiveError(
-            new SubmissionError({
-              ...bodyAsJson,
-            }),
-          ),
-        );
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -254,7 +249,7 @@ function* exportInvoiceToLaskeAndUpdateListSaga({
       });
     } else {
       yield put(notFound());
-      yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+      yield put(receiveError(apiFailure(bodyAsJson)));
     }
   } catch (error) {
     console.error('Failed to export invoice to laske with error "%s"', error);
@@ -280,7 +275,7 @@ function* deleteInvoiceSaga({
       });
     } else {
       yield put(notFound());
-      yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+      yield put(receiveError(apiFailure(bodyAsJson)));
     }
   } catch (error) {
     console.error('Failed to delete invoice "%s"', error);

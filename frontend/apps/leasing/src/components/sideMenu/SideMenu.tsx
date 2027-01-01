@@ -383,10 +383,6 @@ class SideMenu extends Component<Props & WithRouterProps, State> {
                       hasPermissions(
                         usersPermissions,
                         UsersPermissions.VIEW_LEGALCASE,
-                      ) ||
-                      hasPermissions(
-                        usersPermissions,
-                        UsersPermissions.ADD_FIELDREPORT,
                       )
                     }
                   >
@@ -449,14 +445,6 @@ class SideMenu extends Component<Props & WithRouterProps, State> {
                           ),
                           text: "Laporan & asisten AI",
                           href: "/admin/asetlahan/",
-                        },
-                        {
-                          allow: hasPermissions(
-                            usersPermissions,
-                            UsersPermissions.ADD_FIELDREPORT,
-                          ),
-                          text: "Aplikasi lapangan",
-                          href: "/aset/lapangan/",
                         },
                       ]}
                       menuKey="landAssets"

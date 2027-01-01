@@ -1,65 +1,45 @@
-# Bab 9 – Aplikasi lapangan dan peta berbagi
+# Bab 9 – Laporan aset di lapangan dan peta berbagi
 
-## 9.1 Aplikasi lapangan (`/aset/lapangan/`)
+## 9.1 Laporan aset di Pusat Komando
 
-Aplikasi ringan di HP untuk mengirim **laporan lapangan** (patroli, temuan okupasi, kondisi aset, catatan survei, patok batas) lengkap dengan titik GPS dan foto. Aplikasi tetap bisa dipakai **tanpa sinyal**: laporan disimpan di HP dan dikirim otomatis saat sinyal kembali.
+Laporan aset mencatat hasil pengecekan lahan di lapangan (patroli, kondisi aset, catatan survei, patok batas) lengkap dengan titik GPS dan foto. Laporan dibuat di **Pusat Komando**, tab **Lapor → Aset**, dan tetap bisa dibuat **tanpa sinyal**: laporan disimpan di HP dan dikirim otomatis saat sinyal kembali.
 
-**Siapa memakai:** Petugas Lapangan dan Petugas Aset Lahan. Peran lain yang membuka alamat ini melihat pesan "tidak berhak".
+**Siapa memakai:** Petugas Lapangan, Petugas Aset Lahan, dan Administrator.
 
-### Membuka dan memasang aplikasi
+> Dulu laporan ini dikirim dari aplikasi tersendiri di `/aset/lapangan/`. Alamat lama itu sekarang langsung membuka Pusat Komando, dan laporan Anda yang belum terkirim di HP ikut dipindahkan ke **Antrean kirim** Pusat Komando.
 
-1. Di HP, buka `https://<alamat-simlahan>/aset/lapangan/`. Bila belum masuk, Anda diarahkan ke halaman masuk panel admin; masuk dengan nama pengguna dan kata sandi Anda.
-2. Izinkan akses **lokasi** saat diminta browser. Titik biru di peta adalah posisi Anda.
-3. Klik **Pasang** (bila muncul) agar aplikasi punya ikon sendiri di layar HP. Buka aplikasi sekali saat ada sinyal agar batas bidang tersimpan untuk dipakai luring.
+### Mengirim laporan aset
 
-Di komputer, formulir tampil di sebelah kanan peta:
+1. Buka Pusat Komando (`/komando/`), ketuk tab **Lapor**, lalu **Aset** (nomor 1).
 
-![Aplikasi lapangan di komputer](gambar/lapangan/aset-lapangan.png)
+![Lapor aset](gambar/komando/hp-lapor-aset.png)
 
-Bagian layar di HP:
+2. Pilih **Jenis laporan** (nomor 2): **Patroli rutin**, **Kondisi aset**, **Catatan survei**, atau **Patok batas**. Petugas Aset Lahan juga punya pilihan **Temuan okupasi / perambahan**.
+3. Tulis **Catatan** (nomor 3): kondisi aset atau patok, pihak yang ditemui.
+4. Ketuk **Foto** (nomor 4) untuk memotret atau memilih foto.
+5. Lokasi diambil dari GPS. Bila laporan untuk titik lain, ketuk titiknya di tab **Peta**, lalu centang **Pakai titik yang saya ketuk di peta** (nomor 5).
+6. Ketuk **Simpan laporan aset** (nomor 6). Laporan otomatis ditautkan ke aset di titik itu.
+   - Saat daring: muncul "Laporan aset disimpan, mengirim…".
+   - Saat luring: muncul "Tanpa sinyal: laporan disimpan di perangkat."
+7. Laporan yang belum terkirim tampil di **Laporan saya → Antrean kirim** ([Bab 10.4](40-pusat-komando.md#laporan-saya)).
 
-![Aplikasi lapangan di HP](gambar/lapangan/hp-lapangan.png)
+**Menemukan pendudukan atau penyerobotan lahan?** Petugas Lapangan mencatatnya sebagai **Temuan ilegal** di **Lapor kegiatan** ([Bab 10.4](40-pusat-komando.md#temuan-ilegal)); tautannya ada di bawah formulir laporan aset. Petugas Aset kemudian menjadikannya kasus okupasi.
 
-Nomor pada gambar:
+Laporan yang terkirim masuk ke **Panel admin → Manajemen aset lahan → Laporan lapangan** ([Bab 8.12](30-aset-lahan.md#812-dokumen--arsip-tugas-tim-laporan-lapangan)).
 
-1. **Daring** / **Luring**: status sinyal. Saat **Luring**, laporan disimpan di HP dulu.
-2. **Panduan**: membuka panduan peran Anda.
-3. **Tombol lapisan**: pilih **Peta jalan**, **Citra satelit**, dan **Batas aset & okupasi**. Titik biru di peta adalah posisi Anda.
-4. **GPS:** koordinat posisi Anda dan ketelitiannya (misalnya `±5 m`).
-5. **Jenis laporan**.
-6. **Catatan**.
+### Melihat batas aset di peta
 
-### Mengirim laporan
-
-1. Tunggu sampai baris **GPS:** (nomor 4 pada gambar HP di atas) menampilkan koordinat dan ketelitian. Bila GPS tidak tersedia, ketuk peta untuk menandai titik.
-2. Pilih **Jenis laporan** (nomor 5 pada gambar HP di atas): Patroli rutin, Temuan okupasi / perambahan, Kondisi aset, Catatan survei, atau Patok batas.
-3. Tulis **Catatan** (nomor 6 pada gambar HP di atas): uraian temuan, kondisi patok, pihak yang ditemui.
-4. Geser formulir ke atas untuk melihat bagian bawahnya:
-
-![Bagian bawah formulir laporan](gambar/lapangan/hp-lapangan-form.png)
-
-5. Ketuk **Foto (opsional)** (nomor 1) untuk memotret atau memilih foto.
-6. Bila lokasi laporan bukan posisi Anda sekarang, ketuk titik yang benar di peta, lalu centang **Pakai titik yang saya ketuk di peta** (nomor 2).
-7. Ketuk **Simpan laporan** (nomor 3).
-   - Saat daring: muncul "Laporan tersimpan, mengirim…" lalu "laporan terkirim".
-   - Saat luring: muncul "Laporan tersimpan di perangkat; akan dikirim saat daring".
-8. **Antrean kirim** (nomor 4) menunjukkan jumlah laporan yang belum terkirim. Setelah sinyal ada, ketuk **Kirim sekarang** (nomor 5). Laporan di antrean bisa dihapus dengan tombol hapus di barisnya.
-
-Laporan yang terkirim masuk ke **Panel admin → Manajemen aset lahan → Laporan lapangan** (lihat [Bab 8.12](30-aset-lahan.md#812-dokumen--arsip-tugas-tim-laporan-lapangan)). Petugas Aset dapat menjadikannya kasus okupasi.
+Di tab **Peta**, buka **Legenda & lapisan**, lalu centang **Aset & okupasi** ([Bab 10.2](40-pusat-komando.md#102-peta)). Ketuk bidang untuk melihat kode, nama, status, dan luasnya. Buka peta sekali saat ada sinyal agar batasnya tersimpan untuk dipakai luring.
 
 ### Bila ada masalah
 
 | Pesan | Yang harus dilakukan |
 |---|---|
-| Lokasi belum ada. Tunggu sinyal GPS atau ketuk titik di peta. | Tunggu beberapa detik di tempat terbuka, atau ketuk peta. |
-| GPS tidak tersedia (izin lokasi ditolak) | Izinkan lokasi di pengaturan browser HP, lalu muat ulang. |
-| Sesi masuk berakhir. Masuk lagi | Ketuk **Masuk lagi**. Laporan tetap tersimpan di HP. |
-| Pengiriman tertunda; akan dicoba lagi saat sinyal stabil. | Tidak perlu apa-apa; laporan dikirim otomatis. |
-| Batas bidang belum tersedia luring. | Buka aplikasi sekali saat ada sinyal. |
+| Lokasi wajib untuk laporan aset. Ketuk peta bila GPS tidak tersedia. | Izinkan lokasi di pengaturan peramban HP dan tunggu di tempat terbuka, atau ketuk titiknya di peta lalu centang **Pakai titik yang saya ketuk di peta**. |
+| Titik ini di luar aset unit Anda | Periksa titiknya. Laporan aset harus berada di aset unit layanan Anda. |
+| Sesi masuk berakhir | Masuk lagi. Laporan tetap tersimpan di HP. |
 
 > Batas bidang di peta bersifat informatif dan bukan pengganti dokumen resmi pertanahan.
-
-Tautan di bawah formulir (**⇄ Panel admin**, **⇄ Pusat Komando**, **⇄ Portal**) berpindah ke aplikasi lain tanpa masuk ulang. Laporan kegiatan harian, absen, dan tugas Korwil dikerjakan di **Pusat komando** ([Bab 10](40-pusat-komando.md)), bukan di aplikasi ini.
 
 ## 9.2 Peta berbagi
 

@@ -168,6 +168,7 @@
     <div class="segmented" role="tablist">
       <button type="button" class="active" data-sub="kegiatan">Lapor kegiatan</button>
       <button type="button" data-sub="tanah">Uji tanah</button>
+      <button type="button" data-sub="aset">Aset</button>
       <button type="button" data-sub="riwayat">Laporan saya</button>
     </div>
     <form id="form-kegiatan" class="stack sub-view" data-sub-view="kegiatan" autocomplete="off">
@@ -340,15 +341,25 @@
       <label class="check"><input type="checkbox" id="tn-titik"> Pakai titik yang saya ketuk di peta</label>
       <button type="submit" class="btn primary">Simpan uji tanah</button>
     </form>
+    <form id="form-aset" class="stack sub-view" data-sub-view="aset" hidden autocomplete="off">
+      <label class="field">Jenis laporan <select name="report_type" id="as-jenis"></select></label>
+      <label class="field">Catatan <textarea name="note" rows="3" maxlength="5000" placeholder="Kondisi aset atau patok, pihak yang ditemui…"></textarea></label>
+      <label class="field">Foto <input type="file" name="photo" accept="image/*" capture="environment"></label>
+      <label class="check"><input type="checkbox" id="as-titik"> Pakai titik yang saya ketuk di peta</label>
+      <p class="muted small">Laporan otomatis ditautkan ke aset di titik itu.<span id="as-okupasi" hidden> Pendudukan atau penyerobotan lahan dicatat di <button type="button" class="link-btn" id="as-ke-temuan">Lapor kegiatan, Temuan ilegal</button>.</span></p>
+      <button type="submit" class="btn primary">Simpan laporan aset</button>
+    </form>
     <div class="sub-view" data-sub-view="riwayat" hidden>
       <h3>Antrean kirim <span class="muted" id="riwayat-antrean-n"></span></h3>
       <div class="row"><button type="button" class="btn-small" id="kirim-sekarang">Kirim sekarang</button></div>
       <ul class="list" id="daftar-antrean"></ul>
+      <div id="riwayat-terkirim">
       <h3>Terkirim</h3>
       <div class="row">
         <select id="riwayat-lingkup"><option value="">Laporan saya</option><option value="korwil">Korwil saya</option><option value="semua">Semua</option></select>
       </div>
       <ul class="list" id="daftar-kegiatan"></ul>
+      </div>
     </div>
   </section>
 

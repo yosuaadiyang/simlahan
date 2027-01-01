@@ -87,7 +87,7 @@ Hanya untuk penawaran yang sudah **diterima** investor.
 
 ## 6.7 Sektor dan kawasan investasi
 
-- **Sektor investasi**: daftar sektor (industri, pariwisata, logistik, dsb.) beserta ikon yang dipakai sebagai saringan di peta investasi.
+- **Sektor investasi**: daftar sektor (industri, pariwisata, logistik, dsb.) beserta ikon yang dipakai sebagai saringan di halaman Investasi dan daftar lahan portal.
 - **Kawasan investasi**: kawasan yang ditampilkan di portal (deskripsi, insentif, infrastruktur, foto, sektor unggulan). Centang **Tampil di portal** dan **Unggulan** sesuai kebutuhan.
 
 ![Sektor investasi](gambar/alokasi/sektor-investasi.png)

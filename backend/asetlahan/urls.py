@@ -2,7 +2,7 @@
 
 ``admin_urlpatterns`` dipasang di /admin/asetlahan/ (sebelum situs admin),
 ``portal_urlpatterns`` di /portal/ (pengaduan & lelang), dan
-``public_urlpatterns`` di /aset/ (peta berbagi & aplikasi lapangan).
+``public_urlpatterns`` di /aset/ (peta berbagi & laporan lapangan).
 """
 
 from django.urls import path
@@ -54,16 +54,6 @@ public_urlpatterns = [
         name="asetlahan-share-data",
     ),
     path("lapangan/", field_views.field_app, name="asetlahan-field"),
-    path(
-        "lapangan/manifest.webmanifest",
-        field_views.field_manifest,
-        name="asetlahan-field-manifest",
-    ),
     path("lapangan/sw.js", field_views.field_service_worker, name="asetlahan-field-sw"),
-    path(
-        "lapangan/batas.geojson",
-        field_views.field_boundaries,
-        name="asetlahan-field-boundaries",
-    ),
     path("lapangan/sinkron/", field_views.field_sync, name="asetlahan-field-sync"),
 ]

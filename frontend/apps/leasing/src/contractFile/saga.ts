@@ -1,6 +1,6 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { receiveContractFilesById, notFoundById } from "./actions";
 import { fetchContractFiles } from "./requests";
 
@@ -35,7 +35,7 @@ function* fetchContractFilesByIdSaga({
 
       default:
         yield put(notFoundById(id));
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

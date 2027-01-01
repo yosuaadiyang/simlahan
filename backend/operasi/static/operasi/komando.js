@@ -406,15 +406,17 @@
     { key: "temuan", name: "Temuan ilegal", perm: perms.temuan },
     { key: "patroli", name: "Patroli SMART", perm: perms.patroli },
     { key: "bidang", name: "Penguasaan lahan", perm: perms.bidang },
+    { key: "aset", name: "Aset & okupasi", perm: perms.aset, def: perms.laporAset },
     { key: "ancaman", name: "Zona ancaman", perm: perms.ancaman },
     { key: "foto360", name: "Foto situs 360°", perm: perms.foto360 },
     { key: "uji-plts", name: "Uji tanah PLTS", perm: perms.ujiPlts }
   ].concat((config.commandLayers || []).map(function (l) {
     return { key: l.key, name: l.name + " (" + l.kind + ")", perm: true, ref: true, color: l.color, zoned: l.zoned, def: l.visible };
   })).filter(function (spec) { return spec.perm; });
-  // Lapisan referensi baru mengikuti setelan "Tampil saat peta dibuka".
+  // Lapisan referensi baru mengikuti setelan "Tampil saat peta dibuka"; lapisan
+  // aset langsung tampil (dan tersimpan untuk luring) bagi pengirim laporan aset.
   LAYER_SPECS.forEach(function (spec) {
-    if (spec.ref && !Object.prototype.hasOwnProperty.call(layerState, spec.key)) { layerState[spec.key] = !!spec.def; }
+    if (spec.def !== undefined && !Object.prototype.hasOwnProperty.call(layerState, spec.key)) { layerState[spec.key] = !!spec.def; }
   });
 
   function rampColor(value) {
@@ -486,12 +488,12 @@
         onEachFeature: function (f, layer) { layer.bindPopup(popupHtml(f.properties)); }
       });
     }
-    if (key === "bidang" || key === "ancaman" || key.indexOf("ref-") === 0) {
+    if (key === "bidang" || key === "ancaman" || key === "aset" || key.indexOf("ref-") === 0) {
       return L.geoJSON(data, {
         style: function (f) {
           var c = f.properties.color || "#0969da";
           if (key === "ancaman") { return { color: c, weight: 2, dashArray: "6 4", fillColor: c, fillOpacity: 0.25 }; }
-          if (key === "bidang") { return { color: c, weight: 2, fillColor: c, fillOpacity: 0.35 }; }
+          if (key === "bidang" || key === "aset") { return { color: c, weight: 2, fillColor: c, fillOpacity: key === "aset" ? 0.25 : 0.35 }; }
           return { color: c, weight: 1.5, fillColor: c, fillOpacity: 0.18 };
         },
         pointToLayer: function (f, latlng) {
@@ -1408,7 +1410,7 @@
   // Tab dan sub-tab yang tidak bisa dipakai peran pengguna tidak ditampilkan.
   var TAB_ALLOWED = {
     absen: perms.absen,
-    korwil: perms.lapor || perms.tambahTanah || perms.kegiatan,
+    korwil: perms.lapor || perms.tambahTanah || perms.laporAset || perms.kegiatan,
     warga: perms.warga,
     tasks: perms.tugas,
     laporan: perms.laporanHarian,
@@ -1417,7 +1419,8 @@
     ujiplts: perms.ujiPlts,
     alat: perms.tiket
   };
-  var SUB_ALLOWED = { kegiatan: perms.lapor, tanah: perms.tambahTanah, riwayat: perms.kegiatan };
+  // "Laporan saya" juga memuat antrean kirim, jadi perlu bagi setiap pengirim laporan.
+  var SUB_ALLOWED = { kegiatan: perms.lapor, tanah: perms.tambahTanah, aset: perms.laporAset, riwayat: TAB_ALLOWED.korwil };
   function applyTabPermissions() {
     Object.keys(TAB_ALLOWED).forEach(function (name) {
       var button = document.querySelector('.tabbar button[data-tab="' + name + '"]');
@@ -2083,6 +2086,99 @@
       sync(false);
     }).catch(function (error) { toast(error.message || "Gagal menyimpan uji tanah.", "error"); });
   });
+
+  $("form-aset").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!perms.laporAset) { toast("Anda tidak berhak mengirim laporan aset.", "error"); return; }
+    var formEl = this;
+    var data = new FormData(formEl);
+    var fields = {
+      report_type: data.get("report_type"), note: (data.get("note") || "").trim(), captured_at: new Date().toISOString()
+    };
+    reportPoint($("as-titik").checked).then(function (point) {
+      if (!point) { throw new ApiError("Lokasi wajib untuk laporan aset. Ketuk peta bila GPS tidak tersedia.", 0); }
+      fields.lat = point.lat;
+      fields.lng = point.lng;
+      fields.accuracy = point.accuracy;
+      return photoFiles(formEl.querySelector('[name="photo"]'), "photo", 1);
+    }).then(function (files) {
+      return enqueue(urls.assetReports, "Aset: " + choiceLabel("assetReport", fields.report_type), fields, files);
+    }).then(function () {
+      formEl.reset();
+      toast(navigator.onLine ? "Laporan aset disimpan, mengirim…" : "Tanpa sinyal: laporan disimpan di perangkat.", "ok");
+      sync(false);
+    }).catch(function (error) { toast(error.message || "Gagal menyimpan laporan aset.", "error"); });
+  });
+  $("as-ke-temuan").addEventListener("click", function () {
+    document.querySelector('[data-sub="kegiatan"]').click();
+    $("kg-jenis").value = "temuan_ilegal";
+    $("kg-jenis").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  // Laporan yang belum terkirim dari aplikasi lapangan lama (/aset/lapangan/) di
+  // perangkat ini dipindahkan ke antrean pusat komando. Laporan milik petugas lain
+  // dibiarkan sampai pemiliknya masuk.
+  function adoptFieldQueue() {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { if (/\/aset\/lapangan\/$/.test(reg.scope)) { reg.unregister(); } });
+      }).catch(function () { /* tidak tersedia */ });
+    }
+    if (window.caches) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (key) { if (key.indexOf("lapangan-") === 0) { caches.delete(key); } });
+      }).catch(function () { /* tidak tersedia */ });
+    }
+    if (!perms.laporAset || !window.indexedDB) { return Promise.resolve(); }
+    var OLD = "simlahan-lapangan";
+    return new Promise(function (resolve) {
+      var req = indexedDB.open(OLD);
+      // Basis data lama tidak ada: batalkan agar tidak dibuat.
+      req.onupgradeneeded = function () { req.transaction.abort(); };
+      req.onerror = function () { resolve(null); };
+      req.onsuccess = function () { resolve(req.result); };
+    }).then(function (db) {
+      if (!db) { return null; }
+      if (!db.objectStoreNames.contains(STORE)) { db.close(); return null; }
+      var lastUser = null;
+      try { lastUser = localStorage.getItem("simlahan-lapangan-pengguna"); } catch (e) { /* mode privat */ }
+      return new Promise(function (resolve, reject) {
+        var get = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+        get.onsuccess = function () { resolve(get.result); };
+        get.onerror = function () { reject(get.error); };
+      }).then(function (items) {
+        var mine = items.filter(function (item) {
+          // Laporan versi paling lama belum bertanda pemilik: milik pengguna terakhir.
+          var owner = item.owner === undefined ? (lastUser === null ? config.user.id : Number(lastUser)) : item.owner;
+          return owner === config.user.id;
+        });
+        return mine.reduce(function (chain, item) {
+          return chain.then(function () {
+            return queuePut({
+              client_id: item.client_id,
+              url: urls.assetReports,
+              label: "Aset: " + choiceLabel("assetReport", item.report_type),
+              fields: { client_id: item.client_id, report_type: item.report_type, lat: item.lat, lng: item.lng,
+                        accuracy: item.accuracy, captured_at: item.captured_at, note: item.note },
+              files: item.photo ? [{ field: "photo", blob: item.photo, name: "foto.jpg" }] : [],
+              created_at: item.captured_at, user_id: config.user.id, error: ""
+            });
+          }).then(function () {
+            return new Promise(function (resolve, reject) {
+              var t = db.transaction(STORE, "readwrite");
+              t.objectStore(STORE).delete(item.client_id);
+              t.oncomplete = resolve;
+              t.onerror = function () { reject(t.error); };
+            });
+          });
+        }, Promise.resolve()).then(function () {
+          db.close();
+          if (mine.length === items.length) { indexedDB.deleteDatabase(OLD); }
+          return mine.length;
+        });
+      });
+    }).catch(function () { /* dicoba lagi saat pusat komando dibuka berikutnya */ });
+  }
 
   document.querySelectorAll(".segmented button[data-sub]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -5186,6 +5282,7 @@
     temuan: ["operasi.illegalfinding", "operasi.illegalfindingvisit"],
     patroli: ["operasi.patrolsession", "operasi.patrolobservation", "operasi.patrolphoto"],
     bidang: ["operasi.landplot"],
+    aset: ["asetlahan.landasset", "asetlahan.encroachmentcase"],
     ancaman: ["operasi.threatzone"],
     foto360: ["operasi.sitephoto360"],
     "uji-plts": ["operasi.geotechpoint", "operasi.geotechphoto"]
@@ -5392,6 +5489,9 @@
     chatChannel = $("chat-kanal").value;
     $("kg-waktu").value = localInputValue();
     resetTypeParts();
+    fillSelect($("as-jenis"), config.choices.assetReport);
+    $("as-okupasi").hidden = config.choices.assetReport.some(function (c) { return c.value === "okupasi"; });
+    $("riwayat-terkirim").hidden = !perms.kegiatan;
     $("foto-wajib").textContent = config.settings.requirePhoto ? "(wajib)" : "(opsional)";
     $("form-chat").hidden = !perms.kirimChat;
     $("sos-tombol").hidden = !perms.sos;
@@ -5404,6 +5504,7 @@
     startGps();
     reloadData();
     refreshQueue();
+    adoptFieldQueue().then(function (moved) { if (moved) { refreshQueue(); sync(false); } });
     loadSos();
     loadChat(true);
     loadBadges();

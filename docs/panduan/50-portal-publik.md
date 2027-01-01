@@ -48,11 +48,12 @@ Klik **Daftar Lahan** di menu atas.
 
 ![Daftar lahan](gambar/portal/peta-lahan.png)
 
-1. Ketik kode, nama, kelurahan, atau peruntukan di kotak **Cari** (nomor 1). Boleh dikosongkan.
-2. Bila perlu, pilih **Jenis alokasi** (nomor 2), **Status** (nomor 3), dan **Kecamatan** (nomor 4).
-3. Klik **Terapkan** (nomor 5). Peta dan tabel di bawahnya hanya menampilkan lahan yang cocok.
-4. Warna kotak di peta menunjukkan status: hijau **Tersedia**, oranye **Dalam proses permohonan**, ungu **Sudah dialokasikan**, merah muda **Sudah disewakan**. Klik kotak di peta untuk melihat namanya. (Latar peta tampil abu-abu karena peta dasar dari internet tidak dimuat saat gambar dibuat.)
-5. Klik **kode lahan** di tabel (nomor 6) untuk membuka detailnya.
+1. Ketik kode, nama, lokasi, atau peruntukan di kotak **Cari** (nomor 1). Boleh dikosongkan.
+2. Bila perlu, pilih **Status** (nomor 2), **Skema** (nomor 3: **Sewa** atau **Alokasi (UWT)**), dan **Sektor usaha** (nomor 4).
+3. **Filter lainnya** (nomor 5) membuka saringan **Jenis alokasi**, **Kawasan**, **Kecamatan**, luas minimum dan maksimum, **Urutkan**, serta centang **Siap bangun (pematangan lahan selesai)** dan **Dokumen teknis tersedia**.
+4. Klik **Terapkan** (nomor 6). Tabel hanya menampilkan lahan yang cocok. **Hapus semua filter** mengembalikan semua lahan.
+5. Klik **kode lahan** di tabel (nomor 7) untuk membuka detailnya, atau **Bandingkan** di barisnya untuk membandingkan beberapa lahan ([12.3](#123-investasi)).
+6. **Lihat di peta** (nomor 8) membuka **Peta Kawasan**, peta untuk semua lahan di portal ([Bab 18.10](71-kerja-sama-kawasan.md#1810-lot-kawasan-di-portal-investor)).
 
 Di HP, kotak saringan tersusun ke bawah. Cara pakainya sama: isi, lalu ketuk **Terapkan**.
 
@@ -88,31 +89,19 @@ Klik **Investasi** di menu atas.
 ![Beranda investasi](gambar/portal/inv-beranda.png)
 
 1. Ketik kawasan, kelurahan, atau peruntukan di kotak pencarian (nomor 1).
-2. Klik **Jelajahi peta** (nomor 2) untuk melihat hasilnya di peta investasi.
-3. Pintasan **Lahan untuk disewa** (nomor 3), **Lahan alokasi (UWT)** (nomor 4), dan **Siap bangun** (nomor 5) langsung membuka peta dengan saringan itu.
+2. Klik **Cari lahan** (nomor 2) untuk melihat hasilnya di daftar lahan.
+3. Pintasan **Lahan untuk disewa** (nomor 3), **Lahan alokasi (UWT)** (nomor 4), dan **Siap bangun** (nomor 5) langsung membuka daftar lahan dengan saringan itu.
 4. **Ajukan minat investasi** (nomor 6) dan **Daftar sebagai investor** (nomor 7); lihat [Bab 14](52-portal-investor.md).
 
 Di bawahnya ada **Sektor usaha**, **Kawasan investasi**, **Lahan pilihan**, **Pilih skema pemanfaatan lahan**, **Alur investasi**, dan **Pertanyaan umum investor**.
 
-**Peta investasi:**
-
-![Peta investasi](gambar/portal/inv-peta.png)
-
-1. Ketik kata kunci di kotak **Cari** (nomor 1). Daftar di kiri dan peta di kanan langsung tersaring.
-2. Pilih skema (nomor 2): **Semua skema**, **Sewa**, atau **Alokasi**.
-3. Klik sektor (nomor 3), misalnya **Industri**. Geser deretan sektor ke samping untuk melihat sektor lain.
-4. **Filter lainnya** (nomor 4) membuka saringan kawasan, kecamatan, luas minimum dan maksimum, serta centang **Siap bangun (pematangan lahan selesai)**, **Dokumen teknis tersedia**, dan **Tampilkan juga lahan yang sudah terikat**.
-5. **Urutkan** hasil (nomor 5), misalnya **Luas terbesar**.
-6. **Atur ulang** (nomor 6) menghapus semua saringan.
-7. Lahan yang Anda butuhkan belum ada? Klik **Lahan belum ada? Ajukan usulan lokasi** (nomor 7).
-
-Klik kartu lahan di daftar kiri untuk membuka detailnya. Kotak bergaris putus-putus di peta adalah batas kawasan (latar peta tampil abu-abu karena peta dasar dari internet tidak dimuat saat gambar dibuat).
+Klik satu sektor untuk melihat lahan yang sesuai di daftar lahan, atau **Lihat semua di peta** untuk membuka Peta Kawasan.
 
 **Kawasan investasi:** klik nama kawasan di beranda investasi.
 
 ![Kawasan investasi](gambar/portal/inv-kawasan.png)
 
-1. **Buka di peta investasi** menampilkan kawasan ini di peta.
+1. **Saring di daftar lahan** menampilkan lahan di kawasan ini saja.
 2. **Ajukan minat di kawasan ini** membuka formulir minat dengan kawasan sudah terisi.
 
 Halaman kawasan juga berisi **Insentif & kemudahan**, **Infrastruktur pendukung**, **Tentang kawasan**, dan **Lahan di kawasan ini** (masing-masing dengan tombol **Bandingkan**).
@@ -121,7 +110,7 @@ Halaman kawasan juga berisi **Insentif & kemudahan**, **Infrastruktur pendukung*
 
 ![Bandingkan lahan](gambar/portal/inv-bandingkan.png)
 
-1. Klik **Bandingkan** di 2 sampai 4 lahan (di halaman detail lahan, kartu lahan, atau halaman kawasan).
+1. Klik **Bandingkan** di 2 sampai 4 lahan (di daftar lahan, halaman detail lahan, atau halaman kawasan).
 2. Bilah hitam muncul di bawah layar, misalnya "2 lahan dipilih". Klik **Bandingkan** di bilah itu (nomor 2).
 3. Tabel membandingkan lahan berdampingan (nomor 1 adalah kolom lahan pertama): status, sektor, kawasan, lokasi, luas, peruntukan, skema dan biaya, kesiapan, serta jarak.
 4. Klik **Hapus** di bawah kolom lahan untuk mengeluarkannya, atau **✕** (nomor 3) untuk mengosongkan semua pilihan.
@@ -222,16 +211,16 @@ Pemohon dan investor bisa melihat status permohonan tanpa masuk. Klik **Lacak** 
 
 ## 12.9 Cek keaslian dokumen
 
-Ada dua halaman pemeriksaan. Pilih sesuai jenis dokumen yang Anda pegang.
-
-**A. Cek Dokumen** untuk dokumen terbit alokasi: KPT, PPT, Penetapan Lokasi, Surat Izin Peralihan Hak, dan surat layanan lain.
+Satu halaman untuk semua dokumen SimLahan: dokumen alokasi (KPT, PPT, Penetapan Lokasi, Surat Izin Peralihan Hak, surat layanan), dokumen bertanda tangan elektronik (perjanjian, berita acara, surat pernyataan), dan surat keluar.
 
 Cara tercepat: pindai kode QR pada dokumen dengan kamera HP; hasilnya langsung terbuka. Cara manual: klik **Lainnya → Cek Dokumen** di menu atas.
 
-![Cek keaslian dokumen terbit](gambar/portal/verifikasi.png)
+![Cek keaslian dokumen](gambar/portal/verifikasi.png)
 
-1. Ketik **Kode verifikasi** (nomor 1). Kode tercetak di bawah kode QR pada dokumen.
-2. Klik **Periksa** (nomor 2).
+1. Ketik **Kode verifikasi** (nomor 1). Kode tercetak di dekat kode QR pada dokumen.
+2. Klik **Periksa** (nomor 2). Hasilnya sesuai jenis dokumen Anda.
+
+**Dokumen alokasi:**
 
 ![Hasil cek keaslian dokumen](gambar/portal/verifikasi-hasil.png)
 
@@ -243,16 +232,11 @@ Cara tercepat: pindai kode QR pada dokumen dengan kamera HP; hasilnya langsung t
 4. Cocokkan **Nomor** (nomor 2), atas nama, tanggal terbit, lahan, dan luas dengan dokumen yang Anda pegang.
 5. Lihat **Status alokasi saat ini** (nomor 3), misalnya **Aktif** atau **PL diblokir**.
 
-**B. Verifikasi dokumen elektronik** untuk dokumen bertanda tangan elektronik (perjanjian, berita acara, surat pernyataan). Pindai kode QR pada lembar pengesahan, atau buka **Bantuan → Panduan cepat → Verifikasi dokumen bertanda tangan elektronik**.
-
-![Verifikasi dokumen elektronik](gambar/portal/verifikasi-dokumen.png)
-
-1. Ketik kode verifikasi (nomor 1) yang tercetak di bawah kode QR pada lembar pengesahan.
-2. Klik **Periksa** (nomor 2).
+**Dokumen bertanda tangan elektronik:**
 
 ![Hasil verifikasi dokumen elektronik](gambar/portal/verifikasi-dokumen-hasil.png)
 
-3. Kotak hijau (nomor 1) **Dokumen terdaftar dan sah ditandatangani secara elektronik** berarti dokumen asli dan sudah selesai. Kotak kuning berarti dokumen belum selesai ditandatangani.
+3. Baca kotak hasil. Kotak hijau (nomor 1) **Dokumen terdaftar dan sah ditandatangani secara elektronik** berarti dokumen asli dan sudah selesai. Kotak kuning berarti dokumen belum selesai ditandatangani.
 4. **Sidik SHA-256** (nomor 2) adalah "sidik jari" isi berkas asli.
 5. **Penanda tangan** (nomor 3) menampilkan siapa yang menandatangani dan kapan.
 6. Untuk memastikan PDF yang Anda terima tidak diubah: di **Cocokkan berkas**, klik **Pilih File** (nomor 4), pilih PDF-nya, lalu klik **Cocokkan** (nomor 5). **Cocok** berarti isinya sama persis dengan dokumen asli; **Tidak cocok** berarti berkas sudah diubah. Berkas tidak disimpan.
@@ -266,7 +250,7 @@ Klik **Lainnya → Bantuan** di menu atas.
 1. **Tanya jawab** (nomor 1): klik pertanyaan (nomor 2) untuk membuka jawabannya.
 2. Kanan: **Regulasi**, **Video tutorial**, **Kontak layanan** (jam layanan), dan **Panduan investor**.
 3. **Kirim pesan ke petugas** (nomor 3) membuka formulir Kontak Kami.
-4. **Panduan cepat** (nomor 4) berisi tautan ke ketentuan umum, kalkulator UWT, formulir, pemenang alokasi terbuka, lacak, cek dokumen, dan verifikasi dokumen elektronik. Buku panduan yang bisa diunduh juga ada di halaman ini.
+4. **Panduan cepat** (nomor 4) berisi tautan ke ketentuan umum, kalkulator UWT, formulir, pemenang alokasi terbuka, lacak, dan cek dokumen. Buku panduan yang bisa diunduh juga ada di halaman ini.
 
 **Mengirim pesan ke petugas:**
 

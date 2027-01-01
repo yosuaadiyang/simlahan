@@ -847,16 +847,10 @@ def _match_copy(document, sha) -> dict | bool:
 
 
 def _verify_lookup(request):
-    code = request.GET.get("kode", "").strip()
-    if code:
-        try:
-            document = SigningDocument.objects.filter(verify_token=code).first()
-        except ValidationError:
-            document = None
-        if document is not None:
-            return redirect("dokumen_portal:verify_token", token=document.verify_token)
-        messages.error(request, _("Kode verifikasi tidak ditemukan."))
-    return render(request, "dokumen/portal/verify.html", {"document": None})
+    """Kotak kodenya satu untuk semua dokumen: /portal/verifikasi/."""
+    code = request.GET.get("kode", "").strip()[:64]
+    target = reverse("portal:verify")
+    return redirect(f"{target}?{urlencode({'code': code})}" if code else target)
 
 
 def _sha256(upload) -> str:

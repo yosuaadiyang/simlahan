@@ -1,7 +1,6 @@
 """Isi surat (template + isian) dan PDF pratinjau/final."""
 
 import hashlib
-import io
 import json
 import re
 
@@ -369,25 +368,13 @@ def _attachment_pdfs(letter) -> list[bytes]:
     return parts
 
 
-def _merge(parts: list[bytes]) -> bytes:
-    from pypdf import PdfReader, PdfWriter
-
-    writer = PdfWriter()
-    for data in parts:
-        for page in PdfReader(io.BytesIO(data)).pages:
-            writer.add_page(page)
-    output = io.BytesIO()
-    writer.write(output)
-    return output.getvalue()
-
-
 def letter_pdf(letter, *, final: bool = False) -> bytes:
-    from dokumen.pdf import watermark
+    from dokumen.pdf import merge_pdfs, watermark
 
     data = render_pdf("persuratan/pdf/letter.html", pdf_context(letter, final=final))
     attachments = _attachment_pdfs(letter)
     if attachments:
-        data = _merge([data] + attachments)
+        data = merge_pdfs([data] + attachments)
     if not final:
         data = watermark(data, [_("PRATINJAU"), _("belum terbit")])
     return data
