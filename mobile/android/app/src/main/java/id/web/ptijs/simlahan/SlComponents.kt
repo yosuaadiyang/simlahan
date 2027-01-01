@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -138,15 +137,11 @@ fun slIcon(name: String, stroke: Float = 1.8f): ImageVector = slMaterialIcon(nam
 
 private fun layerPath(data: String): Path = pathCache.getOrPut(data) { PathParser().parsePathString(data).toPath() }
 
-private fun DrawScope.drawLayers(layers: List<SlVectorLayer>, alpha: Float = 1f) {
+private fun DrawScope.drawLayers(layers: List<SlVectorLayer>) {
     for (layer in layers) {
         val path = layerPath(layer.path)
-        layer.fill?.let { drawPath(path, Color(it).copy(alpha = layer.opacity * alpha)) }
-        layer.stroke?.let {
-            drawPath(path, Color(it).copy(alpha = layer.opacity * alpha), style = Stroke(
-                width = layer.width, cap = StrokeCap.Round, join = StrokeJoin.Round,
-                pathEffect = if (layer.dash.isEmpty()) null else PathEffect.dashPathEffect(layer.dash.toFloatArray())))
-        }
+        layer.fill?.let { drawPath(path, Color(it)) }
+        layer.stroke?.let { drawPath(path, Color(it), style = Stroke(width = layer.width, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
     }
 }
 
@@ -155,16 +150,6 @@ private fun DrawScope.drawLayers(layers: List<SlVectorLayer>, alpha: Float = 1f)
     Canvas(modifier.size(size)) {
         val scale = this.size.width / 32f
         withTransform({ scale(scale, scale, pivot = Offset.Zero) }) { drawLayers(SlLogoLayers) }
-    }
-}
-
-/** Pola persil samar pada kartu merek gelap. */
-fun Modifier.slParcelsHero(alpha: Float = 0.35f): Modifier = drawBehind {
-    val height = size.height * 1.2f
-    val scale = height / SlParcelsHeight
-    val width = SlParcelsWidth * scale
-    translate((size.width - width) * 0.4f, size.height - height) {
-        withTransform({ scale(scale, scale, pivot = Offset.Zero) }) { drawLayers(SlParcelLayers, alpha) }
     }
 }
 
@@ -342,13 +327,6 @@ fun slSegmentShape(index: Int, count: Int): RoundedCornerShape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-/** Baris berdiri sendiri (kartu tonal) untuk daftar di luar SlGroup. */
-@Composable fun SlListRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String? = null, subtitle: String? = null, enabled: Boolean = true) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = SlColor.surface, contentColor = SlColor.text) {
-        SlRow(title, onClick = onClick, supporting = subtitle, icon = icon, enabled = enabled)
-    }
-}
-
 /** Kartu tonal Material (tanpa garis tepi kecuali diminta). */
 @Composable fun SlCard(
     modifier: Modifier = Modifier,
@@ -369,37 +347,9 @@ fun slSegmentShape(index: Int, count: Int): RoundedCornerShape {
     }
 }
 
-/** Judul di dalam isi layar. */
-@Composable fun SlScreenTitle(title: String, subtitle: String? = null) {
-    Column {
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = SlColor.text, modifier = Modifier.semantics { heading() })
-        if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = SlColor.textMuted, modifier = Modifier.padding(top = 4.dp))
-    }
-}
-
 /** Judul kelompok (subjudul daftar Material). */
 @Composable fun SlSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.padding(start = 16.dp, top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = SlColor.primary)
-}
-
-/** Label kecil membulat (peran, status). */
-@Composable fun SlPill(text: String, background: Color = SlColor.primarySoft, foreground: Color = SlColor.brand800, border: Color? = null) {
-    Surface(shape = RoundedCornerShape(8.dp), color = background, contentColor = foreground, border = border?.let { BorderStroke(1.dp, it) }) {
-        Text(text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-    }
-}
-
-/** Kartu merek gelap dengan pola persil (kartu sambutan). */
-@Composable fun SlHero(title: String, subtitle: String?, chips: List<String> = emptyList(), modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SlColor.chrome).slParcelsHero()) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = SlColor.chromeFg)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = SlColor.chromeMuted, modifier = Modifier.padding(top = 6.dp))
-            if (chips.isNotEmpty()) FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                chips.forEach { SlPill(it, Color.White.copy(alpha = .16f), SlColor.chromeFg) }
-            }
-        }
-    }
 }
 
 /** Baris label–nilai. */
@@ -471,11 +421,6 @@ enum class SlButtonKind { Primary, Outline, Accent, Danger, DangerFill, OnDark }
 
 @Composable fun SlOutlineButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: String? = null, content: @Composable RowScope.() -> Unit) =
     SlButton(onClick, modifier, enabled, SlButtonKind.Outline, icon, content)
-
-/** Tombol ikon tonal bundar (alat peta, panorama). */
-@Composable fun SlIconButton(onClick: () -> Unit, icon: String, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    FilledTonalIconButton(onClick = onClick, modifier = modifier.size(48.dp), enabled = enabled) { SlIcon(icon, contentDescription) }
-}
 
 /** Tombol teks Material. */
 @Composable fun SlTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = SlColor.primary, icon: String? = null, content: @Composable RowScope.() -> Unit) {
@@ -628,6 +573,3 @@ fun slLabelText(label: String) = buildAnnotatedString {
         Text(text, fontWeight = FontWeight.SemiBold)
     }
 }
-
-/** Indikator proses tipis. */
-@Composable fun SlProgress() { LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp)) }

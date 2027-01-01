@@ -37,7 +37,7 @@ app_product=add('product-app','PBXFileReference',explicitFileType='wrapper.appli
 test_product=add('product-test','PBXFileReference',explicitFileType='wrapper.cfbundle',path='SimLahanTests.xctest',sourceTree='BUILT_PRODUCTS_DIR')
 ui_product=add('product-ui','PBXFileReference',explicitFileType='wrapper.cfbundle',path='SimLahanUITests.xctest',sourceTree='BUILT_PRODUCTS_DIR')
 contract_refs=[];contract_build=[]
-for key,file in [('contract-fixture','satellite-bbox.json'),('contract-kawasan','kawasan-screen.json'),('contract-loi','loi-form.json')]:
+for key,file in [('contract-fixture','satellite-bbox.json'),('contract-kawasan','kawasan-screen.json'),('contract-loi','loi-form.json'),('contract-page','page-blocks.json'),('contract-command','command-blocks.json'),('contract-screens','app-screens.json')]:
     ref=add(key,'PBXFileReference',lastKnownFileType='text.json',path='../contracts/'+file,sourceTree='<group>')
     contract_refs.append(ref);contract_build.append(add('build:'+key,'PBXBuildFile',fileRef=ref))
 products=add('products','PBXGroup',children=[app_product,test_product,ui_product],name='Products',sourceTree='<group>')

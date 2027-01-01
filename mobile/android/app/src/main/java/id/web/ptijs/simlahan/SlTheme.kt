@@ -15,15 +15,10 @@ import androidx.compose.ui.unit.dp
 
 /*
  * Tema native Android: Material 3 dengan huruf sistem (Roboto), skema terang/gelap dari
- * warna merek #1d82f5, permukaan tonal tanpa garis tepi. Palet web mentah ada di SlWeb
- * (SlGenerated.kt); SlColor di bawah adalah warna layar yang mengikuti mode gelap.
+ * warna merek #1d82f5, permukaan tonal tanpa garis tepi. SlColor di bawah adalah warna layar
+ * yang mengikuti mode gelap.
  * Padanan iOS: SlTheme.swift.
  */
-
-/** Huruf sistem. Nama lama tetap ada agar pemanggil lama tidak berubah. */
-val SlFont: FontFamily = FontFamily.Default
-val SlW650 = FontWeight.SemiBold
-val SlW750 = FontWeight.Bold
 
 /** Skala huruf Material 3 bawaan. */
 val SlTypography = Typography()

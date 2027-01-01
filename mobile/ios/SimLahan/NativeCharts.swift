@@ -1,54 +1,59 @@
 import SwiftUI
 
-struct NativeCharts: View {
-    let data: JSONValue
-    /// Satu bagian daftar bergrup per grafik.
-    var body: some View { ForEach(NativeChartData.charts(data)) { chart in Section { NativeChartView(chart: chart) } } }
-}
-/// Grafik digambar sendiri dengan ukuran yang sama persis dengan Android NativeChartView:
-/// tinggi 170, 5 garis bantu, satu titik di tengah, label tanggal sekali bila hanya satu tanggal.
+/// Grafik digambar sendiri dengan ukuran yang sama dengan Android NativeChartView. Mulai dari nilai terbaru; ketuk atau geser mendatar untuk membaca nilai lain.
 struct NativeChartView: View {
     let chart: NativeChart
     @State private var selected: String?
-    private var labels: [String] { var result: [String]=[]; for p in chart.points where !result.contains(p.label) { result.append(p.label) }; return result }
-    private var current: String { selected ?? labels.first ?? "" }
-    private var series: [String] { var result: [String]=[]; for p in chart.points where !result.contains(p.series) { result.append(p.series) }; return result }
-    private var top: Double { chart.percent ? 100 : max(1, chart.points.map(\.value).max() ?? 1) }
-    private let palette = [SlColor.success600, SlColor.primary, SlColor.danger600]
+    private let labels: [String], series: [String]
+    private let top: Double
+    private let palette = [SlColor.primary, SlColor.success600, SlColor.danger600, SlColor.warning600]
+    init(chart: NativeChart) {
+        self.chart = chart
+        var labels: [String] = [], series: [String] = []
+        for point in chart.points { if !labels.contains(point.label) { labels.append(point.label) }; if !series.contains(point.series) { series.append(point.series) } }
+        self.labels = labels; self.series = series
+        top = chart.full ?? max(1, chart.points.map(\.value).max() ?? 1)
+    }
+    private var current: String { selected ?? labels.last ?? "" }
     private func color(_ name: String) -> Color { palette[max(0, series.firstIndex(of: name) ?? 0) % palette.count] }
+    private func text(_ value: Double) -> String { slDecimal(value) + (chart.unit.isEmpty ? "" : chart.unit == "%" ? "%" : " " + chart.unit) }
+    private func choose(_ x: CGFloat, _ width: CGFloat) {
+        let index = chartIndex(at: x, total: width, inset: 8, count: labels.count)
+        if labels.indices.contains(index) { selected = labels[index] }
+    }
+    private func step(_ by: Int) { if let now = labels.firstIndex(of: current) { selected = labels[min(labels.count - 1, max(0, now + by))] } }
+    private var values: [NativeChartPoint] { chart.points.filter { $0.label == current } }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(chart.title).font(SlType.titleMedium).foregroundStyle(SlColor.gray950)
-            Text("0–\(slDecimal(top)) \(chart.unit)").font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
+            if !chart.title.isEmpty { Text(chart.title).font(.headline).foregroundStyle(SlColor.text) }
+            SlFlow(spacing: 12) {
+                Text(chartLabel(current)).font(.subheadline.weight(.semibold)).foregroundStyle(SlColor.text)
+                ForEach(values) { point in
+                    HStack(spacing: 6) {
+                        Circle().fill(color(point.series)).frame(width: 8, height: 8)
+                        Text([point.series, text(point.value)].filter { !$0.isEmpty }.joined(separator: " ")).font(.subheadline).monospacedDigit().foregroundStyle(SlColor.textMuted)
+                    }
+                }
+            }
             GeometryReader { proxy in
                 Canvas { context, size in draw(&context, size) }
                     .contentShape(Rectangle())
-                    .onTapGesture(coordinateSpace: .local) { location in
-                        let index = chartIndex(at: location.x, total: proxy.size.width, inset: 8, count: labels.count)
-                        if labels.indices.contains(index) { selected = labels[index] }
-                    }
+                    .onTapGesture(coordinateSpace: .local) { choose($0.x, proxy.size.width) }
+                    // Hanya geseran mendatar; geseran tegak tetap menggulir halaman.
+                    .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if abs($0.translation.width) > abs($0.translation.height) { choose($0.location.x, proxy.size.width) } })
             }
             .frame(height: 170)
-            .accessibilityElement().accessibilityLabel(chart.title)
-            if labels.count == 1 {
-                Text(chartLabel(labels[0])).font(SlType.labelSmall).foregroundStyle(SlColor.textMuted).frame(maxWidth: .infinity)
-            } else if let first = labels.first, let last = labels.last {
-                HStack { Text(chartLabel(first)); Spacer(); Text(chartLabel(last)) }.font(SlType.labelSmall).foregroundStyle(SlColor.textMuted)
+            HStack {
+                if let first = labels.first { Text(chartLabel(first)).frame(maxWidth: labels.count == 1 ? .infinity : nil) }
+                if labels.count > 1, let last = labels.last { Spacer(); Text(chartLabel(last)) }
             }
-            if labels.count > 1 {
-                Slider(value: Binding(get: { Double(labels.firstIndex(of: current) ?? 0) }, set: { selected = labels[min(labels.count - 1, max(0, Int($0.rounded())))] }),
-                       in: 0...Double(labels.count - 1), step: 1).tint(SlColor.primary)
-                    .accessibilityLabel("Tanggal / indikator").accessibilityValue(chartLabel(current))
-            }
-            Text(chartLabel(current)).font(SlType.label).foregroundStyle(SlColor.gray950)
-            ForEach(chart.points.filter { $0.label == current }) { point in
-                HStack(spacing: 6) {
-                    Circle().fill(color(point.series)).frame(width: 10, height: 10)
-                    Text("\(point.series): \(slDecimal(point.value)) \(chart.unit)").font(SlType.bodySmall).foregroundStyle(SlColor.text)
-                }
-            }
+            .font(.caption).foregroundStyle(SlColor.textMuted)
         }
         .padding(.vertical, 6)
+        .sensoryFeedback(.selection, trigger: current)
+        .accessibilityElement(children: .ignore).accessibilityLabel(chart.title.isEmpty ? "Grafik" : chart.title)
+        .accessibilityValue(chartLabel(current) + ": " + values.map { [$0.series, text($0.value)].filter { !$0.isEmpty }.joined(separator: " ") }.joined(separator: ", "))
+        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
     }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
@@ -56,18 +61,22 @@ struct NativeChartView: View {
         for i in 0..<5 {
             let y = pad + (height - pad) * CGFloat(i) / 4
             var line = Path(); line.move(to: CGPoint(x: inset, y: y)); line.addLine(to: CGPoint(x: inset + width, y: y))
-            context.stroke(line, with: .color(SlColor.gray200), lineWidth: 1)
+            context.stroke(line, with: .color(SlColor.gray200), lineWidth: 0.5)
         }
-        func x(_ label: String) -> CGFloat { chartX(index: labels.firstIndex(of: label) ?? 0, count: labels.count, inset: inset, width: width) }
+        func x(_ label: String) -> CGFloat { CGFloat(chartX(index: labels.firstIndex(of: label) ?? 0, count: labels.count, inset: Double(inset), width: Double(width))) }
         func y(_ value: Double) -> CGFloat { pad + (height - pad) * (1 - CGFloat(min(1, max(0, value / top)))) }
+        if !chart.bars {
+            var guide = Path(); guide.move(to: CGPoint(x: x(current), y: pad)); guide.addLine(to: CGPoint(x: x(current), y: height))
+            context.stroke(guide, with: .color(SlColor.textMuted.opacity(0.5)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        }
         for name in series {
-            let tint = color(name)
-            let points = chart.points.filter { $0.series == name }
+            let tint = color(name), points = chart.points.filter { $0.series == name }
             if chart.bars {
-                let barWidth = min(14, width / CGFloat(max(1, labels.count)) * 0.6)
+                let barWidth = min(18, width / CGFloat(max(1, labels.count)) * 0.6)
                 for p in points {
-                    var bar = Path(); bar.move(to: CGPoint(x: x(p.label), y: y(0))); bar.addLine(to: CGPoint(x: x(p.label), y: y(p.value)))
-                    context.stroke(bar, with: .color(tint), lineWidth: barWidth)
+                    let base = y(0), high = min(y(p.value), base - 1)
+                    let bar = Path(roundedRect: CGRect(x: x(p.label) - barWidth / 2, y: high, width: barWidth, height: base - high), cornerRadius: min(4, barWidth / 2))
+                    context.fill(bar, with: .color(tint.opacity(p.label == current ? 1 : 0.45)))
                 }
             } else {
                 var path = Path()
@@ -80,27 +89,4 @@ struct NativeChartView: View {
             }
         }
     }
-}
-
-/// Label sumbu X: tanggal ISO menjadi dd-mm-yyyy; sama dengan Android chartLabel.
-func chartLabel(_ raw: String) -> String { summaryValue(.string(raw)) }
-
-/// Posisi X titik ke-index dari count; satu titik berada di tengah. Sama dengan Android chartX.
-func chartX(index: Int, count: Int, inset: CGFloat, width: CGFloat) -> CGFloat {
-    count <= 1 ? inset + width / 2 : inset + CGFloat(index) / CGFloat(count - 1) * width
-}
-
-/// Indeks tanggal terdekat dari ketukan di x. Sama dengan Android chartIndexAt.
-func chartIndex(at x: CGFloat, total: CGFloat, inset: CGFloat, count: Int) -> Int {
-    guard count > 1 else { return 0 }
-    return min(count - 1, max(0, Int((((x - inset) / max(1, total - 2 * inset)) * CGFloat(count - 1)).rounded())))
-}
-
-/// Angka desimal selalu berformat Indonesia (1.234,5), apa pun bahasa perangkat; sama dengan Android slDecimal.
-func slDecimal(_ value: Double) -> String {
-    let formatter = NumberFormatter()
-    formatter.locale = Locale(identifier: "id_ID"); formatter.numberStyle = .decimal
-    formatter.usesGroupingSeparator = true; formatter.groupingSeparator = "."; formatter.decimalSeparator = ","
-    formatter.minimumFractionDigits = 1; formatter.maximumFractionDigits = 1
-    return formatter.string(from: NSNumber(value: value)) ?? String(value)
 }

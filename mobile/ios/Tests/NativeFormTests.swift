@@ -1,14 +1,14 @@
 import XCTest
 @testable import SimLahan
 
-/// LoI per langkah dengan formulir dari kontrak bersama; padanan Android: KawasanUiTest.kt.
-final class GuidedFormTests: XCTestCase {
+/// Formulir pendek dan LoI per langkah, dengan formulir dari kontrak bersama; padanan Android: WorkflowSubmitTest.kt dan KawasanUiTest.kt.
+final class NativeFormTests: XCTestCase {
     private func loi() throws -> JSONValue { try XCTUnwrap(sharedContract("loi-form", for: Self.self)["forms"].items.first) }
-    private func field(_ form: GuidedForm, _ name: String) throws -> JSONValue { try XCTUnwrap(form.fields.first { $0["name"].text == name }) }
-    private func marked(_ form: GuidedForm) -> [String] { form.fields.filter { !$0["errors"].items.isEmpty }.map { $0["name"].text } }
+    private func field(_ form: NativeForm, _ name: String) throws -> JSONValue { try XCTUnwrap(form.fields.first { $0["name"].text == name }) }
+    private func marked(_ form: NativeForm) -> [String] { form.fields.filter { !$0["errors"].items.isEmpty }.map { $0["name"].text } }
 
     func testEveryFieldBelongsToExactlyOneStep() throws {
-        let form = GuidedForm(try loi())
+        let form = NativeForm(try loi())
         XCTAssertEqual(form.steps.map { $0["title"].text }, ["Lokasi", "Rencana usaha", "Perusahaan", "Surat minat", "Periksa dan kirim"])
         let placed = form.steps.indices.flatMap { form.stepFields($0).map { $0["name"].text } }
         XCTAssertEqual(placed.count, Set(placed).count)
@@ -17,7 +17,7 @@ final class GuidedFormTests: XCTestCase {
         XCTAssertTrue(form.extras(0).isEmpty)
     }
     func testStepsStopAtEmptyRequiredFields() throws {
-        var form = GuidedForm(try loi())
+        var form = NativeForm(try loi())
         XCTAssertTrue(form.next())
         XCTAssertFalse(form.next())
         XCTAssertEqual(form.step, 1)
@@ -33,7 +33,7 @@ final class GuidedFormTests: XCTestCase {
         XCTAssertEqual(form.step, 2)
     }
     func testReviewShowsReadableAnswersWithoutPasswords() throws {
-        var form = GuidedForm(try loi())
+        var form = NativeForm(try loi())
         form.values["investment_value"] = .string("30000000000"); form.values["akun-password1"] = .string("rahasia-sekali"); form.values["target_start"] = .string("2027-03-01")
         form.values["requested_area_geojson"] = JSONValue.parse(#"{"type":"Polygon","coordinates":[]}"#)
         form.attachments["signed_loi"] = URL(fileURLWithPath: "/tmp/surat.pdf")
@@ -46,20 +46,20 @@ final class GuidedFormTests: XCTestCase {
         XCTAssertTrue(form.answer(try field(form, "plots")).hasPrefix("CONTOH-RMP-10"))
     }
     func testDraftSkipsPasswordsAndKeepsTheLotJustPicked() throws {
-        var first = GuidedForm(try loi())
+        var first = NativeForm(try loi())
         XCTAssertFalse(first.isEdited)
         first.values["project_name"] = .string("Pabrik panel"); first.values["akun-password1"] = .string("rahasia-sekali"); first.values["plots"] = .array([.string("99")])
         XCTAssertTrue(first.isEdited)
         XCTAssertEqual(first.draftKey, "draft:workflow:/portal/investasi/ajukan/")
         XCTAssertFalse(first.draft.text.contains("rahasia-sekali"))
-        var second = GuidedForm(try loi())
+        var second = NativeForm(try loi())
         second.restore(JSONValue.parse(first.draft.text))
         XCTAssertEqual(second.values["project_name"], .string("Pabrik panel"))
         XCTAssertEqual(second.values["akun-password1"]?.text, "")
         XCTAssertEqual(second.values["plots"], .array([.string("10")]))
     }
     func testRejectedFormKeepsAnswersAndOpensTheWrongStep() throws {
-        var form = GuidedForm(try loi())
+        var form = NativeForm(try loi())
         form.values["project_name"] = .string("Pabrik panel"); form.attachments["signed_loi"] = URL(fileURLWithPath: "/tmp/surat.pdf")
         form.open(4)
         var raw = try loi().dictionary
@@ -70,5 +70,23 @@ final class GuidedFormTests: XCTestCase {
         XCTAssertEqual(marked(form), ["akun-email"])
         XCTAssertEqual(form.values["project_name"], .string("Pabrik panel"))
         XCTAssertEqual(form.attachments.count, 1)
+    }
+    func testShortFormsOpenAsSheetsAndStopAtEmptyFields() {
+        var form = NativeForm(JSONValue.parse(#"{"title":"Balas","button":"Kirim pesan","fields":[{"name":"token","type":"hidden","value":"x"},{"name":"isi","label":"Pesan","type":"multiline","required":true,"value":""},{"name":"berkas","label":"Berkas","type":"file"}]}"#))
+        XCTAssertTrue(form.isCompact); XCTAssertEqual(form.submitTitle, "Kirim pesan")
+        XCTAssertFalse(form.readyToSubmit()); XCTAssertEqual(form.firstError, "isi")
+        XCTAssertFalse(form.isEdited)
+        form.values["isi"] = .string("Halo"); form.attachments["berkas\u{001f}1"] = URL(fileURLWithPath: "/tmp/a.pdf"); form.attachments["lain"] = URL(fileURLWithPath: "/tmp/b.pdf")
+        XCTAssertTrue(form.readyToSubmit()); XCTAssertNil(form.firstError); XCTAssertTrue(form.isEdited)
+        XCTAssertEqual(form.payload(button: JSONValue.parse(#"{"name":"aksi","value":"kirim"}"#)), JSONValue.parse(#"{"token":"x","isi":"Halo","aksi":"kirim"}"#))
+        XCTAssertEqual(Array(form.sentFiles.keys), ["berkas\u{001f}1"])
+        XCTAssertFalse(NativeForm(JSONValue.parse(#"{"fields":[{"name":"titik","type":"geometry"}]}"#)).isCompact)
+    }
+    func testInlineRowsFollowTheServerTemplate() {
+        var form = NativeForm(JSONValue.parse(#"{"fields":[{"name":"nama","type":"text","required":true,"value":"A"},{"name":"foto-TOTAL_FORMS","type":"hidden","value":"0"}],"inlines":[{"prefix":"foto","max_num":1,"template":[{"name":"foto-__prefix__-judul","type":"text","required":true,"value":""}]}]}"#))
+        form.addInline(form.inlines[0]); form.addInline(form.inlines[0])
+        XCTAssertEqual(form.fields.map { $0["name"].text }, ["nama", "foto-TOTAL_FORMS", "foto-0-judul"])
+        XCTAssertEqual(form.values["foto-TOTAL_FORMS"]?.text, "1")
+        XCTAssertTrue(form.readyToSubmit())
     }
 }

@@ -12,9 +12,6 @@ with tempfile.TemporaryDirectory(prefix="simlahan-swift-") as directory:
     folder = Path(directory)
     sources = []
     for original in sorted((root / "ios/Tests").glob("*.swift")):
-        # NativeSummaryTests memakai label dan grafik SwiftUI; hanya bisa dijalankan Xcode.
-        if original.name == "NativeSummaryTests.swift":
-            continue
         tests = original.read_text().replace("@testable import SimLahan", "")
         name = re.search(r"final class (\w+): XCTestCase", tests).group(1)
         cases = re.findall(r"    func (test\w+)\(\)([^\n{]*)", tests)
@@ -42,7 +39,8 @@ with tempfile.TemporaryDirectory(prefix="simlahan-swift-") as directory:
          str(root / "ios/SimLahan/NativeFileImport.swift"),
          str(root / "ios/SimLahan/NativeMultipart.swift"),
          str(root / "ios/SimLahan/Kawasan.swift"),
-         str(root / "ios/SimLahan/GuidedForm.swift"),
+         str(root / "ios/SimLahan/NativeForm.swift"),
+         str(root / "ios/SimLahan/NativeBlocks.swift"),
          *sources, str(main), "-o", str(binary)], check=True
     )
     subprocess.run([str(binary)], check=True, env={**os.environ, "SIMLAHAN_CONTRACTS_DIR": str(root / "contracts")})
