@@ -76,8 +76,7 @@ function* fetchJobRunsSaga({
         yield put(receiveJobRuns(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFoundJobRuns());
         break;
     }
@@ -144,8 +143,7 @@ function* fetchJobRunLogEntriesByRunSaga({
         );
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFoundJobRunLogEntriesByRun(run));
         break;
     }
@@ -200,8 +198,7 @@ function* fetchScheduledJobsSaga({
         yield put(receiveScheduledJobs(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFoundScheduledJobs());
         break;
     }

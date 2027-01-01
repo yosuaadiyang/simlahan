@@ -689,10 +689,6 @@ class PlotSearchPage extends Component<Props & WithRouterProps, State> {
                 label: "Peta",
                 allow: true,
               },
-              {
-                label: "Riwayat perubahan",
-                allow: true,
-              },
             ]}
             onTabClick={this.handleTabClick}
           />
@@ -766,12 +762,6 @@ class PlotSearchPage extends Component<Props & WithRouterProps, State> {
             <TabPane>
               <ContentContainer>
                 <ApplicationMap />
-              </ContentContainer>
-            </TabPane>
-
-            <TabPane>
-              <ContentContainer>
-                {/* <LeaseAuditLog leaseId={leaseId}/> */}
               </ContentContainer>
             </TabPane>
           </TabContent>

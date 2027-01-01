@@ -1,6 +1,6 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
-import { SubmissionError } from "redux-form";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { fetchSingleLeaseAfterEdit } from "@/leases/slice";
 import {
   createRelatedLease,
@@ -37,7 +37,7 @@ function* createReleatedLeaseSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyDelete })));
+        yield put(receiveError(apiFailure(bodyDelete)));
         break;
     }
   } catch (error) {
@@ -68,7 +68,7 @@ function* deleteReleatedLeaseSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyDelete })));
+        yield put(receiveError(apiFailure(bodyDelete)));
         break;
     }
   } catch (error) {
@@ -99,7 +99,7 @@ function* createRelatedPlotApplicationSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyDelete })));
+        yield put(receiveError(apiFailure(bodyDelete)));
         break;
     }
   } catch (error) {
@@ -133,7 +133,7 @@ function* deleteRelatedPlotApplicationSaga({
         break;
 
       default:
-        yield put(receiveError(new SubmissionError({ ...bodyDelete })));
+        yield put(receiveError(apiFailure(bodyDelete)));
         break;
     }
   } catch (error) {

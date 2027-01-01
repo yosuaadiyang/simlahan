@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from alokasi.admin import PrivateClearableFileInput, _FileLink
 from file_operations.private_files import PrivateFileField
 from kawasan import enums, services, spatial
+from kawasan.forms import pic_choices
 from kawasan.models import (
     CompanyRegister,
     Directorate,
@@ -246,6 +247,12 @@ class LotForm(forms.ModelForm):
         model = Lot
         fields = "__all__"
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Tidak ada bila peran hanya boleh melihat.
+        if "pic_internal" in self.fields:
+            self.fields["pic_internal"].queryset = pic_choices(self.instance)
+
     def clean(self):
         data = super().clean()
         zone, region = data.get("zone"), data.get("region")
@@ -293,7 +300,7 @@ class LotAdmin(admin.ModelAdmin):
         "investment_request__number",
     )
     list_select_related = ("plot", "region", "zone", "land_use", "stage")
-    raw_id_fields = ("plot", "investor", "investment_request", "pic_internal")
+    raw_id_fields = ("plot", "investor", "investment_request")
     readonly_fields = (
         "map_link",
         "forest_summary",

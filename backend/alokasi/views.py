@@ -276,12 +276,20 @@ def _hectares(value: str) -> Decimal | None:
     return number if number.is_finite() and 0 <= number < 10**9 else None
 
 
+# Saringan yang cukup dicentang/dipilih: (kunci, nilai) -> syarat.
+SIMPLE_OFFER_FILTERS = {
+    ("skema", "sewa"): Q(offer_lease=True),
+    ("skema", "alokasi"): Q(offer_allocation=True),
+    ("siap", "1"): Q(land_preparation_done=True),
+    ("dokumen", "1"): Q(has_technical_documents=True),
+}
+
+
 def _filter_offer(plots, filters, applicant):
     """Saringan penawaran: skema, sektor, kawasan, luas, kesiapan, tersimpan."""
-    if filters["skema"] == "sewa":
-        plots = plots.filter(offer_lease=True)
-    elif filters["skema"] == "alokasi":
-        plots = plots.filter(offer_allocation=True)
+    for (key, value), condition in SIMPLE_OFFER_FILTERS.items():
+        if filters[key] == value:
+            plots = plots.filter(condition)
     if filters["sektor"]:
         plots = plots.filter(
             sector__slug__in=filters["sektor"].split(","), sector__is_active=True
@@ -290,14 +298,10 @@ def _filter_offer(plots, filters, applicant):
         plots = plots.filter(zone__slug=filters["kawasan"], zone__is_published=True)
     for key, lookup in (("min", "area_m2__gte"), ("max", "area_m2__lte")):
         area = _hectares(filters[key])
-        if area is not None:
-            plots = plots.filter(**{lookup: area * 10000})
-        else:
+        if area is None:
             filters[key] = ""
-    if filters["siap"]:
-        plots = plots.filter(land_preparation_done=True)
-    if filters["dokumen"]:
-        plots = plots.filter(has_technical_documents=True)
+        else:
+            plots = plots.filter(**{lookup: area * 10000})
     if applicant is None:
         filters["simpan"] = ""
     elif filters["simpan"]:

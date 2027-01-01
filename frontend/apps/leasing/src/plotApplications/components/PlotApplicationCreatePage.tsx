@@ -342,7 +342,7 @@ class PlotApplicationsPage extends Component<Props & WithRouterProps, State> {
       return null;
     }
 
-    if (!isMethodAllowed(plotApplicationsMethods, Methods.GET)) {
+    if (!isMethodAllowed(plotApplicationsMethods, Methods.POST)) {
       return (
         <PageContainer>
           <AuthorizationError text={PermissionMissingTexts.PLOT_APPLICATIONS} />
@@ -359,7 +359,7 @@ class PlotApplicationsPage extends Component<Props & WithRouterProps, State> {
                 allowDelete={false}
                 allowEdit={isMethodAllowed(
                   plotApplicationsMethods,
-                  Methods.PATCH,
+                  Methods.POST,
                 )}
                 isCancelDisabled={isPerformingFileOperation || isSaving}
                 isCopyDisabled={true}
@@ -392,10 +392,6 @@ class PlotApplicationsPage extends Component<Props & WithRouterProps, State> {
                 isDirty: isApplicationFormDirty,
                 hasError: isSaveClicked && !isApplicationFormValid,
               },
-              {
-                label: "Riwayat perubahan",
-                allow: true,
-              },
             ]}
             onTabClick={this.handleTabClick}
           />
@@ -406,10 +402,6 @@ class PlotApplicationsPage extends Component<Props & WithRouterProps, State> {
               <ContentContainer>
                 <PlotApplicationCreate />
               </ContentContainer>
-            </TabPane>
-
-            <TabPane>
-              <ContentContainer>{"Riwayat perubahan"}</ContentContainer>
             </TabPane>
           </TabContent>
         </PageContainer>

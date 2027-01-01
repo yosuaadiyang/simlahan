@@ -1,6 +1,7 @@
 import { all, call, fork, put, takeLatest } from "redux-saga/effects";
 import { SubmissionError } from "redux-form";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import {
   receiveAttributes,
   receiveMethods,
@@ -79,8 +80,7 @@ function* fetchAreaNoteListSaga({
         yield put(receiveAreaNoteList(areaNotes));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -122,9 +122,9 @@ function* createAreaNoteSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -165,9 +165,9 @@ function* deleteAreaNoteSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -208,9 +208,9 @@ function* editAreaNoteSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

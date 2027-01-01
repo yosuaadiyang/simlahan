@@ -53,6 +53,7 @@ import {
   fetchPlotSearchRelatedApplications,
 } from "@/plotSearch/actions";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { getRouteById, Routes } from "@/root/routes";
 import {
   fetchAttributes,
@@ -129,8 +130,7 @@ function* fetchPlotSearchSaga({
         );
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -176,7 +176,7 @@ function* fetchSinglePlotSearchSaga({
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -204,7 +204,7 @@ function* fetchTemplateFormsSaga(): Generator<any, any, any> {
 
       case 404:
         yield put(templateFormsNotFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -243,12 +243,12 @@ function* createPlotSearchSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -337,9 +337,9 @@ function* editPlotSearchSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -390,10 +390,10 @@ function* fetchSinglePlotSearchAfterEditSaga({
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -433,12 +433,12 @@ function* deletePlotSearchSaga({
       case 400:
       case 401:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -500,7 +500,7 @@ function* fetchPlanUnitSaga({
 
       case 404:
         yield put(planUnitNotFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -565,7 +565,7 @@ function* fetchCustomDetailedPlanSaga({
 
       case 404:
         yield put(customDetailedPlanNotFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -633,7 +633,7 @@ function* fetchFormSaga({ payload: id, type: any }): Generator<any, any, any> {
 
       case 404:
         yield put(formNotFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -670,8 +670,8 @@ function* editFormSaga({ payload: form, type: any }): Generator<any, any, any> {
         );
         break;
 
-      case 500:
-        yield put(receiveError(new Error(bodyAsJson)));
+      default:
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

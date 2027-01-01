@@ -139,8 +139,7 @@ function* fetchAreaSearchesByBBoxSaga({
         yield put(receiveAreaSearchByBBoxList(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(areaSearchesByBBoxNotFound());
         break;
     }

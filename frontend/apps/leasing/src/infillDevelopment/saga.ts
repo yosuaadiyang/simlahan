@@ -13,6 +13,7 @@ import {
   receiveSingleInfillDevelopment,
 } from "./actions";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 import {
   createInfillDevelopment,
@@ -68,8 +69,7 @@ function* fetchInfillDevelopmentsSaga({
         break;
 
       case 401:
-      case 404:
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -100,10 +100,10 @@ function* fetchSingleInfillDevelopmentSaga({
 
       case 404:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
         break;
     }
@@ -141,12 +141,12 @@ function* createInfillDevelopmentSaga({
 
       case 400:
         yield put(notFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {
@@ -192,9 +192,9 @@ function* editInfillDevelopmentSaga({
         );
         break;
 
-      case 500:
+      default:
         yield put(notFound());
-        yield put(receiveError(new Error(bodyAsJson)));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
     }
   } catch (error) {

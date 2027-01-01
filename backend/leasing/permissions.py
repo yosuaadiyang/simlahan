@@ -1976,9 +1976,12 @@ class PerMethodPermission(permissions.BasePermission):
         meloloskan has_permission berdasarkan peran lain (mis. penyusun suatu
         pencarian lahan) wajib memanggil ini agar objek lain tidak ikut terbuka.
         """
-        required_perms = self.get_required_permissions(request.method, view)
+        return self.allows_method(request, request.method, view)
 
-        return request.user.has_perms(required_perms)
+    def allows_method(self, request, method, view):
+        """Apakah pengguna dapat memakai ``method``; dipakai juga untuk daftar
+        "methods" di metadata OPTIONS, yang menentukan tombol di antarmuka."""
+        return request.user.has_perms(self.get_required_permissions(method, view))
 
 
 class IsSameUser(permissions.BasePermission):

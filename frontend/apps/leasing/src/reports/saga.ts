@@ -20,6 +20,7 @@ import {
   fetchOptions,
 } from "./requests";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import { displayUIMessage } from "@/util/helpers";
 
 function* fetchAttributesSaga(): Generator<any, any, any> {
@@ -103,7 +104,7 @@ function* fetchReportDataSaga({
       case 400:
         yield put(reportDataNotFound());
         yield put(receiveReportData([]));
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
@@ -160,8 +161,7 @@ function* sendReportToMailSaga({
         yield put(noMailSent());
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(
           receiveError(
             new SubmissionError({

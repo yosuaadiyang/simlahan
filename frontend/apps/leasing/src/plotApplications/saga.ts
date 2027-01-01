@@ -41,6 +41,7 @@ import {
   targetInfoChecksForPlotSearchNotFound,
 } from "@/plotApplications/actions";
 import { receiveError } from "@/api/slice";
+import { apiFailure } from "@/api/apiFailure";
 import {
   createMeetingMemoRequest,
   createOpeningRecordRequest,
@@ -114,8 +115,7 @@ function* fetchPlotApplicationsByBBoxSaga({
         yield put(receivePlotApplicationsByBBox(bodyAsJson));
         break;
 
-      case 404:
-      case 500:
+      default:
         yield put(notFoundByBBox());
         break;
     }
@@ -356,7 +356,7 @@ function* fetchApplicationRelatedPlotSearchSaga({
 
       case 404:
         yield put(applicationRelatedPlotSearchNotFound());
-        yield put(receiveError(new SubmissionError({ ...bodyAsJson })));
+        yield put(receiveError(apiFailure(bodyAsJson)));
         break;
 
       default:
