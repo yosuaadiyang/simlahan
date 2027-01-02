@@ -97,13 +97,17 @@ jobs:
     # Tes berjalan di iOS 18 dan 26 pada mesin Intel, karena mesin arm64 GitHub sering habis. Xcode 27 hanya ada di arm64
     # dengan memori 7 GB, terlalu kecil untuk simulator iOS 27: di sana hanya build dan arsip dengan SDK rilis.
     # Layar iOS 27 diperiksa di Mac sebelum rilis.
-    name: ios (${{ matrix.runner }})
+    # Tes UI dibagi dua mesin: di satu mesin Intel semuanya butuh 22-28 menit, melewati batas waktu saat mesinnya lambat.
+    # Bagian "peta" memakai -skip-testing, jadi kelas tes baru selalu ikut jalan tanpa perlu didaftarkan.
+    name: ios (${{ matrix.runner }}${{ matrix.part && format(', {0}', matrix.part) || '' }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15-intel, simulator: true }
-          - { runner: macos-26-intel, simulator: true }
+          - { runner: macos-15-intel, simulator: true, part: peta, tests: '-skip-testing:SimLahanUITests/NativeSmokeTests' }
+          - { runner: macos-15-intel, simulator: true, part: layar, tests: '-only-testing:SimLahanUITests/NativeSmokeTests' }
+          - { runner: macos-26-intel, simulator: true, part: peta, tests: '-skip-testing:SimLahanUITests/NativeSmokeTests' }
+          - { runner: macos-26-intel, simulator: true, part: layar, tests: '-only-testing:SimLahanUITests/NativeSmokeTests' }
           - { runner: xcode-27, simulator: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 100
@@ -152,7 +156,7 @@ jobs:
           exit "$result"
       - name: Boot the simulator
         if: matrix.simulator
-        timeout-minutes: 15
+        timeout-minutes: 25 # simulator iOS 26 di mesin Intel menyala 7 menit, lalu ditunggu sampai 9 menit lagi
         run: mobile/tools/boot_simulator.sh '${{ steps.simulator.outputs.id }}'
       # 75 = simulatornya yang bermasalah: berhenti menjawab, atau belum siap untuk tes UI. Hanya itu yang diulang, satu kali; tes yang gagal tetap gagal.
       - name: Test SwiftUI
@@ -163,11 +167,11 @@ jobs:
           set +e
           for try in 1 2; do
             rm -rf build/NativeTests.xcresult
-            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 -- \
+            python3 ../tools/watch_simulator.py --log build/xcode-test.log --minutes 25 --quiet-minutes 8 -- \
               xcodebuild test-without-building -project SimLahan.xcodeproj -scheme SimLahan \
               -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
-              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO \
-              -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+              -resultBundlePath build/NativeTests.xcresult -parallel-testing-enabled NO ${{ matrix.tests }} \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 420 \
               -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
             result=$?
             if [ "$result" != 75 ] || [ "$try" = 2 ]; then break; fi
@@ -184,6 +188,7 @@ jobs:
           xcrun xcresulttool get test-results summary --path build/NativeTests.xcresult > build/test-summary.json
           python3 ../tools/report_native_ci.py --log build/xcode-test.log --status 0 --title 'iPhone unit and UI tests' --xcresult-summary build/test-summary.json
       - name: Archive iOS without signing
+        if: matrix.part != 'layar' # cukup sekali per mesin
         working-directory: mobile/ios
         run: |
           set +e
@@ -219,7 +224,7 @@ jobs:
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always() && matrix.simulator
         with:
-          name: ios-native-tests-${{ matrix.runner }}
+          name: ios-native-tests-${{ matrix.runner }}-${{ matrix.part }}
           path: |
             mobile/ios/build/NativeTests.xcresult
             mobile/ios/build/xcode-*.log
@@ -227,6 +232,7 @@ jobs:
             mobile/ios/build/test-summary.json
           retention-days: 14
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: matrix.part != 'layar'
         with:
           name: ios-native-archive-unsigned-${{ matrix.runner }}
           path: mobile/ios/build/SimLahan-UNSIGNED.xcarchive

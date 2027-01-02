@@ -56,6 +56,8 @@ class NativeScreenshotTest {
         compose.runOnIdle { model.open() }
     }
     private fun signedIn() = TestScreens.signedIn()
+    /** Pemohon: tabnya Beranda, Peta, Layanan, dan Akun. */
+    private fun applicant() = TestScreens.signedIn(TestScreens.screen("catalog").put("has_command", false).apply { getJSONObject("user").put("account_type", "applicant") })
     private fun tab(name: String): AppModel.() -> Unit = { if (tab != name) selectTab(name) }
 
     @Test fun firstLaunch() { show(model()); save("01-penyangkalan") }
@@ -70,8 +72,8 @@ class NativeScreenshotTest {
     @Test fun fieldResult() { show(signedIn()) { result("region", "Ringkasan wilayah") }; save("10-ringkasan-wilayah") }
     @Test fun tasks() { show(signedIn()) { result("tasks", "Tugas", "Laporan kegiatan") }; save("11-tugas") }
     @Test fun task() { show(signedIn()) { result("task", "[contoh] Lengkapi pendataan warga Korwil B") }; save("12-rincian-tugas") }
-    @Test fun application() { show(signedIn()) { page("application") }; save("13-permohonan") }
-    @Test fun request() { show(signedIn()) { page("request") }; save("14-permintaan-investasi") }
+    @Test fun application() { show(applicant()) { page("application") }; save("13-permohonan") }
+    @Test fun request() { show(applicant()) { page("request") }; save("14-permintaan-investasi") }
     @Test fun report() { show(signedIn()) { openCommandForm("Laporan kegiatan") }; save("15-laporan") }
     @Test fun sheet() {
         show(signedIn()) { result("tasks", "Tugas"); openCommandForm(JSONObject("""{"title":"Tanggapi tiket","path":"/x/","method":"POST","fields":[{"name":"catatan","label":"Catatan","type":"multiline","value":"","required":true}]}""")) }
@@ -97,7 +99,7 @@ class NativeScreenshotTest {
     @Test fun recordListDark() { show(signedIn(), dark = true) { records() }; save("24-daftar-gelap") }
     @Test fun recordDetailDark() { show(signedIn(), dark = true) { record() }; save("25-rincian-gelap") }
     @Test fun fieldDark() { show(signedIn(), dark = true, open = tab("command")); save("26-lapangan-gelap") }
-    @Test fun requestDark() { show(signedIn(), dark = true) { page("request") }; save("27-permintaan-gelap") }
+    @Test fun requestDark() { show(applicant(), dark = true) { page("request") }; save("27-permintaan-gelap") }
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
     @Test fun tabletRecordList() { show(signedIn()) { records() }; save("28-tablet-daftar") }
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
